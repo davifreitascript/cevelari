@@ -2,6 +2,7 @@ import { useEffect, useState, type SyntheticEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import GoogleLoginButton from '../components/GoogleLoginButton'
+import PasswordInput from '../components/PasswordInput'
 
 export default function AdminLogin() {
   const {
@@ -163,17 +164,24 @@ export default function AdminLogin() {
                     Senha
                   </label>
 
-                  <input
+                  <PasswordInput
                     id="admin-password"
-                    type="password"
                     autoComplete="current-password"
                     required
                     disabled={bloqueado}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    className="w-full bg-[#222222] border border-gray-700 text-white px-4 py-3 outline-none focus:border-[#c5a46d]"
                     placeholder="Sua senha"
                   />
+                </div>
+
+                <div className="flex justify-end mt-3">
+                  <Link
+                    to="/esqueci-senha?area=admin"
+                    className="text-xs text-gray-400 hover:text-[#c5a46d] transition"
+                  >
+                    Esqueci minha senha
+                  </Link>
                 </div>
 
                 {error && (

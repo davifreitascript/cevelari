@@ -11,6 +11,8 @@ import Presentes from './pages/Presentes'
 import CadastroFormando from './pages/CadastroFormando'
 import AdminLogin from './pages/AdminLogin'
 import DefinirSenha from './pages/DefinirSenha'
+import EsqueciSenha from './pages/EsqueciSenha'
+import RedefinirSenha from './pages/RedefinirSenha'
 import FormandoLogin from './pages/FormandoLogin'
 import FormandoDashboard from './pages/FormandoDashboard'
 import FormandoPresentes from './pages/FormandoPresentes'
@@ -41,6 +43,17 @@ function App() {
         element={<DefinirSenha />}
       />
 
+      {/* Recuperação de senha */}
+      <Route
+        path="/esqueci-senha"
+        element={<EsqueciSenha />}
+      />
+
+      <Route
+        path="/redefinir-senha"
+        element={<RedefinirSenha />}
+      />
+
       {/* Login administrativo */}
       <Route
         path="/admin/login"
@@ -66,16 +79,16 @@ function App() {
       />
 
       {/* Área individual protegida */}
-<Route element={<FormandoRoute />}>
-  <Route
-    path="/formando/painel"
-    element={<FormandoDashboard />}
-  />
-  <Route
-    path="/formando/presentes"
-    element={<FormandoPresentes />}
-  />
-</Route>
+      <Route element={<FormandoRoute />}>
+        <Route
+          path="/formando/painel"
+          element={<FormandoDashboard />}
+        />
+        <Route
+          path="/formando/presentes"
+          element={<FormandoPresentes />}
+        />
+      </Route>
 
     </Routes>
   )
