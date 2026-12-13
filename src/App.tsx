@@ -1,9 +1,12 @@
-
 import { Routes, Route } from 'react-router-dom'
 
-import Layout from './components/Layout'
-
 import Home from './pages/Home'
+import AdminAtendimentos from './pages/AdminAtendimentos'
+import ComoFunciona from './pages/ComoFunciona'
+import Sobre from './pages/Sobre'
+import Contato from './pages/Contato'
+import TermosDeUso from './pages/TermosDeUso'
+import PoliticaDePrivacidade from './pages/PoliticaDePrivacidade'
 import Turma from './pages/Turma'
 import Formandos from './pages/Formandos'
 import Galeria from './pages/Galeria'
@@ -17,6 +20,7 @@ import FormandoLogin from './pages/FormandoLogin'
 import FormandoDashboard from './pages/FormandoDashboard'
 import FormandoPresentes from './pages/FormandoPresentes'
 
+import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import FormandoRoute from './components/FormandoRoute'
 
@@ -35,6 +39,11 @@ function App() {
         <Route path="/galeria" element={<Galeria />} />
         <Route path="/presentes" element={<Presentes />} />
         <Route path="/cadastro-formando/:token" element={<CadastroFormando />} />
+        <Route path="/sobre" element={<Sobre />} />
+        <Route path="/como-funciona" element={<ComoFunciona />} />
+        <Route path="/contato" element={<Contato />} />
+        <Route path="/termos-de-uso" element={<TermosDeUso />} />
+        <Route path="/politica-de-privacidade" element={<PoliticaDePrivacidade />} />
       </Route>
 
       {/* Definição de senha */}
@@ -69,6 +78,10 @@ function App() {
         <Route
           path="/admin/formandos"
           element={<AdminFormandos />}
+        />
+        <Route
+          path="/admin/atendimentos"
+          element={<AdminAtendimentos />}
         />
       </Route>
 

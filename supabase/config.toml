@@ -39,3 +39,25 @@ entrypoint = "./functions/conciliar-pagamentos/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/conciliar-pagamentos/*.html" ]
+
+[functions.enviar-atendimento]
+enabled = true
+verify_jwt = false
+import_map = "./functions/enviar-atendimento/deno.json"
+# Uncomment to specify a custom file path to the entrypoint.
+# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
+entrypoint = "./functions/enviar-atendimento/index.ts"
+# Specifies static files to be bundled with the function. Supports glob patterns.
+# For example, if you want to serve static HTML pages in your function:
+# static_files = [ "./functions/enviar-atendimento/*.html" ]
+
+[functions.processar-notificacoes]
+enabled = true
+verify_jwt = false
+import_map = "./functions/processar-notificacoes/deno.json"
+# Uncomment to specify a custom file path to the entrypoint.
+# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
+entrypoint = "./functions/processar-notificacoes/index.ts"
+# Specifies static files to be bundled with the function. Supports glob patterns.
+# For example, if you want to serve static HTML pages in your function:
+# static_files = [ "./functions/processar-notificacoes/*.html" ]

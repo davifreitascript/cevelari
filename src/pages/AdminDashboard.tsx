@@ -44,8 +44,8 @@ export default function AdminDashboard() {
   const [historicoAberto, setHistoricoAberto] = useState(false)
   const [excluindoLinks, setExcluindoLinks] = useState(false)
   const [gerandoPix, setGerandoPix] = useState(false)
-const [pixTeste, setPixTeste] = useState<PixTeste | null>(null)
-const [erroPix, setErroPix] = useState('')
+  const [pixTeste, setPixTeste] = useState<PixTeste | null>(null)
+  const [erroPix, setErroPix] = useState('')
 
   useEffect(() => {
     async function loadDashboard() {
@@ -173,37 +173,37 @@ const [erroPix, setErroPix] = useState('')
   }
 
 
-async function handleGerarPix() {
-  if (gerandoPix) return
+  async function handleGerarPix() {
+    if (gerandoPix) return
 
-  setGerandoPix(true)
-  setErroPix('')
-  setPixTeste(null)
+    setGerandoPix(true)
+    setErroPix('')
+    setPixTeste(null)
 
-  try {
-    const { data, error } = await supabase.functions.invoke(
-      'gerar-pix',
-      {
-        body: {
-          tentativa_id: crypto.randomUUID(),
-        },
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        'gerar-pix',
+        {
+          body: {
+            tentativa_id: crypto.randomUUID(),
+          },
+        }
+      )
+
+      if (error) throw error
+
+      if (!data?.sucesso || !data?.qr_code) {
+        throw new Error('O Mercado Pago não retornou um Pix válido.')
       }
-    )
 
-    if (error) throw error
-
-    if (!data?.sucesso || !data?.qr_code) {
-      throw new Error('O Mercado Pago não retornou um Pix válido.')
+      setPixTeste(data)
+    } catch (error) {
+      console.error('Erro ao gerar Pix:', error)
+      setErroPix('Não foi possível gerar o Pix de teste.')
+    } finally {
+      setGerandoPix(false)
     }
-
-    setPixTeste(data)
-  } catch (error) {
-    console.error('Erro ao gerar Pix:', error)
-    setErroPix('Não foi possível gerar o Pix de teste.')
-  } finally {
-    setGerandoPix(false)
   }
-}
 
 
   const linksDisponiveis = linksCadastro.filter(
@@ -248,6 +248,14 @@ async function handleGerarPix() {
               Formandos
             </Link>
             <p className="text-gray-400">Lista de presentes</p>
+
+            <Link
+              to="/admin/atendimentos"
+              className="block text-gray-400 hover:text-[#c5a46d] transition"
+            >
+              Atendimentos
+            </Link>
+
           </nav>
 
           <div className="">
@@ -263,7 +271,14 @@ async function handleGerarPix() {
 
       <main className="flex-1 min-w-0 p-3 sm:p-6 md:p-10">
 
-
+        <div className="mb-5 flex justify-end">
+          <Link
+            to="/admin/atendimentos"
+            className="border border-[#c5a46d]/40 px-5 py-3 text-sm text-[#c5a46d] transition hover:bg-[#c5a46d]/10"
+          >
+            Central de atendimento
+          </Link>
+        </div>
 
         {error && (
           <p className="text-red-400 mb-6">{error}</p>
@@ -390,57 +405,57 @@ async function handleGerarPix() {
           </div>
         </section>
 
-        
-<section className="mt-5 sm:mt-10 border border-[#c5a46d]/20 bg-[#181818] p-3 sm:p-6">
 
-  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <section className="mt-5 sm:mt-10 border border-[#c5a46d]/20 bg-[#181818] p-3 sm:p-6">
 
-    <div>
-      <h3 className="text-lg sm:text-xl font-serif">
-        Testes financeiros
-      </h3>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 
-      <p className="mt-2 text-sm text-gray-400">
-        Ambiente de teste do Mercado Pago.
-      </p>
-    </div>
+            <div>
+              <h3 className="text-lg sm:text-xl font-serif">
+                Testes financeiros
+              </h3>
 
-    <button
-      type="button"
-      onClick={handleGerarPix}
-      disabled={gerandoPix}
-      className="bg-[#c5a46d] text-[#111111] px-6 py-3 text-sm font-medium hover:bg-[#d6b982] transition disabled:opacity-50"
-    >
-      {gerandoPix
-        ? 'Gerando Pix...'
-        : 'Gerar Pix de teste'}
-    </button>
+              <p className="mt-2 text-sm text-gray-400">
+                Ambiente de teste do Mercado Pago.
+              </p>
+            </div>
 
-  </div>
+            <button
+              type="button"
+              onClick={handleGerarPix}
+              disabled={gerandoPix}
+              className="bg-[#c5a46d] text-[#111111] px-6 py-3 text-sm font-medium hover:bg-[#d6b982] transition disabled:opacity-50"
+            >
+              {gerandoPix
+                ? 'Gerando Pix...'
+                : 'Gerar Pix de teste'}
+            </button>
 
-  <p className="mt-4 text-xs text-amber-400">
-    Cobrança de teste de R$ 50,00.
-    Não realize pagamentos reais.
-  </p>
+          </div>
 
-  {erroPix && (
-    <p className="mt-4 text-sm text-red-400">
-      {erroPix}
-    </p>
-  )}
+          <p className="mt-4 text-xs text-amber-400">
+            Cobrança de teste de R$ 50,00.
+            Não realize pagamentos reais.
+          </p>
 
-  {pixTeste && (
-    <div className="mt-6">
-      <PagamentoPix
-        key={pixTeste.order_id}
-        valor={Number(pixTeste.valor)}
-        qrCode={pixTeste.qr_code}
-        qrCodeBase64={pixTeste.qr_code_base64 ?? ''}
-      />
-    </div>
-  )}
+          {erroPix && (
+            <p className="mt-4 text-sm text-red-400">
+              {erroPix}
+            </p>
+          )}
 
-</section>
+          {pixTeste && (
+            <div className="mt-6">
+              <PagamentoPix
+                key={pixTeste.order_id}
+                valor={Number(pixTeste.valor)}
+                qrCode={pixTeste.qr_code}
+                qrCodeBase64={pixTeste.qr_code_base64 ?? ''}
+              />
+            </div>
+          )}
+
+        </section>
 
       </main>
     </div>

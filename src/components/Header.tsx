@@ -16,7 +16,7 @@ function Header() {
           to="/"
           className="font-serif text-2xl tracking-[0.12em] text-white"
         >
-          FORMATURA<span className="text-[#c6a66a]">.</span>
+          Celevari<span className="text-[#c6a66a]">.</span>
         </Link>
 
         <div className="hidden items-center gap-6 lg:flex">

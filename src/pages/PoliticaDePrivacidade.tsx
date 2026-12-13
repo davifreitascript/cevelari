@@ -1,0 +1,251 @@
+
+import { Link } from 'react-router-dom'
+import PaginaInstitucional from '../components/PaginaInstitucional'
+
+const secoes = [
+  {
+    titulo: '1. Identificação do controlador',
+    paragrafos: [
+      'A Celevari é uma plataforma digital administrada por [NOME CIVIL DO RESPONSÁVEL], inscrito no CPF sob o nº [CPF], com endereço em [ENDEREÇO].',
+      'O responsável pela plataforma atua como controlador dos dados pessoais tratados no âmbito de suas atividades, conforme a Lei Geral de Proteção de Dados Pessoais (LGPD).',
+      'As solicitações relacionadas à privacidade poderão ser encaminhadas ao e-mail suporte.celevari@gmail.com.',
+    ],
+  },
+  {
+    titulo: '2. Abrangência desta política',
+    paragrafos: [
+      'Esta Política de Privacidade aplica-se aos formandos, contribuintes, visitantes e demais pessoas que utilizam os serviços da Celevari.',
+      'Seu objetivo é apresentar de maneira transparente como os dados pessoais são coletados, utilizados, armazenados, compartilhados e protegidos.',
+    ],
+  },
+  {
+    titulo: '3. Dados pessoais coletados',
+    paragrafos: [
+      'Dados cadastrais: nome, endereço de e-mail, curso e demais informações necessárias à criação e administração da conta.',
+      'Dados de perfil: fotografia, mensagem pessoal, informações acadêmicas e conteúdos publicados pelo formando.',
+      'Dados financeiros: valores das contribuições, identificação das transações, situação dos pagamentos e informações necessárias à conciliação financeira.',
+      'Dados dos contribuintes: nome, endereço de e-mail quando informado e informações relacionadas às contribuições realizadas.',
+      'Dados de atendimento: nome, e-mail, assunto, mensagens encaminhadas e histórico de atendimento.',
+      'Dados técnicos: endereço IP, informações do navegador, identificadores de sessão, registros de acesso e informações necessárias à segurança da plataforma, conforme os recursos utilizados.',
+    ],
+  },
+  {
+    titulo: '4. Finalidades do tratamento',
+    paragrafos: [
+      'Os dados pessoais são tratados para permitir o cadastro e a autenticação dos usuários, administrar perfis e listas de presentes, processar contribuições financeiras e prestar atendimento.',
+      'Também poderão ser utilizados para prevenir fraudes, proteger contas, solucionar problemas técnicos, cumprir obrigações legais e exercer regularmente direitos.',
+      'Nesta fase, a Celevari não utiliza os dados pessoais para o envio de e-mails promocionais.',
+    ],
+  },
+  {
+    titulo: '5. Bases legais do tratamento',
+    paragrafos: [
+      'O tratamento de dados pessoais poderá ser fundamentado na execução de contratos e procedimentos preliminares relacionados aos serviços solicitados pelo titular.',
+      'Também poderão ser utilizadas, conforme a finalidade e os requisitos legais, as bases de cumprimento de obrigação legal ou regulatória, exercício regular de direitos, legítimo interesse e consentimento.',
+      'Quando o tratamento depender de consentimento, este poderá ser revogado pelo titular, respeitados os tratamentos anteriormente realizados de maneira legítima.',
+    ],
+  },
+  {
+    titulo: '6. Visibilidade dos perfis',
+    paragrafos: [
+      'Os perfis dos formandos poderão ser disponibilizados publicamente após a autorização de publicação.',
+      'As informações públicas poderão incluir nome, fotografia, curso, mensagem pessoal e lista de presentes.',
+      'Por se tratar de conteúdo público, essas informações poderão ser visualizadas por visitantes, compartilhadas por terceiros e eventualmente indexadas por mecanismos de busca.',
+      'Credenciais de acesso, informações privadas de contato e dados financeiros não serão disponibilizados publicamente como parte do perfil.',
+      'O formando poderá solicitar a retirada de seu perfil da exibição pública pelos canais de atendimento.',
+    ],
+  },
+  {
+    titulo: '7. Compartilhamento de dados',
+    paragrafos: [
+      'A Celevari poderá compartilhar dados pessoais na medida necessária à prestação de seus serviços, à segurança da plataforma e ao cumprimento de obrigações legais.',
+      'Entre os fornecedores tecnológicos utilizados ou previstos na operação da plataforma estão:',
+      'Supabase: infraestrutura de banco de dados, autenticação e armazenamento de arquivos.',
+      'Vercel: hospedagem e disponibilização da aplicação.',
+      'Mercado Pago: processamento de pagamentos e serviços financeiros relacionados às contribuições.',
+      'Google: autenticação por conta Google e serviços de comunicação por e-mail.',
+      'Cloudflare: mecanismos de proteção contra robôs, fraudes e solicitações automatizadas.',
+      'Resend: infraestrutura de envio de notificações por e-mail.',
+      'Os fornecedores poderão realizar tratamentos próprios de dados, conforme suas respectivas responsabilidades e políticas de privacidade.',
+      'A Celevari não comercializa dados pessoais de seus usuários.',
+    ],
+  },
+  {
+    titulo: '8. Processamento de pagamentos',
+    paragrafos: [
+      'As operações financeiras serão processadas por provedores de pagamento integrados à plataforma.',
+      'Esses provedores poderão solicitar informações adicionais para identificação, prevenção de fraudes, verificação cadastral e cumprimento de obrigações regulatórias.',
+      'A Celevari poderá armazenar identificadores, valores, datas e situações das transações, além de informações necessárias à integração e à administração financeira.',
+      'O tratamento realizado diretamente pelos provedores de pagamento também estará sujeito às respectivas políticas de privacidade.',
+    ],
+  },
+  {
+    titulo: '9. Cookies e armazenamento local',
+    paragrafos: [
+      'A plataforma poderá utilizar cookies, armazenamento local do navegador e tecnologias semelhantes para manter sessões autenticadas, preservar informações temporárias e viabilizar funcionalidades essenciais.',
+      'Esses recursos também poderão ser utilizados para segurança, prevenção de abusos e continuidade de operações iniciadas pelo usuário.',
+      'O usuário poderá administrar essas tecnologias nas configurações de seu navegador, observando que sua desativação poderá comprometer determinadas funcionalidades.',
+      'A eventual utilização futura de tecnologias não essenciais será avaliada conforme suas finalidades e os requisitos legais aplicáveis.',
+    ],
+  },
+  {
+    titulo: '10. Armazenamento e retenção',
+    paragrafos: [
+      'Os dados pessoais serão mantidos pelo período necessário ao cumprimento das finalidades para as quais foram coletados.',
+      'Determinadas informações poderão ser conservadas após o encerramento da conta quando necessárias ao cumprimento de obrigações legais, regulatórias, fiscais, à prevenção de fraudes ou ao exercício regular de direitos, observadas as hipóteses legais aplicáveis.',
+      'Quando não houver fundamento legítimo para a continuidade do tratamento, os dados deverão ser eliminados ou anonimizados, conforme aplicável.',
+    ],
+  },
+  {
+    titulo: '11. Segurança das informações',
+    paragrafos: [
+      'A Celevari adota medidas técnicas e organizacionais destinadas à proteção dos dados pessoais contra acessos não autorizados, alterações indevidas, perdas e divulgações inadequadas.',
+      'Essas medidas incluem mecanismos de autenticação, controle de permissões, proteção das comunicações e restrições de acesso às informações armazenadas.',
+      'Embora sejam adotadas medidas de proteção, nenhum sistema tecnológico está completamente livre de riscos.',
+      'Eventuais incidentes de segurança serão avaliados e tratados conforme as obrigações previstas na legislação aplicável.',
+    ],
+  },
+  {
+    titulo: '12. Direitos dos titulares',
+    paragrafos: [
+      'Nos termos da LGPD, os titulares poderão solicitar a confirmação da existência de tratamento, acesso aos dados pessoais e correção de informações incompletas, inexatas ou desatualizadas.',
+      'Também poderão solicitar anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desconformidade com a legislação.',
+      'Outros direitos incluem a portabilidade, informações sobre compartilhamento, revogação do consentimento, oposição ao tratamento nas hipóteses legais e revisão de decisões exclusivamente automatizadas, quando aplicáveis.',
+      'O titular poderá exercer seus direitos pelos canais oficiais de atendimento e apresentar petições perante a Autoridade Nacional de Proteção de Dados (ANPD), conforme previsto em lei.',
+      'A Celevari poderá solicitar informações proporcionais e necessárias para confirmar a identidade do solicitante e proteger seus dados contra acessos indevidos.',
+    ],
+  },
+  {
+    titulo: '13. Exclusão de conta',
+    paragrafos: [
+      'A Celevari prevê disponibilizar aos formandos uma funcionalidade de solicitação de exclusão de conta diretamente em seu painel.',
+      'Enquanto essa funcionalidade não estiver disponível, as solicitações poderão ser encaminhadas pelos canais oficiais de atendimento.',
+      'A exclusão da conta poderá resultar na desativação do acesso, retirada do perfil público e eliminação dos dados pessoais cuja conservação não seja necessária.',
+      'A existência de transações pendentes poderá exigir procedimentos adicionais para o encerramento operacional da conta, sem afastar os direitos do titular.',
+      'Informações cuja conservação seja legalmente necessária poderão permanecer armazenadas pelo período aplicável.',
+    ],
+  },
+  {
+    titulo: '14. Transferência internacional de dados',
+    paragrafos: [
+      'Em razão da utilização de fornecedores internacionais de tecnologia, determinados dados pessoais poderão ser armazenados ou processados fora do território brasileiro.',
+      'As transferências internacionais deverão observar as hipóteses, os mecanismos e as garantias previstos na LGPD e na regulamentação aplicável da ANPD.',
+    ],
+  },
+  {
+    titulo: '15. Dados de crianças e adolescentes',
+    paragrafos: [
+      'O cadastro como formando é destinado exclusivamente a pessoas com idade igual ou superior a 18 anos.',
+      'Caso seja identificado tratamento de dados de crianças ou adolescentes, a Celevari avaliará as medidas necessárias considerando seu melhor interesse e as exigências legais aplicáveis.',
+    ],
+  },
+  {
+    titulo: '16. Comunicações por e-mail',
+    paragrafos: [
+      'A Celevari poderá enviar comunicações relacionadas à autenticação, segurança da conta, atendimento, operações financeiras e funcionamento dos serviços.',
+      'Essas comunicações possuem finalidade operacional e não constituem campanhas promocionais.',
+      'Nesta fase, não serão enviados e-mails de marketing aos usuários.',
+    ],
+  },
+  {
+    titulo: '17. Atualizações desta política',
+    paragrafos: [
+      'Esta Política de Privacidade poderá ser atualizada para refletir mudanças legais, tecnológicas, operacionais ou comerciais.',
+      'Alterações relevantes serão comunicadas pelos meios adequados, observando os direitos dos titulares e a necessidade de novo consentimento quando aplicável.',
+    ],
+  },
+  {
+    titulo: '18. Contato e privacidade',
+    paragrafos: [
+      'Dúvidas, solicitações e comunicações relacionadas ao tratamento de dados pessoais poderão ser encaminhadas pelo formulário de contato da Celevari ou pelo e-mail suporte.celevari@gmail.com.',
+      'As solicitações serão analisadas conforme sua natureza e os prazos previstos na legislação aplicável.',
+    ],
+  },
+]
+
+export default function PoliticaDePrivacidade() {
+  return (
+    <PaginaInstitucional
+      categoria="Informações legais"
+      titulo="Política de Privacidade"
+      descricao="Conheça como a Celevari trata e protege seus dados pessoais."
+    >
+      <div className="mx-auto max-w-4xl">
+
+        <div className="mb-10 rounded-xl border border-[#e8e4dc] bg-white p-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9b8055]">
+            Documento em elaboração
+          </p>
+
+          <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+            Versão preliminar — 1.0
+          </p>
+
+          <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+            Esta política apresenta as condições
+            previstas para o tratamento de dados
+            pessoais pela Celevari e está sujeita
+            à revisão antes do lançamento comercial.
+          </p>
+        </div>
+
+        <div className="divide-y divide-[#e8e4dc]">
+          {secoes.map((secao) => (
+            <section
+              key={secao.titulo}
+              className="py-8 first:pt-0"
+            >
+              <h2 className="mb-5 font-serif text-2xl text-neutral-900">
+                {secao.titulo}
+              </h2>
+
+              <div className="space-y-4">
+                {secao.paragrafos.map((paragrafo, index) => (
+                  <p
+                    key={index}
+                    className="text-sm leading-[1.9] text-neutral-600 md:text-base"
+                  >
+                    {paragrafo}
+                  </p>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <div className="mt-12 rounded-2xl bg-[#181818] px-6 py-10 text-center md:px-12">
+          <span className="text-xs uppercase tracking-[0.25em] text-[#c5a46d]">
+            Privacidade e transparência
+          </span>
+
+          <h2 className="mt-4 font-serif text-3xl text-white">
+            Seus dados, seus direitos.
+          </h2>
+
+          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-neutral-400">
+            Entre em contato para esclarecer dúvidas
+            sobre privacidade ou solicitar o exercício
+            dos seus direitos como titular de dados.
+          </p>
+
+          <div className="mt-7 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <Link
+              to="/contato"
+              className="inline-flex rounded-lg bg-[#c5a46d] px-7 py-3 text-sm font-semibold text-[#181818] transition hover:bg-[#d5b781]"
+            >
+              Fale conosco
+            </Link>
+
+            <Link
+              to="/termos-de-uso"
+              className="inline-flex rounded-lg border border-[#c5a46d]/40 px-7 py-3 text-sm font-medium text-[#c5a46d] transition hover:bg-white/5"
+            >
+              Termos de Uso
+            </Link>
+          </div>
+        </div>
+
+      </div>
+    </PaginaInstitucional>
+  )
+}
