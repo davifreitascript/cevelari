@@ -571,9 +571,7 @@ export default function Presentes() {
 
       try {
         const { data, error } = await supabase
-          .from('formandos')
-          .select('id, nome, curso')
-          .eq('publicado', true)
+          .rpc('listar_formandos_publicos')
           .order('nome', { ascending: true })
 
         if (error) throw error

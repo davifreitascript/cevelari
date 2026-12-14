@@ -22,9 +22,7 @@ function Formandos() {
       setErro('')
 
       const { data, error } = await supabase
-        .from('formandos')
-        .select('id, nome, curso, mensagem, foto_url')
-        .eq('publicado', true)
+        .rpc('listar_formandos_publicos')
         .order('nome', { ascending: true })
 
       if (error) {

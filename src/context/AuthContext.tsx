@@ -143,11 +143,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setFormandoLoading(true)
 
       try {
-        const { data, error } = await supabase
-          .from('formandos')
-          .select('id')
-          .eq('auth_user_id', usuarioId)
-          .maybeSingle()
+        const { data, error } = await supabase.rpc('meu_formando_id')
 
         if (!active) return
 
@@ -155,9 +151,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           throw error
         }
 
-        if (data) {
+        if (typeof data === 'string' && data) {
           setIsFormando(true)
-          setFormandoId(data.id)
+          setFormandoId(data)
         }
       } catch (error) {
         if (!active) return
