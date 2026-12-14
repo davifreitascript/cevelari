@@ -1,5 +1,5 @@
-
 import { Link } from 'react-router-dom'
+import ScrollToTop from '../components/ScrollToTop'
 
 function Home() {
   return (
@@ -107,6 +107,9 @@ function Home() {
           </Link>
         </div>
       </section>
+      
+      <ScrollToTop />
+
     </main>
   )
 }
