@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
@@ -48,9 +48,16 @@ export default function ConfigurarMfa() {
     (estadoCodigo === 'sucesso' && !animacaoConcluida)
 
   function alterarCodigo(valor: string) {
+    if (operacaoEmAndamento.current || aguardandoAnimacao || valor === codigo) return
+
     setCodigo(valor)
     setEstadoCodigo('normal')
     setErro('')
+
+    // Usa o valor recém-digitado, sem esperar a atualização do estado.
+    if (/^\d{6}$/.test(valor)) {
+      void confirmarAutenticador(valor)
+    }
   }
 
   useEffect(() => {
@@ -160,11 +167,7 @@ export default function ConfigurarMfa() {
     }
   }
 
-  async function confirmarAutenticador(
-    event: FormEvent<HTMLFormElement>
-  ) {
-    event.preventDefault()
-
+  async function confirmarAutenticador(codigoInformado: string) {
     if (
       operacaoEmAndamento.current ||
       !autenticador ||
@@ -172,7 +175,7 @@ export default function ConfigurarMfa() {
       verificando ||
       mfaErro ||
       estadoCodigo === 'sucesso' ||
-      !/^\d{6}$/.test(codigo)
+      !/^\d{6}$/.test(codigoInformado)
     ) return
 
     operacaoEmAndamento.current = true
@@ -184,7 +187,7 @@ export default function ConfigurarMfa() {
       const { error } =
         await supabase.auth.mfa.challengeAndVerify({
           factorId: autenticador.id,
-          code: codigo,
+          code: codigoInformado,
         })
 
       if (error) throw error
@@ -440,7 +443,10 @@ export default function ConfigurarMfa() {
                 </p>
 
                 <form
-                  onSubmit={confirmarAutenticador}
+                  onSubmit={event => {
+                    event.preventDefault()
+                    void confirmarAutenticador(codigo)
+                  }}
                   className="space-y-5"
                 >
 

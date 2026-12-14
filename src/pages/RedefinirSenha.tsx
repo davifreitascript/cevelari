@@ -1,8 +1,10 @@
-
+import RequisitosSenha from '../components/RequisitosSenha'
+import { senhaValida } from '../lib/validarSenha'
 import type { Session } from '@supabase/supabase-js'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, AlertCircle, Lock } from 'lucide-react'
+import CodigoVerificacao, { DURACAO_SUCESSO_CODIGO, type EstadoCodigo } from '../components/CodigoVerificacao'
 import PasswordInput from '../components/PasswordInput'
 
 import {
@@ -29,6 +31,89 @@ export default function RedefinirSenha() {
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [concluido, setConcluido] = useState(false)
+
+  const [mfa, setMfa] = useState<'consultando' | 'necessario' | 'liberado' | 'erro'>('consultando')
+  const [codigo, setCodigo] = useState('')
+  const [estadoCodigo, setEstadoCodigo] = useState<EstadoCodigo>('normal')
+  const [erroMfa, setErroMfa] = useState('')
+  const [revisao, setRevisao] = useState(0)
+  const ocupado = useRef(false)
+  const fatorId = useRef<string | null>(null)
+
+  async function sessaoRecuperacaoAtual(id: string) {
+    const { data, error } = await supabase.auth.getSession()
+    if (error || !data.session || identificarSessao(data.session) !== id || obterSessaoRecuperacao() !== id) {
+      throw new Error('Sessão de recuperação inválida.')
+    }
+    return data.session
+  }
+
+  useEffect(() => {
+    let active = true
+    setMfa('consultando')
+    setCodigo('')
+    setEstadoCodigo('normal')
+    setErroMfa('')
+    fatorId.current = null
+    if (!sessaoValida || !sessaoId) return
+    const id = sessaoId
+    async function consultar() {
+      try {
+        await sessaoRecuperacaoAtual(id)
+        const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+        if (error) throw error
+        await sessaoRecuperacaoAtual(id)
+        if (!active) return
+        if (data.currentLevel === 'aal2' || (data.currentLevel === 'aal1' && data.nextLevel === 'aal1')) {
+          setMfa('liberado')
+          return
+        }
+        const fatores = await supabase.auth.mfa.listFactors()
+        if (fatores.error) throw fatores.error
+        await sessaoRecuperacaoAtual(id)
+        if (!active) return
+        const totp = fatores.data.totp.filter(f => f.status === 'verified')
+        if (totp.length !== 1) throw new Error('Autenticador indisponível.')
+        fatorId.current = totp[0].id
+        setMfa('necessario')
+      } catch {
+        if (active) setMfa('erro')
+      }
+    }
+    void consultar()
+    return () => { active = false }
+  }, [sessaoId, sessaoValida, revisao])
+
+  useEffect(() => {
+    if (estadoCodigo !== 'sucesso') return
+    const timer = window.setTimeout(() => {
+      setCodigo('')
+      setRevisao(v => v + 1)
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 350 : DURACAO_SUCESSO_CODIGO)
+    return () => window.clearTimeout(timer)
+  }, [estadoCodigo])
+
+  async function verificarCodigo(valor: string) {
+    if (ocupado.current || !sessaoId || !fatorId.current || mfa !== 'necessario' || estadoCodigo === 'sucesso' || !/^\d{6}$/.test(valor)) return
+    ocupado.current = true
+    setEstadoCodigo('validando')
+    setErroMfa('')
+    try {
+      await sessaoRecuperacaoAtual(sessaoId)
+      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: fatorId.current, code: valor })
+      if (error) throw error
+      await sessaoRecuperacaoAtual(sessaoId)
+      const nivel = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+      if (nivel.error || nivel.data.currentLevel !== 'aal2') throw new Error('Segundo fator não confirmado.')
+      await sessaoRecuperacaoAtual(sessaoId)
+      setEstadoCodigo('sucesso')
+    } catch {
+      setEstadoCodigo('erro')
+      setErroMfa('Não foi possível confirmar o código. Confira o autenticador ou solicite um novo link.')
+    } finally {
+      ocupado.current = false
+    }
+  }
 
   useEffect(() => {
     let active = true
@@ -103,12 +188,12 @@ export default function RedefinirSenha() {
   ) {
     event.preventDefault()
 
-    if (salvando || !sessaoValida) return
+    if (salvando || ocupado.current || !sessaoValida || mfa !== 'liberado') return
 
     setErro('')
 
-    if (senha.length < 8) {
-      setErro('Sua senha deve ter pelo menos 8 caracteres.')
+    if (!senhaValida(senha)) {
+      setErro('Sua senha deve atender a todos os requisitos obrigatórios.')
       return
     }
 
@@ -117,6 +202,7 @@ export default function RedefinirSenha() {
       return
     }
 
+    ocupado.current = true
     setSalvando(true)
 
     try {
@@ -154,6 +240,7 @@ export default function RedefinirSenha() {
         'Não foi possível redefinir sua senha. Tente novamente.'
       )
     } finally {
+      ocupado.current = false
       setSalvando(false)
     }
   }
@@ -243,6 +330,29 @@ export default function RedefinirSenha() {
 
             </div>
 
+          ) : mfa === 'consultando' ? (
+            <p className="text-gray-400 text-sm text-center">Consultando segurança da conta...</p>
+          ) : mfa === 'erro' ? (
+            <div className="space-y-4 text-center">
+              <p role="alert" className="text-red-400 text-sm">Não foi possível confirmar a segurança da conta.</p>
+              <button type="button" onClick={() => setRevisao(v => v + 1)} className="text-[#c5a46d]">Tentar novamente</button>
+              <Link className="block text-gray-400 text-sm" to={`/esqueci-senha?area=${area}`}>Solicitar novo link</Link>
+            </div>
+          ) : mfa === 'necessario' ? (
+            <form className="space-y-5" onSubmit={event => { event.preventDefault(); void verificarCodigo(codigo) }}>
+              <h2 className="text-white font-serif text-2xl">Confirme sua identidade</h2>
+              <p className="text-gray-400 text-sm">Informe o código do seu aplicativo autenticador para continuar.</p>
+              <CodigoVerificacao id="codigo-recuperacao" valor={codigo} estado={estadoCodigo} onChange={valor => {
+                if (ocupado.current || estadoCodigo === 'sucesso') return
+                setCodigo(valor)
+                setEstadoCodigo('normal')
+                setErroMfa('')
+                if (/^\d{6}$/.test(valor)) void verificarCodigo(valor)
+              }} />
+              {erroMfa && <p role="alert" className="text-red-400 text-sm">{erroMfa}</p>}
+              <button type="submit" disabled={codigo.length !== 6 || estadoCodigo === 'validando' || estadoCodigo === 'sucesso'} className="w-full bg-[#c5a46d] text-[#111111] py-3 font-semibold disabled:opacity-50">Verificar código</button>
+              <a href="mailto:suporte.celevari@gmail.com" className="block text-center text-[#c5a46d] text-xs">Não tenho acesso ao autenticador</a>
+            </form>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
 
@@ -267,26 +377,7 @@ export default function RedefinirSenha() {
                   placeholder="Digite sua nova senha"
                 />
 
-                <div className="flex items-center gap-2 mt-3">
-                  <CheckCircle2
-                    size={14}
-                    className={
-                      senha.length >= 8
-                        ? 'text-[#c5a46d]'
-                        : 'text-gray-600'
-                    }
-                  />
-
-                  <p
-                    className={`text-xs ${
-                      senha.length >= 8
-                        ? 'text-[#c5a46d]'
-                        : 'text-gray-500'
-                    }`}
-                  >
-                    Mínimo de 8 caracteres
-                  </p>
-                </div>
+                <RequisitosSenha senha={senha} />
               </div>
 
               <div>
@@ -335,7 +426,7 @@ export default function RedefinirSenha() {
                 type="submit"
                 disabled={
                   salvando ||
-                  senha.length < 8 ||
+                  !senhaValida(senha) ||
                   senha !== confirmarSenha
                 }
                 className="w-full bg-[#c5a46d] text-[#111111] py-3 uppercase tracking-widest text-sm font-semibold hover:bg-[#d7ba85] transition disabled:opacity-50 disabled:cursor-not-allowed"

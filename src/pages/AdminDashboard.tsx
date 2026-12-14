@@ -1,3 +1,4 @@
+import { GraduationCap, Link2, CheckCircle2, Clock, Plus, RefreshCw, History, Copy, Headphones, Wallet, AlertTriangle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -5,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import HistoricoLinksModal from '../components/admin/HistoricoLinksModal'
 import PagamentoPix from '../components/PagamentoPix'
 import PainelSidebar from '../components/PainelSidebar'
+import AdminBreadcrumb from '../components/admin/AdminBreadcrumb'
 
 interface DashboardCounts {
   formandos: number
@@ -224,204 +226,86 @@ export default function AdminDashboard() {
   ).length
 
   const cards = [
-    { label: 'Formandos', value: counts.formandos },
+    { label: 'Formandos', value: counts.formandos, icon: GraduationCap, color: 'text-[#c5a46d]', bg: 'bg-[#c5a46d]/10', busy: loading },
+    { label: 'Links disponíveis', value: linksDisponiveis, icon: Link2, color: 'text-emerald-400', bg: 'bg-emerald-400/10', busy: loadingLinks },
+    { label: 'Links utilizados', value: linksUtilizados, icon: CheckCircle2, color: 'text-blue-400', bg: 'bg-blue-400/10', busy: loadingLinks },
+    { label: 'Links expirados', value: linksExpirados, icon: Clock, color: 'text-red-400', bg: 'bg-red-400/10', busy: loadingLinks },
   ]
+  const taxa = linksCadastro.length ? Math.round(linksUtilizados / linksCadastro.length * 100) : 0
+  const primary = 'inline-flex items-center justify-center gap-2 rounded-lg bg-[#c5a46d] px-4 py-3 text-sm font-semibold text-[#111111] transition hover:bg-[#d6b982] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c5a46d]'
+  const secondary = 'inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-3 text-sm text-gray-300 transition hover:bg-white/5 hover:text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c5a46d]'
 
   return (
     <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
-
-      <PainelSidebar
-        area="admin"
-        onLogout={handleLogout} />
-
-      <main className="flex-1 min-w-0 p-3 sm:p-6 md:p-10">
-
-        <div className="mb-5 flex justify-end">
-          <Link
-            to="/admin/atendimentos"
-            className="border border-[#c5a46d]/40 px-5 py-3 text-sm text-[#c5a46d] transition hover:bg-[#c5a46d]/10"
-          >
-            Central de atendimento
-          </Link>
-        </div>
-
-        {error && (
-          <p className="text-red-400 mb-6">{error}</p>
-        )}
-
-        <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5">
-
-          {cards.map((card) => (
-            <div
-              key={card.label}
-              className="bg-[#1b1b1b] border border-[#c5a46d]/20 p-3 sm:p-6 rounded-sm"
-            >
-              <p className="text-gray-400 text-xs sm:text-sm">
-                {card.label}
-              </p>
-
-              <p className="text-[#c5a46d] text-2xl sm:text-4xl font-serif mt-1 sm:mt-4">
-                {loading ? '...' : card.value}
-              </p>
-            </div>
-          ))}
-
-        </section>
-
-        <section className="mt-5 sm:mt-10 border border-[#c5a46d]/20 bg-[#181818] p-3 sm:p-6">
-
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
-
-            <h3 className="text-lg sm:text-xl font-serif">
-              Histórico de links de cadastro
-            </h3>
-
-            <div className="grid grid-cols-2 sm:flex items-center gap-2">
-
-              <button
-                onClick={handleGerarLink}
-                disabled={gerandoLink}
-                className="bg-[#c5a46d] text-[#111111] px-6 py-3 col-span-2 text-sm font-medium hover:bg-[#d6b982] transition disabled:opacity-50"
-              >
-                {gerandoLink ? 'Gerando link...' : 'Gerar link de cadastro'}
-              </button>
-
-              <button
-                onClick={loadLinksCadastro}
-                disabled={loadingLinks}
-                className="border border-[#c5a46d] text-[#c5a46d] px-5 py-2 text-sm hover:bg-[#c5a46d]/10 transition disabled:opacity-50"
-              >
-                {loadingLinks ? 'Atualizando...' : 'Atualizar histórico'}
-              </button>
-
-              <button
-                onClick={() => setHistoricoAberto(true)}
-                className="border border-[#c5a46d]/40 text-[#c5a46d] px-5 py-2 text-sm hover:bg-[#c5a46d]/10 transition"
-              >
-                Ver histórico
-              </button>
-
-            </div>
-          </div>
-
-          {erroLink && (
-            <p className="text-red-400 text-sm mb-4">
-              {erroLink}
-            </p>
-          )}
-
-          {linkGerado && (
-            <div className="w-full min-w-0 mb-4 border border-[#c5a46d]/30 p-3 sm:p-5">
-              <p className=" text-[#c5a46d] text-sm mb-3">
-                O link é válido por 7 dias
-              </p>
-
-              <p className="text-gray-300 text-sm break-all mb-5">
-                {linkGerado}
-              </p>
-
-              <button
-                onClick={handleCopiarLink}
-                className="border border-[#c5a46d] text-[#c5a46d] px-5 py-2 text-sm hover:bg-[#c5a46d]/10 transition"
-              >
-                Copiar link
-              </button>
-            </div>
-          )}
-
-          <HistoricoLinksModal
-            aberto={historicoAberto}
-            onFechar={() => setHistoricoAberto(false)}
-            links={linksCadastro}
-            carregando={loadingLinks}
-            onExcluir={handleExcluirLinks}
-            excluindo={excluindoLinks}
-          />
-
-          <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-8">
-
-            <div className="bg-[#1b1b1b] border border-green-500/20 p-5">
-              <p className="text-gray-400 text-xs sm:text-sm">
-                Links disponíveis
-              </p>
-              <p className="text-green-400 text-3xl font-serif mt-3">
-                {linksDisponiveis}
-              </p>
-            </div>
-
-            <div className="bg-[#1b1b1b] border border-blue-500/20 p-5">
-              <p className="text-gray-400 text-xs sm:text-sm">
-                Links utilizados
-              </p>
-              <p className="text-blue-400 text-3xl font-serif mt-3">
-                {linksUtilizados}
-              </p>
-            </div>
-
-            <div className="bg-[#1b1b1b] border border-red-500/20 p-5">
-              <p className="text-gray-400 text-xs sm:text-sm">
-                Links expirados
-              </p>
-              <p className="text-red-400 text-3xl font-serif mt-3">
-                {linksExpirados}
-              </p>
-            </div>
-
-          </div>
-        </section>
-
-
-        <section className="mt-5 sm:mt-10 border border-[#c5a46d]/20 bg-[#181818] p-3 sm:p-6">
-
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-
+      <PainelSidebar area="admin" onLogout={handleLogout} />
+      <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
+        <div className="mx-auto max-w-[1600px] space-y-6">
+          <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
             <div>
-              <h3 className="text-lg sm:text-xl font-serif">
-                Testes financeiros
-              </h3>
-
-              <p className="mt-2 text-sm text-gray-400">
-                Ambiente de teste do Mercado Pago.
-              </p>
+              <p className="text-xs font-medium tracking-wide text-gray-400"><AdminBreadcrumb /></p>
+              <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Visão geral</h1>
+              <p className="mt-2 text-sm text-gray-400">Acompanhe e gerencie sua plataforma.</p>
             </div>
-
-            <button
-              type="button"
-              onClick={handleGerarPix}
-              disabled={gerandoPix}
-              className="bg-[#c5a46d] text-[#111111] px-6 py-3 text-sm font-medium hover:bg-[#d6b982] transition disabled:opacity-50"
-            >
-              {gerandoPix
-                ? 'Gerando Pix...'
-                : 'Gerar Pix de teste'}
-            </button>
-
-          </div>
-
-          <p className="mt-4 text-xs text-amber-400">
-            Cobrança de teste de R$ 50,00.
-            Não realize pagamentos reais.
-          </p>
-
-          {erroPix && (
-            <p className="mt-4 text-sm text-red-400">
-              {erroPix}
-            </p>
-          )}
-
-          {pixTeste && (
-            <div className="mt-6">
-              <PagamentoPix
-                key={pixTeste.order_id}
-                valor={Number(pixTeste.valor)}
-                qrCode={pixTeste.qr_code}
-                qrCodeBase64={pixTeste.qr_code_base64 ?? ''}
-              />
+            <div className="flex flex-wrap gap-2">
+              <Link to="/admin/atendimentos" className={secondary}><Headphones size={17} aria-hidden="true" /> Central de atendimento</Link>
+              <button type="button" onClick={handleGerarLink} disabled={gerandoLink} className={primary}><Plus size={18} aria-hidden="true" />{gerandoLink ? 'Gerando link...' : 'Gerar link de cadastro'}</button>
             </div>
-          )}
-
-        </section>
-
+          </header>
+          {error && <p role="alert" className="rounded-lg border border-red-400/20 bg-red-400/5 p-4 text-sm text-red-400">{error}</p>}
+          <p className="text-xs text-gray-400">Indicadores de links referentes aos últimos 20 registros.</p>
+          <section aria-label="Indicadores" className="grid grid-cols-2 gap-3 xl:grid-cols-4 sm:gap-4">
+            {cards.map(({ label, value, icon: Icon, color, bg, busy }) => (
+              <div key={label} className="min-w-0 rounded-xl border border-white/10 bg-[#1b1b1b] p-4 sm:p-5">
+                <div className={`inline-flex rounded-lg p-2.5 ${bg} ${color}`}><Icon size={20} aria-hidden="true" /></div>
+                <p className="mt-4 text-xs sm:text-sm text-gray-400">{label}</p>
+                <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight">{busy ? '...' : value}</p>
+              </div>
+            ))}
+          </section>
+          <section className="rounded-xl border border-white/10 bg-[#181818] p-4 sm:p-6">
+            <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+              <div>
+                <h2 className="text-lg font-semibold">Links de cadastro</h2>
+                <p className="mt-1 text-sm text-gray-400">Gerencie os convites de novos formandos.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={loadLinksCadastro} disabled={loadingLinks} className={secondary}><RefreshCw size={16} className={loadingLinks ? 'animate-spin' : ''} aria-hidden="true" />{loadingLinks ? 'Atualizando...' : 'Atualizar histórico'}</button>
+                <button type="button" onClick={() => setHistoricoAberto(true)} className={secondary}><History size={17} aria-hidden="true" />Ver histórico</button>
+              </div>
+            </div>
+            {erroLink && <p role="alert" className="mt-4 text-sm text-red-400">{erroLink}</p>}
+            {linkGerado && (
+              <div className="mt-5 min-w-0 rounded-lg border border-[#c5a46d]/25 bg-[#c5a46d]/5 p-4">
+                <p className="text-sm font-medium text-[#c5a46d]">Link gerado · válido por 7 dias</p>
+                <p className="my-3 break-all text-sm text-gray-300">{linkGerado}</p>
+                <button type="button" onClick={handleCopiarLink} className={secondary}><Copy size={16} aria-hidden="true" />Copiar link</button>
+              </div>
+            )}
+            <div className="mt-5 border-t border-white/10 pt-5">
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span className="text-gray-300">Taxa de utilização dos links recentes</span>
+                <span className="font-semibold tabular-nums text-[#c5a46d]">{loadingLinks || !linksCadastro.length ? '—' : `${taxa}%`}</span>
+              </div>
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Taxa de utilização dos links recentes" aria-valuemin={0} aria-valuemax={100} aria-valuenow={loadingLinks || !linksCadastro.length ? undefined : taxa}>
+                <div className="h-full rounded-full bg-[#c5a46d] transition-all" style={{ width: `${loadingLinks ? 0 : taxa}%` }} />
+              </div>
+              <p className="mt-3 text-xs text-gray-400">{loadingLinks ? 'Carregando histórico...' : `${linksUtilizados} de ${linksCadastro.length} links utilizados · últimos 20 registros`}</p>
+            </div>
+          </section>
+          <HistoricoLinksModal aberto={historicoAberto} onFechar={() => setHistoricoAberto(false)} links={linksCadastro} carregando={loadingLinks} onExcluir={handleExcluirLinks} excluindo={excluindoLinks} />
+          <section className="rounded-xl border border-white/10 bg-[#181818] p-4 sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className="rounded-lg bg-[#c5a46d]/10 p-3 text-[#c5a46d]"><Wallet size={22} aria-hidden="true" /></div>
+                <div><h2 className="text-lg font-semibold">Testes financeiros</h2><p className="mt-1 text-sm text-gray-400">Ambiente de teste do Mercado Pago.</p></div>
+              </div>
+              <button type="button" onClick={handleGerarPix} disabled={gerandoPix} className={primary}>{gerandoPix ? 'Gerando Pix...' : 'Gerar Pix de teste'}</button>
+            </div>
+            <div className="mt-5 flex items-start gap-2 rounded-lg border border-amber-400/15 bg-amber-400/5 p-3 text-xs text-amber-300"><AlertTriangle size={16} className="shrink-0" aria-hidden="true" /><p>Cobrança de teste de R$ 50,00. Não realize pagamentos reais.</p></div>
+            {erroPix && <p role="alert" className="mt-4 text-sm text-red-400">{erroPix}</p>}
+            {pixTeste && <div className="mt-6"><PagamentoPix key={pixTeste.order_id} valor={Number(pixTeste.valor)} qrCode={pixTeste.qr_code} qrCodeBase64={pixTeste.qr_code_base64 ?? ''} /></div>}
+          </section>
+        </div>
       </main>
     </div>
   )

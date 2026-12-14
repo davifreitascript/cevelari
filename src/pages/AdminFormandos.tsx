@@ -2,6 +2,7 @@
 import { useEffect, useState, type SyntheticEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PainelSidebar from '../components/PainelSidebar'
+import AdminBreadcrumb from '../components/admin/AdminBreadcrumb'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 
@@ -302,9 +303,7 @@ export default function AdminFormandos() {
                 {erroLogout && <p role="alert" className="mb-5 text-sm text-red-400">{erroLogout}</p>}
 
                 <header className="mb-10">
-                    <p className="text-[#c5a46d] uppercase tracking-widest text-xs">
-                        Administração
-                    </p>
+                    <AdminBreadcrumb />
 
                     <h1 className="text-3xl font-serif mt-2">
                         Gerenciar formandos

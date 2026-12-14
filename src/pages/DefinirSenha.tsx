@@ -1,4 +1,5 @@
-
+import RequisitosSenha from '../components/RequisitosSenha'
+import { senhaValida } from '../lib/validarSenha'
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 
@@ -30,10 +31,11 @@ function DefinirSenha() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (salvando || !sessaoValida) return
     setAviso('')
 
-    if (senha.length < 8) {
-      setAviso('Sua senha deve ter pelo menos 8 caracteres.')
+    if (!senhaValida(senha)) {
+      setAviso('Sua senha deve atender a todos os requisitos obrigatórios.')
       return
     }
 
@@ -51,6 +53,8 @@ function DefinirSenha() {
 
       if (error) throw error
 
+      setSenha('')
+      setConfirmarSenha('')
       setConcluido(true)
     } catch (error) {
       console.error('Erro ao definir senha:', error)
@@ -95,7 +99,7 @@ function DefinirSenha() {
 
             <p className="mt-4 text-sm leading-7 text-[#686157]">
               Sua senha foi definida com sucesso. Você já pode acessar sua
-              conta quando a área de login dos formandos estiver disponível.
+              conta pela área de login dos formandos.
             </p>
           </div>
         ) : !sessaoValida ? (
@@ -121,6 +125,7 @@ function DefinirSenha() {
 
               <input
                 id="senha"
+                disabled={salvando}
                 type="password"
                 required
                 minLength={8}
@@ -130,6 +135,7 @@ function DefinirSenha() {
                 placeholder="Crie uma senha"
                 className="w-full border border-[#d8d0c2] bg-[#fdfcf9] px-5 py-4 text-sm outline-none transition focus:border-[#a1844f]"
               />
+              <RequisitosSenha senha={senha} />
             </div>
 
             <div>
@@ -142,6 +148,7 @@ function DefinirSenha() {
 
               <input
                 id="confirmarSenha"
+                disabled={salvando}
                 type="password"
                 required
                 minLength={8}
@@ -151,6 +158,11 @@ function DefinirSenha() {
                 placeholder="Digite a senha novamente"
                 className="w-full border border-[#d8d0c2] bg-[#fdfcf9] px-5 py-4 text-sm outline-none transition focus:border-[#a1844f]"
               />
+              {confirmarSenha && (
+                <p className={`mt-3 text-xs ${senha === confirmarSenha ? 'text-green-700' : 'text-red-600'}`}>
+                  {senha === confirmarSenha ? 'As senhas coincidem.' : 'As senhas não coincidem.'}
+                </p>
+              )}
             </div>
 
             {aviso && (
@@ -164,7 +176,7 @@ function DefinirSenha() {
 
             <button
               type="submit"
-              disabled={salvando}
+              disabled={salvando || !senhaValida(senha) || senha !== confirmarSenha}
               className="w-full bg-[#201e1a] px-8 py-5 text-xs uppercase tracking-[0.18em] text-white transition hover:bg-[#a1844f] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {salvando ? 'Salvando senha...' : 'Cadastrar minha senha'}
@@ -173,7 +185,7 @@ function DefinirSenha() {
         )}
 
         <p className="mt-8 text-center font-serif text-lg tracking-[0.12em] text-[#a1844f]">
-          FORMATURA.
+          CELEVARI
         </p>
       </div>
     </main>

@@ -2,7 +2,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type FormEvent,
 } from 'react'
 
 import { useNavigate } from 'react-router-dom'
@@ -45,9 +44,16 @@ export default function VerificarMfa() {
     (estadoCodigo === 'sucesso' && !animacaoConcluida)
 
   function alterarCodigo(valor: string) {
+    if (operacaoEmAndamento.current || aguardandoAnimacao || valor === codigo) return
+
     setCodigo(valor)
     setEstadoCodigo('normal')
     setErro('')
+
+    // Usa o valor recém-digitado, sem esperar a atualização do estado.
+    if (/^\d{6}$/.test(valor)) {
+      void verificarCodigo(valor)
+    }
   }
 
   useEffect(() => {
@@ -108,11 +114,7 @@ export default function VerificarMfa() {
     navigate,
   ])
 
-  async function verificarCodigo(
-    event: FormEvent<HTMLFormElement>
-  ) {
-    event.preventDefault()
-
+  async function verificarCodigo(codigoInformado: string) {
     if (
       operacaoEmAndamento.current ||
       verificando ||
@@ -121,7 +123,7 @@ export default function VerificarMfa() {
       mfaVerificado ||
       mfaErro ||
       estadoCodigo === 'sucesso' ||
-      !/^\d{6}$/.test(codigo)
+      !/^\d{6}$/.test(codigoInformado)
     ) return
 
     operacaoEmAndamento.current = true
@@ -150,7 +152,7 @@ export default function VerificarMfa() {
       const { error: erroVerificacao } =
         await supabase.auth.mfa.challengeAndVerify({
           factorId: fatores[0].id,
-          code: codigo,
+          code: codigoInformado,
         })
 
       if (erroVerificacao) {
@@ -273,7 +275,10 @@ export default function VerificarMfa() {
             <>
 
               <form
-                onSubmit={verificarCodigo}
+                onSubmit={event => {
+                  event.preventDefault()
+                  void verificarCodigo(codigo)
+                }}
                 className="space-y-6"
               >
 

@@ -49,8 +49,6 @@ function App() {
         <Route path="/politica-de-privacidade" element={<PoliticaDePrivacidade />} />
       </Route>
 
-
-
       {/* Configuração de 2FA */}
       <Route>
         <Route path="/configurar-2fa" element={<ConfigurarMfa />} />
@@ -82,56 +80,25 @@ function App() {
 
       {/* Área administrativa protegida */}
       <Route element={<ProtectedRoute />}>
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/formandos" element={<AdminFormandos />} />
+        <Route path="/admin/atendimentos" element={<AdminAtendimentos />} />
         <Route
-          path="/admin"
-          element={<AdminDashboard />}
+          path="/admin/seguranca"
+          element={<PainelSeguranca area="admin" />}
         />
-        <Route
-          path="/admin/formandos"
-          element={<AdminFormandos />}
-        />
-        <Route
-          path="/admin/atendimentos"
-          element={<AdminAtendimentos />}
-        />
-
-        <Route element={<ProtectedRoute />}>
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/formandos" element={<AdminFormandos />} />
-          <Route path="/admin/atendimentos" element={<AdminAtendimentos />} />
-
-          <Route
-            path="/admin/seguranca"
-            element={<PainelSeguranca area="admin" />}
-          />
-        </Route>
-
-        <Route element={<FormandoRoute />}>
-          <Route path="/formando/painel" element={<FormandoDashboard />} />
-
-          <Route
-            path="/formando/seguranca"
-            element={<PainelSeguranca area="formando" />}
-          />
-        </Route>
-
       </Route>
 
       {/* Login dos formandos */}
-      <Route
-        path="/formando/login"
-        element={<FormandoLogin />}
-      />
+      <Route path="/formando/login" element={<FormandoLogin />} />
 
       {/* Área individual protegida */}
       <Route element={<FormandoRoute />}>
+        <Route path="/formando/painel" element={<FormandoDashboard />} />
+        <Route path="/formando/presentes" element={<FormandoPresentes />} />
         <Route
-          path="/formando/painel"
-          element={<FormandoDashboard />}
-        />
-        <Route
-          path="/formando/presentes"
-          element={<FormandoPresentes />}
+          path="/formando/seguranca"
+          element={<PainelSeguranca area="formando" />}
         />
       </Route>
 

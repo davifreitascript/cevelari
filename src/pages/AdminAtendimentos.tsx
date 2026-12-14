@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PainelSidebar from '../components/PainelSidebar'
+import AdminBreadcrumb from '../components/admin/AdminBreadcrumb'
 import { useAuth } from '../context/AuthContext'
 import {
   Headset,
@@ -328,9 +329,9 @@ export default function AdminAtendimentos() {
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
 
           <div>
-            <p className="mb-3 text-xs uppercase tracking-[0.3em] text-[#c5a46d]">
-              Administração Celevari
-            </p>
+            <div className="mb-3">
+              <AdminBreadcrumb />
+            </div>
 
             <h1 className="font-serif text-3xl sm:text-4xl">
               Central de atendimento
