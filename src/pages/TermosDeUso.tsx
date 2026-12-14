@@ -7,7 +7,7 @@ const secoes = [
     titulo: '1. Identificação da plataforma',
     paragrafos: [
       'A Celevari é uma plataforma digital administrada por Davi de Freitas Rebouças, inscrito no CPF sob o nº 082.196.085-79, com endereço em Rua Jaime Vilas Boas, nº 100, Bairro Dornel, Cidade Terra Nova, Estado da Bahia.',
-      'A plataforma está disponível em formandos.vercel.app e possui como canal oficial de atendimento o e-mail suporte.celevari@gmail.com.',
+      'A plataforma está disponível em celevari.vercel.app e possui como canal oficial de atendimento o e-mail suporte.celevari@gmail.com.',
     ],
   },
   {

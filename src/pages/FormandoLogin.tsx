@@ -10,6 +10,8 @@ export default function FormandoLogin() {
     signInWithGoogle,
     signOut,
     session,
+    isAdmin,
+    adminLoading,
     isFormando,
     formandoLoading,
     loading: authLoading,
@@ -23,19 +25,27 @@ export default function FormandoLogin() {
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
-  const verificando = authLoading || formandoLoading
-  const bloqueado = loading || googleLoading || verificando
+  const verificando =
+    authLoading || adminLoading || formandoLoading
+
+  const bloqueado =
+    loading || googleLoading || verificando
 
   const acessoNegado =
-    !verificando && !!session && !isFormando
+    !verificando && !!session && !isAdmin && !isFormando
 
   useEffect(() => {
     if (verificando || !session) return
 
+    if (isAdmin) {
+      navigate('/admin', { replace: true })
+      return
+    }
+
     if (isFormando) {
       navigate('/formando/painel', { replace: true })
     }
-  }, [session, isFormando, verificando, navigate])
+  }, [session, isAdmin, isFormando, verificando, navigate])
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -103,7 +113,7 @@ export default function FormandoLogin() {
 
         <div className="border border-[#c5a46d]/30 rounded-sm p-6 sm:p-8 bg-[#181818]">
 
-          {verificando || (session && isFormando) ? (
+          {verificando || (session && (isAdmin || isFormando)) ? (
             <p className="text-gray-400 text-sm text-center py-6">
               Verificando acesso...
             </p>

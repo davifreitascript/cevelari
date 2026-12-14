@@ -28,7 +28,7 @@ export async function enviarNotificacaoAtendimento({
   }
 
   const painelUrl =
-    'https://formandos.vercel.app/admin/atendimentos'
+    'https://celevari.vercel.app/admin/atendimentos'
 
   const resposta = await fetch(
     'https://api.resend.com/emails',

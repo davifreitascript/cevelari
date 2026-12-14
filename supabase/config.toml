@@ -61,3 +61,36 @@ entrypoint = "./functions/processar-notificacoes/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/processar-notificacoes/*.html" ]
+[functions.gerar-link-cadastro]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/gerar-link-cadastro/index.ts"
+[functions.validar-link-cadastro]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/validar-link-cadastro/index.ts"
+
+[functions.finalizar-cadastro-formando]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/finalizar-cadastro-formando/index.ts"
+
+[functions.mercadopago-oauth-iniciar]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/mercadopago-oauth-iniciar/index.ts"
+
+[functions.mercadopago-oauth-callback]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/mercadopago-oauth-callback/index.ts"
+
+[functions.criar-contribuicao]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/criar-contribuicao/index.ts"
+
+[functions.consultar-contribuicao]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/consultar-contribuicao/index.ts"

@@ -3,7 +3,7 @@ import { processarNotificacao } from '../_shared/processar-notificacao.ts'
 import '@supabase/functions-js/edge-runtime.d.ts'
 
 const origensPermitidas = new Set([
-  "https://formandos.vercel.app",
+  "https://celevari.vercel.app",
   "http://localhost:5173",
 ]);
 
@@ -202,7 +202,7 @@ Deno.serve(async (req) => {
 
     if (
       resultado.success !== true ||
-      resultado.hostname !== "formandos.vercel.app" ||
+      resultado.hostname !== "celevari.vercel.app" ||
       resultado.action !== "contato"
     ) {
       return responder({
