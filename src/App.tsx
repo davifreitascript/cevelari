@@ -1,6 +1,9 @@
 import { Routes, Route } from 'react-router-dom'
 
 import Home from './pages/Home'
+import ConfigurarMfa from './pages/ConfigurarMfa'
+import VerificarMfa from './pages/VerificarMfa'
+import PainelSeguranca from './pages/PainelSeguranca'
 import AdminAtendimentos from './pages/AdminAtendimentos'
 import ComoFunciona from './pages/ComoFunciona'
 import Sobre from './pages/Sobre'
@@ -46,6 +49,14 @@ function App() {
         <Route path="/politica-de-privacidade" element={<PoliticaDePrivacidade />} />
       </Route>
 
+
+
+      {/* Configuração de 2FA */}
+      <Route>
+        <Route path="/configurar-2fa" element={<ConfigurarMfa />} />
+        <Route path="/verificar-2fa" element={<VerificarMfa />} />
+      </Route>
+
       {/* Definição de senha */}
       <Route
         path="/definir-senha"
@@ -83,6 +94,27 @@ function App() {
           path="/admin/atendimentos"
           element={<AdminAtendimentos />}
         />
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/formandos" element={<AdminFormandos />} />
+          <Route path="/admin/atendimentos" element={<AdminAtendimentos />} />
+
+          <Route
+            path="/admin/seguranca"
+            element={<PainelSeguranca area="admin" />}
+          />
+        </Route>
+
+        <Route element={<FormandoRoute />}>
+          <Route path="/formando/painel" element={<FormandoDashboard />} />
+
+          <Route
+            path="/formando/seguranca"
+            element={<PainelSeguranca area="formando" />}
+          />
+        </Route>
+
       </Route>
 
       {/* Login dos formandos */}

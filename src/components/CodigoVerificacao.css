@@ -1,0 +1,114 @@
+.celevari-codigo-campo {
+  position: relative;
+  width: 100%;
+}
+
+.celevari-codigo-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  opacity: 0;
+  font-size: 16px;
+  cursor: text;
+}
+
+.celevari-codigo-input:disabled {
+  cursor: default;
+}
+
+.celevari-codigo-digitos {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(4px, 1.5vw, 10px);
+}
+
+.celevari-codigo-digito {
+  display: grid;
+  place-items: center;
+  height: clamp(46px, 12vw, 64px);
+  border: 1px solid #414141;
+  border-radius: 6px;
+  background: #222222;
+  color: #686868;
+  font-size: clamp(18px, 5vw, 27px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: color 180ms ease, background-color 180ms ease,
+    border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.celevari-codigo-digito[data-preenchido="true"] {
+  color: #f5f1e9;
+  border-color: #88734e;
+}
+
+.celevari-codigo-campo:focus-within .celevari-codigo-digito[data-ativo="true"] {
+  border-color: #c5a46d;
+  box-shadow: 0 0 0 2px #c5a46d33;
+}
+
+.celevari-codigo[data-estado="validando"] .celevari-codigo-digito {
+  border-color: #c5a46d;
+}
+
+.celevari-codigo[data-estado="sucesso"] .celevari-codigo-digito {
+  color: #86efac;
+  background: #173025;
+  border-color: #4ade80;
+  animation: celevari-codigo-salto 450ms cubic-bezier(.2,.8,.3,1) both;
+}
+
+.celevari-codigo[data-estado="erro"] .celevari-codigo-digitos {
+  animation: celevari-codigo-tremor 380ms ease-out;
+}
+
+.celevari-codigo[data-estado="erro"] .celevari-codigo-digito {
+  color: #fca5a5;
+  background: #321f23;
+  border-color: #f87171;
+}
+
+.celevari-codigo-status {
+  min-height: 24px;
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 13px;
+}
+
+.celevari-codigo-confirmado {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #86efac;
+  animation: celevari-codigo-aparecer 250ms ease-out both;
+}
+
+@keyframes celevari-codigo-salto {
+  0%, 100% { transform: translateY(0) scale(1); }
+  36% { transform: translateY(-9px) scale(1.06); }
+  70% { transform: translateY(1px) scale(.98); }
+}
+
+@keyframes celevari-codigo-tremor {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+@keyframes celevari-codigo-aparecer {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celevari-codigo *,
+  .celevari-codigo *::before,
+  .celevari-codigo *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import HistoricoLinksModal from '../components/admin/HistoricoLinksModal'
 import PagamentoPix from '../components/PagamentoPix'
+import PainelSidebar from '../components/PainelSidebar'
 
 interface DashboardCounts {
   formandos: number
@@ -227,47 +228,11 @@ export default function AdminDashboard() {
   ]
 
   return (
-    <div className="min-h-screen bg-[#111111] text-white flex">
+    <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
 
-      <aside className="w-64 bg-[#181818] border-r border-[#c5a46d]/20 p-6 hidden md:flex flex-col">
-        <div className="mb-12">
-          <p className="text-[#c5a46d] uppercase tracking-[0.3em] text-xs">
-            Administração
-          </p>
-          <h1 className="text-2xl font-serif mt-3">
-            Formatura
-          </h1>
-        </div>
-        <div className="flex-col flex-1 justify-center gap-4">
-          <nav className="space-y-4 text-sm">
-            <p className="text-[#c5a46d]">Visão geral</p>
-            <Link
-              to="/admin/formandos"
-              className="text-gray-400 hover:text-[#c5a46d] transition"
-            >
-              Formandos
-            </Link>
-            <p className="text-gray-400">Lista de presentes</p>
-
-            <Link
-              to="/admin/atendimentos"
-              className="block text-gray-400 hover:text-[#c5a46d] transition"
-            >
-              Atendimentos
-            </Link>
-
-          </nav>
-
-          <div className="">
-            <button
-              onClick={handleLogout}
-              className="text-gray-400 hover:text-[#c5a46d] text-sm"
-            >
-              Sair da administração
-            </button>
-          </div>
-        </div>
-      </aside>
+      <PainelSidebar
+        area="admin"
+        onLogout={handleLogout} />
 
       <main className="flex-1 min-w-0 p-3 sm:p-6 md:p-10">
 

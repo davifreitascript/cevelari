@@ -13,6 +13,10 @@ export default function AdminLogin() {
     isAdmin,
     adminLoading,
     loading: authLoading,
+    mfaLoading,
+    mfaConfigurado,
+    mfaVerificado,
+    mfaErro,
   } = useAuth()
 
   const navigate = useNavigate()
@@ -23,7 +27,8 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
-  const verificando = authLoading || adminLoading
+  const verificando =
+    authLoading || adminLoading || mfaLoading
   const bloqueado = loading || googleLoading || verificando
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
@@ -58,12 +63,23 @@ export default function AdminLogin() {
   }
 
   useEffect(() => {
-    if (verificando || !session) return
+  if (verificando || !session || !isAdmin) return
 
-    if (isAdmin) {
-      navigate('/admin', { replace: true })
-    }
-  }, [session, isAdmin, verificando, navigate])
+  if (mfaErro || (mfaConfigurado && !mfaVerificado)) {
+    navigate('/verificar-2fa', { replace: true })
+    return
+  }
+
+  navigate('/admin', { replace: true })
+}, [
+  session,
+  isAdmin,
+  verificando,
+  mfaErro,
+  mfaConfigurado,
+  mfaVerificado,
+  navigate,
+])
 
   const acessoNegado = !verificando && !!session && !isAdmin
 

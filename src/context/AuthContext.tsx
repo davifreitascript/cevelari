@@ -17,6 +17,11 @@ interface AuthContextType {
   isFormando: boolean
   formandoId: string | null
   formandoLoading: boolean
+  mfaLoading: boolean
+  mfaConfigurado: boolean
+  mfaVerificado: boolean
+  mfaErro: boolean
+  atualizarMfa: () => void
   signIn: (email: string, password: string) => Promise<void>
   signInWithGoogle: (area: 'admin' | 'formando') => Promise<void>
   signOut: () => Promise<void>
@@ -41,6 +46,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     useState<string | null>(null)
 
   const usuarioId = session?.user.id ?? null
+
+  const accessToken = session?.access_token ?? null
+
+  const [mfaLoading, setMfaLoading] = useState(true)
+  const [mfaConfigurado, setMfaConfigurado] = useState(false)
+  const [mfaVerificado, setMfaVerificado] = useState(false)
+  const [mfaErro, setMfaErro] = useState(false)
+
+  const [mfaTokenVerificado, setMfaTokenVerificado] =
+    useState<string | null>(null)
+
+  const [mfaRevisao, setMfaRevisao] = useState(0)
 
   useEffect(() => {
     let mounted = true
@@ -164,6 +181,62 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [usuarioId])
 
+  useEffect(() => {
+    let active = true
+
+    async function checkMfa() {
+      setMfaConfigurado(false)
+      setMfaVerificado(false)
+      setMfaErro(false)
+      setMfaTokenVerificado(null)
+
+      if (!accessToken) {
+        setMfaLoading(false)
+        return
+      }
+
+      setMfaLoading(true)
+
+      try {
+        const { data, error } =
+          await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+
+        if (!active) return
+
+        if (error) {
+          throw error
+        }
+
+        setMfaConfigurado(data.nextLevel === 'aal2')
+        setMfaVerificado(data.currentLevel === 'aal2')
+      } catch (error) {
+        if (!active) return
+
+        console.error('Erro ao verificar MFA:', error)
+
+        setMfaErro(true)
+        setMfaConfigurado(false)
+        setMfaVerificado(false)
+      } finally {
+        if (active) {
+          setMfaTokenVerificado(accessToken)
+          setMfaLoading(false)
+        }
+      }
+    }
+
+    checkMfa()
+
+    return () => {
+      active = false
+    }
+  }, [accessToken, mfaRevisao])
+
+  function atualizarMfa() {
+    setMfaLoading(true)
+    setMfaRevisao((anterior) => anterior + 1)
+  }
+
   async function signIn(email: string, password: string) {
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -229,6 +302,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           loading ||
           formandoLoading ||
           formandoVerificadoId !== usuarioId,
+
+        mfaLoading:
+          loading ||
+          mfaLoading ||
+          mfaTokenVerificado !== accessToken,
+
+        mfaConfigurado:
+          !!accessToken &&
+          mfaTokenVerificado === accessToken &&
+          !mfaLoading &&
+          !mfaErro &&
+          mfaConfigurado,
+
+        mfaVerificado:
+          !!accessToken &&
+          mfaTokenVerificado === accessToken &&
+          !mfaLoading &&
+          !mfaErro &&
+          mfaVerificado,
+
+        mfaErro:
+          !!accessToken &&
+          mfaTokenVerificado === accessToken &&
+          mfaErro,
+
+        atualizarMfa,
 
         signIn,
         signInWithGoogle,

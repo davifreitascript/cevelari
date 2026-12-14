@@ -15,6 +15,10 @@ export default function FormandoLogin() {
     isFormando,
     formandoLoading,
     loading: authLoading,
+    mfaLoading,
+    mfaConfigurado,
+    mfaVerificado,
+    mfaErro,
   } = useAuth()
 
   const navigate = useNavigate()
@@ -26,7 +30,10 @@ export default function FormandoLogin() {
   const [googleLoading, setGoogleLoading] = useState(false)
 
   const verificando =
-    authLoading || adminLoading || formandoLoading
+    authLoading ||
+    adminLoading ||
+    formandoLoading ||
+    mfaLoading
 
   const bloqueado =
     loading || googleLoading || verificando
@@ -37,6 +44,13 @@ export default function FormandoLogin() {
   useEffect(() => {
     if (verificando || !session) return
 
+    if (!isAdmin && !isFormando) return
+
+    if (mfaErro || (mfaConfigurado && !mfaVerificado)) {
+      navigate('/verificar-2fa', { replace: true })
+      return
+    }
+
     if (isAdmin) {
       navigate('/admin', { replace: true })
       return
@@ -45,7 +59,16 @@ export default function FormandoLogin() {
     if (isFormando) {
       navigate('/formando/painel', { replace: true })
     }
-  }, [session, isAdmin, isFormando, verificando, navigate])
+  }, [
+    session,
+    isAdmin,
+    isFormando,
+    verificando,
+    mfaErro,
+    mfaConfigurado,
+    mfaVerificado,
+    navigate,
+  ])
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault()

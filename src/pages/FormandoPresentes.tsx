@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import PainelSidebar from '../components/PainelSidebar'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 
@@ -62,6 +63,20 @@ export default function FormandoPresentes() {
 }
 
 function ListaDoFormando({ formandoId }: { formandoId: string }) {
+  const { signOut } = useAuth()
+  const navigate = useNavigate()
+  const [erroLogout, setErroLogout] = useState('')
+
+  async function handleLogout() {
+    setErroLogout('')
+    try {
+      await signOut()
+      navigate('/formando/login', { replace: true })
+    } catch {
+      setErroLogout('Não foi possível encerrar a sessão.')
+    }
+  }
+
   const [presentes, setPresentes] = useState<Presente[]>([])
   const [carregando, setCarregando] = useState(true)
   const [falhaLista, setFalhaLista] = useState(false)
@@ -253,11 +268,11 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
   const imagemExibida = foto ? preview : editando?.imagem_url
 
   return (
-    <main className="min-h-screen bg-[#111] px-5 py-10 text-white">
+    <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
+      <PainelSidebar area="formando" onLogout={handleLogout} />
+      <main className="flex-1 min-w-0 p-5 sm:p-8 md:p-10">
       <div className="mx-auto max-w-3xl space-y-6">
-        <Link to="/formando/painel" className="text-sm text-[#c5a46d]">
-          ← Voltar ao painel
-        </Link>
+        {erroLogout && <p role="alert" className="mb-5 text-sm text-red-400">{erroLogout}</p>}
 
         <header className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="font-serif text-3xl">Minha lista de presentes</h1>
@@ -400,6 +415,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
           Atualizar lista
         </button>
       </div>
-    </main>
+      </main>
+    </div>
   )
 }

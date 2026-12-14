@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams, Link } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import PainelSidebar from '../components/PainelSidebar'
 
 interface Formando {
   id: string
@@ -13,8 +14,8 @@ interface Formando {
 
 export default function FormandoDashboard() {
   const { signOut, formandoId } = useAuth()
-const navigate = useNavigate()
-const [searchParams, setSearchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
 
   const [formando, setFormando] = useState<Formando | null>(null)
   const [loading, setLoading] = useState(true)
@@ -91,7 +92,7 @@ const [searchParams, setSearchParams] = useSearchParams()
     }
   }, [formandoId])
 
-  
+
   useEffect(() => {
     const status = searchParams.get('mercadopago')
 
@@ -204,41 +205,11 @@ const [searchParams, setSearchParams] = useSearchParams()
   }
 
   return (
-    <div className="min-h-screen bg-[#111111] text-white flex">
+    <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
 
-      <aside className="w-64 bg-[#181818] border-r border-[#c5a46d]/20 p-6 hidden md:flex flex-col">
-        <div className="mb-12">
-          <p className="text-[#c5a46d] uppercase tracking-[0.3em] text-xs">
-            Área do formando
-          </p>
-
-          <h1 className="text-2xl font-serif mt-3">
-            Minha conta
-          </h1>
-        </div>
-
-        <nav className="flex-1 space-y-5 text-sm">
-          <p className="text-[#c5a46d]">Visão geral</p>
-
-          <p className="text-gray-400">
-            Minha lista de presentes
-          </p>
-
-          <Link
-            to="/"
-            className="block text-gray-400 hover:text-[#c5a46d] transition"
-          >
-            Ver site
-          </Link>
-        </nav>
-
-        <button
-          onClick={handleLogout}
-          className="text-gray-400 hover:text-[#c5a46d] text-sm text-left"
-        >
-          Sair da minha conta
-        </button>
-      </aside>
+      <PainelSidebar
+        area="formando"
+        onLogout={handleLogout} />
 
       <main className="flex-1 min-w-0 p-5 sm:p-8 md:p-10">
 
@@ -379,16 +350,6 @@ const [searchParams, setSearchParams] = useSearchParams()
             )}
           </div>
         </section>
-
-        <div className="mt-8 md:hidden">
-          <button
-            onClick={handleLogout}
-            className="border border-[#c5a46d]/40 text-[#c5a46d] px-5 py-3 text-sm"
-          >
-            Sair da minha conta
-          </button>
-        </div>
-
 
         {confirmarDesconexao && (
           <div className="fixed inset-0 z-50 flex items-center

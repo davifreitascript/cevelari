@@ -1,6 +1,8 @@
 
 import { useEffect, useState, type SyntheticEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import PainelSidebar from '../components/PainelSidebar'
+import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 
 interface Formando {
@@ -33,6 +35,20 @@ function extrairCaminhoFoto(url: string | null) {
 }
 
 export default function AdminFormandos() {
+    const { signOut } = useAuth()
+    const navigate = useNavigate()
+    const [erroLogout, setErroLogout] = useState('')
+
+    async function handleLogout() {
+      setErroLogout('')
+      try {
+        await signOut()
+        navigate('/admin/login', { replace: true })
+      } catch {
+        setErroLogout('Não foi possível encerrar a sessão.')
+      }
+    }
+
     const [formandos, setFormandos] = useState<Formando[]>([])
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
@@ -279,17 +295,13 @@ export default function AdminFormandos() {
     }
 
     return (
-        <main className="min-h-screen bg-[#111111] text-white p-6 md:p-10">
+        <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
+            <PainelSidebar area="admin" onLogout={handleLogout} />
+            <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-10">
             <div className="max-w-6xl mx-auto">
+                {erroLogout && <p role="alert" className="mb-5 text-sm text-red-400">{erroLogout}</p>}
 
-                <Link
-                    to="/admin"
-                    className="text-[#c5a46d] text-sm hover:underline"
-                >
-                    ← Voltar ao painel
-                </Link>
-
-                <header className="mt-8 mb-10">
+                <header className="mb-10">
                     <p className="text-[#c5a46d] uppercase tracking-widest text-xs">
                         Administração
                     </p>
@@ -554,6 +566,7 @@ export default function AdminFormandos() {
                     </button>
                 </div>
             </div>
-        </main>
+            </main>
+        </div>
     )
 }

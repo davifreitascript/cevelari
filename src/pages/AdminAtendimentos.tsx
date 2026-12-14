@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import PainelSidebar from '../components/PainelSidebar'
+import { useAuth } from '../context/AuthContext'
 import {
-  ArrowLeft,
   Headset,
   Inbox,
   Clock,
@@ -101,6 +102,20 @@ function formatarData(data: string) {
 }
 
 export default function AdminAtendimentos() {
+  const { signOut } = useAuth()
+  const navigate = useNavigate()
+  const [erroLogout, setErroLogout] = useState('')
+
+  async function handleLogout() {
+    setErroLogout('')
+    try {
+      await signOut()
+      navigate('/admin/login', { replace: true })
+    } catch {
+      setErroLogout('Não foi possível encerrar a sessão.')
+    }
+  }
+
   const [atendimentos, setAtendimentos] = useState<Atendimento[]>([])
   const [carregando, setCarregando] = useState(true)
   const [salvando, setSalvando] = useState(false)
@@ -303,17 +318,11 @@ export default function AdminAtendimentos() {
   const notificacaoSelecionada = selecionado ? notificacoes[selecionado.id] : undefined
 
   return (
-    <div className="min-h-screen bg-[#111111] text-white">
+    <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
+      <PainelSidebar area="admin" onLogout={handleLogout} />
 
-      <main className="mx-auto max-w-7xl p-4 sm:p-8 lg:p-10">
-
-        <Link
-          to="/admin"
-          className="mb-8 inline-flex items-center gap-2 text-sm text-gray-400 transition hover:text-[#c5a46d]"
-        >
-          <ArrowLeft size={16} />
-          Voltar à administração
-        </Link>
+      <main className="flex-1 min-w-0 p-4 sm:p-8 lg:p-10">
+        {erroLogout && <p role="alert" className="mb-5 text-sm text-red-400">{erroLogout}</p>}
 
         {/* Cabeçalho */}
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -393,7 +402,7 @@ export default function AdminAtendimentos() {
           <p className="mt-2 text-xs text-gray-400">
             Situação dos e-mails dos atendimentos carregados (até 500). Enviado significa aceito pelo provedor, não confirmação de entrega.
           </p>
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6">
             {(Object.keys(notificacaoLabels) as SituacaoNotificacao[]).map((situacao) => (
               <button
                 key={situacao}
@@ -414,7 +423,7 @@ export default function AdminAtendimentos() {
         {/* Pesquisa e filtros */}
         <section className="mt-8 border border-[#c5a46d]/20 bg-[#181818] p-4 sm:p-6">
 
-          <div className="grid gap-3 lg:grid-cols-[minmax(160px,1fr)_repeat(3,minmax(130px,1fr))_auto]">
+          <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-[minmax(160px,1fr)_repeat(3,minmax(130px,1fr))_auto]">
 
             <div className="relative">
               <Search
