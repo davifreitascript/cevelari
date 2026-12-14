@@ -19,24 +19,24 @@ function Home() {
           <div className="max-w-3xl">
             <ScrollReveal>
               <p className="mb-7 text-xs uppercase tracking-[0.35em] text-[#c6a66a]">
-                Uma conquista para toda a vida
+                O valor de cada conquista
               </p>
             </ScrollReveal>
 
             <ScrollReveal delay={100}>
               <h1 className="font-serif text-5xl leading-[1.12] text-[#f5f1e9] sm:text-6xl lg:text-8xl">
-                O fim de um ciclo.
+                Há conquistas que merecem
                 <br />
                 <span className="font-light italic text-[#c6a66a]">
-                  O começo de uma história.
+                  mais que aplausos.
                 </span>
               </h1>
             </ScrollReveal>
 
             <ScrollReveal delay={200}>
               <p className="mt-8 max-w-xl text-sm leading-7 text-white/65 sm:text-base">
-                Anos de dedicação, desafios e conquistas merecem ser celebrados.
-                Este é o nosso momento de transformar uma jornada em uma memória inesquecível.
+                Por trás de cada diploma, existem escolhas, renúncias e pessoas que tornaram essa jornada possível.
+                Este é o nosso espaço para celebrar tudo o que nos trouxe até aqui.
               </p>
             </ScrollReveal>
 
@@ -52,14 +52,14 @@ function Home() {
                 href="#turma"
                 className="border border-white/30 px-8 py-4 text-xs uppercase tracking-[0.16em] text-white transition hover:border-[#c6a66a] hover:text-[#c6a66a]"
               >
-                Nossa história
+                Nossa trajetória
               </a>
             </ScrollReveal>
           </div>
 
           <ScrollReveal className="mt-20 flex items-center gap-4 text-[10px] uppercase tracking-[0.25em] text-white/40" delay={400}>
             <span className="h-px w-12 bg-[#c6a66a]" />
-            Uma celebração de momentos únicos
+            Cada conquista carrega uma história.
           </ScrollReveal>
         </div>
       </section>
@@ -69,21 +69,20 @@ function Home() {
         <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-2 lg:items-center">
           <ScrollReveal>
             <p className="mb-5 text-xs uppercase tracking-[0.3em] text-[#a1844f]">
-              Nossa trajetória
+              O caminho até aqui
             </p>
 
             <h2 className="font-serif text-4xl leading-tight sm:text-5xl lg:text-6xl">
-              Mais que uma formatura,
-              <span className="italic text-[#a1844f]"> uma história.</span>
+              O diploma é individual.
+              <span className="italic text-[#a1844f]"> A conquista, coletiva.</span>
             </h2>
           </ScrollReveal>
 
           <ScrollReveal className="border-l border-[#c6a66a] pl-7" delay={150}>
             <p className="text-base leading-8 text-[#686157]">
-              Foram anos de aprendizado, amizades, desafios e superação.
-              Cada etapa nos trouxe até aqui. Agora, chegou a hora de celebrar
-              tudo o que construímos e compartilhar essa conquista com quem
-              fez parte da nossa caminhada.
+              Compartilhamos mais do que salas de aula. Dividimos dúvidas, descobertas,
+              responsabilidades e sonhos. Entre dias difíceis e pequenas vitórias,
+              construímos uma trajetória que agora carrega um pouco de cada um de nós.
             </p>
           </ScrollReveal>
         </div>
@@ -96,12 +95,12 @@ function Home() {
         <div className="mx-auto max-w-4xl text-center">
           <ScrollReveal>
             <p className="mb-5 text-xs uppercase tracking-[0.3em] text-[#a1844f]">
-              Faça parte dessa conquista
+              Gestos que celebram
             </p>
 
             <h2 className="font-serif text-4xl leading-tight sm:text-5xl lg:text-6xl">
-              Sua presença é especial.
-              <span className="italic text-[#a1844f]"> Seu carinho também.</span>
+              Presentear é uma forma
+              <span className="italic text-[#a1844f]"> de fazer parte.</span>
             </h2>
           </ScrollReveal>
 
@@ -111,8 +110,8 @@ function Home() {
 
           <ScrollReveal delay={100}>
             <p className="mx-auto mt-7 max-w-2xl text-sm leading-8 text-[#686157]">
-              Se desejar, você poderá contribuir com a nossa celebração escolhendo
-              livremente o valor da sua contribuição.
+              Escolha um formando e transforme seu carinho em um gesto concreto.
+              Independentemente do valor, cada contribuição representa uma maneira especial de celebrar essa conquista.
             </p>
           </ScrollReveal>
 
@@ -121,7 +120,7 @@ function Home() {
               to="/presentes"
               className="mt-9 inline-block border border-[#a1844f] px-9 py-4 text-xs uppercase tracking-[0.16em] transition hover:bg-[#a1844f] hover:text-white"
             >
-              Conheça nossa lista de presentes
+              Explorar lista de presentes
             </Link>
           </ScrollReveal>
         </div>
