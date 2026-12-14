@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PainelSidebar from '../components/PainelSidebar'
+import EmptyState from '../components/EmptyState'
 import AdminBreadcrumb from '../components/admin/AdminBreadcrumb'
 import { useAuth } from '../context/AuthContext'
 import {
@@ -10,6 +11,7 @@ import {
   CheckCircle2,
   Archive,
   Search,
+  SearchX,
   RefreshCw,
   Mail,
   Save,
@@ -500,10 +502,14 @@ export default function AdminAtendimentos() {
           </div>
 
           <p className="mt-5 text-xs text-gray-500">
-            {atendimentosFiltrados.length} atendimento(s) encontrado(s)
+            {carregando
+              ? 'Carregando resultados...'
+              : erro
+                ? 'Resultados indisponíveis'
+                : `${atendimentosFiltrados.length} atendimento(s) encontrado(s)`}
           </p>
 
-          {atendimentos.length === 500 && (
+          {!carregando && !erro && atendimentos.length === 500 && (
             <p className="mt-2 text-xs text-amber-400">
               Exibindo os 500 registros mais recentes.
             </p>
@@ -526,17 +532,30 @@ export default function AdminAtendimentos() {
 
             ) : atendimentosFiltrados.length === 0 ? (
 
-              <div className="py-14 text-center">
-                <Inbox
-                  size={36}
-                  strokeWidth={1.2}
-                  className="mx-auto mb-4 text-gray-600"
+              atendimentos.length === 0 ? (
+                <EmptyState
+                  icon={Headset}
+                  tema="escuro"
+                  titulo="Tudo em dia por aqui"
+                  descricao="Ainda não há solicitações de atendimento. As novas mensagens recebidas aparecerão aqui."
                 />
-
-                <p className="text-sm text-gray-400">
-                  Nenhum atendimento encontrado.
-                </p>
-              </div>
+              ) : (
+                <EmptyState
+                  icon={SearchX}
+                  tema="escuro"
+                  titulo="Nenhum atendimento encontrado"
+                  descricao="Não encontramos atendimentos correspondentes aos filtros selecionados nos registros carregados."
+                  acao={{
+                    texto: 'Limpar filtros',
+                    onClick: () => {
+                      setBusca('')
+                      setFiltroStatus('todos')
+                      setFiltroAssunto('todos')
+                      setFiltroNotificacao('todos')
+                    },
+                  }}
+                />
+              )
 
             ) : (
 

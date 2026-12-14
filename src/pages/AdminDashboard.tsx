@@ -7,6 +7,7 @@ import HistoricoLinksModal from '../components/admin/HistoricoLinksModal'
 import PagamentoPix from '../components/PagamentoPix'
 import PainelSidebar from '../components/PainelSidebar'
 import AdminBreadcrumb from '../components/admin/AdminBreadcrumb'
+import Skeleton from '../components/Skeleton'
 
 interface DashboardCounts {
   formandos: number
@@ -44,6 +45,7 @@ export default function AdminDashboard() {
 
   const [linksCadastro, setLinksCadastro] = useState<LinkCadastro[]>([])
   const [loadingLinks, setLoadingLinks] = useState(true)
+  const [falhaHistorico, setFalhaHistorico] = useState(false)
   const [historicoAberto, setHistoricoAberto] = useState(false)
   const [excluindoLinks, setExcluindoLinks] = useState(false)
   const [gerandoPix, setGerandoPix] = useState(false)
@@ -81,19 +83,22 @@ export default function AdminDashboard() {
   async function loadLinksCadastro() {
     setLoadingLinks(true)
 
-    const { data, error } = await supabase
-      .from('links_cadastro_formandos')
-      .select('id, created_at, expira_em, usado_em')
-      .order('created_at', { ascending: false })
-      .limit(20)
+    setFalhaHistorico(false)
+    try {
+      const { data, error } = await supabase
+        .from('links_cadastro_formandos')
+        .select('id, created_at, expira_em, usado_em')
+        .order('created_at', { ascending: false })
+        .limit(20)
 
-    if (error) {
-      console.error('Erro ao carregar links:', error)
-    } else {
+      if (error) throw error
       setLinksCadastro(data ?? [])
+    } catch (error) {
+      console.error('Erro ao carregar links:', error)
+      setFalhaHistorico(true)
+    } finally {
+      setLoadingLinks(false)
     }
-
-    setLoadingLinks(false)
   }
 
   useEffect(() => {
@@ -242,7 +247,7 @@ export default function AdminDashboard() {
         <div className="mx-auto max-w-[1600px] space-y-6">
           <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
             <div>
-              <p className="text-xs font-medium tracking-wide text-gray-400"><AdminBreadcrumb /></p>
+              <div className="text-xs font-medium tracking-wide text-gray-400"><AdminBreadcrumb /></div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Visão geral</h1>
               <p className="mt-2 text-sm text-gray-400">Acompanhe e gerencie sua plataforma.</p>
             </div>
@@ -258,7 +263,16 @@ export default function AdminDashboard() {
               <div key={label} className="min-w-0 rounded-xl border border-white/10 bg-[#1b1b1b] p-4 sm:p-5">
                 <div className={`inline-flex rounded-lg p-2.5 ${bg} ${color}`}><Icon size={20} aria-hidden="true" /></div>
                 <p className="mt-4 text-xs sm:text-sm text-gray-400">{label}</p>
-                <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight">{busy ? '...' : value}</p>
+                <div className="mt-1 flex min-h-9 items-center" aria-busy={busy}>
+                  {busy ? (
+                    <>
+                      <span className="sr-only">Carregando {label}</span>
+                      <Skeleton className="h-8 w-16 bg-[#363636]!" />
+                    </>
+                  ) : (
+                    <p className="text-3xl font-semibold tabular-nums tracking-tight">{falhaHistorico && label !== 'Formandos' ? '—' : value}</p>
+                  )}
+                </div>
               </div>
             ))}
           </section>
@@ -282,17 +296,33 @@ export default function AdminDashboard() {
               </div>
             )}
             <div className="mt-5 border-t border-white/10 pt-5">
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="text-gray-300">Taxa de utilização dos links recentes</span>
-                <span className="font-semibold tabular-nums text-[#c5a46d]">{loadingLinks || !linksCadastro.length ? '—' : `${taxa}%`}</span>
-              </div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Taxa de utilização dos links recentes" aria-valuemin={0} aria-valuemax={100} aria-valuenow={loadingLinks || !linksCadastro.length ? undefined : taxa}>
-                <div className="h-full rounded-full bg-[#c5a46d] transition-all" style={{ width: `${loadingLinks ? 0 : taxa}%` }} />
-              </div>
-              <p className="mt-3 text-xs text-gray-400">{loadingLinks ? 'Carregando histórico...' : `${linksUtilizados} de ${linksCadastro.length} links utilizados · últimos 20 registros`}</p>
+              {loadingLinks ? (
+                <div role="status">
+                  <span className="sr-only">Carregando histórico...</span>
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="text-gray-300">Taxa de utilização dos links recentes</span>
+                    <Skeleton className="h-5 w-10 shrink-0 bg-[#363636]!" />
+                  </div>
+                  <Skeleton className="mt-3 h-2 w-full rounded-full bg-[#363636]!" />
+                  <Skeleton className="mt-3 h-4 w-2/3 max-w-xs bg-[#363636]!" />
+                </div>
+              ) : falhaHistorico ? (
+                <p role="alert" className="text-sm text-red-400">Não foi possível carregar o histórico. Atualize para tentar novamente.</p>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="text-gray-300">Taxa de utilização dos links recentes</span>
+                    <span className="font-semibold tabular-nums text-[#c5a46d]">{!linksCadastro.length ? '—' : `${taxa}%`}</span>
+                  </div>
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Taxa de utilização dos links recentes" aria-valuemin={0} aria-valuemax={100} aria-valuenow={!linksCadastro.length ? undefined : taxa}>
+                    <div className="h-full rounded-full bg-[#c5a46d] transition-all" style={{ width: `${taxa}%` }} />
+                  </div>
+                  <p className="mt-3 text-xs text-gray-400">{`${linksUtilizados} de ${linksCadastro.length} links utilizados · últimos 20 registros`}</p>
+                </>
+              )}
             </div>
           </section>
-          <HistoricoLinksModal aberto={historicoAberto} onFechar={() => setHistoricoAberto(false)} links={linksCadastro} carregando={loadingLinks} onExcluir={handleExcluirLinks} excluindo={excluindoLinks} />
+          <HistoricoLinksModal aberto={historicoAberto} onFechar={() => setHistoricoAberto(false)} links={linksCadastro} carregando={loadingLinks} falha={falhaHistorico} onTentarNovamente={loadLinksCadastro} onExcluir={handleExcluirLinks} excluindo={excluindoLinks} />
           <section className="rounded-xl border border-white/10 bg-[#181818] p-4 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">

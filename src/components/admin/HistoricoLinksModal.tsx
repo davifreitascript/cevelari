@@ -1,5 +1,7 @@
 
 import { useState } from 'react'
+import { Link2 } from 'lucide-react'
+import EmptyState from '../EmptyState'
 
 interface LinkCadastro {
   id: string
@@ -13,6 +15,8 @@ interface HistoricoLinksModalProps {
   onFechar: () => void
   links: LinkCadastro[]
   carregando: boolean
+  falha: boolean
+  onTentarNovamente: () => void
   onExcluir: (ids: string[]) => Promise<boolean>
   excluindo: boolean
 }
@@ -22,6 +26,8 @@ function HistoricoLinksModal({
   onFechar,
   links,
   carregando,
+  falha,
+  onTentarNovamente,
   onExcluir,
   excluindo,
 }: HistoricoLinksModalProps) {
@@ -91,10 +97,18 @@ function HistoricoLinksModal({
         <div className="historico-scrollbar max-h-[65vh] overflow-y-auto p-5">
           {carregando ? (
             <p className="text-gray-400">Carregando histórico...</p>
+          ) : falha ? (
+            <div role="alert" className="py-8 text-center">
+              <p className="text-red-400">Não foi possível carregar o histórico.</p>
+              <button type="button" onClick={onTentarNovamente} className="mt-4 text-sm text-[#c5a46d] underline">Tentar novamente</button>
+            </div>
           ) : links.length === 0 ? (
-            <p className="text-gray-400">
-              Nenhum link de cadastro foi gerado ainda.
-            </p>
+            <EmptyState
+              icon={Link2}
+              tema="escuro"
+              titulo="Nenhum link gerado"
+              descricao="Os links de cadastro gerados para os formandos aparecerão aqui."
+            />
           ) : (
             <>
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -191,7 +205,7 @@ function HistoricoLinksModal({
         </div>
       </div>
 
-      {confirmacaoAberta && (
+      {confirmacaoAberta && !falha && !carregando && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/80 p-4">
           <div className="w-full max-w-sm border border-[#c5a46d]/30 bg-[#181818] p-5 shadow-2xl">
 

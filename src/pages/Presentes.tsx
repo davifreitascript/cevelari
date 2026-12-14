@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import Skeleton from '../components/Skeleton'
+import EmptyState from '../components/EmptyState'
+import { Gift, GraduationCap } from 'lucide-react'
 import ConfirmarContribuicao from '../components/ConfirmarContribuicao'
 import ProgressoArrecadacao from '../components/ProgressoArrecadacao'
 import PagamentoPix from '../components/PagamentoPix'
@@ -39,6 +42,7 @@ function lerCentavos(texto: string): number | null {
 
 interface ListaDePresentesProps {
   formando: Formando
+  aoEscolherOutro: () => void
   aoGerarPix: (titulo: string, pix: ContribuicaoPix) => void
   contribuicaoBloqueada: boolean
   setContribuicaoBloqueada: (bloqueado: boolean) => void
@@ -46,6 +50,7 @@ interface ListaDePresentesProps {
 
 function ListaDePresentes({
   formando,
+  aoEscolherOutro,
   aoGerarPix,
   contribuicaoBloqueada,
   setContribuicaoBloqueada,
@@ -200,7 +205,28 @@ function ListaDePresentes({
       </h2>
 
       {carregando ? (
-        <p role="status" className="text-[#686157]">Carregando presentes...</p>
+        <div>
+          <span role="status" className="sr-only">Carregando presentes...</span>
+          <div aria-hidden="true" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }, (_, index) => (
+              <div key={index} className="overflow-hidden border border-[#e2dbcf] bg-white">
+                <Skeleton className="aspect-[4/3] w-full rounded-none" />
+                <div className="p-5">
+                  <Skeleton className="h-7 w-4/5" />
+                  <Skeleton className="mt-2 h-4 w-full" />
+                  <Skeleton className="mt-2 h-4 w-2/3" />
+                  <Skeleton className="mt-5 h-4 w-1/2" />
+                  <Skeleton className="mt-3 h-2 w-full rounded-full" />
+                  <div className="mt-3 flex justify-between gap-4">
+                    <Skeleton className="h-3 w-2/5" />
+                    <Skeleton className="h-3 w-2/5" />
+                  </div>
+                  <Skeleton className="mt-5 h-11 w-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       ) : erro ? (
         <div role="alert">
           <p>Não foi possível carregar esta lista.</p>
@@ -213,9 +239,15 @@ function ListaDePresentes({
           </button>
         </div>
       ) : presentes.length === 0 ? (
-        <p className="text-[#686157]">
-          Este formando ainda não tem presentes disponíveis.
-        </p>
+        <EmptyState
+          icon={Gift}
+          titulo="Presentes a caminho"
+          descricao="Este formando ainda não possui presentes disponíveis para contribuição."
+          acao={contribuicaoBloqueada ? undefined : {
+            texto: 'Escolher outro formando',
+            onClick: aoEscolherOutro,
+          }}
+        />
       ) : (
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {presentes.map(presente => (
@@ -668,7 +700,13 @@ export default function Presentes() {
         </header>
 
         {carregando ? (
-          <p role="status" className="text-center">Carregando formandos...</p>
+          <div className="mx-auto max-w-lg" role="status">
+            <span className="sr-only">Carregando formandos...</span>
+            <p aria-hidden="true" className="mb-2 block text-sm">Lista do formando</p>
+            <div aria-hidden="true" className="w-full rounded-sm border border-[#c7bcaa] bg-white px-4 py-3">
+              <Skeleton className="h-6 w-2/3" />
+            </div>
+          </div>
         ) : erro ? (
           <div role="alert" className="text-center">
             <p>Não foi possível carregar os formandos.</p>
@@ -681,9 +719,11 @@ export default function Presentes() {
             </button>
           </div>
         ) : formandos.length === 0 ? (
-          <p className="text-center text-[#686157]">
-            As listas dos formandos estarão disponíveis em breve.
-          </p>
+          <EmptyState
+            icon={GraduationCap}
+            titulo="Em breve, novas conquistas"
+            descricao="Ainda não há formandos disponíveis. Volte em breve para celebrar com nossa turma."
+          />
         ) : (
           <div className="mx-auto max-w-lg">
             <label htmlFor="formando" className="mb-2 block text-sm">
@@ -714,6 +754,12 @@ export default function Presentes() {
           <ListaDePresentes
             key={selecionado.id}
             formando={selecionado}
+            aoEscolherOutro={() => {
+              if (!contribuicaoBloqueada) {
+                setSelecionadoId('')
+                document.getElementById('formando')?.focus()
+              }
+            }}
             aoGerarPix={(titulo, pix) => {
               const url = new URL(window.location.href)
               url.searchParams.set('contribuicao', pix.contribuicao_id)

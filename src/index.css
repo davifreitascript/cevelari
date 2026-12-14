@@ -49,3 +49,18 @@ a {
 .historico-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #c5a46d;
 }
+
+
+/* Hero cinematográfico — revelação por máscara */
+
+@keyframes celevari-reveal {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

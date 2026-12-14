@@ -1,6 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PainelSidebar from '../components/PainelSidebar'
+import Skeleton from '../components/Skeleton'
+import EmptyState from '../components/EmptyState'
+import { Gift } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 
@@ -381,10 +384,37 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
           </form>
         )}
 
-        {carregando ? <p>Carregando presentes...</p> : falhaLista ? (
+        {carregando ? (
+          <div role="status">
+            <span className="sr-only">Carregando presentes...</span>
+            <div aria-hidden="true" className="space-y-3">
+              {Array.from({ length: 3 }, (_, index) => (
+                <div key={index} className="flex flex-wrap items-center gap-4 bg-[#181818] p-4">
+                  <Skeleton className="h-16 w-16 shrink-0 rounded bg-[#363636]!" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <Skeleton className="h-7 w-4/5 bg-[#363636]!" />
+                    <Skeleton className="h-5 w-3/5 bg-[#363636]!" />
+                    <Skeleton className="h-4 w-12 bg-[#363636]!" />
+                  </div>
+                  <Skeleton className="h-[38px] w-16 bg-[#363636]!" />
+                  <Skeleton className="h-[38px] w-[72px] bg-[#363636]!" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : falhaLista ? (
           <p role="alert">Não foi possível carregar sua lista.</p>
         ) : presentes.length === 0 ? (
-          <p className="text-gray-400">Você ainda não cadastrou presentes.</p>
+          <EmptyState
+            icon={Gift}
+            tema="escuro"
+            titulo="Sua lista começa aqui"
+            descricao="Cadastre seu primeiro presente e permita que seus convidados contribuam para suas conquistas."
+            acao={!aberto && !ocupado ? {
+              texto: 'Cadastrar primeiro presente',
+              onClick: () => abrirFormulario(null),
+            } : undefined}
+          />
         ) : (
           <ul className="space-y-3">
             {presentes.map(item => (

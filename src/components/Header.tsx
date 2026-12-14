@@ -1,4 +1,3 @@
-
 import { useEffect, useState, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { UserRound, Menu, X, LoaderCircle } from 'lucide-react'
@@ -14,9 +13,23 @@ const links = [
 
 function Header() {
   const [menuAberto, setMenuAberto] = useState(false)
+  const [rolado, setRolado] = useState(() => window.scrollY > 60)
   const headerRef = useRef<HTMLElement>(null)
 
   const location = useLocation()
+  const inicio = location.pathname === '/'
+  const transparente = inicio && !rolado && !menuAberto
+  const compacto = rolado
+
+  useEffect(() => {
+    function verificarRolagem() {
+      setRolado(window.scrollY > 60)
+    }
+
+    verificarRolagem()
+    window.addEventListener('scroll', verificarRolagem, { passive: true })
+    return () => window.removeEventListener('scroll', verificarRolagem)
+  }, [location.pathname])
 
   const {
     session,
@@ -89,11 +102,18 @@ function Header() {
   return (
     <header
       ref={headerRef} 
-      className="fixed left-0 top-0 z-50 w-full border-b border-white/10 bg-[#171614]/95 backdrop-blur-md">
+      className={`fixed left-0 top-0 z-50 w-full border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 motion-reduce:transition-none ${
+        transparente
+          ? 'border-transparent bg-transparent'
+          : menuAberto
+            ? 'border-[#c6a66a]/20 bg-[#171614] shadow-md'
+            : 'border-[#c6a66a]/20 bg-[#171614]/95 backdrop-blur-md shadow-md'
+      }`}
+    >
 
       <nav
         aria-label="Navegação principal"
-        className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-6 lg:px-10"
+        className={`mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-10 transition-[height] duration-300 motion-reduce:transition-none ${compacto ? 'h-[64px]' : 'h-[76px]'}`}
       >
 
         {/* Marca */}
@@ -191,7 +211,7 @@ function Header() {
         <nav
           id="menu-mobile"
           aria-label="Navegação mobile"
-          className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-white/10 bg-[#171614] px-6 pb-6 pt-3 lg:hidden"
+          className={`overflow-y-auto border-t border-white/10 bg-[#171614] px-6 pb-6 pt-3 lg:hidden ${compacto ? 'max-h-[calc(100dvh-65px)]' : 'max-h-[calc(100dvh-77px)]'}`}
         >
           <div className="flex flex-col">
             {links.map((link) => (

@@ -1,6 +1,8 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import Skeleton from '../components/Skeleton'
+import EmptyState from '../components/EmptyState'
+import { GraduationCap, SearchX } from 'lucide-react'
 
 interface Formando {
   id: string
@@ -73,7 +75,7 @@ function Formandos() {
             </h2>
 
             <p className="mt-3 text-sm text-[#686157]">
-              {loading ? 'Carregando...' : `${formandosFiltrados.length} integrantes encontrados`}
+              {loading ? 'Carregando...' : erro ? 'Lista indisponível' : `${formandosFiltrados.length} integrantes encontrados`}
             </p>
           </div>
 
@@ -97,15 +99,52 @@ function Formandos() {
         </div>
 
         {loading && (
-          <p className="py-20 text-center text-sm text-[#686157]">
-            Carregando os formandos...
-          </p>
+          <div role="status">
+            <span className="sr-only">
+              Carregando os formandos...
+            </span>
+
+            <div
+              aria-hidden="true"
+              className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {Array.from({ length: 4 }, (_, index) => (
+                <div
+                  key={index}
+                  className="overflow-hidden border border-[#e2dbcf] bg-white"
+                >
+                  <div className="relative">
+                    <Skeleton className="aspect-[4/5] w-full rounded-none" />
+
+                    <div className="absolute bottom-0 left-0 h-1 w-full bg-[#c6a66a]" />
+                  </div>
+
+                  <div className="p-6">
+                    <Skeleton className="h-[15px] w-20" />
+
+                    <Skeleton className="mt-3 h-7 w-4/5" />
+
+                    <Skeleton className="mt-2 h-4 w-3/5" />
+
+                    <div className="my-5 h-px w-10 bg-[#c6a66a]" />
+
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-full" />
+                      <Skeleton className="h-4 w-11/12" />
+                      <Skeleton className="h-4 w-2/3" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
 
+
         {!loading && erro && (
-          <div className="py-20 text-center">
-            <p className="text-sm text-red-700">{erro}</p>
-          </div>
+          <p role="alert" className="py-20 text-center text-sm text-red-800">
+            {erro}
+          </p>
         )}
 
         {!loading && !erro && (
@@ -158,17 +197,23 @@ function Formandos() {
               ))}
             </div>
 
-            {formandosFiltrados.length === 0 && (
-              <div className="py-20 text-center">
-                <h3 className="font-serif text-2xl text-[#201d19]">
-                  Nenhum formando encontrado
-                </h3>
-
-                <p className="mt-3 text-sm text-[#686157]">
-                  Tente pesquisar utilizando outro nome.
-                </p>
-              </div>
-            )}
+            {formandos.length === 0 ? (
+              <EmptyState
+                icon={GraduationCap}
+                titulo="Nossa turma está chegando"
+                descricao="Em breve, você poderá conhecer os formandos que fazem parte desta história."
+              />
+            ) : formandosFiltrados.length === 0 ? (
+              <EmptyState
+                icon={SearchX}
+                titulo="Nenhum formando encontrado"
+                descricao="Não encontramos resultados para sua pesquisa. Experimente buscar por outro nome."
+                acao={{
+                  texto: 'Limpar pesquisa',
+                  onClick: () => setBusca(''),
+                }}
+              />
+            ) : null}
           </>
         )}
       </section>

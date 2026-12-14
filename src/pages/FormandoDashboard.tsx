@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import PainelSidebar from '../components/PainelSidebar'
+import Skeleton from '../components/Skeleton'
 
 interface Formando {
   id: string
@@ -188,8 +189,41 @@ export default function FormandoDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#111111] flex items-center justify-center">
-        <p className="text-[#c5a46d]">Carregando seu painel...</p>
+      <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
+        <PainelSidebar area="formando" onLogout={handleLogout} />
+        <main className="flex-1 min-w-0 p-5 sm:p-8 md:p-10">
+          <span role="status" className="sr-only">Carregando seu painel...</span>
+          <div aria-hidden="true">
+            <div className="mb-10">
+              <p className="text-[#c5a46d] uppercase tracking-[0.3em] text-xs mb-3">Painel individual</p>
+              <Skeleton className="h-9 sm:h-10 w-full max-w-sm !bg-[#363636]" />
+              <p className="text-gray-400 text-sm mt-3">Gerencie suas informações e sua lista de presentes.</p>
+            </div>
+            <section className="border border-[#c5a46d]/20 bg-[#181818] p-5 sm:p-8">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+                <Skeleton className="w-32 h-32 shrink-0 !rounded-full !bg-[#363636]" />
+                <div className="w-full max-w-xl flex flex-col items-center sm:items-start">
+                  <Skeleton className="h-8 w-3/4 !bg-[#363636]" />
+                  <Skeleton className="mt-2 h-6 w-1/2 !bg-[#363636]" />
+                  <Skeleton className="mt-4 h-5 w-full !bg-[#363636]" />
+                  <Skeleton className="mt-1 h-5 w-2/3 !bg-[#363636]" />
+                </div>
+              </div>
+            </section>
+            <section className="mt-8 border border-[#c5a46d]/20 bg-[#181818] p-6 sm:p-8">
+              <p className="text-[#c5a46d] uppercase tracking-[0.3em] text-xs mb-3">Financeiro</p>
+              <h3 className="text-xl font-serif mb-3">Recebimento de presentes</h3>
+              <p className="text-gray-400 text-sm mb-6 max-w-xl">Gerencie sua conta Mercado Pago para receber as contribuições dos seus convidados.</p>
+              <div className="border border-white/10 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <h4 className="text-sm font-medium">Mercado Pago</h4>
+                  <Skeleton className="h-4 w-28 !bg-[#363636]" />
+                </div>
+                <Skeleton className="h-11 w-48 max-w-full !bg-[#363636]" />
+              </div>
+            </section>
+          </div>
+        </main>
       </div>
     )
   }
@@ -298,9 +332,10 @@ export default function FormandoDashboard() {
               </h4>
 
               {mpLoading ? (
-                <span className="text-xs text-gray-400">
-                  Verificando...
-                </span>
+                <div role="status">
+                  <span className="sr-only">Verificando conexão com o Mercado Pago...</span>
+                  <Skeleton className="h-4 w-28 !bg-[#363636]" />
+                </div>
               ) : mpConectado ? (
                 <span className="flex items-center gap-2 text-xs text-green-400">
                   <span className="w-2 h-2 rounded-full bg-green-400" />
@@ -318,6 +353,10 @@ export default function FormandoDashboard() {
               )}
 
             </div>
+
+            {mpLoading && (
+              <Skeleton className="h-11 w-48 max-w-full !bg-[#363636]" />
+            )}
 
             {!mpLoading && mpConectado && (
               <div>

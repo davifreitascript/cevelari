@@ -22,6 +22,7 @@ import RedefinirSenha from './pages/RedefinirSenha'
 import FormandoLogin from './pages/FormandoLogin'
 import FormandoDashboard from './pages/FormandoDashboard'
 import FormandoPresentes from './pages/FormandoPresentes'
+import NotFound from './pages/NotFound'
 
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -101,6 +102,9 @@ function App() {
           element={<PainelSeguranca area="formando" />}
         />
       </Route>
+
+      {/* Página não encontrada */}
+      <Route path="*" element={<NotFound />} />
 
     </Routes>
   )
