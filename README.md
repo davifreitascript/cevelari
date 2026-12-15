@@ -1,75 +1,128 @@
-# React + TypeScript + Vite
+<div align="center">
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# Celevari
 
-Currently, two official plugins are available:
+**Plataforma digital de formaturas e listas de presentes**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-181818?style=flat-square&logo=supabase)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0891B2?style=flat-square&logo=tailwindcss&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel)
 
-## React Compiler
+[**Acessar aplicação**](https://formandos.vercel.app/)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+</div>
 
-## Expanding the ESLint configuration
+## Sobre o projeto
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+O Celevari é uma aplicação web desenvolvida para centralizar a apresentação de turmas de formatura, o cadastro de formandos e a gestão de listas de presentes personalizadas.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+A plataforma conecta formandos, visitantes e administradores em uma experiência digital responsiva, com diferentes níveis de acesso e uma proposta de contribuição financeira por meio de Pix.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Funcionalidades
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Área pública
 
+- Apresentação da turma e dos formandos.
+- Galeria de imagens.
+- Consulta de listas de presentes.
+- Interface responsiva para dispositivos móveis e desktops.
+
+### Área do formando
+
+- Cadastro por link individual de uso único.
+- Perfil personalizado com foto, curso e mensagem.
+- Autenticação individual.
+- Cadastro, edição e gerenciamento dos próprios presentes.
+
+### Área administrativa
+
+- Painel de gerenciamento de formandos.
+- Geração e gerenciamento de links de cadastro.
+- Controle de publicação de perfis.
+- Acesso restrito a administradores autorizados.
+
+## Tecnologias utilizadas
+
+| Tecnologia | Finalidade |
+| --- | --- |
+| React | Desenvolvimento da interface |
+| TypeScript | Tipagem estática |
+| Vite | Ambiente de desenvolvimento e build |
+| Tailwind CSS | Estilização e responsividade |
+| React Router | Navegação e gerenciamento de rotas |
+| Supabase | Banco de dados, autenticação e armazenamento |
+| PostgreSQL | Persistência e modelagem relacional |
+| Supabase Edge Functions | Processamento de operações no servidor |
+| Vercel | Hospedagem da aplicação |
+
+## Arquitetura
+
+```mermaid
+flowchart TD
+    U[Visitantes, formandos e administradores] --> F[React + TypeScript]
+    F --> A[Supabase Auth]
+    F --> D[PostgreSQL + RLS]
+    F --> S[Supabase Storage]
+    F --> E[Edge Functions]
+    E --> D
+    E --> S
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+A aplicação utiliza uma arquitetura com front-end baseado em componentes e serviços de back-end fornecidos pelo Supabase. A autorização de acesso aos dados é aplicada no banco, complementando a proteção de rotas na interface.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Segurança e controle de acesso
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Autenticação com Supabase Auth.
+- Políticas de Row Level Security (RLS).
+- Separação de permissões entre administradores, formandos e visitantes.
+- Tokens individuais de cadastro invalidados após a utilização.
+- Restrições de acesso às operações de gerenciamento de presentes.
+- Operações privilegiadas processadas no servidor.
 
+## Integração de pagamentos
+
+O projeto contempla a integração com o Mercado Pago para contribuições via Pix, com geração de QR Codes dinâmicos e distribuição de valores por meio de split de pagamentos.
+
+A disponibilidade desse fluxo depende da configuração das credenciais, da autorização das contas recebedoras e da validação da integração em produção.
+
+## Executando localmente
+
+### Pré-requisitos
+
+- Node.js compatível com a versão do Vite utilizada no projeto.
+- npm.
+- Projeto configurado no Supabase.
+
+### Instalação
+
+Clone o repositório pelo GitHub e, no diretório do projeto, execute:
+
+```bash
+npm install
+npm run dev
 ```
+
+Configure as variáveis de ambiente exigidas pela aplicação antes de iniciar o servidor. Também é necessário configurar o esquema do banco, as políticas de acesso, os buckets de armazenamento e as funções utilizadas pelo projeto.
+
+Não publique arquivos de ambiente com credenciais privadas ou chaves administrativas.
+
+### Build de produção
+
+```bash
+npm run build
+npm run preview
+```
+
+## Status do projeto
+
+Em desenvolvimento contínuo, com foco na evolução das funcionalidades, segurança, experiência do usuário e integração de pagamentos.
+
+## Autor
+
+**Davi Freitas**
+
+Desenvolvimento Web Full Stack
+
+[GitHub](https://github.com/davifreitascript)
