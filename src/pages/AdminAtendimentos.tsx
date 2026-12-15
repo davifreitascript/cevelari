@@ -113,7 +113,7 @@ export default function AdminAtendimentos() {
     setErroLogout('')
     try {
       await signOut()
-      navigate('/admin/login', { replace: true })
+      navigate('/login', { replace: true })
     } catch {
       setErroLogout('Não foi possível encerrar a sessão.')
     }

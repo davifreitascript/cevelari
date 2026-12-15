@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 
 import Home from './pages/Home'
 import ConfigurarMfa from './pages/ConfigurarMfa'
@@ -15,14 +15,13 @@ import Formandos from './pages/Formandos'
 import Galeria from './pages/Galeria'
 import Presentes from './pages/Presentes'
 import CadastroFormando from './pages/CadastroFormando'
-import AdminLogin from './pages/AdminLogin'
 import DefinirSenha from './pages/DefinirSenha'
 import EsqueciSenha from './pages/EsqueciSenha'
 import RedefinirSenha from './pages/RedefinirSenha'
-import FormandoLogin from './pages/FormandoLogin'
 import FormandoDashboard from './pages/FormandoDashboard'
 import FormandoPresentes from './pages/FormandoPresentes'
 import NotFound from './pages/NotFound'
+import Login from './pages/Login'
 
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -73,10 +72,18 @@ function App() {
         element={<RedefinirSenha />}
       />
 
-      {/* Login administrativo */}
+      {/* Login unificado */}
+      <Route path="/login" element={<Login />} />
+
+      {/* Compatibilidade com as rotas antigas */}
       <Route
-        path="/admin/login"
-        element={<AdminLogin />}
+        path="/login"
+        element={<Navigate to="/login" replace />}
+      />
+
+      <Route
+        path="/login"
+        element={<Navigate to="/login" replace />}
       />
 
       {/* Área administrativa protegida */}
@@ -89,9 +96,6 @@ function App() {
           element={<PainelSeguranca area="admin" />}
         />
       </Route>
-
-      {/* Login dos formandos */}
-      <Route path="/formando/login" element={<FormandoLogin />} />
 
       {/* Área individual protegida */}
       <Route element={<FormandoRoute />}>

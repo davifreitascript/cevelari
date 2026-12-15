@@ -56,7 +56,7 @@ function Header() {
       }
       : {
         label: 'Entrar',
-        to: '/formando/login',
+        to: '/login',
       }
 
   useEffect(() => {

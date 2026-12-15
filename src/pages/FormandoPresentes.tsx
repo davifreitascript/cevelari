@@ -74,7 +74,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
     setErroLogout('')
     try {
       await signOut()
-      navigate('/formando/login', { replace: true })
+      navigate('/login', { replace: true })
     } catch {
       setErroLogout('Não foi possível encerrar a sessão.')
     }

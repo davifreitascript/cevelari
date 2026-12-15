@@ -26,7 +26,7 @@ export default function FormandoRoute() {
   }
 
   if (!session) {
-    return <Navigate to="/formando/login" replace />
+    return <Navigate to="/login" replace />
   }
 
   if (!isFormando) {

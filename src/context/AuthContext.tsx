@@ -23,7 +23,7 @@ interface AuthContextType {
   mfaErro: boolean
   atualizarMfa: () => void
   signIn: (email: string, password: string) => Promise<void>
-  signInWithGoogle: (area: 'admin' | 'formando') => Promise<void>
+  signInWithGoogle: (area?: 'admin' | 'formando') => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -244,11 +244,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function signInWithGoogle(area: 'admin' | 'formando') {
+  async function signInWithGoogle(_area?: 'admin' | 'formando') {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/${area}/login`,
+        redirectTo: `${window.location.origin}/login`,
         queryParams: {
           prompt: 'select_account',
         },

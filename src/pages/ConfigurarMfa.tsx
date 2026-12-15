@@ -93,7 +93,7 @@ export default function ConfigurarMfa() {
     if (verificando) return
 
     if (!autorizado) {
-      navigate('/formando/login', { replace: true })
+      navigate('/login', { replace: true })
     }
   }, [verificando, autorizado, navigate])
 

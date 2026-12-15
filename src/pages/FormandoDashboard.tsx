@@ -130,7 +130,7 @@ export default function FormandoDashboard() {
   async function handleLogout() {
     try {
       await signOut()
-      navigate('/formando/login', { replace: true })
+      navigate('/login', { replace: true })
     } catch {
       setError('Não foi possível encerrar sua sessão.')
     }

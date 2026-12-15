@@ -89,7 +89,7 @@ export default function VerificarMfa() {
     if (verificando) return
 
     if (!autorizado) {
-      navigate('/formando/login', { replace: true })
+      navigate('/login', { replace: true })
       return
     }
 
@@ -184,7 +184,7 @@ export default function VerificarMfa() {
     try {
       await signOut()
 
-      navigate('/formando/login', {
+      navigate('/login', {
         replace: true,
       })
     } catch {

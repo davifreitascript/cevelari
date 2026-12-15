@@ -116,7 +116,7 @@ function Footer() {
               </a>
 
               <Link
-                to="/formando/login"
+                to="/login"
                 className="flex items-center gap-3 text-sm transition-colors hover:text-[#c6a66a]"
               >
                 <UserRound

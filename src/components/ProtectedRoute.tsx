@@ -29,7 +29,7 @@ export default function ProtectedRoute() {
   }
 
   if (!session || !isAdmin) {
-    return <Navigate to="/admin/login" replace />
+    return <Navigate to="/adminlogin" replace />
   }
 
   if (mfaErro) {

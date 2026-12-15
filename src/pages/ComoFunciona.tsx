@@ -126,7 +126,7 @@ export default function ComoFunciona() {
         </div>
 
         <Link
-          to="/formando/login"
+          to="/login"
           className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-[#a8874d] transition hover:text-[#171614]"
         >
           Acessar minha conta

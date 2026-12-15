@@ -44,7 +44,7 @@ export default function AdminFormandos() {
       setErroLogout('')
       try {
         await signOut()
-        navigate('/admin/login', { replace: true })
+        navigate('/alogin', { replace: true })
       } catch {
         setErroLogout('Não foi possível encerrar a sessão.')
       }

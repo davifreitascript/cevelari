@@ -108,7 +108,7 @@ export default function AdminDashboard() {
   async function handleLogout() {
     try {
       await signOut()
-      navigate('/admin/login', { replace: true })
+      navigate('/login', { replace: true })
     } catch {
       setError('Não foi possível encerrar a sessão.')
     }
