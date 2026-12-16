@@ -10,21 +10,6 @@ export default function HeroBackground() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      <style>{`
-        @keyframes celevari-hero-wave {
-          0%, 100% {
-            transform: translate(0, 0) rotate(-3deg);
-          }
-          50% {
-            transform: translate(-24px, 16px) rotate(2deg);
-          }
-        }
-
-        @keyframes celevari-hero-glow {
-          0%, 100% { opacity: 0.6; }
-          50% { opacity: 1; }
-        }
-      `}</style>
 
       {/* Fundo principal */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#171614] via-[#201c17] to-[#30271b]" />

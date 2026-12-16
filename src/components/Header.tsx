@@ -1,15 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import { UserRound, Menu, X, LoaderCircle } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { UserRound, LoaderCircle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-
-const links = [
-  { label: 'Início', to: '/' },
-  { label: 'Turma', to: '/turma' },
-  { label: 'Formandos', to: '/formandos' },
-  { label: 'Galeria', to: '/galeria' },
-  { label: 'Presentes', to: '/presentes' },
-]
 
 function Header() {
   const [menuAberto, setMenuAberto] = useState(false)
@@ -127,21 +119,6 @@ function Header() {
 
         {/* Navegação desktop */}
         <div className="hidden items-center gap-6 lg:flex">
-          {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.to === '/'}
-              className={({ isActive }) =>
-                `text-[10px] uppercase tracking-[0.16em] transition ${isActive
-                  ? 'text-[#c6a66a]'
-                  : 'text-white/70 hover:text-[#c6a66a]'
-                }`
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
 
           {/* Acesso à conta */}
           {verificando ? (
@@ -187,64 +164,8 @@ function Header() {
               <UserRound size={19} aria-hidden="true" />
             </Link>
           )}
-
-          <button
-            type="button"
-            onClick={() => setMenuAberto(!menuAberto)}
-            aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
-            aria-expanded={menuAberto}
-            aria-controls="menu-mobile"
-            className="flex h-10 w-10 items-center justify-center text-white/80 transition hover:text-[#c6a66a]"
-          >
-            {menuAberto ? (
-              <X size={24} aria-hidden="true" />
-            ) : (
-              <Menu size={24} aria-hidden="true" />
-            )}
-          </button>
         </div>
-
       </nav>
-
-      {/* Menu mobile */}
-      {menuAberto && (
-        <nav
-          id="menu-mobile"
-          aria-label="Navegação mobile"
-          className={`overflow-y-auto border-t border-white/10 bg-[#171614] px-6 pb-6 pt-3 lg:hidden ${compacto ? 'max-h-[calc(100dvh-65px)]' : 'max-h-[calc(100dvh-77px)]'}`}
-        >
-          <div className="flex flex-col">
-            {links.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                onClick={() => setMenuAberto(false)}
-                className={({ isActive }) =>
-                  `border-b border-white/5 py-4 text-xs uppercase tracking-[0.16em] transition ${isActive
-                    ? 'text-[#c6a66a]'
-                    : 'text-white/70 hover:text-[#c6a66a]'
-                  }`
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
-          </div>
-
-          {!verificando && (
-            <Link
-              to={conta.to}
-              onClick={() => setMenuAberto(false)}
-              className="mt-6 flex items-center justify-center gap-2 rounded-md border border-[#c6a66a]/50 px-5 py-3.5 text-xs font-medium uppercase tracking-[0.12em] text-[#c6a66a] transition hover:bg-[#c6a66a]/10"
-            >
-              <UserRound size={17} aria-hidden="true" />
-              {conta.label}
-            </Link>
-          )}
-        </nav>
-      )}
-
     </header>
   )
 }
