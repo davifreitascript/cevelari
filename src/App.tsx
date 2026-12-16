@@ -1,116 +1,117 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
-
 import Home from './pages/Home'
-import ConfigurarMfa from './pages/ConfigurarMfa'
-import VerificarMfa from './pages/VerificarMfa'
-import PainelSeguranca from './pages/PainelSeguranca'
-import AdminAtendimentos from './pages/AdminAtendimentos'
-import ComoFunciona from './pages/ComoFunciona'
-import Sobre from './pages/Sobre'
-import Contato from './pages/Contato'
-import TermosDeUso from './pages/TermosDeUso'
-import PoliticaDePrivacidade from './pages/PoliticaDePrivacidade'
-import Turma from './pages/Turma'
-import Formandos from './pages/Formandos'
-import Galeria from './pages/Galeria'
-import Presentes from './pages/Presentes'
-import CadastroFormando from './pages/CadastroFormando'
-import DefinirSenha from './pages/DefinirSenha'
-import EsqueciSenha from './pages/EsqueciSenha'
-import RedefinirSenha from './pages/RedefinirSenha'
-import FormandoDashboard from './pages/FormandoDashboard'
-import FormandoPresentes from './pages/FormandoPresentes'
-import NotFound from './pages/NotFound'
-import Login from './pages/Login'
-
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import FormandoRoute from './components/FormandoRoute'
 
-import AdminDashboard from './pages/AdminDashboard'
-import AdminFormandos from './pages/AdminFormandos'
+const ConfigurarMfa = lazy(() => import('./pages/ConfigurarMfa'))
+const VerificarMfa = lazy(() => import('./pages/VerificarMfa'))
+const PainelSeguranca = lazy(() => import('./pages/PainelSeguranca'))
+const AdminAtendimentos = lazy(() => import('./pages/AdminAtendimentos'))
+const ComoFunciona = lazy(() => import('./pages/ComoFunciona'))
+const Sobre = lazy(() => import('./pages/Sobre'))
+const Contato = lazy(() => import('./pages/Contato'))
+const TermosDeUso = lazy(() => import('./pages/TermosDeUso'))
+const PoliticaDePrivacidade = lazy(() => import('./pages/PoliticaDePrivacidade'))
+const Turma = lazy(() => import('./pages/Turma'))
+const Formandos = lazy(() => import('./pages/Formandos'))
+const Galeria = lazy(() => import('./pages/Galeria'))
+const Presentes = lazy(() => import('./pages/Presentes'))
+const CadastroFormando = lazy(() => import('./pages/CadastroFormando'))
+const DefinirSenha = lazy(() => import('./pages/DefinirSenha'))
+const EsqueciSenha = lazy(() => import('./pages/EsqueciSenha'))
+const RedefinirSenha = lazy(() => import('./pages/RedefinirSenha'))
+const FormandoDashboard = lazy(() => import('./pages/FormandoDashboard'))
+const FormandoPresentes = lazy(() => import('./pages/FormandoPresentes'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+const Login = lazy(() => import('./pages/Login'))
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
+const AdminFormandos = lazy(() => import('./pages/AdminFormandos'))
 
 function App() {
   return (
-    <Routes>
+    <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-[#171614] text-sm text-[#c6a66a]">Carregando…</div>}>
+      <Routes>
 
-      {/* Páginas públicas */}
-      <Route element={<Layout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/turma" element={<Turma />} />
-        <Route path="/formandos" element={<Formandos />} />
-        <Route path="/galeria" element={<Galeria />} />
-        <Route path="/presentes" element={<Presentes />} />
-        <Route path="/cadastro-formando/:token" element={<CadastroFormando />} />
-        <Route path="/sobre" element={<Sobre />} />
-        <Route path="/como-funciona" element={<ComoFunciona />} />
-        <Route path="/contato" element={<Contato />} />
-        <Route path="/termos-de-uso" element={<TermosDeUso />} />
-        <Route path="/politica-de-privacidade" element={<PoliticaDePrivacidade />} />
-      </Route>
+        {/* Páginas públicas */}
+        <Route element={<Layout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/turma" element={<Turma />} />
+          <Route path="/formandos" element={<Formandos />} />
+          <Route path="/galeria" element={<Galeria />} />
+          <Route path="/presentes" element={<Presentes />} />
+          <Route path="/cadastro-formando/:token" element={<CadastroFormando />} />
+          <Route path="/sobre" element={<Sobre />} />
+          <Route path="/como-funciona" element={<ComoFunciona />} />
+          <Route path="/contato" element={<Contato />} />
+          <Route path="/termos-de-uso" element={<TermosDeUso />} />
+          <Route path="/politica-de-privacidade" element={<PoliticaDePrivacidade />} />
+        </Route>
 
-      {/* Configuração de 2FA */}
-      <Route>
-        <Route path="/configurar-2fa" element={<ConfigurarMfa />} />
-        <Route path="/verificar-2fa" element={<VerificarMfa />} />
-      </Route>
+        {/* Configuração de 2FA */}
+        <Route>
+          <Route path="/configurar-2fa" element={<ConfigurarMfa />} />
+          <Route path="/verificar-2fa" element={<VerificarMfa />} />
+        </Route>
 
-      {/* Definição de senha */}
-      <Route
-        path="/definir-senha"
-        element={<DefinirSenha />}
-      />
-
-      {/* Recuperação de senha */}
-      <Route
-        path="/esqueci-senha"
-        element={<EsqueciSenha />}
-      />
-
-      <Route
-        path="/redefinir-senha"
-        element={<RedefinirSenha />}
-      />
-
-      {/* Login unificado */}
-      <Route path="/login" element={<Login />} />
-
-      {/* Compatibilidade com as rotas antigas */}
-      <Route
-        path="/login"
-        element={<Navigate to="/login" replace />}
-      />
-
-      <Route
-        path="/login"
-        element={<Navigate to="/login" replace />}
-      />
-
-      {/* Área administrativa protegida */}
-      <Route element={<ProtectedRoute />}>
-        <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/admin/formandos" element={<AdminFormandos />} />
-        <Route path="/admin/atendimentos" element={<AdminAtendimentos />} />
+        {/* Definição de senha */}
         <Route
-          path="/admin/seguranca"
-          element={<PainelSeguranca area="admin" />}
+          path="/definir-senha"
+          element={<DefinirSenha />}
         />
-      </Route>
 
-      {/* Área individual protegida */}
-      <Route element={<FormandoRoute />}>
-        <Route path="/formando/painel" element={<FormandoDashboard />} />
-        <Route path="/formando/presentes" element={<FormandoPresentes />} />
+        {/* Recuperação de senha */}
         <Route
-          path="/formando/seguranca"
-          element={<PainelSeguranca area="formando" />}
+          path="/esqueci-senha"
+          element={<EsqueciSenha />}
         />
-      </Route>
 
-      {/* Página não encontrada */}
-      <Route path="*" element={<NotFound />} />
+        <Route
+          path="/redefinir-senha"
+          element={<RedefinirSenha />}
+        />
 
-    </Routes>
+        {/* Login unificado */}
+        <Route path="/login" element={<Login />} />
+
+        {/* Compatibilidade com as rotas antigas */}
+        <Route
+          path="/admin/login"
+          element={<Navigate to="/login" replace />}
+        />
+
+        <Route
+          path="/formando/login"
+          element={<Navigate to="/login" replace />}
+        />
+
+        {/* Área administrativa protegida */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/formandos" element={<AdminFormandos />} />
+          <Route path="/admin/atendimentos" element={<AdminAtendimentos />} />
+          <Route
+            path="/admin/seguranca"
+            element={<PainelSeguranca area="admin" />}
+          />
+        </Route>
+
+        {/* Área individual protegida */}
+        <Route element={<FormandoRoute />}>
+          <Route path="/formando/painel" element={<FormandoDashboard />} />
+          <Route path="/formando/presentes" element={<FormandoPresentes />} />
+          <Route
+            path="/formando/seguranca"
+            element={<PainelSeguranca area="formando" />}
+          />
+        </Route>
+
+        {/* Página não encontrada */}
+        <Route path="*" element={<NotFound />} />
+
+      </Routes>
+    </Suspense>
   )
 }
 
