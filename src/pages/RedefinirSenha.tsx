@@ -1,7 +1,7 @@
 import RequisitosSenha from '../components/RequisitosSenha'
 import { senhaValida } from '../lib/validarSenha'
 import type { Session } from '@supabase/supabase-js'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, AlertCircle, Lock } from 'lucide-react'
 import CodigoVerificacao, { DURACAO_SUCESSO_CODIGO, type EstadoCodigo } from '../components/CodigoVerificacao'
@@ -32,13 +32,28 @@ export default function RedefinirSenha() {
   const [salvando, setSalvando] = useState(false)
   const [concluido, setConcluido] = useState(false)
 
-  const [mfa, setMfa] = useState<'consultando' | 'necessario' | 'liberado' | 'erro'>('consultando')
+  const [consultaMfa, setConsultaMfa] = useState<{
+    sessaoId: string
+    revisao: number
+    estado: 'necessario' | 'liberado' | 'erro'
+    fatorId?: string
+  } | null>(null)
   const [codigo, setCodigo] = useState('')
   const [estadoCodigo, setEstadoCodigo] = useState<EstadoCodigo>('normal')
   const [erroMfa, setErroMfa] = useState('')
   const [revisao, setRevisao] = useState(0)
   const ocupado = useRef(false)
-  const fatorId = useRef<string | null>(null)
+  const consultaAtual = sessaoValida && consultaMfa?.sessaoId === sessaoId &&
+    consultaMfa.revisao === revisao ? consultaMfa : null
+  const mfa = consultaAtual?.estado ?? 'consultando'
+  const fatorId = consultaAtual?.fatorId
+
+  const reiniciarMfa = useCallback(() => {
+    setCodigo('')
+    setEstadoCodigo('normal')
+    setErroMfa('')
+    setRevisao(v => v + 1)
+  }, [])
 
   async function sessaoRecuperacaoAtual(id: string) {
     const { data, error } = await supabase.auth.getSession()
@@ -50,11 +65,6 @@ export default function RedefinirSenha() {
 
   useEffect(() => {
     let active = true
-    setMfa('consultando')
-    setCodigo('')
-    setEstadoCodigo('normal')
-    setErroMfa('')
-    fatorId.current = null
     if (!sessaoValida || !sessaoId) return
     const id = sessaoId
     async function consultar() {
@@ -65,7 +75,7 @@ export default function RedefinirSenha() {
         await sessaoRecuperacaoAtual(id)
         if (!active) return
         if (data.currentLevel === 'aal2' || (data.currentLevel === 'aal1' && data.nextLevel === 'aal1')) {
-          setMfa('liberado')
+          setConsultaMfa({ sessaoId: id, revisao, estado: 'liberado' })
           return
         }
         const fatores = await supabase.auth.mfa.listFactors()
@@ -74,10 +84,9 @@ export default function RedefinirSenha() {
         if (!active) return
         const totp = fatores.data.totp.filter(f => f.status === 'verified')
         if (totp.length !== 1) throw new Error('Autenticador indisponível.')
-        fatorId.current = totp[0].id
-        setMfa('necessario')
+        setConsultaMfa({ sessaoId: id, revisao, estado: 'necessario', fatorId: totp[0].id })
       } catch {
-        if (active) setMfa('erro')
+        if (active) setConsultaMfa({ sessaoId: id, revisao, estado: 'erro' })
       }
     }
     void consultar()
@@ -87,29 +96,30 @@ export default function RedefinirSenha() {
   useEffect(() => {
     if (estadoCodigo !== 'sucesso') return
     const timer = window.setTimeout(() => {
-      setCodigo('')
-      setRevisao(v => v + 1)
+      reiniciarMfa()
     }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 350 : DURACAO_SUCESSO_CODIGO)
     return () => window.clearTimeout(timer)
-  }, [estadoCodigo])
+  }, [estadoCodigo, reiniciarMfa])
 
   async function verificarCodigo(valor: string) {
-    if (ocupado.current || !sessaoId || !fatorId.current || mfa !== 'necessario' || estadoCodigo === 'sucesso' || !/^\d{6}$/.test(valor)) return
+    if (ocupado.current || !sessaoId || !fatorId || mfa !== 'necessario' || estadoCodigo === 'sucesso' || !/^\d{6}$/.test(valor)) return
     ocupado.current = true
     setEstadoCodigo('validando')
     setErroMfa('')
     try {
       await sessaoRecuperacaoAtual(sessaoId)
-      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: fatorId.current, code: valor })
+      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: fatorId, code: valor })
       if (error) throw error
       await sessaoRecuperacaoAtual(sessaoId)
       const nivel = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
       if (nivel.error || nivel.data.currentLevel !== 'aal2') throw new Error('Segundo fator não confirmado.')
       await sessaoRecuperacaoAtual(sessaoId)
-      setEstadoCodigo('sucesso')
+      if (obterSessaoRecuperacao() === sessaoId) setEstadoCodigo('sucesso')
     } catch {
-      setEstadoCodigo('erro')
-      setErroMfa('Não foi possível confirmar o código. Confira o autenticador ou solicite um novo link.')
+      if (obterSessaoRecuperacao() === sessaoId) {
+        setEstadoCodigo('erro')
+        setErroMfa('Não foi possível confirmar o código. Confira o autenticador ou solicite um novo link.')
+      }
     } finally {
       ocupado.current = false
     }
@@ -118,6 +128,7 @@ export default function RedefinirSenha() {
   useEffect(() => {
     let active = true
     let recuperacaoConfirmada = false
+    let identidadeAtual: string | null = null
 
     function validarRecuperacao(session: Session | null) {
       if (!active) return
@@ -130,10 +141,18 @@ export default function RedefinirSenha() {
         identificarSessao(session) === recuperacaoId
       ) {
         recuperacaoConfirmada = true
+        if (identidadeAtual !== recuperacaoId) {
+          identidadeAtual = recuperacaoId
+          reiniciarMfa()
+        }
         setSessaoId(recuperacaoId)
         setSessaoValida(true)
         setVerificando(false)
       } else {
+        if (identidadeAtual !== null) {
+          identidadeAtual = null
+          reiniciarMfa()
+        }
         setSessaoId(null)
         setSessaoValida(false)
       }
@@ -181,7 +200,7 @@ export default function RedefinirSenha() {
       subscription.unsubscribe()
       window.clearTimeout(timeout)
     }
-  }, [])
+  }, [reiniciarMfa])
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
@@ -335,7 +354,7 @@ export default function RedefinirSenha() {
           ) : mfa === 'erro' ? (
             <div className="space-y-4 text-center">
               <p role="alert" className="text-red-400 text-sm">Não foi possível confirmar a segurança da conta.</p>
-              <button type="button" onClick={() => setRevisao(v => v + 1)} className="text-[#c5a46d]">Tentar novamente</button>
+              <button type="button" onClick={reiniciarMfa} className="text-[#c5a46d]">Tentar novamente</button>
               <Link className="block text-gray-400 text-sm" to={`/esqueci-senha?area=${area}`}>Solicitar novo link</Link>
             </div>
           ) : mfa === 'necessario' ? (

@@ -14,24 +14,18 @@ export default function ScrollReveal({
   delay = 0,
 }: ScrollRevealProps) {
   const elementoRef = useRef<HTMLDivElement>(null)
-  const [visivel, setVisivel] = useState(false)
+  const [visivel, setVisivel] = useState(() =>
+    typeof window === 'undefined' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    !('IntersectionObserver' in window)
+  )
 
   useEffect(() => {
     const elemento = elementoRef.current
 
     if (!elemento) return
 
-    const movimentoReduzido = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    )
-
-    if (
-      movimentoReduzido.matches ||
-      !('IntersectionObserver' in window)
-    ) {
-      setVisivel(true)
-      return
-    }
+    if (!('IntersectionObserver' in window)) return
 
     const observer = new IntersectionObserver(
       ([entrada]) => {

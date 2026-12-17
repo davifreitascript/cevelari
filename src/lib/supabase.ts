@@ -94,7 +94,7 @@ export async function atualizarSenhaRecuperacao(
   limparSessaoRecuperacao(identidade);
 
   // Revoga os refresh tokens da conta recuperada.
-  let logoutOk = false;
+  let logoutOk: boolean;
 
   try {
     const logout = await fetch(

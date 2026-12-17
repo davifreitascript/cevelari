@@ -1,6 +1,10 @@
-import { createClient } from '@supabase/supabase-js'
-import { processarNotificacao } from '../_shared/processar-notificacao.ts'
-import '@supabase/functions-js/edge-runtime.d.ts'
+import { createClient } from "@supabase/supabase-js";
+import { processarNotificacao } from "../_shared/processar-notificacao.ts";
+import "@supabase/functions-js/edge-runtime.d.ts";
+
+declare const EdgeRuntime: {
+  waitUntil(promise: Promise<unknown>): void;
+};
 
 const origensPermitidas = new Set([
   "https://celevari.vercel.app",
@@ -303,7 +307,7 @@ Deno.serve(async (req) => {
           "Falha no processamento da notificação.",
         );
       }
-    }
+    };
 
     try {
       EdgeRuntime.waitUntil(notificarAdministrador());

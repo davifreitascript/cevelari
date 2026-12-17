@@ -98,6 +98,7 @@ export async function processarNotificacao(
     if (erroFalha || falhaRegistrada !== true) {
       throw new Error(
         'Não foi possível registrar a falha da notificação.',
+        { cause: erro },
       )
     }
 

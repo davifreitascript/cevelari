@@ -1,13 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PainelSidebar from '../components/PainelSidebar'
-import EmptyState from '../components/EmptyState'
-import AdminBreadcrumb from '../components/admin/AdminBreadcrumb'
 import { useAuth } from '../context/AuthContext'
 import {
   Headset,
   Inbox,
-  Clock,
+  MessageCircle,
   CheckCircle2,
   Archive,
   Search,
@@ -16,6 +14,8 @@ import {
   Mail,
   Save,
   ChevronRight,
+  ChevronLeft,
+  UserRound,
   X,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -44,7 +44,7 @@ const notificacaoLabels: Record<SituacaoNotificacao, string> = {
 }
 
 const notificacaoClasses: Record<SituacaoNotificacao, string> = {
-  enviado: 'text-green-400 bg-green-500/10 border-green-500/20',
+  enviado: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
   pendente: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
   processando: 'text-blue-400 bg-blue-500/10 border-blue-500/20',
   reenvio: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
@@ -98,10 +98,17 @@ const statusClasses: Record<Status, string> = {
 }
 
 const campoClasse =
-  'w-full border border-[#c5a46d]/20 bg-[#111111] px-4 py-3 text-sm text-white outline-none focus:border-[#c5a46d]'
+  'w-full min-w-0 rounded-lg border border-white/10 bg-[#131313] px-4 py-3 text-sm text-white outline-none transition focus:border-[#c5a46d] disabled:opacity-50'
+const botao = 'inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm text-gray-300 transition hover:border-[#c5a46d]/60 hover:text-[#c5a46d] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c5a46d]'
+const painel = 'rounded-xl border border-white/10 bg-[#1b1b1b]'
+const porPagina = 10
+
+function normalizar(valor: string) {
+  return valor.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR').trim()
+}
 
 function formatarData(data: string) {
-  return new Date(data).toLocaleString('pt-BR')
+  return new Date(data).toLocaleString('pt-BR', { timeZone: 'America/Bahia' })
 }
 
 export default function AdminAtendimentos() {
@@ -127,6 +134,7 @@ export default function AdminAtendimentos() {
   const [sucesso, setSucesso] = useState('')
 
   const [busca, setBusca] = useState('')
+  const [pagina, setPagina] = useState(1)
   const [filtroStatus, setFiltroStatus] = useState('todos')
   const [filtroAssunto, setFiltroAssunto] = useState('todos')
   const [filtroNotificacao, setFiltroNotificacao] = useState('todos')
@@ -135,12 +143,22 @@ export default function AdminAtendimentos() {
   const [selecionado, setSelecionado] = useState<Atendimento | null>(null)
   const [novoStatus, setNovoStatus] = useState<Status>('novo')
   const [observacoes, setObservacoes] = useState('')
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const detalheAberto = selecionado !== null
 
-  async function carregarAtendimentos() {
-    setCarregando(true)
-    setErro('')
+  useEffect(() => {
+    if (!detalheAberto) return
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (!dialog.open) dialog.showModal()
+    return () => { if (dialog.open) dialog.close() }
+  }, [detalheAberto])
 
-    try {
+  const requisicao = useRef(0)
+  const consultarAtendimentos = useCallback(() => {
+    const atual = ++requisicao.current
+
+    async function buscar() {
       const { data, error } = await supabase
         .from('atendimentos')
         .select(`
@@ -156,8 +174,10 @@ export default function AdminAtendimentos() {
           resolvido_em
         `)
         .order('criado_em', { ascending: false })
+        .order('id', { ascending: false })
         .limit(500)
 
+      if (atual !== requisicao.current) return null
       if (error) throw error
 
       const lista = data ?? []
@@ -172,24 +192,39 @@ export default function AdminAtendimentos() {
           .eq('tipo', 'novo_atendimento')
           .in('atendimento_id', ids)
 
+        if (atual !== requisicao.current) return null
         if (erroNotificacoes) throw erroNotificacoes
         for (const registro of registros ?? []) {
           mapa[registro.atendimento_id] = registro as Notificacao
         }
       }
 
-      setNotificacoes(mapa)
-      setAtendimentos(lista)
-    } catch {
-      setErro('Não foi possível carregar os atendimentos.')
-    } finally {
-      setCarregando(false)
+      return { mapa, lista }
     }
+
+    return buscar().then(resultado => {
+      if (atual === requisicao.current && resultado) {
+        setNotificacoes(resultado.mapa)
+        setAtendimentos(resultado.lista)
+      }
+    }).catch(() => {
+      if (atual === requisicao.current) setErro('Não foi possível carregar os atendimentos.')
+    }).finally(() => {
+      if (atual === requisicao.current) setCarregando(false)
+    })
+  }, [])
+
+  async function carregarAtendimentos() {
+    setCarregando(true)
+    setPagina(1)
+    setErro('')
+    await consultarAtendimentos()
   }
 
   useEffect(() => {
-    carregarAtendimentos()
-  }, [])
+    void consultarAtendimentos()
+    return () => { requisicao.current += 1 }
+  }, [consultarAtendimentos])
 
   function abrirAtendimento(atendimento: Atendimento) {
     setSelecionado(atendimento)
@@ -202,6 +237,7 @@ export default function AdminAtendimentos() {
   function fecharAtendimento() {
     if (salvando) return
 
+    dialogRef.current?.close()
     setSelecionado(null)
     setErroDetalhe('')
     setSucesso('')
@@ -270,19 +306,19 @@ export default function AdminAtendimentos() {
       titulo: 'Novos',
       status: 'novo',
       icone: Inbox,
-      cor: 'text-blue-400',
+      cor: 'text-[#c5a46d]',
     },
     {
       titulo: 'Em atendimento',
       status: 'em_atendimento',
-      icone: Clock,
-      cor: 'text-amber-400',
+      icone: MessageCircle,
+      cor: 'text-[#c5a46d]',
     },
     {
       titulo: 'Resolvidos',
       status: 'resolvido',
       icone: CheckCircle2,
-      cor: 'text-green-400',
+      cor: 'text-[#c5a46d]',
     },
     {
       titulo: 'Arquivados',
@@ -293,13 +329,13 @@ export default function AdminAtendimentos() {
   ]
 
   const atendimentosFiltrados = atendimentos.filter((item) => {
-    const termo = busca.trim().toLowerCase()
+    const termo = normalizar(busca)
 
     const correspondeBusca =
       !termo ||
-      item.nome.toLowerCase().includes(termo) ||
-      item.email.toLowerCase().includes(termo) ||
-      item.id.toLowerCase().includes(termo)
+      normalizar(item.nome).includes(termo) ||
+      normalizar(item.email).includes(termo) ||
+      normalizar(item.id).includes(termo)
 
     const correspondeStatus =
       filtroStatus === 'todos' ||
@@ -320,312 +356,161 @@ export default function AdminAtendimentos() {
 
   const notificacaoSelecionada = selecionado ? notificacoes[selecionado.id] : undefined
 
+  const totalPaginas = Math.max(1, Math.ceil(atendimentosFiltrados.length / porPagina))
+  const paginaAtual = Math.min(pagina, totalPaginas)
+  const visiveis = atendimentosFiltrados.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina)
+  const filtrosAtivos = busca.trim() !== '' || filtroStatus !== 'todos' || filtroAssunto !== 'todos' || filtroNotificacao !== 'todos'
+
+  function limparFiltros() {
+    setBusca('')
+    setFiltroStatus('todos')
+    setFiltroAssunto('todos')
+    setFiltroNotificacao('todos')
+    setPagina(1)
+  }
+
   return (
     <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
       <PainelSidebar area="admin" onLogout={handleLogout} />
-
-      <main className="flex-1 min-w-0 p-4 sm:p-8 lg:p-10">
-        {erroLogout && <p role="alert" className="mb-5 text-sm text-red-400">{erroLogout}</p>}
-
-        {/* Cabeçalho */}
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-
-          <div>
-            <div className="mb-3">
-              <AdminBreadcrumb />
+      <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
+        <div className="mx-auto max-w-[1600px] space-y-6">
+          <header className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Central de atendimento</h1>
+              <p className="mt-2 text-sm text-gray-400">Gerencie as solicitações recebidas pela plataforma.</p>
             </div>
-
-            <h1 className="font-serif text-3xl sm:text-4xl">
-              Central de atendimento
-            </h1>
-
-            <p className="mt-3 text-sm text-gray-400">
-              Gerencie as solicitações recebidas pela plataforma.
-            </p>
-          </div>
-
-          <Headset
-            size={42}
-            strokeWidth={1.3}
-            className="hidden text-[#c5a46d] sm:block"
-          />
-
-        </header>
-
-        {/* Indicadores */}
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-
-          {indicadores.map((item) => (
-            <button
-              type="button"
-              key={item.status}
-              onClick={() =>
-                setFiltroStatus(
-                  filtroStatus === item.status
-                    ? 'todos'
-                    : item.status
-                )
-              }
-              className={`border bg-[#181818] p-4 text-left transition hover:border-[#c5a46d] sm:p-6 ${
-                filtroStatus === item.status
-                  ? 'border-[#c5a46d]'
-                  : 'border-[#c5a46d]/20'
-              }`}
-            >
-
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-gray-400 sm:text-sm">
-                  {item.titulo}
-                </p>
-
-                <item.icone size={19} className={item.cor} />
-              </div>
-
-              <p className={`mt-4 font-serif text-3xl ${item.cor}`}>
-                {carregando
-                  ? '...'
-                  : erro
-                    ? '—'
-                    : atendimentos.filter(
-                        (a) => a.status === item.status
-                      ).length}
-              </p>
-
+            <button type="button" onClick={carregarAtendimentos} disabled={carregando || salvando} className={botao}>
+              <RefreshCw size={16} aria-hidden="true" className={carregando ? 'motion-safe:animate-spin' : ''} />
+              {carregando ? 'Atualizando...' : 'Atualizar'}
             </button>
-          ))}
+          </header>
+          {erroLogout && <p role="alert" className="rounded-lg border border-red-400/20 p-3 text-sm text-red-400">{erroLogout}</p>}
 
-        </section>
-
-        {/* Monitoramento de notificações */}
-        <section className="mt-8 border border-[#c5a46d]/20 bg-[#181818] p-4 sm:p-6">
-          <div className="flex items-center gap-3">
-            <Mail size={20} className="text-[#c5a46d]" />
-            <h2 className="font-serif text-xl">Notificações administrativas</h2>
-          </div>
-          <p className="mt-2 text-xs text-gray-400">
-            Situação dos e-mails dos atendimentos carregados (até 500). Enviado significa aceito pelo provedor, não confirmação de entrega.
-          </p>
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6">
-            {(Object.keys(notificacaoLabels) as SituacaoNotificacao[]).map((situacao) => (
-              <button
-                key={situacao}
-                type="button"
-                aria-pressed={filtroNotificacao === situacao}
-                onClick={() => setFiltroNotificacao(filtroNotificacao === situacao ? 'todos' : situacao)}
-                className={`border p-3 text-left transition hover:border-[#c5a46d] ${notificacaoClasses[situacao]} ${filtroNotificacao === situacao ? 'ring-1 ring-[#c5a46d]' : ''}`}
-              >
-                <p className="text-xs">{notificacaoLabels[situacao]}</p>
-                <p className="mt-3 font-serif text-2xl">
-                  {carregando ? '...' : erro ? '—' : atendimentos.filter((a) => situacaoNotificacao(notificacoes[a.id]) === situacao).length}
-                </p>
+          <section aria-label="Indicadores de atendimento" aria-busy={carregando} className="grid grid-cols-2 gap-3 xl:grid-cols-4 sm:gap-4">
+            {indicadores.map(({ titulo, status, icone: Icon, cor }) => (
+              <button key={status} type="button" aria-pressed={filtroStatus === status} disabled={carregando || !!erro}
+                onClick={() => { setFiltroStatus(filtroStatus === status ? 'todos' : status); setPagina(1) }}
+                className={painel + ' min-w-0 p-4 text-left transition hover:border-[#c5a46d]/60 sm:p-5 focus-visible:outline-2 focus-visible:outline-[#c5a46d] disabled:cursor-not-allowed ' + (filtroStatus === status ? '!border-[#c5a46d]' : '')}>
+                <Icon size={22} strokeWidth={1.7} className={cor} aria-hidden="true" />
+                <p className="mt-4 text-sm text-gray-400">{titulo}</p>
+                {carregando ? <div className="mt-2 h-8 w-16 rounded-md bg-white/10 motion-safe:animate-pulse" /> :
+                  <p className="mt-1 text-3xl font-semibold tabular-nums">{erro ? '—' : atendimentos.filter(a => a.status === status).length}</p>}
               </button>
             ))}
-          </div>
-        </section>
+          </section>
 
-        {/* Pesquisa e filtros */}
-        <section className="mt-8 border border-[#c5a46d]/20 bg-[#181818] p-4 sm:p-6">
+          <section aria-labelledby="titulo-notificacoes" aria-busy={carregando} className={painel + ' p-4 sm:p-5'}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="titulo-notificacoes" className="flex items-center gap-2 text-lg font-semibold">
+                <Mail size={19} className="text-[#c5a46d]" aria-hidden="true" /> Notificações administrativas
+              </h2>
+              <span className="text-xs text-gray-400">Até 500 atendimentos recentes</span>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:grid-cols-6">
+              {(Object.keys(notificacaoLabels) as SituacaoNotificacao[]).map(situacao => (
+                <button key={situacao} type="button" aria-pressed={filtroNotificacao === situacao} disabled={carregando || !!erro}
+                  onClick={() => { setFiltroNotificacao(filtroNotificacao === situacao ? 'todos' : situacao); setPagina(1) }}
+                  className={'min-w-0 rounded-lg border border-white/10 bg-[#171717] px-3 py-3 text-left transition hover:border-[#c5a46d]/60 focus-visible:outline-2 focus-visible:outline-[#c5a46d] disabled:cursor-not-allowed ' + (filtroNotificacao === situacao ? '!border-[#c5a46d]' : '')}>
+                  <p className={'flex flex-wrap items-center gap-1.5 text-xs ' + notificacaoClasses[situacao].split(' ')[0]}>
+                    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />{notificacaoLabels[situacao]}
+                  </p>
+                  {carregando ? <div className="mt-2 h-6 w-10 rounded bg-white/10 motion-safe:animate-pulse" /> :
+                    <p className="mt-2 text-2xl font-semibold tabular-nums">{erro ? '—' : atendimentos.filter(a => situacaoNotificacao(notificacoes[a.id]) === situacao).length}</p>}
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-gray-400">Enviado indica aceitação pelo provedor, não confirmação de entrega.</p>
+          </section>
 
-          <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-[minmax(160px,1fr)_repeat(3,minmax(130px,1fr))_auto]">
-
-            <div className="relative">
-              <Search
-                size={17}
-                className="absolute left-4 top-4 text-gray-500"
-              />
-
-              <input
-                type="search"
-                aria-label="Pesquisar atendimento"
-                placeholder="Nome, e-mail ou protocolo"
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-                className={`${campoClasse} pl-11`}
-              />
+          <section aria-labelledby="titulo-lista" aria-busy={carregando} className={painel + ' overflow-hidden'}>
+            <div className="p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="titulo-lista" className="text-lg font-semibold">Atendimentos</h2>
+                {filtrosAtivos && <button type="button" onClick={limparFiltros} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-[#c5a46d] hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[#c5a46d]"><X size={14} aria-hidden="true" /> Limpar filtros</button>}
+              </div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 2xl:grid-cols-[minmax(200px,1.3fr)_repeat(3,minmax(130px,1fr))]">
+                <div className="relative min-w-0">
+                  <Search size={17} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input type="search" aria-label="Pesquisar atendimento" placeholder="Nome, e-mail ou protocolo" value={busca}
+                    onChange={e => { setBusca(e.target.value); setPagina(1) }} className={campoClasse + ' pl-10'} />
+                </div>
+                <select aria-label="Filtrar por status" value={filtroStatus} onChange={e => { setFiltroStatus(e.target.value); setPagina(1) }} className={campoClasse}>
+                  <option value="todos">Todos os status</option>
+                  {Object.entries(statusLabels).map(([valor, titulo]) => <option key={valor} value={valor}>{titulo}</option>)}
+                </select>
+                <select aria-label="Filtrar por assunto" value={filtroAssunto} onChange={e => { setFiltroAssunto(e.target.value); setPagina(1) }} className={campoClasse}>
+                  <option value="todos">Todos os assuntos</option>
+                  {Object.entries(assuntos).map(([valor, titulo]) => <option key={valor} value={valor}>{titulo}</option>)}
+                </select>
+                <select aria-label="Filtrar por notificação" value={filtroNotificacao} onChange={e => { setFiltroNotificacao(e.target.value); setPagina(1) }} className={campoClasse}>
+                  <option value="todos">Todas as notificações</option>
+                  {Object.entries(notificacaoLabels).map(([valor, titulo]) => <option key={valor} value={valor}>{titulo}</option>)}
+                </select>
+              </div>
+              {!carregando && !erro && atendimentos.length === 500 && <p className="mt-3 text-xs text-amber-400">Exibindo os 500 registros mais recentes; a pesquisa está limitada a eles.</p>}
             </div>
 
-            <select
-              aria-label="Filtrar por status"
-              value={filtroStatus}
-              onChange={(e) => setFiltroStatus(e.target.value)}
-              className={campoClasse}
-            >
-              <option value="todos">Todos os status</option>
-
-              {Object.entries(statusLabels).map(([valor, titulo]) => (
-                <option key={valor} value={valor}>
-                  {titulo}
-                </option>
-              ))}
-            </select>
-
-            <select
-              aria-label="Filtrar por assunto"
-              value={filtroAssunto}
-              onChange={(e) => setFiltroAssunto(e.target.value)}
-              className={campoClasse}
-            >
-              <option value="todos">Todos os assuntos</option>
-
-              {Object.entries(assuntos).map(([valor, titulo]) => (
-                <option key={valor} value={valor}>
-                  {titulo}
-                </option>
-              ))}
-            </select>
-
-            <select
-              aria-label="Filtrar por notificação"
-              value={filtroNotificacao}
-              onChange={(e) => setFiltroNotificacao(e.target.value)}
-              className={campoClasse}
-            >
-              <option value="todos">Todas as notificações</option>
-              {Object.entries(notificacaoLabels).map(([valor, titulo]) => (
-                <option key={valor} value={valor}>{titulo}</option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              onClick={carregarAtendimentos}
-              disabled={carregando || salvando}
-              className="flex items-center justify-center gap-2 border border-[#c5a46d]/40 px-4 py-3 text-sm text-[#c5a46d] hover:bg-[#c5a46d]/10 disabled:opacity-50"
-            >
-              <RefreshCw
-                size={16}
-                className={carregando ? 'animate-spin' : ''}
-              />
-              Atualizar
-            </button>
-
-          </div>
-
-          <p className="mt-5 text-xs text-gray-500">
-            {carregando
-              ? 'Carregando resultados...'
-              : erro
-                ? 'Resultados indisponíveis'
-                : `${atendimentosFiltrados.length} atendimento(s) encontrado(s)`}
-          </p>
-
-          {!carregando && !erro && atendimentos.length === 500 && (
-            <p className="mt-2 text-xs text-amber-400">
-              Exibindo os 500 registros mais recentes.
-            </p>
-          )}
-
-          {/* Lista */}
-          <div className="mt-5">
-
-            {carregando ? (
-
-              <p className="py-12 text-center text-sm text-gray-400">
-                Carregando atendimentos...
-              </p>
-
-            ) : erro ? (
-
-              <p role="alert" className="py-8 text-center text-sm text-red-400">
-                {erro}
-              </p>
-
-            ) : atendimentosFiltrados.length === 0 ? (
-
-              atendimentos.length === 0 ? (
-                <EmptyState
-                  icon={Headset}
-                  tema="escuro"
-                  titulo="Tudo em dia por aqui"
-                  descricao="Ainda não há solicitações de atendimento. As novas mensagens recebidas aparecerão aqui."
-                />
-              ) : (
-                <EmptyState
-                  icon={SearchX}
-                  tema="escuro"
-                  titulo="Nenhum atendimento encontrado"
-                  descricao="Não encontramos atendimentos correspondentes aos filtros selecionados nos registros carregados."
-                  acao={{
-                    texto: 'Limpar filtros',
-                    onClick: () => {
-                      setBusca('')
-                      setFiltroStatus('todos')
-                      setFiltroAssunto('todos')
-                      setFiltroNotificacao('todos')
-                    },
-                  }}
-                />
-              )
-
-            ) : (
-
-              <div className="divide-y divide-white/5">
-
-                {atendimentosFiltrados.map((item) => (
-                  <button
-                    type="button"
-                    key={item.id}
-                    onClick={() => abrirAtendimento(item)}
-                    className="flex w-full items-center gap-3 px-2 py-5 text-left transition hover:bg-white/5 sm:gap-4 sm:px-4"
-                  >
-
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#c5a46d]/10 text-sm text-[#c5a46d]">
-                      {item.nome.charAt(0).toUpperCase()}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">
-                        {item.nome}
-                      </p>
-
-                      <p className="mt-1 truncate text-xs text-gray-400">
-                        {assuntos[item.assunto] ?? item.assunto}
-                      </p>
-
-                      <p className="mt-1 text-xs text-gray-500">
-                        {formatarData(item.criado_em)}
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 flex-col items-end gap-2">
-                      <span className={`border px-2 py-1 text-[10px] sm:px-3 sm:text-xs ${statusClasses[item.status]}`}>
-                        {statusLabels[item.status]}
-                      </span>
-                      <span className={`inline-flex items-center gap-1 border px-2 py-1 text-[10px] sm:text-xs ${notificacaoClasses[situacaoNotificacao(notificacoes[item.id])]}`}>
-                        <Mail size={12} />
-                        {notificacaoLabels[situacaoNotificacao(notificacoes[item.id])]}
-                      </span>
-                    </div>
-
-                    <ChevronRight
-                      size={17}
-                      className="hidden shrink-0 text-gray-500 sm:block"
-                    />
-
-                  </button>
-                ))}
-
-              </div>
-
-            )}
-
-          </div>
-
-        </section>
-
+            {carregando ? <div role="status" className="space-y-4 border-t border-white/10 p-5">
+              <span className="sr-only">Carregando atendimentos</span>
+              {[0, 1, 2, 3].map(i => <div key={i} className="flex items-center gap-4 motion-safe:animate-pulse">
+                <div className="h-10 w-10 shrink-0 rounded-full bg-white/10" /><div className="flex-1"><div className="h-4 w-1/2 rounded bg-white/10" /><div className="mt-2 h-3 w-1/3 rounded bg-white/10" /></div><div className="h-6 w-20 rounded bg-white/10" />
+              </div>)}
+            </div> : erro ? <div role="alert" className="border-t border-white/10 px-4 py-12 text-center text-sm text-red-400">{erro}</div> :
+              visiveis.length === 0 ? <div className="flex flex-col items-center gap-3 border-t border-white/10 p-8 text-center">
+                {atendimentos.length === 0 ? <Headset size={32} strokeWidth={1.5} className="text-[#c5a46d]" aria-hidden="true" /> : <SearchX size={32} strokeWidth={1.5} className="text-[#c5a46d]" aria-hidden="true" />}
+                <p className="font-medium">{atendimentos.length === 0 ? 'Nenhum atendimento recebido' : 'Nenhum atendimento encontrado'}</p>
+                {filtrosAtivos && <button type="button" onClick={limparFiltros} className={botao}>Limpar filtros</button>}
+              </div> : <>
+                <div className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1fr)_145px_134px_152px_22px] gap-3 border-y border-white/10 bg-white/[0.025] px-5 py-3 text-xs font-medium text-gray-400 2xl:grid">
+                  <span>Solicitante</span><span>Assunto</span><span>Recebido em</span><span>Status</span><span>Notificação</span><span />
+                </div>
+                <ul className="divide-y divide-white/10 border-t border-white/10 2xl:border-t-0">
+                  {visiveis.map(item => <li key={item.id}>
+                    <button type="button" onClick={() => abrirAtendimento(item)} aria-label={'Abrir atendimento de ' + item.nome + ' — ' + item.id}
+                      className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 text-left transition hover:bg-white/[0.035] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#c5a46d] sm:px-5 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_145px_134px_152px_22px]">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <UserRound size={21} strokeWidth={1.6} className="shrink-0 text-[#c5a46d]" aria-hidden="true" />
+                        <div className="min-w-0">
+                          <p className="break-words text-sm font-medium">{item.nome}</p>
+                          <p className="mt-1 break-words text-xs text-gray-400 2xl:hidden">{assuntos[item.assunto] ?? item.assunto}</p>
+                          <time dateTime={item.criado_em} className="mt-1 block text-xs text-gray-400 2xl:hidden">{formatarData(item.criado_em)}</time>
+                        </div>
+                      </div>
+                      <p className="hidden break-words text-sm text-gray-300 2xl:block">{assuntos[item.assunto] ?? item.assunto}</p>
+                      <time dateTime={item.criado_em} className="hidden text-xs text-gray-400 2xl:block">{formatarData(item.criado_em)}</time>
+                      <span className={'w-fit max-w-[130px] rounded-full border px-2.5 py-1 text-center text-xs font-medium ' + statusClasses[item.status]}>{statusLabels[item.status]}</span>
+                      <div className="col-span-2 flex items-center justify-between gap-2 pl-8 2xl:col-span-1 2xl:pl-0">
+                        <span className={'inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ' + notificacaoClasses[situacaoNotificacao(notificacoes[item.id])]}>
+                          <Mail size={12} aria-hidden="true" />{notificacaoLabels[situacaoNotificacao(notificacoes[item.id])]}
+                        </span>
+                        <ChevronRight size={17} className="shrink-0 text-gray-400 2xl:hidden" aria-hidden="true" />
+                      </div>
+                      <ChevronRight size={17} className="hidden shrink-0 text-gray-400 2xl:block" aria-hidden="true" />
+                    </button>
+                  </li>)}
+                </ul>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 p-4 sm:px-5">
+                  <p className="text-xs text-gray-400" aria-live="polite">{(paginaAtual - 1) * porPagina + 1}–{Math.min(paginaAtual * porPagina, atendimentosFiltrados.length)} de {atendimentosFiltrados.length} atendimentos</p>
+                  <div className="flex items-center gap-2">
+                    <button type="button" aria-label="Página anterior" disabled={paginaAtual <= 1} onClick={() => setPagina(paginaAtual - 1)} className={botao + ' !p-2'}><ChevronLeft size={18} /></button>
+                    <span className="text-xs text-gray-400 tabular-nums">{paginaAtual} / {totalPaginas}</span>
+                    <button type="button" aria-label="Próxima página" disabled={paginaAtual >= totalPaginas} onClick={() => setPagina(paginaAtual + 1)} className={botao + ' !p-2'}><ChevronRight size={18} /></button>
+                  </div>
+                </div>
+              </>}
+          </section>
+        </div>
       </main>
-
       {/* Detalhes do atendimento */}
       {selecionado && (
 
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm">
-
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titulo-atendimento"
-            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto border border-[#c5a46d]/30 bg-[#181818] p-5 sm:p-8"
-          >
+        <dialog
+          ref={dialogRef}
+          aria-labelledby="titulo-atendimento"
+          onCancel={event => { event.preventDefault(); fecharAtendimento() }}
+          className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto rounded-xl border border-white/15 bg-[#1b1b1b] p-0 text-white shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+        >
+          <section className="p-5 sm:p-8">
 
             <div className="mb-6 flex items-start justify-between gap-4">
 
@@ -634,7 +519,7 @@ export default function AdminAtendimentos() {
                   Detalhes do atendimento
                 </p>
 
-                <h2 id="titulo-atendimento" className="mt-3 break-words font-serif text-2xl">
+                <h2 id="titulo-atendimento" className="mt-3 break-words text-2xl font-semibold tracking-tight">
                   {selecionado.nome}
                 </h2>
               </div>
@@ -644,7 +529,7 @@ export default function AdminAtendimentos() {
                 aria-label="Fechar atendimento"
                 disabled={salvando}
                 onClick={fecharAtendimento}
-                className="text-gray-400 hover:text-white disabled:opacity-50"
+                className="rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c5a46d]"
               >
                 <X size={24} />
               </button>
@@ -688,18 +573,18 @@ export default function AdminAtendimentos() {
               <div>
                 <p className="mb-2 text-xs text-gray-500">Mensagem recebida</p>
 
-                <div className="whitespace-pre-wrap break-words border border-white/10 bg-[#111111] p-4 text-sm leading-relaxed text-gray-300">
+                <div className="whitespace-pre-wrap break-words rounded-xl border border-white/10 bg-[#111111] p-4 text-sm leading-relaxed text-gray-300">
                   {selecionado.mensagem}
                 </div>
               </div>
 
-              <div className="border border-[#c5a46d]/20 bg-[#111111] p-4">
+              <div className="rounded-xl border border-white/10 bg-[#131313] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="flex items-center gap-2 text-sm font-medium">
                     <Mail size={16} className="text-[#c5a46d]" />
                     Notificação administrativa
                   </h3>
-                  <span className={`border px-2 py-1 text-xs ${notificacaoClasses[situacaoNotificacao(notificacaoSelecionada)]}`}>
+                  <span className={`rounded-full border px-2.5 py-1 text-xs ${notificacaoClasses[situacaoNotificacao(notificacaoSelecionada)]}`}>
                     {notificacaoLabels[situacaoNotificacao(notificacaoSelecionada)]}
                   </span>
                 </div>
@@ -719,12 +604,12 @@ export default function AdminAtendimentos() {
                 ) : (
                   <p className="mt-3 text-xs text-gray-400">Não existe notificação associada a este atendimento.</p>
                 )}
-                <p className="mt-4 text-xs text-gray-500">Dados da última atualização da lista. Monitoramento somente para leitura.</p>
+                <p className="mt-4 text-xs text-gray-400">Dados da última atualização da lista. Monitoramento somente para leitura.</p>
               </div>
 
               <a
                 href={gerarLinkResposta(selecionado)}
-                className="flex items-center justify-center gap-2 border border-[#c5a46d]/40 px-4 py-3 text-sm text-[#c5a46d] hover:bg-[#c5a46d]/10"
+                className="flex items-center justify-center gap-2 rounded-lg border border-[#c5a46d]/40 px-4 py-3 text-sm text-[#c5a46d] hover:bg-[#c5a46d]/10"
               >
                 <Mail size={16} />
                 Responder por e-mail
@@ -806,7 +691,7 @@ export default function AdminAtendimentos() {
                   )
                 }
                 onClick={salvarAtendimento}
-                className="flex w-full items-center justify-center gap-2 bg-[#c5a46d] px-6 py-4 text-sm font-medium text-[#111111] hover:bg-[#d6b982] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#c5a46d] px-6 py-4 text-sm font-medium text-[#111111] hover:bg-[#d6b982] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Save size={17} />
                 {salvando ? 'Salvando...' : 'Salvar alterações'}
@@ -816,7 +701,7 @@ export default function AdminAtendimentos() {
 
           </section>
 
-        </div>
+        </dialog>
 
       )}
 

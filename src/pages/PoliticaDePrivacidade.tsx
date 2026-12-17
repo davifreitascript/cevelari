@@ -53,7 +53,7 @@ const secoes = [
       'Os perfis dos formandos poderão ser disponibilizados publicamente após a autorização de publicação.',
       'As informações públicas poderão incluir nome, fotografia, curso, mensagem pessoal e lista de presentes.',
       'Por se tratar de conteúdo público, essas informações poderão ser visualizadas por visitantes, compartilhadas por terceiros e eventualmente indexadas por mecanismos de busca.',
-      'Credenciais e dados financeiros não integram o perfil público. A chave Pix autorizada, inclusive CPF, telefone ou e-mail quando escolhidos, e os dados do recebedor integram o código de pagamento entregue ao contribuinte e podem ser extraídos ou compartilhados. Recomenda-se a chave aleatória.',
+      'Credenciais e dados financeiros não integram o perfil público. A chave Pix autorizada, inclusive CPF, telefone ou e-mail quando escolhidos, e os dados do recebedor integram o código de pagamento entregue ao contribuinte e podem ser extraídos ou compartilhados. Recomenda-se a chave aleatória; para o piloto real ela é obrigatória.',
       'O formando poderá solicitar a retirada de seu perfil da exibição pública pelos canais de atendimento.',
     ],
   },
@@ -85,7 +85,7 @@ const secoes = [
     titulo: '9. Cookies e armazenamento local',
     paragrafos: [
       'A plataforma poderá utilizar cookies, armazenamento local do navegador e tecnologias semelhantes para manter sessões autenticadas, preservar informações temporárias e viabilizar funcionalidades essenciais.',
-      'Esses recursos também poderão ser utilizados para segurança, prevenção de abusos e continuidade de operações iniciadas pelo usuário.',
+      'Esses recursos também poderão ser utilizados para segurança, prevenção de abusos e continuidade de operações iniciadas pelo usuário. O navegador conserva a referência e o token de recuperação da tentativa durante a sessão; não conserva o código privado de acesso ao piloto.',
       'O usuário poderá administrar essas tecnologias nas configurações de seu navegador, observando que sua desativação poderá comprometer determinadas funcionalidades.',
       'A eventual utilização futura de tecnologias não essenciais será avaliada conforme suas finalidades e os requisitos legais aplicáveis.',
     ],
@@ -176,7 +176,7 @@ export default function PoliticaDePrivacidade() {
 
         <div className="mb-10 rounded-xl border border-[#e8e4dc] bg-white p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9b8055]">
-            Documento em elaboração
+            Proposta de documento para revisão — não publicar
           </p>
 
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">

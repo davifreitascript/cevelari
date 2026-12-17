@@ -3,7 +3,7 @@ export function requisitosSenha(senha: string) {
     comprimento: senha.length >= 8,
     maiuscula: /[A-Z]/.test(senha),
     numero: /[0-9]/.test(senha),
-    especial: /[!-\/:-@[-`{-~]/.test(senha),
+    especial: /[!-/:-@[-`{-~]/.test(senha),
     comprimentoRecomendado: senha.length >= 12,
   }
 }

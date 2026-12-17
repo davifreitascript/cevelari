@@ -24,6 +24,9 @@ export default function ConfirmarContribuicao({ presenteId, valorCentavos, ambie
   const [turnstileToken, setTurnstileToken] = useState('')
   const [resetCaptcha, setResetCaptcha] = useState(0)
   const [nome, setNome] = useState('')
+  const [codigoPiloto, setCodigoPiloto] = useState('')
+  const piloto = ambiente === 'producao'
+  const pilotoValido = !piloto || (valorCentavos === 100 && /^[0-9a-f]{64}$/.test(codigoPiloto.trim()))
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const [referencia, setReferencia] = useState('')
@@ -34,6 +37,7 @@ export default function ConfirmarContribuicao({ presenteId, valorCentavos, ambie
     event.preventDefault()
     if (emEnvio.current || incerto || ambiente === 'desativado') return
     if (!aceiteLegal || !turnstileToken) { setErro('Aceite os documentos e conclua a verificação.'); return }
+    if (!pilotoValido) { setErro('O piloto aceita apenas R$ 1,00 e o código privado fornecido pela administração.'); return }
     const nomeFinal = nome.trim()
     if (!nomeFinal || nomeFinal.length > 120) { setErro('Informe seu nome.'); return }
     emEnvio.current = true
@@ -61,6 +65,7 @@ export default function ConfirmarContribuicao({ presenteId, valorCentavos, ambie
       const { data,error } = await supabase.functions.invoke('pix-direto', { body:{
         acao:'criar', ambiente, contribuicao_id:id, presente_id:presenteId, nome:nomeFinal,
         valor_centavos:valorCentavos, recuperacao_token:tentativa.token,
+        ...(piloto ? { codigo_piloto: codigoPiloto.trim() } : {}),
         termos_versao:VERSAO_LEGAL, privacidade_versao:VERSAO_LEGAL, aceite_legal:aceiteLegal, turnstile_token:turnstileToken,
       }})
       if (error instanceof FunctionsHttpError) {
@@ -80,6 +85,7 @@ export default function ConfirmarContribuicao({ presenteId, valorCentavos, ambie
       // Após uma geração confirmada, um novo formulário deverá receber outro ID.
       // O token do registro anterior permanece disponível para recuperação.
       sessionStorage.removeItem(chave)
+      setCodigoPiloto('')
       onRegistrada({
         contribuicao_id:id, metodo:'pix_direto', ambiente:data.ambiente, status:'aguardando_pagamento',
         valor:data.valor, qr_code:data.qr_code, qr_code_base64:null, pix_expira_em:null,
@@ -107,10 +113,24 @@ export default function ConfirmarContribuicao({ presenteId, valorCentavos, ambie
             className="mt-1 block w-full rounded-sm border border-[#c7bcaa] px-3 py-2 disabled:opacity-60"/>
         </label>
         <p className="text-xs leading-5 text-[#686157]">{ambiente === 'teste' ? 'Simulação com código fictício. Não realize pagamentos reais.' : ambiente === 'producao' ? 'O Pix será destinado diretamente ao formando, que informará o recebimento após conferir sua conta bancária.' : 'O Pix está temporariamente indisponível.'}</p>
+        {piloto && (
+          <div className="space-y-2">
+            <p className="text-xs leading-5 text-[#686157]">
+              Piloto restrito: somente uma contribuição de R$ 1,00.
+              {valorCentavos !== 100 && ' Volte e selecione R$ 1,00.'}
+            </p>
+            <label className="block text-sm">
+              Código privado do piloto
+              <input type="password" required autoComplete="off" autoCapitalize="none" spellCheck={false}
+                maxLength={64} value={codigoPiloto} onChange={event => setCodigoPiloto(event.target.value)}
+                className="mt-1 block w-full rounded-sm border border-[#c7bcaa] px-3 py-2 disabled:opacity-60" />
+            </label>
+          </div>
+        )}
         <AceiteLegal checked={aceiteLegal} onChange={setAceiteLegal} disabled={enviando || incerto} />
         {ambiente !== 'desativado' && !incerto && <TurnstilePix onToken={setTurnstileToken} reset={resetCaptcha} />}
         {erro && !incerto && <p role="alert" className="text-sm text-red-700">{erro}</p>}
-        <button type="submit" disabled={!aceiteLegal || !turnstileToken} className="w-full rounded-sm bg-[#201d19] px-5 py-3 text-sm text-white disabled:opacity-50">
+        <button type="submit" disabled={!aceiteLegal || !turnstileToken || !pilotoValido} className="w-full rounded-sm bg-[#201d19] px-5 py-3 text-sm text-white disabled:opacity-50">
           {enviando ? 'Gerando Pix...' : incerto ? 'Verificação necessária' : 'Gerar pagamento Pix'}
         </button>
       </fieldset>

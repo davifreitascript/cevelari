@@ -27,6 +27,7 @@ const FormandoPresentes = lazy(() => import('./pages/FormandoPresentes'))
 const FormandoPix = lazy(() => import('./pages/FormandoPix'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const Login = lazy(() => import('./pages/Login'))
+const AdminLinksCadastro = lazy(() => import('./pages/AdminLinksCadastro'))
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
 const AdminFormandos = lazy(() => import('./pages/AdminFormandos'))
 
@@ -90,6 +91,7 @@ function App() {
         {/* Área administrativa protegida */}
         <Route element={<ProtectedRoute />}>
           <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/links-cadastro" element={<AdminLinksCadastro />} />
           <Route path="/admin/formandos" element={<AdminFormandos />} />
           <Route path="/admin/atendimentos" element={<AdminAtendimentos />} />
           <Route

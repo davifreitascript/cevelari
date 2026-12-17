@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext'
 
 export default function SegurancaConta() {
   const { session } = useAuth()
-  return <SegurancaContaInterna key={identificarSessao(session) ?? "sem-sessao"} />
+  return <SegurancaContaInterna key={JSON.stringify([identificarSessao(session), session?.user.email ?? ''])} />
 }
 
 function SegurancaContaInterna() {
@@ -87,12 +87,6 @@ function SegurancaContaInterna() {
     const timer = window.setInterval(() => setAgora(Date.now()), 250)
     return () => window.clearInterval(timer)
   }, [ate])
-
-  useEffect(() => {
-    setAberto(false)
-    setMensagem('')
-    setErroEnvio('')
-  }, [identidade, email])
 
   async function enviarConfirmacao() {
     if (!permitido || ocupado.current || Date.now() < ate) return

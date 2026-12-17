@@ -20,7 +20,6 @@ function PainelAceite() {
   const lock = useRef(false)
   useEffect(()=>{
     let ativo=true
-    setAceito(null);setErro('')
     void (async()=>{
       try {
         const {data,error} = await supabase.rpc('consultar_meu_aceite_legal')
@@ -48,7 +47,7 @@ function PainelAceite() {
     {aceito!==true && <section className="space-y-4 rounded-lg border border-[#c5a46d]/30 bg-[#181818] p-5">
       <h2 className="font-serif text-xl">Atualização dos documentos</h2>
       {aceito===null ? <p className="text-sm text-gray-400">Verificando aceite...</p> : <>
-        <p className="text-sm text-gray-400">Para gerar novos códigos de teste, registre seu aceite. O histórico permanece acessível.</p>
+        <p className="text-sm text-gray-400">Para gerar novos códigos Pix quando disponíveis, registre seu aceite. O histórico permanece acessível.</p>
         <AceiteLegal checked={marcado} onChange={setMarcado} disabled={ocupado} escuro />
         <button type="button" disabled={!marcado || ocupado} onClick={registrar}
           className="rounded-md bg-[#c5a46d] px-4 py-2.5 text-sm font-medium text-[#111] disabled:opacity-40">
@@ -56,7 +55,7 @@ function PainelAceite() {
         </button>
       </>}
       {erro && <div className="space-y-2"><p role="alert" className="text-sm text-red-400">{erro}</p>
-        {aceito===null && <button type="button" className="text-sm underline" onClick={()=>setRevisao(v=>v+1)}>Atualizar</button>}
+        {aceito===null && <button type="button" className="text-sm underline" onClick={()=>{setAceito(null);setErro('');setRevisao(v=>v+1)}}>Atualizar</button>}
       </div>}
     </section>}
     {/* Mantém consulta e confirmação histórica disponíveis; RPC impede ativação sem aceite. */}

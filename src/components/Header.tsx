@@ -1,16 +1,14 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { UserRound, LoaderCircle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 function Header() {
-  const [menuAberto, setMenuAberto] = useState(false)
   const [rolado, setRolado] = useState(() => window.scrollY > 60)
-  const headerRef = useRef<HTMLElement>(null)
 
   const location = useLocation()
   const inicio = location.pathname === '/'
-  const transparente = inicio && !rolado && !menuAberto
+  const transparente = inicio && !rolado
   const compacto = rolado
 
   useEffect(() => {
@@ -51,55 +49,12 @@ function Header() {
         to: '/login',
       }
 
-  useEffect(() => {
-    setMenuAberto(false)
-  }, [location.pathname])
-
-  useEffect(() => {
-    if (!menuAberto) return
-
-    function fecharComEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setMenuAberto(false)
-      }
-    }
-
-    window.addEventListener('keydown', fecharComEscape)
-
-    return () => {
-      window.removeEventListener('keydown', fecharComEscape)
-    }
-  }, [menuAberto])
-
-  useEffect(() => {
-    if (!menuAberto) return
-
-    function fecharAoClicarFora(event: PointerEvent) {
-      if (
-        headerRef.current &&
-        event.target instanceof Node &&
-        !headerRef.current.contains(event.target)
-      ) {
-        setMenuAberto(false)
-      }
-    }
-
-    document.addEventListener('pointerdown', fecharAoClicarFora)
-
-    return () => {
-      document.removeEventListener('pointerdown', fecharAoClicarFora)
-    }
-  }, [menuAberto])
-
   return (
     <header
-      ref={headerRef} 
       className={`fixed left-0 top-0 z-50 w-full border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 motion-reduce:transition-none ${
         transparente
           ? 'border-transparent bg-transparent'
-          : menuAberto
-            ? 'border-[#c6a66a]/20 bg-[#171614] shadow-md'
-            : 'border-[#c6a66a]/20 bg-[#171614]/95 backdrop-blur-md shadow-md'
+          : 'border-[#c6a66a]/20 bg-[#171614]/95 backdrop-blur-md shadow-md'
       }`}
     >
 
@@ -111,7 +66,6 @@ function Header() {
         {/* Marca */}
         <Link
           to="/"
-          onClick={() => setMenuAberto(false)}
           className="font-serif text-2xl tracking-[0.12em] text-white"
         >
           Celevari<span className="text-[#c6a66a]">.</span>
@@ -158,7 +112,6 @@ function Header() {
               to={conta.to}
               aria-label={conta.label}
               title={conta.label}
-              onClick={() => setMenuAberto(false)}
               className="flex h-10 w-10 items-center justify-center rounded-md border border-[#c6a66a]/40 text-[#c6a66a] transition hover:bg-[#c6a66a]/10"
             >
               <UserRound size={19} aria-hidden="true" />

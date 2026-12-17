@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
   GraduationCap,
+  Link2,
   Gift,
   Headset,
   ShieldCheck,
@@ -39,6 +40,11 @@ export default function PainelSidebar({
         titulo: 'Formandos',
         rota: '/admin/formandos',
         icone: GraduationCap,
+      },
+      {
+        titulo: 'Links de cadastro',
+        rota: '/admin/links-cadastro',
+        icone: Link2,
       },
       {
         titulo: 'Atendimentos',

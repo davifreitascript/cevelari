@@ -155,7 +155,7 @@ export default function ConfigurarMfa() {
         qrCode: data.totp.qr_code,
         secret: data.totp.secret,
       })
-    } catch (error) {
+    } catch {
       console.error('Falha ao configurar MFA.')
 
       setErro(

@@ -1,284 +1,329 @@
-import { GraduationCap, Link2, CheckCircle2, Clock, Plus, RefreshCw, History, Copy, Headphones } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowUpRight, Gift, GraduationCap, Headset, RefreshCw, UserCheck, UserRound } from 'lucide-react'
+import { Bar, BarChart, CartesianGrid, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, } from 'recharts'
 import { useAuth } from '../context/AuthContext'
-import HistoricoLinksModal from '../components/admin/HistoricoLinksModal'
-import IndicadoresPixDireto from '../components/IndicadoresPixDireto'
+import { supabase } from '../lib/supabase'
 import PainelSidebar from '../components/PainelSidebar'
-import AdminBreadcrumb from '../components/admin/AdminBreadcrumb'
 import Skeleton from '../components/Skeleton'
 
-interface DashboardCounts {
-  formandos: number
+type FormandoRecente = {
+  id: string
+  nome: string
+  curso: string
+  foto_url: string | null
+  publicado: boolean
+  created_at: string
 }
 
-interface LinkCadastro {
-  id: string
-  created_at: string
-  expira_em: string
-  usado_em: string | null
+type Mes = { mes: string; inicio: string; fim: string }
+type CadastroMensal = { mes: string; cadastros: number }
+type Indicadores = {
+  total: number | null
+  publicados: number | null
+  presentes: number | null
+  pendentes: number | null
+  evolucao: CadastroMensal[] | null
+  recentes: FormandoRecente[] | null
+}
+
+const dourado = '#c5a46d'
+const painel = 'min-w-0 rounded-xl border border-white/10 bg-[#181818] p-4 sm:p-6'
+const tooltip = {
+  backgroundColor: '#232323',
+  border: '1px solid #3c3c3c',
+  borderRadius: 8,
+  color: '#f5f5f5',
+  fontSize: 13,
+}
+const formatoNumero = new Intl.NumberFormat('pt-BR')
+const formatoData = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Bahia', day: '2-digit', month: 'short', year: 'numeric',
+})
+
+// Meses-calendário da Bahia, incluindo o mês atual.
+// Intervalos semiabertos evitam contar a mesma data em dois meses.
+function ultimosSeisMeses(agora = new Date()): Mes[] {
+  const partes = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Bahia', year: 'numeric', month: 'numeric',
+  }).formatToParts(agora)
+  const ano = Number(partes.find(p => p.type === 'year')?.value)
+  const mes = Number(partes.find(p => p.type === 'month')?.value) - 1
+  const rotulo = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'UTC', month: 'short',
+  })
+  const inicioMes = (data: Date) => data.toISOString().slice(0, 10) + 'T00:00:00-03:00'
+  return Array.from({ length: 6 }, (_, i) => {
+    const inicio = new Date(Date.UTC(ano, mes - 5 + i, 1))
+    const fim = new Date(Date.UTC(ano, mes - 4 + i, 1))
+    return {
+      mes: rotulo.format(inicio).replace('.', '') + '/' + String(inicio.getUTCFullYear()).slice(-2),
+      inicio: inicioMes(inicio),
+      fim: inicioMes(fim),
+    }
+  })
+}
+
+// Contagens exatas no banco, sem baixar registros ou depender do limite de listagem.
+async function contar(consulta: PromiseLike<{ count: number | null; error: unknown }>) {
+  try {
+    const { count, error } = await consulta
+    return error || count === null ? null : count
+  } catch {
+    return null
+  }
+}
+
+async function buscarRecentes(signal: AbortSignal): Promise<FormandoRecente[] | null> {
+  try {
+    const { data, error } = await supabase
+      .from('formandos')
+      .select('id, nome, curso, foto_url, publicado, created_at')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(5)
+      .abortSignal(signal)
+    return error || !data ? null : data
+  } catch {
+    return null
+  }
+}
+
+async function buscarIndicadores(signal: AbortSignal): Promise<Indicadores> {
+  const meses = ultimosSeisMeses()
+  const [total, publicados, presentes, pendentes, recentes, contagens] = await Promise.all([
+    contar(supabase.from('formandos').select('id', { count: 'exact', head: true }).abortSignal(signal)),
+    contar(supabase.from('formandos').select('id', { count: 'exact', head: true }).eq('publicado', true).abortSignal(signal)),
+    contar(supabase.from('presentes').select('id', { count: 'exact', head: true }).abortSignal(signal)),
+    contar(supabase.from('atendimentos').select('id', { count: 'exact', head: true }).in('status', ['novo', 'em_atendimento']).abortSignal(signal)),
+    buscarRecentes(signal),
+    Promise.all(meses.map(({ inicio, fim }) =>
+      contar(supabase.from('formandos').select('id', { count: 'exact', head: true })
+        .gte('created_at', inicio).lt('created_at', fim).abortSignal(signal)),
+    )),
+  ])
+
+  return {
+    total, publicados, presentes, pendentes, recentes,
+    evolucao: contagens.some(v => v === null)
+      ? null
+      : meses.map(({ mes }, i) => ({ mes, cadastros: contagens[i]! })),
+  }
+}
+
+function FotoFormando({ formando }: { formando: FormandoRecente }) {
+  const [falhou, setFalhou] = useState(false)
+  return formando.foto_url && !falhou ? (
+    <img src={formando.foto_url} alt="" width={44} height={44}
+      loading="lazy" decoding="async" referrerPolicy="no-referrer"
+      onError={() => setFalhou(true)}
+      className="h-11 w-11 shrink-0 rounded-full border border-white/10 object-cover" />
+  ) : (
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-[#c5a46d]">
+      <UserRound size={20} strokeWidth={1.5} aria-hidden="true" />
+    </div>
+  )
+}
+
+function EstadoGrafico({ texto }: { texto: string }) {
+  return <p className="flex min-h-56 items-center justify-center px-3 text-center text-sm text-gray-400">{texto}</p>
 }
 
 export default function AdminDashboard() {
-  const { signOut, mfaVerificado } = useAuth()
+  const { session } = useAuth()
+  return <Dashboard key={session?.user.id ?? 'sem-sessao'} />
+}
+
+function Dashboard() {
+  const { signOut } = useAuth()
   const navigate = useNavigate()
-
-  const [counts, setCounts] = useState<DashboardCounts>({
-    formandos: 0,
-  })
-
+  const [dados, setDados] = useState<Indicadores | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [gerandoLink, setGerandoLink] = useState(false)
-  const [linkGerado, setLinkGerado] = useState('')
-  const [erroLink, setErroLink] = useState('')
-
-  const [linksCadastro, setLinksCadastro] = useState<LinkCadastro[]>([])
-  const [loadingLinks, setLoadingLinks] = useState(true)
-  const [falhaHistorico, setFalhaHistorico] = useState(false)
-  const [historicoAberto, setHistoricoAberto] = useState(false)
-  const [excluindoLinks, setExcluindoLinks] = useState(false)
+  const [erroCarregamento, setErroCarregamento] = useState(false)
+  const [erroLogout, setErroLogout] = useState('')
+  const [revisao, setRevisao] = useState(0)
 
   useEffect(() => {
-    async function loadDashboard() {
-      setLoading(true)
-      setError('')
+    let vigente = true
+    const controller = new AbortController()
 
-      const { count, error } = await supabase
-        .from('formandos')
-        .select('*', {
-          count: 'exact',
-          head: true,
-        })
+    void buscarIndicadores(controller.signal).then(resultado => {
+      if (vigente) setDados(resultado)
+    }).catch(() => {
+      if (vigente) setErroCarregamento(true)
+    }).finally(() => {
+      if (vigente) setLoading(false)
+    })
 
-      if (error) {
-        setError('Não foi possível carregar os indicadores.')
-        setLoading(false)
-        return
-      }
-
-      setCounts({
-        formandos: count ?? 0,
-      })
-
-      setLoading(false)
+    return () => {
+      vigente = false
+      controller.abort()
     }
+  }, [revisao])
 
-    loadDashboard()
-  }, [])
-
-  async function loadLinksCadastro() {
-    setLoadingLinks(true)
-
-    setFalhaHistorico(false)
-    try {
-      const { data, error } = await supabase
-        .from('links_cadastro_formandos')
-        .select('id, created_at, expira_em, usado_em')
-        .order('created_at', { ascending: false })
-        .limit(20)
-
-      if (error) throw error
-      setLinksCadastro(data ?? [])
-    } catch (error) {
-      console.error('Erro ao carregar links:', error)
-      setFalhaHistorico(true)
-    } finally {
-      setLoadingLinks(false)
-    }
+  function atualizar() {
+    setLoading(true)
+    setErroCarregamento(false)
+    setDados(null)
+    setRevisao(v => v + 1)
   }
-
-  useEffect(() => {
-    loadLinksCadastro()
-  }, [])
 
   async function handleLogout() {
     try {
       await signOut()
       navigate('/login', { replace: true })
     } catch {
-      setError('Não foi possível encerrar a sessão.')
+      setErroLogout('Não foi possível encerrar a sessão.')
     }
   }
-
-  async function handleGerarLink() {
-    setGerandoLink(true)
-    setErroLink('')
-    setLinkGerado('')
-
-    try {
-      const { data, error } = await supabase.functions.invoke(
-        'gerar-link-cadastro',
-        {
-          body: {},
-        }
-      )
-
-      if (error) {
-        throw error
-      }
-
-      if (!data?.token) {
-        throw new Error('A função não retornou um token válido.')
-      }
-
-      const link = `${window.location.origin}/cadastro-formando/${data.token}`
-
-      setLinkGerado(link)
-      await loadLinksCadastro()
-    } catch (error) {
-      console.error('Erro ao gerar link:', error)
-      setErroLink(
-        'Não foi possível gerar o link. Verifique sua sessão e tente novamente.'
-      )
-    } finally {
-      setGerandoLink(false)
-    }
-  }
-
-  async function handleCopiarLink() {
-    try {
-      await navigator.clipboard.writeText(linkGerado)
-    } catch {
-      setErroLink('Não foi possível copiar o link automaticamente.')
-    }
-  }
-
-  async function handleExcluirLinks(ids: string[]): Promise<boolean> {
-    setExcluindoLinks(true)
-
-    try {
-      const { error } = await supabase
-        .from('links_cadastro_formandos')
-        .delete()
-        .in('id', ids)
-
-      if (error) throw error
-
-      await loadLinksCadastro()
-
-      return true
-    } catch (error) {
-      console.error('Erro ao excluir links:', error)
-      setErroLink('Não foi possível excluir os links. Tente novamente.')
-      return false
-    } finally {
-      setExcluindoLinks(false)
-    }
-  }
-
-
-  const linksDisponiveis = linksCadastro.filter(
-    (link) =>
-      !link.usado_em &&
-      new Date(link.expira_em) > new Date()
-  ).length
-
-  const linksUtilizados = linksCadastro.filter(
-    (link) => Boolean(link.usado_em)
-  ).length
-
-  const linksExpirados = linksCadastro.filter(
-    (link) =>
-      !link.usado_em &&
-      new Date(link.expira_em) <= new Date()
-  ).length
 
   const cards = [
-    { label: 'Formandos', value: counts.formandos, icon: GraduationCap, color: 'text-[#c5a46d]', bg: 'bg-[#c5a46d]/10', busy: loading },
-    { label: 'Links disponíveis', value: linksDisponiveis, icon: Link2, color: 'text-emerald-400', bg: 'bg-emerald-400/10', busy: loadingLinks },
-    { label: 'Links utilizados', value: linksUtilizados, icon: CheckCircle2, color: 'text-blue-400', bg: 'bg-blue-400/10', busy: loadingLinks },
-    { label: 'Links expirados', value: linksExpirados, icon: Clock, color: 'text-red-400', bg: 'bg-red-400/10', busy: loadingLinks },
+    { titulo: 'Total de formandos', valor: dados?.total, icone: GraduationCap, cor: 'text-[#c5a46d]' },
+    { titulo: 'Perfis publicados', valor: dados?.publicados, icone: UserCheck, cor: 'text-[#c5a46d]' },
+    { titulo: 'Presentes cadastrados', valor: dados?.presentes, icone: Gift, cor: 'text-[#c5a46d]' },
+    { titulo: 'Atendimentos pendentes', valor: dados?.pendentes, icone: Headset, cor: 'text-[#c5a46d]' },
   ]
-  const taxa = linksCadastro.length ? Math.round(linksUtilizados / linksCadastro.length * 100) : 0
-  const primary = 'inline-flex items-center justify-center gap-2 rounded-lg bg-[#c5a46d] px-4 py-3 text-sm font-semibold text-[#111111] transition hover:bg-[#d6b982] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c5a46d]'
-  const secondary = 'inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-3 text-sm text-gray-300 transition hover:bg-white/5 hover:text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c5a46d]'
+  const total = dados?.total ?? null
+  const publicados = dados?.publicados ?? null
+  // Se houve uma alteração entre as duas consultas, não mostrar uma proporção incoerente.
+  const ocultos = total !== null && publicados !== null && publicados <= total ? total - publicados : null
+  const percentual = total !== null && total > 0 && publicados !== null && ocultos !== null
+    ? Math.round(publicados / total * 100)
+    : null
+  const perfis = publicados !== null && ocultos !== null
+    ? [{ name: 'Publicados', value: publicados, fill: dourado },
+       { name: 'Não publicados', value: ocultos, fill: '#484848' }].filter(p => p.value > 0)
+    : []
+  const falhaParcial = dados !== null && (
+    Object.values(dados).some(v => v === null) || ocultos === null
+  )
 
   return (
     <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
       <PainelSidebar area="admin" onLogout={handleLogout} />
       <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
         <div className="mx-auto max-w-[1600px] space-y-6">
-          <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+          <header className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="text-xs font-medium tracking-wide text-gray-400"><AdminBreadcrumb /></div>
-              <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Visão geral</h1>
-              <p className="mt-2 text-sm text-gray-400">Acompanhe e gerencie sua plataforma.</p>
+              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Visão geral</h1>
+              <p className="mt-2 text-sm text-gray-400">Acompanhe os principais indicadores da sua plataforma.</p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Link to="/admin/atendimentos" className={secondary}><Headphones size={17} aria-hidden="true" /> Central de atendimento</Link>
-              <button type="button" onClick={handleGerarLink} disabled={gerandoLink} className={primary}><Plus size={18} aria-hidden="true" />{gerandoLink ? 'Gerando link...' : 'Gerar link de cadastro'}</button>
-            </div>
+            <button type="button" onClick={atualizar} disabled={loading}
+              className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm text-gray-300 transition hover:border-[#c5a46d]/60 hover:text-[#c5a46d] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
+              <RefreshCw size={16} aria-hidden="true" className={loading ? 'motion-safe:animate-spin' : ''} />
+              {loading ? 'Atualizando...' : 'Atualizar'}
+            </button>
           </header>
-          {error && <p role="alert" className="rounded-lg border border-red-400/20 bg-red-400/5 p-4 text-sm text-red-400">{error}</p>}
-          <p className="text-xs text-gray-400">Indicadores de links referentes aos últimos 20 registros.</p>
-          <section aria-label="Indicadores" className="grid grid-cols-2 gap-3 xl:grid-cols-4 sm:gap-4">
-            {cards.map(({ label, value, icon: Icon, color, bg, busy }) => (
-              <div key={label} className="min-w-0 rounded-xl border border-white/10 bg-[#1b1b1b] p-4 sm:p-5">
-                <div className={`inline-flex rounded-lg p-2.5 ${bg} ${color}`}><Icon size={20} aria-hidden="true" /></div>
-                <p className="mt-4 text-xs sm:text-sm text-gray-400">{label}</p>
-                <div className="mt-1 flex min-h-9 items-center" aria-busy={busy}>
-                  {busy ? (
-                    <>
-                      <span className="sr-only">Carregando {label}</span>
-                      <Skeleton className="h-8 w-16 bg-[#363636]!" />
-                    </>
-                  ) : (
-                    <p className="text-3xl font-semibold tabular-nums tracking-tight">{falhaHistorico && label !== 'Formandos' ? '—' : value}</p>
-                  )}
+
+          {erroLogout && <p role="alert" className="text-sm text-red-400">{erroLogout}</p>}
+          {(erroCarregamento || falhaParcial) && (
+            <p role="alert" className="rounded-lg border border-amber-400/25 bg-amber-400/5 p-4 text-sm text-amber-200">
+              Alguns indicadores estão indisponíveis. Use Atualizar para tentar novamente.
+            </p>
+          )}
+
+          <section aria-label="Indicadores" aria-busy={loading} className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 sm:gap-4">
+            {cards.map(({ titulo, valor, icone: Icon, cor }) => (
+              <div key={titulo} className="min-w-0 rounded-xl border border-white/10 bg-[#1b1b1b] p-4 sm:p-5">
+                <Icon size={22} strokeWidth={1.7} className={cor} aria-hidden="true" />
+                <p className="mt-4 text-sm text-gray-400">{titulo}</p>
+                <div className="mt-1 flex min-h-9 items-center">
+                  {loading ? <>
+                    <span className="sr-only">Carregando {titulo}</span>
+                    <Skeleton className="h-8 w-16 bg-[#363636]!" />
+                  </> : <p className="text-3xl font-semibold tabular-nums tracking-tight">{valor == null ? '—' : formatoNumero.format(valor)}</p>}
                 </div>
               </div>
             ))}
           </section>
-          <section className="rounded-xl border border-white/10 bg-[#181818] p-4 sm:p-6">
-            <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-              <div>
-                <h2 className="text-lg font-semibold">Links de cadastro</h2>
-                <p className="mt-1 text-sm text-gray-400">Gerencie os convites de novos formandos.</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={loadLinksCadastro} disabled={loadingLinks} className={secondary}><RefreshCw size={16} className={loadingLinks ? 'animate-spin' : ''} aria-hidden="true" />{loadingLinks ? 'Atualizando...' : 'Atualizar histórico'}</button>
-                <button type="button" onClick={() => setHistoricoAberto(true)} className={secondary}><History size={17} aria-hidden="true" />Ver histórico</button>
-              </div>
+
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+            <section aria-labelledby="titulo-evolucao" aria-busy={loading} className={painel}>
+              <h2 id="titulo-evolucao" className="text-lg font-semibold">Novos formandos</h2>
+              <p className="mt-1 text-sm text-gray-400">Cadastros existentes nos últimos seis meses</p>
+              {loading ? <Skeleton className="mt-6 h-64 w-full rounded-lg bg-[#292929]!" />
+                : !dados?.evolucao ? <EstadoGrafico texto="Não foi possível carregar a evolução dos cadastros." />
+                : <>
+                    <div className="mt-6 h-64 w-full min-w-0">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={dados.evolucao} margin={{ top: 8, right: 8, left: 0, bottom: 8 }} accessibilityLayer>
+                          <CartesianGrid stroke="#333333" strokeDasharray="3 4" vertical={false} />
+                          <XAxis dataKey="mes" tick={{ fill: '#a1a1aa', fontSize: 11 }} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={4} />
+                          <YAxis allowDecimals={false} domain={[0, 'auto']} width={34} tick={{ fill: '#a1a1aa', fontSize: 12 }} tickLine={false} axisLine={false} />
+                          <Tooltip contentStyle={tooltip} itemStyle={{ color: dourado }} labelStyle={{ color: '#f5f5f5' }} cursor={{ fill: '#ffffff07' }} />
+                          <Bar dataKey="cadastros" name="Cadastros" fill={dourado} radius={[5, 5, 0, 0]} maxBarSize={40} isAnimationActive={false} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    {dados.evolucao.every(m => m.cadastros === 0) && <p className="mt-2 text-center text-sm text-gray-400">Nenhum cadastro neste período.</p>}
+                    <ul className="sr-only">{dados.evolucao.map(m => <li key={m.mes}>{m.mes}: {m.cadastros} cadastros</li>)}</ul>
+                  </>}
+            </section>
+
+            <section aria-labelledby="titulo-publicacao" aria-busy={loading} className={painel}>
+              <h2 id="titulo-publicacao" className="text-lg font-semibold">Situação dos perfis</h2>
+              <p className="mt-1 text-sm text-gray-400">Publicação no site</p>
+              {loading ? <div className="flex min-h-64 items-center justify-center"><Skeleton className="h-40 w-40 rounded-full bg-[#292929]!" /></div>
+                : ocultos === null ? <EstadoGrafico texto="A situação dos perfis está indisponível. Atualize os dados." />
+                : total === 0 ? <EstadoGrafico texto="Nenhum formando cadastrado." />
+                : <>
+                    <div className="relative mx-auto mt-3 h-48 w-full max-w-[260px]">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart accessibilityLayer>
+                          <Pie data={perfis} dataKey="value" nameKey="name" innerRadius="68%" outerRadius="90%" stroke="none" startAngle={90} endAngle={-270} isAnimationActive={false} />
+                          <Tooltip contentStyle={tooltip} itemStyle={{ color: '#f5f5f5' }} />
+                        </PieChart>
+                      </ResponsiveContainer>
+                      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                        <p className="text-3xl font-semibold tabular-nums">{percentual}%</p>
+                        <p className="text-xs text-gray-400">Publicados</p>
+                      </div>
+                    </div>
+                    <dl className="mt-2 space-y-3 text-sm">
+                      <div className="flex items-center gap-3">
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#c5a46d]" aria-hidden="true" />
+                        <dt className="flex-1 text-gray-300">Publicados</dt><dd className="font-medium tabular-nums">{publicados}</dd>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#484848]" aria-hidden="true" />
+                        <dt className="flex-1 text-gray-300">Não publicados</dt><dd className="font-medium tabular-nums">{ocultos}</dd>
+                      </div>
+                    </dl>
+                  </>}
+            </section>
+          </div>
+
+          <section aria-labelledby="titulo-recentes" aria-busy={loading} className={painel}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="titulo-recentes" className="text-lg font-semibold">Formandos recentes</h2>
+              <Link to="/admin/formandos" className="inline-flex items-center gap-1.5 text-sm text-[#c5a46d] hover:underline focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
+                Ver todos <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
             </div>
-            {erroLink && <p role="alert" className="mt-4 text-sm text-red-400">{erroLink}</p>}
-            {linkGerado && (
-              <div className="mt-5 min-w-0 rounded-lg border border-[#c5a46d]/25 bg-[#c5a46d]/5 p-4">
-                <p className="text-sm font-medium text-[#c5a46d]">Link gerado · válido por 7 dias</p>
-                <p className="my-3 break-all text-sm text-gray-300">{linkGerado}</p>
-                <button type="button" onClick={handleCopiarLink} className={secondary}><Copy size={16} aria-hidden="true" />Copiar link</button>
-              </div>
-            )}
-            <div className="mt-5 border-t border-white/10 pt-5">
-              {loadingLinks ? (
-                <div role="status">
-                  <span className="sr-only">Carregando histórico...</span>
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-gray-300">Taxa de utilização dos links recentes</span>
-                    <Skeleton className="h-5 w-10 shrink-0 bg-[#363636]!" />
-                  </div>
-                  <Skeleton className="mt-3 h-2 w-full rounded-full bg-[#363636]!" />
-                  <Skeleton className="mt-3 h-4 w-2/3 max-w-xs bg-[#363636]!" />
-                </div>
-              ) : falhaHistorico ? (
-                <p role="alert" className="text-sm text-red-400">Não foi possível carregar o histórico. Atualize para tentar novamente.</p>
-              ) : (
-                <>
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-gray-300">Taxa de utilização dos links recentes</span>
-                    <span className="font-semibold tabular-nums text-[#c5a46d]">{!linksCadastro.length ? '—' : `${taxa}%`}</span>
-                  </div>
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Taxa de utilização dos links recentes" aria-valuemin={0} aria-valuemax={100} aria-valuenow={!linksCadastro.length ? undefined : taxa}>
-                    <div className="h-full rounded-full bg-[#c5a46d] transition-all" style={{ width: `${taxa}%` }} />
-                  </div>
-                  <p className="mt-3 text-xs text-gray-400">{`${linksUtilizados} de ${linksCadastro.length} links utilizados · últimos 20 registros`}</p>
-                </>
-              )}
-            </div>
+            {loading ? <div className="mt-4 divide-y divide-white/10">
+              {[0, 1, 2].map(i => <div key={i} className="flex items-center gap-3 py-4">
+                <Skeleton className="h-11 w-11 shrink-0 rounded-full bg-[#303030]!" />
+                <div className="flex-1 space-y-2"><Skeleton className="h-4 w-1/2 max-w-48 bg-[#303030]!" /><Skeleton className="h-3 w-1/3 bg-[#303030]!" /></div>
+              </div>)}
+            </div> : !dados?.recentes ? <p className="py-10 text-center text-sm text-gray-400">Não foi possível carregar os formandos recentes.</p>
+              : dados.recentes.length === 0 ? <p className="py-10 text-center text-sm text-gray-400">Nenhum formando cadastrado até o momento.</p>
+              : <ul className="mt-4 divide-y divide-white/10">
+                  {dados.recentes.map(formando => (
+                    <li key={formando.id} className="flex min-w-0 items-center gap-3 py-4 sm:gap-4">
+                      <FotoFormando key={formando.foto_url ?? 'sem-foto'} formando={formando} />
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-sm font-medium">{formando.nome}</p>
+                        <p className="mt-1 break-words text-xs text-gray-400">{formando.curso}</p>
+                        <p className="mt-1 text-xs text-gray-500 sm:hidden">{formatoData.format(new Date(formando.created_at))}</p>
+                      </div>
+                      <time dateTime={formando.created_at} className="hidden shrink-0 text-xs text-gray-400 sm:block">{formatoData.format(new Date(formando.created_at))}</time>
+                      <span className={`shrink-0 text-xs font-medium ${formando.publicado ? 'text-[#c5a46d]' : 'text-gray-400'}`}>
+                        {formando.publicado ? 'Publicado' : 'Oculto'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>}
           </section>
-          <HistoricoLinksModal aberto={historicoAberto} onFechar={() => setHistoricoAberto(false)} links={linksCadastro} carregando={loadingLinks} falha={falhaHistorico} onTentarNovamente={loadLinksCadastro} onExcluir={handleExcluirLinks} excluindo={excluindoLinks} />
-          <IndicadoresPixDireto admin autorizado={mfaVerificado === true} identidade="admin" />
         </div>
       </main>
     </div>

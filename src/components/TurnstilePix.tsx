@@ -6,7 +6,6 @@ type Api = {
     'expired-callback':()=>void; 'error-callback':()=>void; 'timeout-callback':()=>void
   }) => string
   remove: (id:string)=>void
-  reset: (id:string)=>void
 }
 const api = () => (window as unknown as {turnstile?:Api}).turnstile
 let loading: Promise<Api> | undefined
@@ -39,21 +38,27 @@ function obterApi():Promise<Api> {
 }
 
 export default function TurnstilePix({ onToken, reset }: { onToken:(token:string)=>void; reset:number }) {
-  const container = useRef<HTMLDivElement>(null)
-  const widget = useRef<string|null>(null)
-  const [erro,setErro] = useState('')
   const [revisao,setRevisao] = useState(0)
+  return <WidgetTurnstile key={`${reset}:${revisao}`} onToken={onToken}
+    onRetry={()=>{onToken('');setRevisao(v=>v+1)}} />
+}
+
+function WidgetTurnstile({ onToken, onRetry }: { onToken:(token:string)=>void; onRetry:()=>void }) {
+  const container = useRef<HTMLDivElement>(null)
+  const sitekey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string|undefined
+  const [erro,setErro] = useState('')
+  const aviso = sitekey ? erro : 'Verificação de segurança não configurada.'
+
   useEffect(()=>{
     let ativo = true
     let instance:Api|undefined
-    const sitekey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string|undefined
+    let widget:string|undefined
     onToken('')
-    if (!sitekey) { setErro('Verificação de segurança não configurada.'); return }
-    setErro('')
+    if (!sitekey) return
     void obterApi().then(t=>{
       if (!ativo || !container.current) return
       instance = t
-      widget.current = t.render(container.current,{
+      widget = t.render(container.current,{
         sitekey, action:'pix_direto', theme:'light',
         callback: token => { if(ativo){setErro('');onToken(token)} },
         'expired-callback':()=>{if(ativo){onToken('');setErro('Verificação expirada. Atualize a verificação.')}} ,
@@ -63,19 +68,13 @@ export default function TurnstilePix({ onToken, reset }: { onToken:(token:string
     }).catch(()=>{if(ativo){onToken('');setErro('Não foi possível carregar a verificação.')}})
     return ()=>{
       ativo=false
-      if(instance && widget.current!==null) { try { instance.remove(widget.current) } catch { /* widget removido */ } }
-      widget.current=null
+      if(instance && widget!==undefined) { try { instance.remove(widget) } catch { /* widget removido */ } }
     }
-  },[onToken,revisao])
-  useEffect(()=>{
-    if(widget.current!==null) {
-      onToken('')
-      try { api()?.reset(widget.current) } catch { setErro('Atualize a verificação.') }
-    }
-  },[reset,onToken])
+  },[onToken,sitekey])
+
   return <div className="space-y-2">
     <div ref={container} />
-    {erro && <p role="alert" className="text-xs text-red-700">{erro}</p>}
-    {erro && <button type="button" className="text-xs underline" onClick={()=>setRevisao(v=>v+1)}>Atualizar verificação</button>}
+    {aviso && <p role="alert" className="text-xs text-red-700">{aviso}</p>}
+    {aviso && <button type="button" className="text-xs underline" onClick={onRetry}>Atualizar verificação</button>}
   </div>
 }

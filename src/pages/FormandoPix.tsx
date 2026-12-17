@@ -57,7 +57,7 @@ function normalizarTexto(valor: string) {
 
 function normalizarChave(tipo: Tipo, valor: string) {
   const chave = valor.trim()
-  if (tipo === 'cpf' || tipo === 'cnpj') return chave.replace(/[.\/\s-]/g, '')
+  if (tipo === 'cpf' || tipo === 'cnpj') return chave.replace(/[./\s-]/g, '')
   if (tipo === 'telefone') {
     const limpo = chave.replace(/[()\s-]/g, '')
     if (limpo.startsWith('+')) return limpo

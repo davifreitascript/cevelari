@@ -23,13 +23,13 @@ const secoes = [
     paragrafos: [
       'A utilização dos serviços sujeitos à contratação depende da ciência e da aceitação destes Termos de Uso.',
       'O usuário deverá ter acesso às condições aplicáveis antes de concluir seu cadastro ou realizar uma contribuição.',
-      'Durante a fase de testes, os aceites são registrados com a versão dos documentos e a data; não autorizam a operação comercial nem pagamentos reais.',
+      'O aceite registra a versão dos documentos e a data. Simulações não autorizam pagamento real; eventual piloto real estará restrito ao formando autorizado e ao contribuinte convidado pela administração.',
     ],
   },
   {
     titulo: '4. Cadastro e acesso',
     paragrafos: [
-      'O cadastro como formando é destinado exclusivamente a pessoas com idade igual ou superior a 18 anos.',
+      'O cadastro como formando e a realização de contribuições são destinados exclusivamente a pessoas com idade igual ou superior a 18 anos.',
       'O formando deverá fornecer informações verdadeiras, completas e atualizadas, manter suas credenciais protegidas e comunicar à Celevari qualquer suspeita de acesso indevido.',
       'As contas são pessoais e intransferíveis.',
     ],
@@ -48,7 +48,7 @@ const secoes = [
       'No Pix direto, a Celevari gera um código de pagamento com a chave autorizada pelo formando. A transferência ocorre pelo aplicativo bancário do contribuinte, diretamente ao destinatário.',
       'Antes de pagar, confira o nome do beneficiário e o valor no aplicativo bancário. A plataforma não verifica automaticamente a titularidade da chave.',
       'O formando deverá conferir o crédito e o identificador no extrato antes de informar o recebimento. A confirmação exibida pela Celevari é uma declaração do formando, não uma confirmação bancária.',
-      'O código estático já entregue pode continuar utilizável mesmo após a desativação de novas gerações. A meta não constitui limite bancário de recebimento.',
+      'O piloto limita a geração pela plataforma a um código de R$ 1,00. O código estático já entregue pode continuar utilizável mesmo após a desativação de novas gerações; não é um limite nem um cancelamento bancário.',
     ],
   },
   {
@@ -139,7 +139,7 @@ export default function TermosDeUso() {
 
         <div className="mb-10 rounded-xl border border-[#e8e4dc] bg-white p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9b8055]">
-            Documento em elaboração
+            Proposta de documento para revisão — não publicar
           </p>
 
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">

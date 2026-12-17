@@ -7,6 +7,7 @@ import EmptyState from '../components/EmptyState'
 import { Gift } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
+import { useFotoPreview } from '../hooks/useFotoPreview'
 
 interface Presente {
   id: string
@@ -94,8 +95,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
   const [descricao, setDescricao] = useState('')
   const [valorMeta, setValorMeta] = useState('')
   const [ativo, setAtivo] = useState(true)
-  const [foto, setFoto] = useState<File | null>(null)
-  const [preview, setPreview] = useState('')
+  const { arquivo: foto, preview, selecionar: setFoto } = useFotoPreview()
 
   useEffect(() => {
     let vigente = true
@@ -123,17 +123,6 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
     void carregar()
     return () => { vigente = false }
   }, [formandoId, revisao])
-
-  useEffect(() => {
-    if (!foto) {
-      setPreview('')
-      return
-    }
-
-    const url = URL.createObjectURL(foto)
-    setPreview(url)
-    return () => URL.revokeObjectURL(url)
-  }, [foto])
 
   function abrirFormulario(presente: Presente | null) {
     setEditando(presente)
