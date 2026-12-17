@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
@@ -12,7 +11,7 @@ import {
   LogOut,
   Menu,
   X,
-  ChevronRight,
+  ChevronRight, KeyRound,
 } from 'lucide-react'
 
 interface PainelSidebarProps {
@@ -31,34 +30,39 @@ export default function PainelSidebar({
 
   const itens = admin
     ? [
-        {
-          titulo: 'Visão geral',
-          rota: '/admin',
-          icone: LayoutDashboard,
-        },
-        {
-          titulo: 'Formandos',
-          rota: '/admin/formandos',
-          icone: GraduationCap,
-        },
-        {
-          titulo: 'Atendimentos',
-          rota: '/admin/atendimentos',
-          icone: Headset,
-        },
-      ]
+      {
+        titulo: 'Visão geral',
+        rota: '/admin',
+        icone: LayoutDashboard,
+      },
+      {
+        titulo: 'Formandos',
+        rota: '/admin/formandos',
+        icone: GraduationCap,
+      },
+      {
+        titulo: 'Atendimentos',
+        rota: '/admin/atendimentos',
+        icone: Headset,
+      },
+    ]
     : [
-        {
-          titulo: 'Visão geral',
-          rota: '/formando/painel',
-          icone: LayoutDashboard,
-        },
-        {
-          titulo: 'Meus presentes',
-          rota: '/formando/presentes',
-          icone: Gift,
-        },
-      ]
+      {
+        titulo: 'Visão geral',
+        rota: '/formando/painel',
+        icone: LayoutDashboard,
+      },
+      {
+        titulo: 'Meus presentes',
+        rota: '/formando/presentes',
+        icone: Gift,
+      },
+      {
+        titulo: 'Minhas chaves Pix',
+        rota: '/formando/pix',
+        icone: KeyRound,
+      },
+    ]
 
   const rotaSeguranca = admin
     ? '/admin/seguranca'
@@ -148,10 +152,9 @@ export default function PainelSidebar({
                   end
                   onClick={() => setMenuAberto(false)}
                   className={({ isActive }) =>
-                    `${classeItem} ${
-                      isActive
-                        ? 'bg-[#c5a46d]/10 text-[#c5a46d]'
-                        : 'text-gray-400 hover:bg-white/5 hover:text-[#c5a46d]'
+                    `${classeItem} ${isActive
+                      ? 'bg-[#c5a46d]/10 text-[#c5a46d]'
+                      : 'text-gray-400 hover:bg-white/5 hover:text-[#c5a46d]'
                     }`
                   }
                 >
@@ -190,10 +193,9 @@ export default function PainelSidebar({
                 end
                 onClick={() => setMenuAberto(false)}
                 className={({ isActive }) =>
-                  `${classeItem} ${
-                    isActive
-                      ? 'bg-[#c5a46d]/10 text-[#c5a46d]'
-                      : 'text-gray-400 hover:bg-white/5 hover:text-[#c5a46d]'
+                  `${classeItem} ${isActive
+                    ? 'bg-[#c5a46d]/10 text-[#c5a46d]'
+                    : 'text-gray-400 hover:bg-white/5 hover:text-[#c5a46d]'
                   }`
                 }
               >

@@ -94,3 +94,8 @@ entrypoint = "./functions/criar-contribuicao/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/consultar-contribuicao/index.ts"
+
+[functions.pix-direto]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/pix-direto/index.ts"

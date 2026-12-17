@@ -11,6 +11,11 @@
   scroll-behavior: smooth;
 }
 
+::selection {
+  background: #c5a46d;
+  color: #181818;
+}
+
 * {
   box-sizing: border-box;
 }

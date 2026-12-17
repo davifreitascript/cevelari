@@ -1,12 +1,13 @@
 
 import { Link } from 'react-router-dom'
+import { IDENTIFICACAO_PUBLICA, VERSAO_LEGAL } from '../lib/legal'
 import PaginaInstitucional from '../components/PaginaInstitucional'
 
 const secoes = [
   {
     titulo: '1. Identificação da plataforma',
     paragrafos: [
-      'A Celevari é uma plataforma digital administrada por Davi de Freitas Rebouças, inscrito no CPF sob o nº 082.196.085-79, com endereço em Rua Jaime Vilas Boas, nº 100, Bairro Dornel, Cidade Terra Nova, Estado da Bahia.',
+      IDENTIFICACAO_PUBLICA,
       'A plataforma está disponível em celevari.vercel.app e possui como canal oficial de atendimento o e-mail suporte.celevari@gmail.com.',
     ],
   },
@@ -22,6 +23,7 @@ const secoes = [
     paragrafos: [
       'A utilização dos serviços sujeitos à contratação depende da ciência e da aceitação destes Termos de Uso.',
       'O usuário deverá ter acesso às condições aplicáveis antes de concluir seu cadastro ou realizar uma contribuição.',
+      'Durante a fase de testes, os aceites são registrados com a versão dos documentos e a data; não autorizam a operação comercial nem pagamentos reais.',
     ],
   },
   {
@@ -43,27 +45,25 @@ const secoes = [
   {
     titulo: '6. Pagamentos e contribuições',
     paragrafos: [
-      'As contribuições financeiras serão processadas por provedores de pagamento integrados à plataforma, conforme os meios disponibilizados no momento da operação.',
-      'A confirmação de uma contribuição depende da efetiva aprovação do pagamento pelo respectivo provedor.',
-      'A disponibilidade dos recursos poderá estar sujeita a prazos de processamento, verificações de segurança e condições do provedor de pagamentos.',
+      'No Pix direto, a Celevari gera um código de pagamento com a chave autorizada pelo formando. A transferência ocorre pelo aplicativo bancário do contribuinte, diretamente ao destinatário.',
+      'Antes de pagar, confira o nome do beneficiário e o valor no aplicativo bancário. A plataforma não verifica automaticamente a titularidade da chave.',
+      'O formando deverá conferir o crédito e o identificador no extrato antes de informar o recebimento. A confirmação exibida pela Celevari é uma declaração do formando, não uma confirmação bancária.',
+      'O código estático já entregue pode continuar utilizável mesmo após a desativação de novas gerações. A meta não constitui limite bancário de recebimento.',
     ],
   },
   {
     titulo: '7. Comissão e taxas',
     paragrafos: [
-      'A Celevari estabelece uma comissão fixa de 10% sobre o valor bruto de cada contribuição financeira efetivamente confirmada.',
-      'A comissão é de responsabilidade do formando e será descontada do valor da contribuição, sem acréscimo ao contribuinte referente à comissão da Celevari.',
-      'Em uma contribuição de R$ 100,00, a comissão da Celevari corresponde a R$ 10,00, restando R$ 90,00 ao formando antes de eventuais taxas do provedor de pagamentos.',
-      'Eventuais taxas adicionais do provedor deverão ser informadas de maneira clara antes da contratação ou realização da operação.',
-      'Alterações futuras na comissão serão comunicadas previamente e não modificarão retroativamente as condições de contribuições já realizadas.',
+      'A Celevari não cobra comissão sobre contribuições realizadas pelo Pix direto nesta modalidade. Eventuais tarifas bancárias dependem da instituição e das condições aplicáveis à conta.',
+      'As condições das operações anteriores permanecem preservadas. Mudanças futuras serão comunicadas previamente, sem alteração retroativa.',
     ],
   },
   {
     titulo: '8. Cancelamentos e reembolsos',
     paragrafos: [
-      'As solicitações de cancelamento e reembolso deverão ser encaminhadas pelos canais oficiais de atendimento da Celevari.',
-      'Cada solicitação será analisada individualmente, considerando as circunstâncias da operação, as condições do provedor de pagamentos e a legislação aplicável.',
-      'A análise individual não restringe os direitos legalmente assegurados aos usuários, incluindo eventuais direitos de arrependimento e restituição, quando aplicáveis.',
+      'O Pix direto é transferido ao destinatário. A Celevari não recebe nem mantém os recursos e não pode estornar unilateralmente a transferência.',
+      'Em caso de erro ou suspeita de fraude, procure imediatamente sua instituição financeira e comunique a Celevari pelos canais de atendimento. O destinatário poderá realizar devolução pelos mecanismos bancários disponíveis.',
+      'As solicitações serão tratadas conforme as circunstâncias e a legislação aplicável, sem restringir direitos legalmente assegurados.',
     ],
   },
   {
@@ -143,7 +143,7 @@ export default function TermosDeUso() {
           </p>
 
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-            Versão preliminar — 1.0
+            Versão preliminar — {VERSAO_LEGAL}
           </p>
 
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">

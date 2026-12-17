@@ -19,6 +19,8 @@ interface Arrecadacao {
   valor_arrecadado: number
   valor_disponivel: number
   percentual_arrecadado: number
+  pix_disponivel: boolean
+  ambiente: 'teste' | 'producao' | 'desativado'
 }
 
 interface Presente {
@@ -85,7 +87,7 @@ function ListaDePresentes({
           (data ?? []).map(async presente => {
             const { data: arrecadacao, error: erroArrecadacao } =
               await supabase
-                .rpc('consultar_arrecadacao_publica', {
+                .rpc('consultar_arrecadacao_pix_direto', {
                   p_presente_id: presente.id,
                 })
                 .maybeSingle()
@@ -97,6 +99,8 @@ function ListaDePresentes({
               valor_arrecadado: number | string
               valor_disponivel: number | string
               percentual_arrecadado: number | string
+              pix_disponivel: boolean
+              ambiente: Arrecadacao['ambiente']
             } | null
 
             return {
@@ -107,6 +111,8 @@ function ListaDePresentes({
                   valor_arrecadado: Number(dadosArrecadacao.valor_arrecadado),
                   valor_disponivel: Number(dadosArrecadacao.valor_disponivel),
                   percentual_arrecadado: Number(dadosArrecadacao.percentual_arrecadado),
+                  pix_disponivel: dadosArrecadacao.pix_disponivel === true,
+                  ambiente: dadosArrecadacao.ambiente,
                 }
                 : null,
             }
@@ -138,7 +144,7 @@ function ListaDePresentes({
         const atualizacoes = await Promise.all(
           presentes.map(async presente => {
             const { data, error } = await supabase
-              .rpc('consultar_arrecadacao_publica', {
+              .rpc('consultar_arrecadacao_pix_direto', {
                 p_presente_id: presente.id,
               })
               .maybeSingle()
@@ -150,6 +156,8 @@ function ListaDePresentes({
               valor_arrecadado: number | string
               valor_disponivel: number | string
               percentual_arrecadado: number | string
+              pix_disponivel: boolean
+              ambiente: Arrecadacao['ambiente']
             } | null
 
             return {
@@ -160,6 +168,8 @@ function ListaDePresentes({
                   valor_arrecadado: Number(dadosArrecadacao.valor_arrecadado),
                   valor_disponivel: Number(dadosArrecadacao.valor_disponivel),
                   percentual_arrecadado: Number(dadosArrecadacao.percentual_arrecadado),
+                  pix_disponivel: dadosArrecadacao.pix_disponivel === true,
+                  ambiente: dadosArrecadacao.ambiente,
                 }
                 : null,
             }
@@ -286,6 +296,9 @@ function ListaDePresentes({
                   </p>
                 )}
 
+                {presente.arrecadacao?.ambiente === 'teste' && (
+                  <p className="mt-3 text-xs text-amber-700">Simulação de arrecadação — não realize pagamentos.</p>
+                )}
                 {presenteSelecionadoId === presente.id ? (
                   <div className="mt-5 border-t border-[#e2dbcf] pt-4">
                     {valorConfirmado !== null ? (
@@ -313,6 +326,7 @@ function ListaDePresentes({
                         <ConfirmarContribuicao
                           presenteId={presente.id}
                           valorCentavos={valorConfirmado}
+                          ambiente={presente.arrecadacao?.pix_disponivel ? presente.arrecadacao.ambiente : 'desativado'}
                           onBloqueioAlterado={setContribuicaoBloqueada}
                           onRegistrada={pix => {
                             aoGerarPix(presente.titulo, pix)
@@ -342,7 +356,7 @@ function ListaDePresentes({
                             return
                           }
 
-                          if (!presente.arrecadacao) {
+                          if (!presente.arrecadacao?.pix_disponivel) {
                             setErroValor('Não foi possível consultar o saldo disponível.')
                             return
                           }
@@ -425,7 +439,7 @@ function ListaDePresentes({
                     type="button"
                     disabled={
                       contribuicaoBloqueada ||
-                      !presente.arrecadacao ||
+                      !presente.arrecadacao?.pix_disponivel ||
                       presente.arrecadacao.valor_disponivel <= 0
                     }
                     onClick={() => {
@@ -436,13 +450,13 @@ function ListaDePresentes({
                     }}
                     className="mt-5 w-full rounded-sm bg-[#201d19] px-5 py-3 text-sm text-white transition-colors hover:bg-[#413a31] disabled:cursor-not-allowed disabled:bg-[#eae4d9] disabled:text-[#686157]"
                   >
-                    {!presente.arrecadacao
-                      ? 'Temporariamente indisponível'
+                    {!presente.arrecadacao?.pix_disponivel
+                      ? 'Pix indisponível'
                       : presente.arrecadacao.valor_arrecadado >=
                         presente.arrecadacao.valor_meta
                         ? 'Meta atingida'
                         : presente.arrecadacao.valor_disponivel <= 0
-                          ? 'Saldo reservado'
+                          ? 'Meta atingida'
                           : 'Escolher presente'}
                   </button>
                 )}
@@ -472,6 +486,8 @@ export default function Presentes() {
   const [idParaRecuperar] = useState(
     () => new URLSearchParams(window.location.search).get('contribuicao'),
   )
+  const [metodoRecuperacao] = useState(() => new URLSearchParams(window.location.search).get('metodo'))
+  const metodo = registro?.pix.metodo ?? metodoRecuperacao
   const [recuperandoPix, setRecuperandoPix] = useState(Boolean(idParaRecuperar))
   const [avisoRecuperacao, setAvisoRecuperacao] = useState('')
   const idEmAcompanhamento = registro?.pix.contribuicao_id ?? idParaRecuperar
@@ -489,7 +505,7 @@ export default function Presentes() {
       consultando = true
 
       try {
-        const token = sessionStorage.getItem(`pix:token:${id}`)
+        const token = sessionStorage.getItem(metodo === 'pix_direto' ? `pix-direto:token:${id}` : `pix:token:${id}`)
 
         if (!token) {
           setAvisoRecuperacao(
@@ -499,8 +515,8 @@ export default function Presentes() {
         }
 
         const { data, error } = await supabase.functions.invoke(
-          'consultar-contribuicao',
-          { body: { contribuicao_id: id, recuperacao_token: token } },
+          metodo === 'pix_direto' ? 'pix-direto' : 'consultar-contribuicao',
+          { body: { contribuicao_id: id, recuperacao_token: token, ...(metodo === 'pix_direto' ? { acao: 'consultar' } : {}) } },
         )
 
         if (!ativo) return
@@ -509,6 +525,42 @@ export default function Presentes() {
           setAvisoRecuperacao(
             'Não foi possível consultar a contribuição. Atualize a página para tentar novamente.',
           )
+          return
+        }
+
+        if (metodo === 'pix_direto') {
+          if (data.metodo !== 'pix_direto' || !['teste', 'producao'].includes(data.ambiente)) {
+            setAvisoRecuperacao('Não foi possível confirmar os dados da contribuição.')
+            return
+          }
+          if (data.status === 'recebido_informado') {
+            encerrado = true
+            setRegistro(null)
+            setAvisoRecuperacao(data.ambiente === 'teste'
+              ? 'Simulação de recebimento registrada.'
+              : 'O formando informou o recebimento. Obrigado pela contribuição!')
+            return
+          }
+          if (data.status !== 'aguardando_pagamento' || typeof data.qr_code !== 'string' || !data.qr_code) {
+            setAvisoRecuperacao('Este código não está mais disponível para exibição. Se já efetuou o pagamento, aguarde a conferência pelo formando. Não pague novamente.')
+            return
+          }
+          if (typeof data.valor !== 'string' || !/^\d+\.\d{2}$/.test(data.valor) ||
+              Number(data.valor) <= 0 || typeof data.txid !== 'string' || typeof data.nome_recebedor !== 'string') {
+            setAvisoRecuperacao('Não foi possível confirmar os dados deste Pix.')
+            return
+          }
+          setAvisoRecuperacao('')
+          setRegistro({
+            formandoNome: data.formando_nome,
+            titulo: data.presente_titulo,
+            pix: {
+              contribuicao_id: id, metodo: 'pix_direto', ambiente: data.ambiente,
+              status: 'aguardando_pagamento', valor: data.valor, qr_code: data.qr_code,
+              qr_code_base64: null, pix_expira_em: null, txid: data.txid,
+              nome_recebedor: data.nome_recebedor,
+            },
+          })
           return
         }
 
@@ -592,7 +644,7 @@ export default function Presentes() {
       ativo = false
       window.clearInterval(intervalo)
     }
-  }, [idEmAcompanhamento])
+  }, [idEmAcompanhamento, metodo])
 
   useEffect(() => {
     let atual = true
@@ -677,14 +729,23 @@ export default function Presentes() {
           valor={Number(registro.pix.valor)}
           qrCode={registro.pix.qr_code}
           qrCodeBase64={registro.pix.qr_code_base64 ?? ''}
-          expiraEm={registro.pix.pix_expira_em}
+          expiraEm={registro.pix.pix_expira_em ?? undefined}
+          metodo={registro.pix.metodo}
+          txid={registro.pix.txid}
+          nomeRecebedor={registro.pix.nome_recebedor}
           ambiente={registro.pix.ambiente}
         />
 
         <p className="mx-auto mt-5 max-w-md text-center text-xs leading-5 text-[#686157]">
-          Mantenha esta página aberta enquanto a situação
-          da contribuição não for confirmada.
+          {registro.pix.metodo === 'pix_direto'
+            ? 'Você pode acompanhar a contribuição nesta mesma aba. O recebimento depende da conferência do formando.'
+            : 'Mantenha esta página aberta enquanto a situação da contribuição não for confirmada.'}
         </p>
+        {registro.pix.metodo === 'pix_direto' && (
+          <div className="mt-5 text-center">
+            <a href="/presentes" className="text-sm text-[#686157] underline">Voltar aos presentes</a>
+          </div>
+        )}
       </main>
     )
   }
@@ -695,7 +756,7 @@ export default function Presentes() {
         <header className="mb-10 text-center">
           <h1 className="font-serif text-4xl sm:text-5xl">Nossos presentes</h1>
           <p className="mx-auto mt-4 max-w-lg text-sm leading-6 text-[#686157]">
-            Escolha um formando para conhecer sua lista de presentes.
+            Escolha um formando para conhecer sua lista de presentes. No Pix direto, o saldo é atualizado após o recebimento informado; códigos gerados não reservam valores.
           </p>
         </header>
 
@@ -763,6 +824,7 @@ export default function Presentes() {
             aoGerarPix={(titulo, pix) => {
               const url = new URL(window.location.href)
               url.searchParams.set('contribuicao', pix.contribuicao_id)
+              if (pix.metodo === 'pix_direto') url.searchParams.set('metodo', 'pix_direto')
               window.history.replaceState(window.history.state, '', url)
               setRegistro({ titulo, formandoNome: selecionado.nome, pix })
               setContribuicaoBloqueada(false)

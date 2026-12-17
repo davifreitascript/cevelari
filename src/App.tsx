@@ -24,6 +24,7 @@ const EsqueciSenha = lazy(() => import('./pages/EsqueciSenha'))
 const RedefinirSenha = lazy(() => import('./pages/RedefinirSenha'))
 const FormandoDashboard = lazy(() => import('./pages/FormandoDashboard'))
 const FormandoPresentes = lazy(() => import('./pages/FormandoPresentes'))
+const FormandoPix = lazy(() => import('./pages/FormandoPix'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const Login = lazy(() => import('./pages/Login'))
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
@@ -101,6 +102,7 @@ function App() {
         <Route element={<FormandoRoute />}>
           <Route path="/formando/painel" element={<FormandoDashboard />} />
           <Route path="/formando/presentes" element={<FormandoPresentes />} />
+          <Route path="/formando/pix" element={<FormandoPix />} />
           <Route
             path="/formando/seguranca"
             element={<PainelSeguranca area="formando" />}

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PainelSidebar from '../components/PainelSidebar'
+import RecebimentosComAceite from '../components/RecebimentosComAceite'
 import Skeleton from '../components/Skeleton'
 import EmptyState from '../components/EmptyState'
 import { Gift } from 'lucide-react'
@@ -337,8 +338,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
                 </div>
 
                 <p className="mt-2 text-xs leading-relaxed text-gray-400">
-                  Os visitantes poderão contribuir com qualquer valor
-                  até que a meta de arrecadação seja alcançada.
+                  Novas gerações de Pix respeitam o saldo informado. Códigos estáticos já gerados não reservam valores e podem ser pagos mesmo após a meta.
                 </p>
               </label>
 
@@ -444,6 +444,8 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
           onClick={() => setRevisao(valor => valor + 1)}>
           Atualizar lista
         </button>
+
+        <RecebimentosComAceite />
       </div>
       </main>
     </div>

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import PainelSidebar from '../components/PainelSidebar'
 import Skeleton from '../components/Skeleton'
+import IndicadoresPixDireto from '../components/IndicadoresPixDireto'
 
 interface Formando {
   id: string
@@ -14,20 +15,12 @@ interface Formando {
 }
 
 export default function FormandoDashboard() {
-  const { signOut, formandoId } = useAuth()
+  const { signOut, formandoId, mfaVerificado } = useAuth()
   const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
 
   const [formando, setFormando] = useState<Formando | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [conectandoMP, setConectandoMP] = useState(false)
-  const [mpConectado, setMpConectado] = useState(false)
-  const [mpLoading, setMpLoading] = useState(true)
-  const [mpErro, setMpErro] = useState('')
-  const [mpAviso, setMpAviso] = useState('')
-  const [confirmarDesconexao, setConfirmarDesconexao] = useState(false)
-  const [desconectandoMP, setDesconectandoMP] = useState(false)
 
   useEffect(() => {
     async function loadFormando() {
@@ -55,135 +48,12 @@ export default function FormandoDashboard() {
     loadFormando()
   }, [formandoId])
 
-  useEffect(() => {
-    let cancelado = false
-
-    async function verificarMercadoPago() {
-      setMpLoading(true)
-      setMpErro('')
-      setMpConectado(false)
-
-      try {
-        const { data, error } = await supabase.rpc(
-          'status_mercadopago'
-        )
-
-        if (error) throw error
-
-        if (!cancelado) {
-          setMpConectado(data === true)
-        }
-      } catch {
-        if (!cancelado) {
-          setMpErro('Não foi possível verificar sua conexão.')
-        }
-      } finally {
-        if (!cancelado) {
-          setMpLoading(false)
-        }
-      }
-    }
-
-    if (formandoId) {
-      verificarMercadoPago()
-    }
-
-    return () => {
-      cancelado = true
-    }
-  }, [formandoId])
-
-
-  useEffect(() => {
-    const status = searchParams.get('mercadopago')
-
-    if (!status) return
-
-    switch (status) {
-      case 'sucesso':
-        setMpAviso('Conta Mercado Pago conectada com sucesso!')
-        break
-
-      case 'cancelado':
-        setMpErro('A conexão com o Mercado Pago foi cancelada.')
-        break
-
-      case 'invalido':
-        setMpErro('A solicitação expirou ou é inválida. Tente novamente.')
-        break
-
-      case 'conta_em_uso':
-        setMpErro('Esta conta Mercado Pago já está vinculada a outro formando.')
-        break
-
-      default:
-        setMpErro('Não foi possível concluir a conexão.')
-    }
-
-    const novosParametros = new URLSearchParams(searchParams)
-    novosParametros.delete('mercadopago')
-
-    setSearchParams(novosParametros, { replace: true })
-  }, [searchParams, setSearchParams])
-
-
   async function handleLogout() {
     try {
       await signOut()
       navigate('/login', { replace: true })
     } catch {
       setError('Não foi possível encerrar sua sessão.')
-    }
-  }
-
-  async function handleConectarMercadoPago() {
-    if (conectandoMP) return
-
-    setConectandoMP(true)
-    setMpErro('')
-    setMpAviso('')
-
-    try {
-      const { data, error } = await supabase.functions.invoke(
-        'mercadopago-oauth-iniciar'
-      )
-
-      if (error || !data?.authorization_url) {
-        throw new Error('Não foi possível iniciar a conexão.')
-      }
-
-      window.location.href = data.authorization_url
-    } catch {
-      setMpErro('Não foi possível conectar ao Mercado Pago. Tente novamente.')
-    } finally {
-      setConectandoMP(false)
-    }
-  }
-
-  async function handleDesconectarMercadoPago() {
-    if (desconectandoMP) return
-
-    setDesconectandoMP(true)
-    setMpErro('')
-    setMpAviso('')
-
-    try {
-      const { data, error } = await supabase.rpc(
-        'desconectar_mercadopago'
-      )
-
-      if (error || data !== true) {
-        throw new Error('Falha ao desconectar.')
-      }
-
-      setMpConectado(false)
-      setConfirmarDesconexao(false)
-      setMpAviso('Conta Mercado Pago desconectada com sucesso.')
-    } catch {
-      setMpErro('Não foi possível desconectar a conta. Tente novamente.')
-      setConfirmarDesconexao(false)
-    } finally {
-      setDesconectandoMP(false)
     }
   }
 
@@ -213,14 +83,8 @@ export default function FormandoDashboard() {
             <section className="mt-8 border border-[#c5a46d]/20 bg-[#181818] p-6 sm:p-8">
               <p className="text-[#c5a46d] uppercase tracking-[0.3em] text-xs mb-3">Financeiro</p>
               <h3 className="text-xl font-serif mb-3">Recebimento de presentes</h3>
-              <p className="text-gray-400 text-sm mb-6 max-w-xl">Gerencie sua conta Mercado Pago para receber as contribuições dos seus convidados.</p>
-              <div className="border border-white/10 p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                  <h4 className="text-sm font-medium">Mercado Pago</h4>
-                  <Skeleton className="h-4 w-28 !bg-[#363636]" />
-                </div>
-                <Skeleton className="h-11 w-48 max-w-full !bg-[#363636]" />
-              </div>
+              <p className="text-gray-400 text-sm mb-6 max-w-xl">Gerencie suas chaves e acompanhe os recebimentos Pix diretos.</p>
+               <Skeleton className="h-11 w-48 max-w-full !bg-[#363636]" />
             </section>
           </div>
         </main>
@@ -253,7 +117,7 @@ export default function FormandoDashboard() {
           </p>
 
           <h2 className="text-white text-3xl sm:text-4xl font-serif">
-            Bem-vindo(a), {formando.nome}
+            Olá, {formando.nome}
           </h2>
 
           <p className="text-gray-400 text-sm mt-3">
@@ -307,146 +171,26 @@ export default function FormandoDashboard() {
           </h3>
 
           <p className="text-gray-400 text-sm mb-6 max-w-xl">
-            Gerencie sua conta Mercado Pago para receber as
-            contribuições dos seus convidados.
+            Gerencie suas chaves e acompanhe os recebimentos Pix diretos.
           </p>
 
-          {mpAviso && (
-            <p className="mb-4 text-sm text-green-400" role="status">
-              {mpAviso}
+          <div className="mb-5 rounded-md border border-[#c5a46d]/25 p-5">
+            <h4 className="font-medium text-sm text-[#c5a46d]">Chaves Pix</h4>
+            <p className="mt-2 mb-4 text-gray-400 text-sm">
+              Cadastre e gerencie suas chaves para o recebimento direto de presentes.
             </p>
-          )}
-
-          {mpErro && (
-            <p className="mb-4 text-sm text-red-400" role="alert">
-              {mpErro}
-            </p>
-          )}
-
-          <div className="border border-white/10 p-5">
-
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-
-              <h4 className="text-sm font-medium">
-                Mercado Pago
-              </h4>
-
-              {mpLoading ? (
-                <div role="status">
-                  <span className="sr-only">Verificando conexão com o Mercado Pago...</span>
-                  <Skeleton className="h-4 w-28 !bg-[#363636]" />
-                </div>
-              ) : mpConectado ? (
-                <span className="flex items-center gap-2 text-xs text-green-400">
-                  <span className="w-2 h-2 rounded-full bg-green-400" />
-                  Conta conectada
-                </span>
-              ) : mpErro ? (
-                <span className="text-xs text-gray-400">
-                  Status indisponível
-                </span>
-              ) : (
-                <span className="flex items-center gap-2 text-xs text-gray-400">
-                  <span className="w-2 h-2 rounded-full bg-gray-500" />
-                  Não conectado
-                </span>
-              )}
-
-            </div>
-
-            {mpLoading && (
-              <Skeleton className="h-11 w-48 max-w-full !bg-[#363636]" />
-            )}
-
-            {!mpLoading && mpConectado && (
-              <div>
-                <p className="text-gray-400 text-sm mb-5">
-                  Sua conta Mercado Pago está vinculada à plataforma.
-                </p>
-
-                <button
-                  onClick={() => setConfirmarDesconexao(true)}
-                  className="border border-red-500/40 px-5 py-3
-      text-sm text-red-400 hover:bg-red-500/10 transition"
-                >
-                  Desconectar conta
-                </button>
-              </div>
-            )}
-
-            {!mpLoading && !mpConectado && (
-              <button
-                onClick={handleConectarMercadoPago}
-                disabled={conectandoMP}
-                className="border border-[#c5a46d]/50 px-5 py-3
-        text-sm text-[#d7ba85] hover:bg-[#c5a46d]
-        hover:text-[#111111] transition disabled:opacity-50"
-              >
-                {conectandoMP
-                  ? 'Conectando...'
-                  : 'Conectar Mercado Pago'}
-              </button>
-            )}
-          </div>
-        </section>
-
-        {confirmarDesconexao && (
-          <div className="fixed inset-0 z-50 flex items-center
-    justify-center bg-black/70 backdrop-blur-sm p-4">
-
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="titulo-desconexao"
-              className="w-full max-w-md bg-[#181818]
-      border border-[#c5a46d]/30 p-6 sm:p-8 shadow-2xl"
+            <button
+              type="button"
+              onClick={() => navigate('/formando/pix')}
+              className="border border-[#c5a46d]/50 px-5 py-3 text-sm text-[#d7ba85] hover:bg-[#c5a46d] hover:text-[#111111] transition"
             >
-
-              <h3
-                id="titulo-desconexao"
-                className="text-xl font-serif text-[#c5a46d] mb-4"
-              >
-                Desconectar Mercado Pago?
-              </h3>
-
-              <p className="text-gray-400 text-sm leading-relaxed mb-6">
-                Você precisará conectar uma conta novamente
-                para receber novas contribuições.
-                Seus presentes e seu histórico serão preservados.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-3">
-
-                <button
-                  onClick={() => setConfirmarDesconexao(false)}
-                  disabled={desconectandoMP}
-                  className="flex-1 border border-white/20
-          px-4 py-3 text-sm text-gray-300
-          hover:bg-white/5 transition disabled:opacity-50"
-                >
-                  Cancelar
-                </button>
-
-                <button
-                  onClick={handleDesconectarMercadoPago}
-                  disabled={desconectandoMP}
-                  className="flex-1 border border-red-500/50
-          px-4 py-3 text-sm text-red-400
-          hover:bg-red-500/10 transition disabled:opacity-50"
-                >
-                  {desconectandoMP
-                    ? 'Desconectando...'
-                    : 'Desconectar'}
-                </button>
-
-              </div>
-
-            </div>
-
+              Gerenciar chaves Pix
+            </button>
           </div>
-        )}
 
-
+          <button type="button" onClick={() => navigate('/formando/presentes')} className="border border-[#c5a46d]/50 px-5 py-3 text-sm text-[#d7ba85]">Acompanhar recebimentos</button>
+        </section>
+        <IndicadoresPixDireto admin={false} autorizado={mfaVerificado === true} identidade={formandoId ?? ''} />
       </main>
     </div>
   )

@@ -1,12 +1,13 @@
 
 import { Link } from 'react-router-dom'
+import { IDENTIFICACAO_PUBLICA, VERSAO_LEGAL } from '../lib/legal'
 import PaginaInstitucional from '../components/PaginaInstitucional'
 
 const secoes = [
   {
     titulo: '1. Identificação do controlador',
     paragrafos: [
-      'A Celevari é uma plataforma digital administrada por [NOME CIVIL DO RESPONSÁVEL], inscrito no CPF sob o nº [CPF], com endereço em [ENDEREÇO].',
+      IDENTIFICACAO_PUBLICA,
       'O responsável pela plataforma atua como controlador dos dados pessoais tratados no âmbito de suas atividades, conforme a Lei Geral de Proteção de Dados Pessoais (LGPD).',
       'As solicitações relacionadas à privacidade poderão ser encaminhadas ao e-mail suporte.celevari@gmail.com.',
     ],
@@ -23,8 +24,9 @@ const secoes = [
     paragrafos: [
       'Dados cadastrais: nome, endereço de e-mail, curso e demais informações necessárias à criação e administração da conta.',
       'Dados de perfil: fotografia, mensagem pessoal, informações acadêmicas e conteúdos publicados pelo formando.',
-      'Dados financeiros: valores das contribuições, identificação das transações, situação dos pagamentos e informações necessárias à conciliação financeira.',
+      'Dados financeiros: tipo e valor da chave Pix, nome e cidade do titular, valores, identificadores, registros de autorização e declarações de recebimento. A chave utilizada poderá ser conservada no histórico da contribuição.',
       'Dados dos contribuintes: nome, endereço de e-mail quando informado e informações relacionadas às contribuições realizadas.',
+      'Registros de ciência da política e aceite dos termos: versões dos documentos, data e vínculo com o cadastro ou a contribuição. Esses registros servem à comprovação da manifestação, segurança e cumprimento de obrigações; a ciência desta política não constitui consentimento geral para todo tratamento.',
       'Dados de atendimento: nome, e-mail, assunto, mensagens encaminhadas e histórico de atendimento.',
       'Dados técnicos: endereço IP, informações do navegador, identificadores de sessão, registros de acesso e informações necessárias à segurança da plataforma, conforme os recursos utilizados.',
     ],
@@ -51,7 +53,7 @@ const secoes = [
       'Os perfis dos formandos poderão ser disponibilizados publicamente após a autorização de publicação.',
       'As informações públicas poderão incluir nome, fotografia, curso, mensagem pessoal e lista de presentes.',
       'Por se tratar de conteúdo público, essas informações poderão ser visualizadas por visitantes, compartilhadas por terceiros e eventualmente indexadas por mecanismos de busca.',
-      'Credenciais de acesso, informações privadas de contato e dados financeiros não serão disponibilizados publicamente como parte do perfil.',
+      'Credenciais e dados financeiros não integram o perfil público. A chave Pix autorizada, inclusive CPF, telefone ou e-mail quando escolhidos, e os dados do recebedor integram o código de pagamento entregue ao contribuinte e podem ser extraídos ou compartilhados. Recomenda-se a chave aleatória.',
       'O formando poderá solicitar a retirada de seu perfil da exibição pública pelos canais de atendimento.',
     ],
   },
@@ -62,7 +64,7 @@ const secoes = [
       'Entre os fornecedores tecnológicos utilizados ou previstos na operação da plataforma estão:',
       'Supabase: infraestrutura de banco de dados, autenticação e armazenamento de arquivos.',
       'Vercel: hospedagem e disponibilização da aplicação.',
-      'Mercado Pago: processamento de pagamentos e serviços financeiros relacionados às contribuições.',
+      'Mercado Pago: tratamento relacionado ao histórico de operações anteriores, quando aplicável.',
       'Google: autenticação por conta Google e serviços de comunicação por e-mail.',
       'Cloudflare: mecanismos de proteção contra robôs, fraudes e solicitações automatizadas.',
       'Resend: infraestrutura de envio de notificações por e-mail.',
@@ -73,10 +75,10 @@ const secoes = [
   {
     titulo: '8. Processamento de pagamentos',
     paragrafos: [
-      'As operações financeiras serão processadas por provedores de pagamento integrados à plataforma.',
-      'Esses provedores poderão solicitar informações adicionais para identificação, prevenção de fraudes, verificação cadastral e cumprimento de obrigações regulatórias.',
-      'A Celevari poderá armazenar identificadores, valores, datas e situações das transações, além de informações necessárias à integração e à administração financeira.',
-      'O tratamento realizado diretamente pelos provedores de pagamento também estará sujeito às respectivas políticas de privacidade.',
+      'No Pix direto, a Celevari gera o código com os dados de recebimento autorizados pelo formando. O pagamento ocorre na instituição financeira do contribuinte, sem custódia de recursos pela Celevari.',
+      'A chave Pix, nome e cidade do titular são incorporados ao código de pagamento. O contribuinte e sua instituição financeira podem ter acesso a esses dados.',
+      'São armazenados registros de contribuição e de recebimento informado pelo formando, inclusive identificadores bancários declarados. A Celevari não consulta automaticamente o extrato bancário nem verifica a titularidade da chave.',
+      'O tratamento realizado pelas instituições financeiras segue suas respectivas políticas de privacidade.',
     ],
   },
   {
@@ -178,7 +180,7 @@ export default function PoliticaDePrivacidade() {
           </p>
 
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-            Versão preliminar — 1.0
+            Versão preliminar — {VERSAO_LEGAL}
           </p>
 
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">

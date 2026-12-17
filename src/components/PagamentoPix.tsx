@@ -7,6 +7,9 @@ interface PagamentoPixProps {
   qrCodeBase64?: string
   expiraEm?: string
   ambiente?: 'teste' | 'producao'
+  metodo?: 'mercado_pago' | 'pix_direto'
+  txid?: string
+  nomeRecebedor?: string
 }
 
 function calcularTempoRestante(expiraEm?: string) {
@@ -35,6 +38,9 @@ function PagamentoPix({
   qrCodeBase64,
   expiraEm,
   ambiente,
+  metodo,
+  txid,
+  nomeRecebedor,
 }: PagamentoPixProps) {
   const [copiado, setCopiado] = useState(false)
   const [erro, setErro] = useState('')
@@ -104,6 +110,17 @@ function PagamentoPix({
         })}
       </p>
 
+      {metodo === 'pix_direto' && (
+        <div className="mt-5 space-y-2 rounded-lg border border-[#ded8cd] bg-[#f5f1e9] p-4 text-left">
+          <p className="text-xs text-[#686157]">Recebedor informado</p>
+          <p className="break-words text-sm font-medium text-[#201e1a]">{nomeRecebedor}</p>
+          {txid && <p className="break-all text-xs text-[#686157]">Identificador: {txid}</p>}
+          <p className="text-xs leading-5 text-[#686157]">{ambiente === 'teste'
+            ? 'QR Code fictício para testar o formato, sem destino bancário real.'
+            : 'Confira o nome do titular e o valor no aplicativo do banco antes de pagar. Não pague novamente o mesmo código.'}</p>
+        </div>
+      )}
+
       {tempoRestante !== null && !expirado && (
         <div className="mt-5 rounded-lg bg-[#f5f1e9] p-3">
           <p className="text-xs text-[#686157]">
@@ -171,7 +188,7 @@ function PagamentoPix({
             <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
 
             <p className="text-sm text-amber-700">
-              Aguardando pagamento
+              {metodo === 'pix_direto' ? 'Aguardando conferência do recebimento' : 'Aguardando pagamento'}
             </p>
           </div>
         </>
@@ -189,8 +206,9 @@ function PagamentoPix({
       )}
 
       <p className="mt-5 border-t border-[#ded8cd] pt-4 text-xs leading-5 text-[#686157]">
-        Sua contribuição será contabilizada na arrecadação
-        somente após a confirmação do pagamento.
+        {metodo === 'pix_direto'
+          ? 'A Celevari não consulta o banco neste fluxo. O recebimento será contabilizado após o formando registrar a conferência. O código estático não é cancelado ao fechar esta tela.'
+          : 'Sua contribuição será contabilizada na arrecadação somente após a confirmação do pagamento.'}
       </p>
 
     </section>

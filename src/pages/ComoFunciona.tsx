@@ -36,7 +36,7 @@ const passosFormandos = [
     icone: Heart,
     titulo: 'Receba contribuições',
     descricao:
-      'Permita que pessoas queridas contribuam para a realização dos seus desejos.',
+      'Configure sua chave Pix, valide a autenticação de dois fatores e autorize os recebimentos. Confira os créditos no banco antes de informar o recebimento.',
   },
 ]
 
@@ -57,7 +57,7 @@ const passosConvidados = [
     icone: Smartphone,
     titulo: 'Contribua via Pix',
     descricao:
-      'Escolha o valor da contribuição e siga as instruções de pagamento apresentadas pela plataforma.',
+      'Escolha o valor, utilize o QR Code ou Pix Copia e Cola no banco e confira o beneficiário antes de pagar.',
   },
   {
     icone: Heart,
@@ -217,8 +217,7 @@ export default function ComoFunciona() {
         </p>
 
         <p className="mt-4 leading-relaxed text-gray-600">
-          As contribuições estão sujeitas à confirmação
-          do pagamento e às condições aplicáveis à plataforma.
+          O Pix é enviado diretamente ao formando, sem comissão da Celevari nesta modalidade. O recebimento é informado manualmente pelo formando após conferir seu extrato, sem confirmação bancária automática.
         </p>
 
       </section>

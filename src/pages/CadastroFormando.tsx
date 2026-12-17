@@ -1,14 +1,21 @@
-
 import { useEffect, useState, type SyntheticEvent, type ChangeEvent } from 'react'
+import AceiteLegal from '../components/AceiteLegal'
+import { VERSAO_LEGAL } from '../lib/legal'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { FunctionsHttpError } from '@supabase/supabase-js'
 
 function CadastroFormando() {
   const { token } = useParams()
 
+  const [aceiteLegal, setAceiteLegal] = useState(false)
   const [nome, setNome] = useState('')
   const [curso, setCurso] = useState('')
   const [email, setEmail] = useState('')
+  const [pixTipo, setPixTipo] = useState('aleatoria')
+  const [pixChave, setPixChave] = useState('')
+  const [pixNomeTitular, setPixNomeTitular] = useState('')
+  const [pixCidadeTitular, setPixCidadeTitular] = useState('')
   const [mensagem, setMensagem] = useState('')
   const [foto, setFoto] = useState<File | null>(null)
   const [fotoPreview, setFotoPreview] = useState('')
@@ -91,6 +98,9 @@ function CadastroFormando() {
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault()
 
+    if (enviando) return
+    if (!aceiteLegal) { setAviso('Leia e aceite os documentos vigentes.'); return }
+
     if (!token || !linkValido) {
       setAviso('Link de cadastro inválido.')
       return
@@ -106,6 +116,15 @@ function CadastroFormando() {
       return
     }
 
+    if (
+      !pixChave.trim() ||
+      !pixNomeTitular.trim() ||
+      !pixCidadeTitular.trim()
+    ) {
+      setAviso('Preencha todos os dados de recebimento Pix.')
+      return
+    }
+
     setEnviando(true)
     setAviso('')
 
@@ -113,14 +132,21 @@ function CadastroFormando() {
       const formData = new FormData()
 
       formData.append('token', token)
+      formData.append('termos_versao', VERSAO_LEGAL)
+      formData.append('privacidade_versao', VERSAO_LEGAL)
+      formData.append('aceite_legal', String(aceiteLegal))
       formData.append('nome', nome.trim())
       formData.append('curso', curso.trim())
       formData.append('email', email.trim().toLowerCase())
       formData.append('mensagem', mensagem.trim())
       formData.append('foto', foto)
+      formData.append('pix_tipo', pixTipo)
+      formData.append('pix_chave', pixChave.trim())
+      formData.append('pix_nome_titular', pixNomeTitular.trim())
+      formData.append('pix_cidade_titular', pixCidadeTitular.trim())
 
       const { data, error } = await supabase.functions.invoke(
-        'finalizar-cadastro-formando',
+        'finalizar-cadastro-formando-pix',
         {
           body: formData,
         },
@@ -135,13 +161,22 @@ function CadastroFormando() {
       setConcluido(true)
       setLinkValido(false)
     } catch (error) {
-      console.error('Erro ao enviar cadastro:', error)
+      let mensagemErro =
+        'Não foi possível concluir seu cadastro. Tente novamente.'
 
-      setAviso(
-        error instanceof Error
-          ? error.message
-          : 'Ocorreu um erro ao enviar seu cadastro.',
-      )
+      if (error instanceof FunctionsHttpError) {
+        try {
+          const resposta = await error.context.json()
+
+          if (typeof resposta?.erro === 'string') {
+            mensagemErro = resposta.erro
+          }
+        } catch {
+          // Mantém a mensagem padrão.
+        }
+      }
+
+      setAviso(mensagemErro)
     } finally {
       setEnviando(false)
     }
@@ -354,6 +389,157 @@ function CadastroFormando() {
                 </div>
               </div>
 
+
+              <div className="border-t border-[#e9e3d9] pt-9">
+                <div className="mb-7">
+                  <p className="text-xs uppercase tracking-[0.2em] text-[#a1844f]">
+                    Seus recebimentos
+                  </p>
+
+                  <h2 className="mt-3 font-serif text-2xl text-[#201d19]">
+                    Dados de recebimento Pix
+                  </h2>
+
+                  <p className="mt-3 text-sm leading-7 text-[#686157]">
+                    Informe uma chave Pix de sua titularidade para receber
+                    diretamente as contribuições dos seus convidados.
+                  </p>
+                </div>
+
+                <div className="space-y-6">
+                  <div>
+                    <label
+                      htmlFor="pixTipo"
+                      className="mb-2 block text-xs uppercase tracking-[0.15em] text-[#686157]"
+                    >
+                      Tipo de chave Pix *
+                    </label>
+
+                    <select
+                      id="pixTipo"
+                      required
+                      value={pixTipo}
+                      onChange={(event) => {
+                        setPixTipo(event.target.value)
+                        setPixChave('')
+                      }}
+                      className="w-full border border-[#d8d0c2] bg-[#fdfcf9] px-5 py-4 text-sm outline-none transition focus:border-[#a1844f]"
+                    >
+                      <option value="aleatoria">
+                        Chave aleatória (recomendada)
+                      </option>
+                      <option value="cpf">CPF</option>
+                      <option value="cnpj">CNPJ</option>
+                      <option value="email">E-mail</option>
+                      <option value="telefone">Telefone</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="pixChave"
+                      className="mb-2 block text-xs uppercase tracking-[0.15em] text-[#686157]"
+                    >
+                      Chave Pix *
+                    </label>
+
+                    <input
+                      id="pixChave"
+                      type="text"
+                      required
+                      maxLength={77}
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={pixChave}
+                      onChange={(event) =>
+                        setPixChave(event.target.value.slice(0, 77))
+                      }
+                      placeholder={
+                        pixTipo === 'cpf'
+                          ? '000.000.000-00'
+                          : pixTipo === 'cnpj'
+                            ? '00.000.000/0000-00'
+                            : pixTipo === 'email'
+                              ? 'Seu endereço de e-mail'
+                              : pixTipo === 'telefone'
+                                ? '(00) 00000-0000'
+                                : 'Cole sua chave Pix aleatória'
+                      }
+                      className="w-full border border-[#d8d0c2] bg-[#fdfcf9] px-5 py-4 text-sm outline-none transition focus:border-[#a1844f]"
+                    />
+
+                    <p className="mt-2 text-xs leading-6 text-[#8b8377]">
+                      Recomendamos uma chave aleatória para preservar
+                      sua privacidade durante os pagamentos.
+                    </p>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="pixNomeTitular"
+                      className="mb-2 block text-xs uppercase tracking-[0.15em] text-[#686157]"
+                    >
+                      Nome do recebedor *
+                    </label>
+
+                    <input
+                      id="pixNomeTitular"
+                      type="text"
+                      required
+                      maxLength={25}
+                      value={pixNomeTitular}
+                      onChange={(event) =>
+                        setPixNomeTitular(event.target.value.slice(0, 25))
+                      }
+                      placeholder="Nome do titular, abreviado se necessário"
+                      className="w-full border border-[#d8d0c2] bg-[#fdfcf9] px-5 py-4 text-sm outline-none transition focus:border-[#a1844f]"
+                    />
+
+                    <p className="mt-2 text-right text-xs text-[#a49c90]">
+                      {pixNomeTitular.length}/25 caracteres
+                    </p>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="pixCidadeTitular"
+                      className="mb-2 block text-xs uppercase tracking-[0.15em] text-[#686157]"
+                    >
+                      Cidade do recebedor *
+                    </label>
+
+                    <input
+                      id="pixCidadeTitular"
+                      type="text"
+                      required
+                      maxLength={15}
+                      value={pixCidadeTitular}
+                      onChange={(event) =>
+                        setPixCidadeTitular(event.target.value.slice(0, 15))
+                      }
+                      placeholder="Informe sua cidade"
+                      className="w-full border border-[#d8d0c2] bg-[#fdfcf9] px-5 py-4 text-sm outline-none transition focus:border-[#a1844f]"
+                    />
+                  </div>
+
+                  <div className="border border-[#e2dbcf] bg-[#f5f1e9] p-5">
+                    <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#a1844f]">
+                      Informações importantes
+                    </p>
+
+                    <p className="mt-3 text-xs leading-6 text-[#686157]">
+                      Os valores serão enviados diretamente à conta
+                      vinculada à chave Pix informada. Confira os dados
+                      cuidadosamente. Sua chave será compartilhada com
+                      os convidados durante o processo de pagamento.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+
+              <AceiteLegal checked={aceiteLegal} onChange={setAceiteLegal} disabled={enviando} />
+
               {aviso && (
                 <div
                   role="alert"
@@ -365,7 +551,7 @@ function CadastroFormando() {
 
               <button
                 type="submit"
-                disabled={enviando}
+                disabled={enviando || !aceiteLegal}
                 className="w-full bg-[#201e1a] px-8 py-5 text-xs uppercase tracking-[0.18em] text-white transition hover:bg-[#a1844f] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {enviando ? 'Enviando cadastro...' : 'Enviar meu cadastro'}

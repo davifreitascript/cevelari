@@ -1,10 +1,10 @@
-import { GraduationCap, Link2, CheckCircle2, Clock, Plus, RefreshCw, History, Copy, Headphones, Wallet, AlertTriangle } from 'lucide-react'
+import { GraduationCap, Link2, CheckCircle2, Clock, Plus, RefreshCw, History, Copy, Headphones } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import HistoricoLinksModal from '../components/admin/HistoricoLinksModal'
-import PagamentoPix from '../components/PagamentoPix'
+import IndicadoresPixDireto from '../components/IndicadoresPixDireto'
 import PainelSidebar from '../components/PainelSidebar'
 import AdminBreadcrumb from '../components/admin/AdminBreadcrumb'
 import Skeleton from '../components/Skeleton'
@@ -20,17 +20,8 @@ interface LinkCadastro {
   usado_em: string | null
 }
 
-interface PixTeste {
-  order_id: string
-  pagamento_id: string
-  valor: string
-  status: string
-  qr_code: string
-  qr_code_base64: string | null
-}
-
 export default function AdminDashboard() {
-  const { signOut } = useAuth()
+  const { signOut, mfaVerificado } = useAuth()
   const navigate = useNavigate()
 
   const [counts, setCounts] = useState<DashboardCounts>({
@@ -48,9 +39,6 @@ export default function AdminDashboard() {
   const [falhaHistorico, setFalhaHistorico] = useState(false)
   const [historicoAberto, setHistoricoAberto] = useState(false)
   const [excluindoLinks, setExcluindoLinks] = useState(false)
-  const [gerandoPix, setGerandoPix] = useState(false)
-  const [pixTeste, setPixTeste] = useState<PixTeste | null>(null)
-  const [erroPix, setErroPix] = useState('')
 
   useEffect(() => {
     async function loadDashboard() {
@@ -181,39 +169,6 @@ export default function AdminDashboard() {
   }
 
 
-  async function handleGerarPix() {
-    if (gerandoPix) return
-
-    setGerandoPix(true)
-    setErroPix('')
-    setPixTeste(null)
-
-    try {
-      const { data, error } = await supabase.functions.invoke(
-        'gerar-pix',
-        {
-          body: {
-            tentativa_id: crypto.randomUUID(),
-          },
-        }
-      )
-
-      if (error) throw error
-
-      if (!data?.sucesso || !data?.qr_code) {
-        throw new Error('O Mercado Pago não retornou um Pix válido.')
-      }
-
-      setPixTeste(data)
-    } catch (error) {
-      console.error('Erro ao gerar Pix:', error)
-      setErroPix('Não foi possível gerar o Pix de teste.')
-    } finally {
-      setGerandoPix(false)
-    }
-  }
-
-
   const linksDisponiveis = linksCadastro.filter(
     (link) =>
       !link.usado_em &&
@@ -323,18 +278,7 @@ export default function AdminDashboard() {
             </div>
           </section>
           <HistoricoLinksModal aberto={historicoAberto} onFechar={() => setHistoricoAberto(false)} links={linksCadastro} carregando={loadingLinks} falha={falhaHistorico} onTentarNovamente={loadLinksCadastro} onExcluir={handleExcluirLinks} excluindo={excluindoLinks} />
-          <section className="rounded-xl border border-white/10 bg-[#181818] p-4 sm:p-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-3">
-                <div className="rounded-lg bg-[#c5a46d]/10 p-3 text-[#c5a46d]"><Wallet size={22} aria-hidden="true" /></div>
-                <div><h2 className="text-lg font-semibold">Testes financeiros</h2><p className="mt-1 text-sm text-gray-400">Ambiente de teste do Mercado Pago.</p></div>
-              </div>
-              <button type="button" onClick={handleGerarPix} disabled={gerandoPix} className={primary}>{gerandoPix ? 'Gerando Pix...' : 'Gerar Pix de teste'}</button>
-            </div>
-            <div className="mt-5 flex items-start gap-2 rounded-lg border border-amber-400/15 bg-amber-400/5 p-3 text-xs text-amber-300"><AlertTriangle size={16} className="shrink-0" aria-hidden="true" /><p>Cobrança de teste de R$ 50,00. Não realize pagamentos reais.</p></div>
-            {erroPix && <p role="alert" className="mt-4 text-sm text-red-400">{erroPix}</p>}
-            {pixTeste && <div className="mt-6"><PagamentoPix key={pixTeste.order_id} valor={Number(pixTeste.valor)} qrCode={pixTeste.qr_code} qrCodeBase64={pixTeste.qr_code_base64 ?? ''} /></div>}
-          </section>
+          <IndicadoresPixDireto admin autorizado={mfaVerificado === true} identidade="admin" />
         </div>
       </main>
     </div>
