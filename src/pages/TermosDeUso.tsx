@@ -23,7 +23,7 @@ const secoes = [
     paragrafos: [
       'A utilização dos serviços sujeitos à contratação depende da ciência e da aceitação destes Termos de Uso.',
       'O usuário deverá ter acesso às condições aplicáveis antes de concluir seu cadastro ou realizar uma contribuição.',
-      'O aceite registra a versão dos documentos e a data. Simulações não autorizam pagamento real; eventual piloto real estará restrito ao formando autorizado e ao contribuinte convidado pela administração.',
+      'O aceite registra a versão dos documentos e a data. O aceite anterior não substitui o desta versão. Nunca pague códigos identificados como simulação.',
     ],
   },
   {
@@ -47,8 +47,10 @@ const secoes = [
     paragrafos: [
       'No Pix direto, a Celevari gera um código de pagamento com a chave autorizada pelo formando. A transferência ocorre pelo aplicativo bancário do contribuinte, diretamente ao destinatário.',
       'Antes de pagar, confira o nome do beneficiário e o valor no aplicativo bancário. A plataforma não verifica automaticamente a titularidade da chave.',
-      'O formando deverá conferir o crédito e o identificador no extrato antes de informar o recebimento. A confirmação exibida pela Celevari é uma declaração do formando, não uma confirmação bancária.',
-      'O piloto limita a geração pela plataforma a um código de R$ 1,00. O código estático já entregue pode continuar utilizável mesmo após a desativação de novas gerações; não é um limite nem um cancelamento bancário.',
+      'O formando deve conferir o crédito no extrato, o valor e o TXID da contribuição. Não confirme apenas com um comprovante. Não é necessário informar o EndToEndId. Não utilize o mesmo crédito para confirmar contribuições diferentes. A confirmação exibida pela Celevari é uma declaração do formando, não uma confirmação bancária.',
+      'Cada contribuição real deve ser de R$ 5,00 a R$ 5.000,00 e não pode ultrapassar o saldo da meta na geração. Se faltarem menos de R$ 5,00, não será gerado novo código.',
+      'Gerar um código não reserva saldo. Pagamentos simultâneos ou confirmados com atraso podem superar a meta. Um código estático já entregue pode continuar utilizável mesmo após a desativação. Pague apenas uma vez.',
+      'Para receber, o formando deve aceitar os documentos atuais e autorizar uma chave aleatória principal de sua titularidade. A troca da chave exige nova autorização. A contribuição não exige conta do visitante.',
     ],
   },
   {
@@ -139,18 +141,15 @@ export default function TermosDeUso() {
 
         <div className="mb-10 rounded-xl border border-[#e8e4dc] bg-white p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9b8055]">
-            Proposta de documento para revisão — não publicar
+            Pix direto ao formando
           </p>
 
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-            Versão preliminar — {VERSAO_LEGAL}
+            Versão para validação — {VERSAO_LEGAL}
           </p>
 
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-            Este documento estabelece as condições
-            previstas para a utilização da plataforma
-            Celevari e está sujeito à revisão antes
-            do lançamento comercial.
+            Confira as regras para participar da turma, publicar uma lista e contribuir por Pix.
           </p>
         </div>
 
