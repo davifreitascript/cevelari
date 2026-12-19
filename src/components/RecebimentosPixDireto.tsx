@@ -54,7 +54,6 @@ function Painel() {
   const [alvo,setAlvo]=useState<Registro|null>(null)
   const [txid,setTxid]=useState('')
   const [valor,setValor]=useState('')
-  const [referencia,setReferencia]=useState('')
   const [declaracao,setDeclaracao]=useState(false)
   const lock=useRef(false)
 
@@ -90,7 +89,7 @@ function Painel() {
   }
 
   function abrir(item:Registro) {
-    setAlvo(item);setTxid('');setValor('');setReferencia('');setDeclaracao(false);setErro('');setAviso('')
+    setAlvo(item);setTxid('');setValor('');setDeclaracao(false);setErro('');setAviso('')
   }
 
   async function confirmar(event:FormEvent<HTMLFormElement>){
@@ -98,17 +97,16 @@ function Painel() {
     if(!alvo || lock.current || carregando || !declaracao)return
     const partes=/^(\d+)[,.]?(\d{0,2})$/.exec(valor.trim())
     const centavos=partes?Number(partes[1])*100+Number(partes[2].padEnd(2,'0')):NaN
-    if(!Number.isSafeInteger(centavos)||centavos!==Number(alvo.valor_centavos)||txid.trim()!==alvo.txid||
-      (alvo.ambiente==='teste'?!/^TESTE-[A-Za-z0-9]{8,40}$/.test(referencia.trim()):!/^E[A-Za-z0-9]{31}$/.test(referencia.trim()))){
-      setErro('O valor e o identificador devem coincidir com o registro. Confira também a referência.');return
+    if(!Number.isSafeInteger(centavos)||centavos!==Number(alvo.valor_centavos)||txid.trim()!==alvo.txid){
+      setErro('O valor e o identificador devem coincidir com o registro.');return
     }
     lock.current=true;setOcupado(true);setErro('');setAviso('')
     try{
       const {data,error}=await supabase.rpc('confirmar_recebimento_pix_direto',{
-        p_id:alvo.id,p_txid:txid.trim(),p_valor_centavos:centavos,p_referencia:referencia.trim(),p_declaracao:declaracao,
+        p_id:alvo.id,p_txid:txid.trim(),p_valor_centavos:centavos,p_referencia:null,p_declaracao:declaracao,
       })
       if(error || data!==true) throw error??new Error()
-      setAlvo(null);setReferencia('');setAviso(alvo.ambiente==='teste'?'Recebimento simulado.':'Recebimento informado e registrado.')
+      setAlvo(null);setAviso(alvo.ambiente==='teste'?'Recebimento simulado.':'Recebimento informado e registrado.')
       setCarregando(true);setRevisao(n=>n+1)
     }catch(falha){setErro(mensagem(falha))}
     finally{lock.current=false;setOcupado(false)}
@@ -147,7 +145,7 @@ function Painel() {
               ):null}
             </div>
           )}
-          <p className="text-xs leading-5 text-gray-400">A Celevari não se comunica com o banco neste fluxo. Só registre um recebimento real após conferir o crédito e o identificador no extrato. Não use comprovantes de terceiros como única prova.</p>
+          <p className="text-xs leading-5 text-gray-400">A Celevari não se comunica com o banco neste fluxo. Só registre um recebimento real após conferir o crédito e o identificador no extrato. Não use comprovantes como única prova. Confira se este crédito já foi registrado em outra contribuição.</p>
           {lista.length===0 ? <p className="text-sm text-gray-400">Nenhuma contribuição Pix nesta página.</p> : (
             <ul className="space-y-3">
               {lista.map(item=>(
@@ -192,12 +190,10 @@ function Painel() {
             <label className="block text-sm text-gray-300">Valor recebido (R$)
               <input className={campo} required inputMode="decimal" placeholder="0,00" value={valor} onChange={e=>setValor(e.target.value)}/>
             </label>
-            <label className="block text-sm text-gray-300">{alvo.ambiente==='teste'?'Referência fictícia (ex.: TESTE-12345678)':'ID fim a fim (EndToEndId) do crédito no banco'}
-              <input className={campo} required autoComplete="off" maxLength={46} value={referencia} onChange={e=>setReferencia(e.target.value)}/>
-            </label>
+
             <label className="flex items-start gap-3 text-sm text-gray-300 leading-6">
               <input type="checkbox" className="mt-1 accent-[#c5a46d]" required checked={declaracao} onChange={e=>setDeclaracao(e.target.checked)}/>
-              {alvo.ambiente==='teste'?'Confirmo que esta operação é apenas uma simulação.':'Conferi o crédito efetivamente recebido na minha conta, o valor, o destinatário e a referência. Declaro que esta transação não foi contabilizada antes.'}
+              {alvo.ambiente==='teste'?'Confirmo que esta operação é apenas uma simulação.':'Conferi o crédito efetivamente recebido na minha conta, o valor, o destinatário e o TXID. Declaro que esta transação não foi contabilizada antes.'}
             </label>
             {erro && <p role="alert" className="text-sm text-red-300">{erro}</p>}
             <div className="flex flex-wrap gap-2">
