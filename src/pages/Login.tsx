@@ -1,3 +1,4 @@
+import ThemeToggle from '../components/ThemeToggle'
 import { useEffect, useState, type SyntheticEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -117,7 +118,8 @@ export default function Login() {
   }
 
   return (
-    <main className="min-h-screen bg-[#111111] flex items-center justify-center px-6 py-12">
+    <main className="min-h-screen bg-[#111111] flex items-center justify-center px-6 py-16 relative">
+      <div className="absolute right-3 top-3"><ThemeToggle /></div>
       <div className="w-full max-w-md">
 
         <div className="text-center mb-10">
