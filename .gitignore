@@ -23,3 +23,15 @@ dist-ssr
 *.sln
 *.sw?
 stats.html
+
+# Local credentials and database exports
+.env
+.env.*
+!.env.example
+*.dump
+*.backup
+schema.sql
+schema(*).sql
+roles.sql
+data.sql
+supabase/.temp/
