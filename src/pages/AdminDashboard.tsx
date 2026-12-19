@@ -178,9 +178,9 @@ function Dashboard() {
   }
 
   const cards = [
-    { titulo: 'Total de formandos', valor: dados?.total, icone: GraduationCap, cor: 'text-[#c5a46d]' },
+    { titulo: 'Formandos', valor: dados?.total, icone: GraduationCap, cor: 'text-[#c5a46d]' },
     { titulo: 'Perfis publicados', valor: dados?.publicados, icone: UserCheck, cor: 'text-[#c5a46d]' },
-    { titulo: 'Presentes cadastrados', valor: dados?.presentes, icone: Gift, cor: 'text-[#c5a46d]' },
+    { titulo: 'Presentes', valor: dados?.presentes, icone: Gift, cor: 'text-[#c5a46d]' },
     { titulo: 'Atendimentos pendentes', valor: dados?.pendentes, icone: Headset, cor: 'text-[#c5a46d]' },
   ]
   const total = dados?.total ?? null
@@ -208,7 +208,7 @@ function Dashboard() {
               <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Visão geral</h1>
               <p className="mt-2 text-sm text-gray-400">Acompanhe os principais indicadores da sua plataforma.</p>
             </div>
-            <button type="button" onClick={atualizar} disabled={loading}
+            <button type="button" aria-label="Atualizar" data-refresh="" onClick={atualizar} disabled={loading}
               className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm text-gray-300 transition hover:border-[#c5a46d]/60 hover:text-[#c5a46d] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
               <RefreshCw size={16} aria-hidden="true" className={loading ? 'motion-safe:animate-spin' : ''} />
               {loading ? 'Atualizando...' : 'Atualizar'}
