@@ -1,5 +1,4 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { codigoPilotoValido } from '../_shared/piloto.ts'
 import { aceiteValido } from '../_shared/legal.ts'
 import { validarTurnstilePix } from '../_shared/turnstile-pix.ts'
 import { gerarBRCode, formatarCentavos } from '../_shared/brcode-direto.ts'
@@ -75,9 +74,8 @@ Deno.serve(async req => {
   if (criando) {
     if (!aceiteValido(b.termos_versao,b.privacidade_versao,b.aceite_legal)) return responder(400,{erro:'Aceite legal obrigatório.'})
     if (b.ambiente === 'producao') {
-      if (origem !== 'https://celevari.vercel.app' || b.valor_centavos !== 100 ||
-        !codigoPilotoValido(b.codigo_piloto, Deno.env.get('PIX_PILOTO_CODIGO'))) {
-        return responder(403, { erro: 'Acesso ao piloto indisponível.', sem_registro: true })
+      if (origem !== 'https://celevari.vercel.app' || b.valor_centavos < 500 || b.valor_centavos > 500000) {
+        return responder(403, { erro: 'Origem inválida ou valor fora da faixa de R$ 5 a R$ 5.000.', sem_registro: true })
       }
     }
     const captcha = await validarTurnstilePix(b.turnstile_token,origem)

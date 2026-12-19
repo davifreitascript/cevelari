@@ -53,7 +53,8 @@ const secoes = [
       'Os perfis dos formandos poderão ser disponibilizados publicamente após a autorização de publicação.',
       'As informações públicas poderão incluir nome, fotografia, curso, mensagem pessoal e lista de presentes.',
       'Por se tratar de conteúdo público, essas informações poderão ser visualizadas por visitantes, compartilhadas por terceiros e eventualmente indexadas por mecanismos de busca.',
-      'Credenciais e dados financeiros não integram o perfil público. A chave Pix autorizada, inclusive CPF, telefone ou e-mail quando escolhidos, e os dados do recebedor integram o código de pagamento entregue ao contribuinte e podem ser extraídos ou compartilhados. Recomenda-se a chave aleatória; para o piloto real ela é obrigatória.',
+      'A chave Pix não aparece no perfil público. Somente uma chave aleatória autorizada pode receber novas contribuições reais. Quem tiver acesso ao código poderá extrair e compartilhar a chave, o nome e a cidade do recebedor. A chave aleatória não garante anonimato.',
+      'A história da turma, as fotos publicadas pela administração e suas legendas são públicas. Rascunhos ficam restritos à administração. Para solicitar a retirada de uma imagem, informe a página e descreva a foto pelo canal de privacidade.',
       'O formando poderá solicitar a retirada de seu perfil da exibição pública pelos canais de atendimento.',
     ],
   },
@@ -77,7 +78,7 @@ const secoes = [
     paragrafos: [
       'No Pix direto, a Celevari gera o código com os dados de recebimento autorizados pelo formando. O pagamento ocorre na instituição financeira do contribuinte, sem custódia de recursos pela Celevari.',
       'A chave Pix, nome e cidade do titular são incorporados ao código de pagamento. O contribuinte e sua instituição financeira podem ter acesso a esses dados.',
-      'São armazenados registros de contribuição e de recebimento informado pelo formando, inclusive identificadores bancários declarados. A Celevari não consulta automaticamente o extrato bancário nem verifica a titularidade da chave.',
+      'São armazenados registros de contribuição e de recebimento informado pelo formando, incluindo valor, TXID e data de confirmação. A confirmação manual não exige EndToEndId. Referências bancárias fornecidas anteriormente podem constar do histórico. A Celevari não consulta automaticamente o extrato bancário nem verifica a titularidade da chave.',
       'O tratamento realizado pelas instituições financeiras segue suas respectivas políticas de privacidade.',
     ],
   },
@@ -85,7 +86,7 @@ const secoes = [
     titulo: '9. Cookies e armazenamento local',
     paragrafos: [
       'A plataforma poderá utilizar cookies, armazenamento local do navegador e tecnologias semelhantes para manter sessões autenticadas, preservar informações temporárias e viabilizar funcionalidades essenciais.',
-      'Esses recursos também poderão ser utilizados para segurança, prevenção de abusos e continuidade de operações iniciadas pelo usuário. O navegador conserva a referência e o token de recuperação da tentativa durante a sessão; não conserva o código privado de acesso ao piloto.',
+      'Esses recursos também poderão ser utilizados para segurança, prevenção de abusos e continuidade de operações iniciadas pelo usuário. O navegador conserva a referência e o token de recuperação da tentativa durante a sessão. Não compartilhe esses dados de recuperação.',
       'O usuário poderá administrar essas tecnologias nas configurações de seu navegador, observando que sua desativação poderá comprometer determinadas funcionalidades.',
       'A eventual utilização futura de tecnologias não essenciais será avaliada conforme suas finalidades e os requisitos legais aplicáveis.',
     ],
@@ -176,18 +177,15 @@ export default function PoliticaDePrivacidade() {
 
         <div className="mb-10 rounded-xl border border-[#e8e4dc] bg-white p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9b8055]">
-            Proposta de documento para revisão — não publicar
+            Pix direto ao formando
           </p>
 
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-            Versão preliminar — {VERSAO_LEGAL}
+            Versão {VERSAO_LEGAL} · Aprovada em 19/12/2026
           </p>
 
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-            Esta política apresenta as condições
-            previstas para o tratamento de dados
-            pessoais pela Celevari e está sujeita
-            à revisão antes do lançamento comercial.
+            Saiba quais dados aparecem no site, no código Pix e nos registros de contribuição.
           </p>
         </div>
 

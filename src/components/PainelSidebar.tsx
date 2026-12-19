@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
   GraduationCap,
+  Images,
   Link2,
   Gift,
   Headset,
@@ -45,6 +46,9 @@ export default function PainelSidebar({
         titulo: 'Links de cadastro',
         rota: '/admin/links-cadastro',
         icone: Link2,
+      },
+      {
+        titulo: 'Turma e galeria', rota: '/admin/conteudo', icone: Images,
       },
       {
         titulo: 'Atendimentos',

@@ -357,7 +357,7 @@ function ListaDePresentes({
                           }
 
                           if (!presente.arrecadacao?.pix_disponivel) {
-                            setErroValor('Não foi possível consultar o saldo disponível.')
+                            setErroValor('Pix indisponível ou saldo abaixo do mínimo de R$ 5,00.')
                             return
                           }
 
@@ -365,6 +365,10 @@ function ListaDePresentes({
                             presente.arrecadacao.valor_disponivel * 100,
                           )
 
+                          if (presente.arrecadacao.ambiente === 'producao' && (centavos < 500 || centavos > 500000)) {
+                            setErroValor('Escolha um valor entre R$ 5,00 e R$ 5.000,00.')
+                            return
+                          }
                           if (centavos > limiteCentavos) {
                             const limiteFormatado =
                               presente.arrecadacao.valor_disponivel.toLocaleString('pt-BR', {
