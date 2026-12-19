@@ -4,7 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Conheça nossa turma, visite a galeria e presenteie os formandos diretamente por Pix." />
-    <meta name="theme-color" content="#171614" />
+    <meta name="theme-color" content="#f7f6f3" />
+    <script>
+      let theme = 'light'
+      try {
+        if (localStorage.getItem('celevari.tema') === 'dark') theme = 'dark'
+      } catch { /* Sem armazenamento, iniciar no tema claro. */ }
+      document.documentElement.dataset.theme = theme
+      if (theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#171614'
+    </script>
+    <style>html[data-theme="dark"] { background-color: #171614; }</style>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>Celevari</title>
   </head>

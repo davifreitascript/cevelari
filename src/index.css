@@ -356,3 +356,22 @@ html[data-theme="light"] :focus-visible { outline-color: var(--cv-gold); }
   html[data-theme="light"] [class~="hover:bg-[#a1844f]"]:hover { background-color: var(--cv-gold); color: white; }
   html[data-theme="light"] :is(.hover\:text-red-300, .hover\:text-red-400):hover { color: #941e2a; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.cv-reveal::view-transition-old(root),
+  html.cv-reveal::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  html.cv-reveal::view-transition-new(root) {
+    animation: cv-theme-wave 460ms cubic-bezier(.22, .7, .3, 1) both;
+  }
+
+  html.cv-reveal * { transition-duration: 0s !important; }
+}
+
+@keyframes cv-theme-wave {
+  from { clip-path: circle(0 at var(--theme-origin)); }
+  to { clip-path: circle(var(--theme-radius) at var(--theme-origin)); }
+}
