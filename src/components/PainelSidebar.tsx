@@ -1,3 +1,4 @@
+import ThemeToggle from '../components/ThemeToggle'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
@@ -230,6 +231,7 @@ export default function PainelSidebar({
             </p>
 
           </Link>
+          <ThemeToggle />
 
           <button type="button" onClick={() => menu.current?.showModal()}
             className="md:hidden flex items-center gap-2 min-h-11 text-sm text-stone-300"
