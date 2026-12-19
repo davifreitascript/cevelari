@@ -225,11 +225,11 @@ function GestaoPix() {
           <Link to="/formando/painel" className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-[#c5a46d]">
             <ArrowLeft size={16} aria-hidden="true" /> Visão geral
           </Link>
-          <div className="mt-7 flex flex-wrap items-end justify-between gap-4">
+          <div className="mt-3 sm:mt-7 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-[#c5a46d] uppercase tracking-[0.25em] text-xs mb-3">Financeiro</p>
+              <p className="hidden sm:block text-[#c5a46d] uppercase tracking-[0.25em] text-xs mb-3">Financeiro</p>
               <h1 className="font-serif text-3xl sm:text-4xl">Minhas chaves Pix</h1>
-              <p className="mt-3 text-sm text-gray-400">Gerencie as chaves que serão utilizadas para receber presentes.</p>
+              <p className="hidden sm:block mt-3 text-sm text-gray-400">Gerencie as chaves que serão utilizadas para receber presentes.</p>
             </div>
             {autorizado && listaValida && !carregando && (
               <button type="button" className={botaoDourado} disabled={bloqueado || chaves.length >= 5}
