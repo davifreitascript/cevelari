@@ -268,7 +268,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
         {erroLogout && <p role="alert" className="mb-5 text-sm text-red-400">{erroLogout}</p>}
 
         <header className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="font-serif text-3xl">Minha lista de presentes</h1>
+          <h1 className="font-serif text-3xl">Meus presentes</h1>
           {!aberto && (
             <button className={botao} disabled={ocupado || carregando || falhaLista}
               onClick={() => abrirFormulario(null)}>
@@ -405,7 +405,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
             } : undefined}
           />
         ) : (
-          <ul className="space-y-3">
+          <ul className="cv-presentes space-y-3">
             {presentes.map(item => (
               <li key={item.id} className="flex flex-wrap items-center gap-4 bg-[#181818] p-4">
                 {item.imagem_url && (

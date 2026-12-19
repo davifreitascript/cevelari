@@ -222,9 +222,9 @@ export default function AdminLinksCadastro() {
   const linksUtilizados = classificados.filter(link => link.status === 'utilizado').length
   const linksExpirados = classificados.filter(link => link.status === 'expirado').length
   const cards = [
-    { status: 'disponivel' as const, label: 'Links disponíveis', value: linksDisponiveis, Icon: Link2, color: 'text-[#c5a46d]' },
-    { status: 'utilizado' as const, label: 'Links utilizados', value: linksUtilizados, Icon: CheckCircle2, color: 'text-[#c5a46d]' },
-    { status: 'expirado' as const, label: 'Links expirados', value: linksExpirados, Icon: Link2Off, color: 'text-gray-400' },
+    { status: 'disponivel' as const, label: 'Disponíveis', value: linksDisponiveis, Icon: Link2, color: 'text-[#c5a46d]' },
+    { status: 'utilizado' as const, label: 'Utilizados', value: linksUtilizados, Icon: CheckCircle2, color: 'text-[#c5a46d]' },
+    { status: 'expirado' as const, label: 'Expirados', value: linksExpirados, Icon: Link2Off, color: 'text-gray-400' },
   ]
   const taxa = classificados.length ? Math.round(linksUtilizados / classificados.length * 100) : 0
   const filtrados = classificados.filter(link => filtro === 'todos' || filtro === link.status)
@@ -256,12 +256,12 @@ export default function AdminLinksCadastro() {
               <p className="mt-2 text-sm text-gray-400">Gere e gerencie os convites de novos formandos.</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={loadLinksCadastro} disabled={ocupado} className={secondary}>
+              <button type="button" aria-label="Atualizar" data-refresh="" onClick={loadLinksCadastro} disabled={ocupado} className={secondary}>
                 <RefreshCw size={16} className={loadingLinks ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
                 {loadingLinks ? 'Atualizando...' : 'Atualizar'}
               </button>
               <button type="button" onClick={handleGerarLink} disabled={ocupado} className={primary}>
-                <Plus size={18} aria-hidden="true" />{gerandoLink ? 'Gerando...' : 'Gerar link de cadastro'}
+                <Plus size={18} aria-hidden="true" />{gerandoLink ? 'Gerando...' : 'Gerar link'}
               </button>
             </div>
           </header>

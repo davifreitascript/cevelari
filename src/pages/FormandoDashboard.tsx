@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Gift, KeyRound, ChevronRight } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import PainelSidebar from '../components/PainelSidebar'
@@ -109,88 +110,30 @@ export default function FormandoDashboard() {
         area="formando"
         onLogout={handleLogout} />
 
-      <main className="flex-1 min-w-0 p-5 sm:p-8 md:p-10">
-
-        <div className="mb-10">
-          <p className="text-[#c5a46d] uppercase tracking-[0.3em] text-xs mb-3">
-            Painel individual
-          </p>
-
-          <h2 className="text-white text-3xl sm:text-4xl font-serif">
-            Olá, {formando.nome}
-          </h2>
-
-          <p className="text-gray-400 text-sm mt-3">
-            Gerencie suas informações e sua lista de presentes.
-          </p>
-        </div>
-
-        {error && (
-          <p className="text-red-400 mb-6">{error}</p>
-        )}
-
-        <section className="border border-[#c5a46d]/20 bg-[#181818] p-5 sm:p-8">
-
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-
-            <img
-              src={formando.foto_url}
-              alt={`Foto de ${formando.nome}`}
-              className="w-32 h-32 rounded-full object-cover border-2 border-[#c5a46d]/40"
-            />
-
-            <div className="text-center sm:text-left">
-              <h3 className="text-2xl font-serif text-[#c5a46d]">
-                {formando.nome}
-              </h3>
-
-              <p className="text-gray-300 mt-2">
-                {formando.curso}
-              </p>
-
-              {formando.mensagem && (
-                <p className="text-gray-400 text-sm mt-4 max-w-xl">
-                  {formando.mensagem}
-                </p>
-              )}
+      <main className="min-w-0 flex-1 p-4 sm:p-8">
+        <div className="mx-auto max-w-5xl">
+          <header className="flex items-center gap-3 py-2">
+            <img src={formando.foto_url} alt="" className="size-12 sm:size-16 rounded-full object-cover ring-1 ring-[#c5a46d]/40"/>
+            <div className="min-w-0 break-words">
+              <h1 className="font-serif text-2xl sm:text-3xl">{formando.nome}</h1>
+              <p className="text-sm text-stone-400">{formando.curso}</p>
             </div>
-
-          </div>
-
-        </section>
-
-
-        <section className="mt-8 border border-[#c5a46d]/20 bg-[#181818] p-6 sm:p-8">
-
-          <p className="text-[#c5a46d] uppercase tracking-[0.3em] text-xs mb-3">
-            Financeiro
-          </p>
-
-          <h3 className="text-xl font-serif mb-3">
-            Recebimento de presentes
-          </h3>
-
-          <p className="text-gray-400 text-sm mb-6 max-w-xl">
-            Gerencie suas chaves e acompanhe os recebimentos Pix diretos.
-          </p>
-
-          <div className="mb-5 rounded-md border border-[#c5a46d]/25 p-5">
-            <h4 className="font-medium text-sm text-[#c5a46d]">Chaves Pix</h4>
-            <p className="mt-2 mb-4 text-gray-400 text-sm">
-              Cadastre e gerencie suas chaves para o recebimento direto de presentes.
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate('/formando/pix')}
-              className="border border-[#c5a46d]/50 px-5 py-3 text-sm text-[#d7ba85] hover:bg-[#c5a46d] hover:text-[#111111] transition"
-            >
-              Gerenciar chaves Pix
-            </button>
-          </div>
-
-          <button type="button" onClick={() => navigate('/formando/presentes')} className="border border-[#c5a46d]/50 px-5 py-3 text-sm text-[#d7ba85]">Acompanhar recebimentos</button>
-        </section>
-        <IndicadoresPixDireto admin={false} autorizado={mfaVerificado === true} identidade={formandoId ?? ''} />
+          </header>
+          {formando.mensagem && <details className="text-sm text-stone-400">
+            <summary className="cursor-pointer py-3 text-[#d7ba85]">Minha mensagem</summary>
+            <p className="whitespace-pre-line break-words pb-3">{formando.mensagem}</p>
+          </details>}
+          {error && <p role="alert" className="my-4 text-red-400">{error}</p>}
+          <nav aria-label="Atalhos do formando" className="mt-3 divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#181818]">
+            {[{to:'/formando/presentes',label:'Presentes e recebimentos',Icon:Gift},{to:'/formando/pix',label:'Minhas chaves Pix',Icon:KeyRound}].map(({to,label,Icon})=>(
+              <Link key={to} to={to} className="flex items-center gap-3 px-4 py-4 text-sm text-stone-100 transition-colors hover:text-[#d7ba85]">
+                <Icon size={18} className="text-[#c5a46d]" aria-hidden="true"/>{label}
+                <ChevronRight className="ml-auto text-stone-500" size={16} aria-hidden="true"/>
+              </Link>
+            ))}
+          </nav>
+          <IndicadoresPixDireto admin={false} autorizado={mfaVerificado === true} identidade={formandoId ?? ''} />
+        </div>
       </main>
     </div>
   )

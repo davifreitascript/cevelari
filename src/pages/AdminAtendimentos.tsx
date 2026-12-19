@@ -399,6 +399,8 @@ export default function AdminAtendimentos() {
             ))}
           </section>
 
+          <details className="cv-notificacoes">
+            <summary className="cursor-pointer rounded-xl border border-white/10 bg-[#191919] px-4 py-3 text-sm text-stone-300">Notificações por e-mail{filtroNotificacao !== 'todos' && ' · filtro ativo'}</summary>
           <section aria-labelledby="titulo-notificacoes" aria-busy={carregando} className={painel + ' p-4 sm:p-5'}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="titulo-notificacoes" className="flex items-center gap-2 text-lg font-semibold">
@@ -420,8 +422,7 @@ export default function AdminAtendimentos() {
               ))}
             </div>
             <p className="mt-3 text-xs text-gray-400">Enviado indica aceitação pelo provedor, não confirmação de entrega.</p>
-          </section>
-
+          </section></details>
           <section aria-labelledby="titulo-lista" aria-busy={carregando} className={painel + ' overflow-hidden'}>
             <div className="p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
 import {
@@ -25,7 +25,13 @@ export default function PainelSidebar({
   area,
   onLogout,
 }: PainelSidebarProps) {
-  const [menuAberto, setMenuAberto] = useState(false)
+  const menu = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 48rem)')
+    const fechar = () => { if (desktop.matches) menu.current?.close() }
+    desktop.addEventListener('change', fechar)
+    return () => desktop.removeEventListener('change', fechar)
+  }, [])
   const [saindo, setSaindo] = useState(false)
 
   const admin = area === 'admin'
@@ -93,57 +99,7 @@ export default function PainelSidebar({
   const classeItem =
     'flex items-center gap-3 px-4 py-3 rounded-md text-sm transition-colors'
 
-  return (
-    <aside
-      className="
-        w-full md:w-64 md:shrink-0
-        bg-[#181818]
-        border-b md:border-b-0 md:border-r
-        border-[#c5a46d]/20
-        flex flex-col
-      "
-    >
-      <div className="md:sticky md:top-0 md:h-screen md:overflow-y-auto flex flex-col">
-
-        {/* Identidade visual */}
-
-        <div className="flex items-center justify-between p-5 md:p-7 md:mb-4">
-
-          <Link to="/" className="block">
-
-            <h1 className="text-[#c5a46d] text-2xl font-serif tracking-widest">
-              CELEVARI
-            </h1>
-
-            <p className="text-gray-500 uppercase tracking-[0.2em] text-[10px] mt-2">
-              {admin ? 'Administração' : 'Área do formando'}
-            </p>
-
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setMenuAberto(!menuAberto)}
-            aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
-            aria-expanded={menuAberto}
-            aria-controls="painel-navegacao"
-            className="md:hidden text-[#c5a46d] p-2"
-          >
-            {menuAberto ? <X size={24} /> : <Menu size={24} />}
-          </button>
-
-        </div>
-
-        {/* Navegação */}
-
-        <div
-          id="painel-navegacao"
-          className={`
-            ${menuAberto ? 'flex' : 'hidden'}
-            md:flex flex-col flex-1 px-4 pb-6
-          `}
-        >
-
+  const navegacao = <>
           <nav
             aria-label="Navegação do painel"
             className="flex-1"
@@ -160,7 +116,7 @@ export default function PainelSidebar({
                   key={item.rota}
                   to={item.rota}
                   end
-                  onClick={() => setMenuAberto(false)}
+                  onClick={() => menu.current?.close()}
                   className={({ isActive }) =>
                     `${classeItem} ${isActive
                       ? 'bg-[#c5a46d]/10 text-[#c5a46d]'
@@ -201,7 +157,7 @@ export default function PainelSidebar({
               <NavLink
                 to={rotaSeguranca}
                 end
-                onClick={() => setMenuAberto(false)}
+                onClick={() => menu.current?.close()}
                 className={({ isActive }) =>
                   `${classeItem} ${isActive
                     ? 'bg-[#c5a46d]/10 text-[#c5a46d]'
@@ -215,7 +171,7 @@ export default function PainelSidebar({
 
               <Link
                 to="/"
-                onClick={() => setMenuAberto(false)}
+                onClick={() => menu.current?.close()}
                 className={`${classeItem} text-gray-400 hover:bg-white/5 hover:text-[#c5a46d]`}
               >
                 <Globe size={19} strokeWidth={1.7} aria-hidden="true" />
@@ -232,7 +188,7 @@ export default function PainelSidebar({
 
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => { menu.current?.close(); void handleLogout() }}
               disabled={saindo}
               className={`${classeItem} w-full text-gray-400 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50`}
             >
@@ -244,6 +200,57 @@ export default function PainelSidebar({
 
           </div>
 
+
+  </>
+
+  return (
+    <aside data-painel={area}
+      className="
+        w-full md:w-64 md:shrink-0
+        bg-[#181818]
+        border-b md:border-b-0 md:border-r
+        border-[#c5a46d]/20
+        flex flex-col
+      "
+    >
+      <div className="md:sticky md:top-0 md:h-screen md:overflow-y-auto flex flex-col">
+
+        {/* Identidade visual */}
+
+        <div className="flex items-center justify-between h-14 px-4 md:h-auto md:p-7 md:mb-4">
+
+          <Link to="/" className="block">
+
+            <h1 className="text-[#c5a46d] text-lg md:text-2xl font-serif tracking-widest">
+              CELEVARI
+            </h1>
+
+            <p className="hidden md:block text-gray-500 uppercase tracking-[0.2em] text-[10px] mt-2">
+              {admin ? 'Administração' : 'Área do formando'}
+            </p>
+
+          </Link>
+
+          <button type="button" onClick={() => menu.current?.showModal()}
+            className="md:hidden flex items-center gap-2 min-h-11 text-sm text-stone-300"
+            aria-haspopup="dialog" aria-controls="menu-painel">
+            {admin ? 'Admin' : 'Formando'} <Menu size={20} aria-hidden="true" />
+          </button>
+          <dialog ref={menu} id="menu-painel" aria-label="Menu do painel"
+            onClick={e => { if (e.target === e.currentTarget) menu.current?.close() }}
+            className="m-auto mb-0 w-full max-w-lg max-h-[90dvh] rounded-t-2xl bg-[#181818] text-white backdrop:bg-black/65">
+            <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <div className="flex items-center justify-between py-2 pl-4">
+                <strong>{admin ? 'Administração' : 'Área do formando'}</strong>
+                <button type="button" aria-label="Fechar menu" className="grid size-11 place-items-center" onClick={() => menu.current?.close()}><X size={20}/></button>
+              </div>
+              {navegacao}
+            </div>
+          </dialog>
+        </div>
+
+        <div className="hidden md:flex flex-col flex-1 px-4 pb-6">
+          {navegacao}
           <p className="text-gray-600 text-[10px] text-center mt-5 tracking-wider">
             © {new Date().getFullYear()} CELEVARI
           </p>
