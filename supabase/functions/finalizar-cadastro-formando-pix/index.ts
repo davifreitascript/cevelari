@@ -137,7 +137,7 @@ function criarSupabaseAdmin() {
 }
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://celevari.vercel.app",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -158,6 +158,9 @@ function resposta(
 }
 
 Deno.serve(async (req) => {
+  if (req.headers.get("origin") !== corsHeaders["Access-Control-Allow-Origin"]) {
+    return resposta({ erro: "Origem não permitida." }, 403);
+  }
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
