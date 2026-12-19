@@ -206,12 +206,12 @@ function Dashboard() {
           <header className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Visão geral</h1>
-              <p className="mt-2 text-sm text-gray-400">Acompanhe os principais indicadores da sua plataforma.</p>
+              <p className="hidden md:block mt-2 text-sm text-gray-400">Acompanhe os principais indicadores da sua plataforma.</p>
             </div>
             <button type="button" aria-label="Atualizar" data-refresh="" onClick={atualizar} disabled={loading}
               className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm text-gray-300 transition hover:border-[#c5a46d]/60 hover:text-[#c5a46d] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
               <RefreshCw size={16} aria-hidden="true" className={loading ? 'motion-safe:animate-spin' : ''} />
-              {loading ? 'Atualizando...' : 'Atualizar'}
+              <span className="hidden md:inline">{loading ? 'Atualizando...' : 'Atualizar'}</span>
             </button>
           </header>
 
@@ -222,16 +222,16 @@ function Dashboard() {
             </p>
           )}
 
-          <section aria-label="Indicadores" aria-busy={loading} className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 sm:gap-4">
+          <section aria-label="Resumo da plataforma" aria-busy={loading} className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10 md:rounded-none md:bg-transparent md:ring-0 md:gap-4 xl:grid-cols-4">
             {cards.map(({ titulo, valor, icone: Icon, cor }) => (
-              <div key={titulo} className="min-w-0 rounded-xl border border-white/10 bg-[#1b1b1b] p-4 sm:p-5">
-                <Icon size={22} strokeWidth={1.7} className={cor} aria-hidden="true" />
-                <p className="mt-4 text-sm text-gray-400">{titulo}</p>
-                <div className="mt-1 flex min-h-9 items-center">
+              <div key={titulo} className="relative min-w-0 bg-[#191918] px-3.5 py-3 md:rounded-xl md:border md:border-white/10 md:p-5">
+                <Icon size={22} strokeWidth={1.7} className={cor + ' max-md:absolute max-md:right-3 max-md:bottom-4 max-md:size-4'} aria-hidden="true" />
+                <p className="text-xs leading-4 text-stone-300 md:mt-4 md:text-sm">{titulo}</p>
+                <div className="mt-1 flex min-h-7 items-center pr-5 md:min-h-9 md:pr-0">
                   {loading ? <>
                     <span className="sr-only">Carregando {titulo}</span>
                     <Skeleton className="h-8 w-16 bg-[#363636]!" />
-                  </> : <p className="text-3xl font-semibold tabular-nums tracking-tight">{valor == null ? '—' : formatoNumero.format(valor)}</p>}
+                  </> : <p className="text-2xl leading-7 font-semibold tabular-nums tracking-tight md:text-3xl">{valor == null ? '—' : formatoNumero.format(valor)}</p>}
                 </div>
               </div>
             ))}
@@ -240,7 +240,7 @@ function Dashboard() {
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
             <section aria-labelledby="titulo-evolucao" aria-busy={loading} className={painel}>
               <h2 id="titulo-evolucao" className="text-lg font-semibold">Novos formandos</h2>
-              <p className="mt-1 text-sm text-gray-400">Cadastros existentes nos últimos seis meses</p>
+              <p className="mt-1 text-sm text-gray-400">Últimos seis meses</p>
               {loading ? <Skeleton className="mt-6 h-64 w-full rounded-lg bg-[#292929]!" />
                 : !dados?.evolucao ? <EstadoGrafico texto="Não foi possível carregar a evolução dos cadastros." />
                 : <>
