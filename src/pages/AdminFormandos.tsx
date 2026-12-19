@@ -364,7 +364,7 @@ export default function AdminFormandos() {
     const paginaAtual = Math.min(pagina, totalPaginas)
     const visiveis = filtrados.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina)
     const indicadores = [
-        { titulo: 'Total de formandos', valor: formandos.length, Icon: Users, cor: 'text-[#c5a46d]' },
+        { titulo: 'Formandos', valor: formandos.length, Icon: Users, cor: 'text-[#c5a46d]' },
         { titulo: 'Publicados', valor: publicados, Icon: UserCheck, cor: 'text-[#c5a46d]' },
         { titulo: 'Ocultos', valor: formandos.length - publicados, Icon: EyeOff, cor: 'text-gray-400' },
     ]
@@ -387,7 +387,7 @@ export default function AdminFormandos() {
                             <p className="mt-2 text-sm text-gray-400">Gerencie os perfis e a publicação dos integrantes da turma.</p>
                         </div>
                         <div className="flex flex-wrap gap-2">
-                            <button type="button" className={botao} onClick={carregarFormandos} disabled={bloqueado}>
+                            <button type="button" aria-label="Atualizar" data-refresh="" className={botao} onClick={carregarFormandos} disabled={bloqueado}>
                                 <RefreshCw size={16} aria-hidden="true" className={loading ? 'motion-safe:animate-spin' : ''} /> Atualizar
                             </button>
                             <button type="button" disabled={bloqueado} onClick={() => {
@@ -395,7 +395,7 @@ export default function AdminFormandos() {
                                 else { setShowForm(true); setError(''); setSuccess('') }
                             }} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#c5a46d] px-4 py-2.5 text-sm font-semibold text-[#111111] transition hover:bg-[#d7ba85] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c5a46d] focus-visible:outline-offset-2">
                                 {showForm ? <X size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
-                                {showForm ? 'Fechar formulário' : 'Novo formando'}
+                                {showForm ? 'Fechar' : 'Novo formando'}
                             </button>
                         </div>
                     </header>
