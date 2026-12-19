@@ -14,6 +14,7 @@ const Sobre = lazy(() => import('./pages/Sobre'))
 const Contato = lazy(() => import('./pages/Contato'))
 const TermosDeUso = lazy(() => import('./pages/TermosDeUso'))
 const PoliticaDePrivacidade = lazy(() => import('./pages/PoliticaDePrivacidade'))
+const Conteudo = lazy(() => import('./pages/Conteudo'))
 const Turma = lazy(() => import('./pages/Turma'))
 const Formandos = lazy(() => import('./pages/Formandos'))
 const Galeria = lazy(() => import('./pages/Galeria'))
@@ -90,6 +91,7 @@ function App() {
 
         {/* Área administrativa protegida */}
         <Route element={<ProtectedRoute />}>
+          <Route path="/admin/conteudo" element={<Conteudo />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/links-cadastro" element={<AdminLinksCadastro />} />
           <Route path="/admin/formandos" element={<AdminFormandos />} />
