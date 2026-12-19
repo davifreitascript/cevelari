@@ -87,7 +87,7 @@ function Editorial({admin=false,turma=false}:{admin?:boolean;turma?:boolean}) {
     catch{avisar('Não foi possível concluir. Confira os dados e atualize a página antes de repetir.')}
     finally{bloquear(false)}
   }
-  return <div className="mx-auto max-w-5xl px-5 py-14 space-y-8">
+  return <div className="mx-auto max-w-5xl px-4 py-6 space-y-5 md:py-14 md:space-y-8">
     <h1 className="font-serif text-4xl sm:text-5xl break-words">{admin?'Turma e galeria':turma?info?.titulo??'Nossa turma':'Nossa galeria'}</h1>
     <div role="status">{aviso}</div>
     {estado==='erro'?<button className={botao} onClick={()=>atualizar()}>Falha ao carregar. Tentar novamente</button>:estado==='lendo'?<p>Carregando…</p>:<>
@@ -174,8 +174,8 @@ export function Turma(){return <main className="min-h-screen bg-[#f5f1e9] text-[
 export function Galeria(){return <main className="min-h-screen bg-[#f5f1e9] text-[#201d19]"><Editorial/></main>}
 export default function Conteudo(){
   const {signOut,mfaConfigurado,mfaVerificado}=useAuth()
-  return <div className="flex min-h-screen bg-[#111] text-white">
+  return <div className="flex flex-col md:flex-row min-h-screen bg-[#111] text-white">
     <PainelSidebar area="admin" onLogout={signOut}/>
-    <main className="flex-1 min-w-0 pt-12 md:pt-0">{mfaConfigurado && mfaVerificado?<Editorial admin/>:<Link className="block p-10 underline" to="/configurar-2fa">Configure a autenticação em duas etapas para editar.</Link>}</main>
+    <main className="flex-1 min-w-0">{mfaConfigurado && mfaVerificado?<Editorial admin/>:<Link className="block p-10 underline" to="/configurar-2fa">Configure a autenticação em duas etapas para editar.</Link>}</main>
   </div>
 }
