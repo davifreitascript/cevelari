@@ -181,7 +181,7 @@ export default function PoliticaDePrivacidade() {
           </p>
 
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-            Versão para validação — {VERSAO_LEGAL}
+            Versão {VERSAO_LEGAL} · Aprovada em 19/12/2026
           </p>
 
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">
