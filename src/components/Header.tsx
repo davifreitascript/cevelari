@@ -1,3 +1,4 @@
+import ThemeToggle from '../components/ThemeToggle'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { UserRound, LoaderCircle } from 'lucide-react'
@@ -70,6 +71,7 @@ function Header() {
         >
           Celevari<span className="text-[#c6a66a]">.</span>
         </Link>
+          <ThemeToggle />
 
         {/* Navegação desktop */}
         <div className="hidden items-center gap-6 lg:flex">
