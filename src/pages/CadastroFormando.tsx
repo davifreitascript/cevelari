@@ -1,5 +1,8 @@
-import { useEffect, useState, type SyntheticEvent, type ChangeEvent } from 'react'
+import { useEffect, useState, type SyntheticEvent } from 'react'
 import AceiteLegal from '../components/AceiteLegal'
+import AjustarFotoPerfil from '../components/AjustarFotoPerfil'
+import CamposChavePix from '../components/CamposChavePix'
+import { CIDADE_OPERACAO_PIX, normalizarChavePix, validarChavePix, type TipoChavePix } from '../lib/chavePix'
 import { VERSAO_LEGAL } from '../lib/legal'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -12,13 +15,12 @@ function CadastroFormando() {
   const [nome, setNome] = useState('')
   const [curso, setCurso] = useState('')
   const [email, setEmail] = useState('')
-  const [pixTipo, setPixTipo] = useState('aleatoria')
+  const [pixTipo, setPixTipo] = useState<TipoChavePix>('aleatoria')
   const [pixChave, setPixChave] = useState('')
   const [pixNomeTitular, setPixNomeTitular] = useState('')
-  const [pixCidadeTitular, setPixCidadeTitular] = useState('')
   const [mensagem, setMensagem] = useState('')
   const [foto, setFoto] = useState<File | null>(null)
-  const [fotoPreview, setFotoPreview] = useState('')
+  const [ajustandoFoto, setAjustandoFoto] = useState(false)
   const [aviso, setAviso] = useState('')
   const [validando, setValidando] = useState(true)
   const [linkValido, setLinkValido] = useState(false)
@@ -71,30 +73,6 @@ function CadastroFormando() {
     }
   }, [token])
 
-  function handleFoto(event: ChangeEvent<HTMLInputElement>) {
-    const arquivo = event.target.files?.[0]
-
-    if (!arquivo) return
-
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(arquivo.type)) {
-      setAviso('Utilize uma imagem JPG, PNG ou WebP.')
-      event.target.value = ''
-      return
-    }
-
-    if (arquivo.size > 5 * 1024 * 1024) {
-      setAviso('A imagem deve ter no máximo 5 MB.')
-      event.target.value = ''
-      return
-    }
-
-    if (fotoPreview) URL.revokeObjectURL(fotoPreview)
-
-    setFoto(arquivo)
-    setFotoPreview(URL.createObjectURL(arquivo))
-    setAviso('')
-  }
-
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -111,17 +89,19 @@ function CadastroFormando() {
       return
     }
 
+    if (ajustandoFoto) {
+      setAviso('Aplique ou cancele o ajuste da fotografia antes de enviar.')
+      return
+    }
+
     if (!foto) {
       setAviso('Envie uma fotografia para continuar.')
       return
     }
 
-    if (
-      !pixChave.trim() ||
-      !pixNomeTitular.trim() ||
-      !pixCidadeTitular.trim()
-    ) {
-      setAviso('Preencha todos os dados de recebimento Pix.')
+    const chaveNormalizada = normalizarChavePix(pixTipo, pixChave)
+    if (!validarChavePix(pixTipo, chaveNormalizada) || !pixNomeTitular.trim()) {
+      setAviso('Confira o formato da chave Pix e o nome do recebedor.')
       return
     }
 
@@ -141,9 +121,9 @@ function CadastroFormando() {
       formData.append('mensagem', mensagem.trim())
       formData.append('foto', foto)
       formData.append('pix_tipo', pixTipo)
-      formData.append('pix_chave', pixChave.trim())
+      formData.append('pix_chave', chaveNormalizada)
       formData.append('pix_nome_titular', pixNomeTitular.trim())
-      formData.append('pix_cidade_titular', pixCidadeTitular.trim())
+      formData.append('pix_cidade_titular', CIDADE_OPERACAO_PIX)
 
       const { data, error } = await supabase.functions.invoke(
         'finalizar-cadastro-formando-pix',
@@ -341,54 +321,7 @@ function CadastroFormando() {
                 </p>
               </div>
 
-              <div>
-                <label
-                  htmlFor="foto"
-                  className="mb-3 block text-xs uppercase tracking-[0.15em] text-[#686157]"
-                >
-                  Sua fotografia
-                </label>
-
-                <div className="border border-dashed border-[#c6a66a] bg-[#fdfcf9] p-6 text-center">
-                  {fotoPreview ? (
-                    <img
-                      src={fotoPreview}
-                      alt="Prévia da fotografia selecionada"
-                      className="mx-auto mb-5 h-48 w-40 object-cover"
-                    />
-                  ) : (
-                    <div className="mb-4 flex justify-center">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#eee7db] font-serif text-2xl text-[#a1844f]">
-                        +
-                      </div>
-                    </div>
-                  )}
-
-                  <p className="text-sm text-[#201d19]">
-                    {foto ? foto.name : 'Selecione uma fotografia'}
-                  </p>
-
-                  <p className="mt-2 text-xs text-[#8b8377]">
-                    JPG, PNG ou WebP, até 5 MB.
-                  </p>
-
-                  <label
-                    htmlFor="foto"
-                    className="mt-5 inline-block cursor-pointer border border-[#a1844f] px-6 py-3 text-xs uppercase tracking-[0.12em] text-[#201d19] transition hover:bg-[#a1844f] hover:text-white"
-                  >
-                    Escolher fotografia
-                  </label>
-
-                  <input
-                    id="foto"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleFoto}
-                    className="hidden"
-                  />
-                </div>
-              </div>
-
+              <AjustarFotoPerfil onFoto={setFoto} onEditando={setAjustandoFoto} disabled={enviando} />
 
               <div className="border-t border-[#e9e3d9] pt-9">
                 <div className="mb-7">
@@ -407,72 +340,8 @@ function CadastroFormando() {
                 </div>
 
                 <div className="space-y-6">
-                  <div>
-                    <label
-                      htmlFor="pixTipo"
-                      className="mb-2 block text-xs uppercase tracking-[0.15em] text-[#686157]"
-                    >
-                      Tipo de chave Pix *
-                    </label>
-
-                    <select
-                      id="pixTipo"
-                      required
-                      value={pixTipo}
-                      onChange={(event) => {
-                        setPixTipo(event.target.value)
-                        setPixChave('')
-                      }}
-                      className="w-full border border-[#d8d0c2] bg-[#fdfcf9] px-5 py-4 text-sm outline-none transition focus:border-[#a1844f]"
-                    >
-                      <option value="aleatoria">
-                        Chave aleatória (recomendada)
-                      </option>
-                      <option value="cpf">CPF</option>
-                      <option value="cnpj">CNPJ</option>
-                      <option value="email">E-mail</option>
-                      <option value="telefone">Telefone</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="pixChave"
-                      className="mb-2 block text-xs uppercase tracking-[0.15em] text-[#686157]"
-                    >
-                      Chave Pix *
-                    </label>
-
-                    <input
-                      id="pixChave"
-                      type="text"
-                      required
-                      maxLength={77}
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={pixChave}
-                      onChange={(event) =>
-                        setPixChave(event.target.value.slice(0, 77))
-                      }
-                      placeholder={
-                        pixTipo === 'cpf'
-                          ? '000.000.000-00'
-                          : pixTipo === 'cnpj'
-                            ? '00.000.000/0000-00'
-                            : pixTipo === 'email'
-                              ? 'Seu endereço de e-mail'
-                              : pixTipo === 'telefone'
-                                ? '(00) 00000-0000'
-                                : 'Cole sua chave Pix aleatória'
-                      }
-                      className="w-full border border-[#d8d0c2] bg-[#fdfcf9] px-5 py-4 text-sm outline-none transition focus:border-[#a1844f]"
-                    />
-
-                    <p className="mt-2 text-xs leading-6 text-[#8b8377]">
-                      Recomendamos uma chave aleatória para preservar
-                      sua privacidade durante os pagamentos.
-                    </p>
-                  </div>
+                  <CamposChavePix claro tipo={pixTipo} chave={pixChave} disabled={enviando}
+                    onTipo={tipo => { setPixTipo(tipo); setPixChave('') }} onChave={setPixChave} />
 
                   <div>
                     <label
@@ -498,28 +367,6 @@ function CadastroFormando() {
                     <p className="mt-2 text-right text-xs text-[#a49c90]">
                       {pixNomeTitular.length}/25 caracteres
                     </p>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="pixCidadeTitular"
-                      className="mb-2 block text-xs uppercase tracking-[0.15em] text-[#686157]"
-                    >
-                      Cidade do recebedor *
-                    </label>
-
-                    <input
-                      id="pixCidadeTitular"
-                      type="text"
-                      required
-                      maxLength={15}
-                      value={pixCidadeTitular}
-                      onChange={(event) =>
-                        setPixCidadeTitular(event.target.value.slice(0, 15))
-                      }
-                      placeholder="Informe sua cidade"
-                      className="w-full border border-[#d8d0c2] bg-[#fdfcf9] px-5 py-4 text-sm outline-none transition focus:border-[#a1844f]"
-                    />
                   </div>
 
                   <div className="border border-[#e2dbcf] bg-[#f5f1e9] p-5">
@@ -551,7 +398,7 @@ function CadastroFormando() {
 
               <button
                 type="submit"
-                disabled={enviando || !aceiteLegal}
+                disabled={enviando || ajustandoFoto || !aceiteLegal}
                 className="w-full bg-[#201e1a] px-8 py-5 text-xs uppercase tracking-[0.18em] text-white transition hover:bg-[#a1844f] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {enviando ? 'Enviando cadastro...' : 'Enviar meu cadastro'}
@@ -565,7 +412,7 @@ function CadastroFormando() {
         )}
 
         <p className="mt-8 text-center font-serif text-lg tracking-[0.12em] text-[#a1844f]">
-          FORMATURA.
+          CELEVARI
         </p>
       </div>
     </main>
