@@ -71,7 +71,7 @@ html[data-theme="light"] .cv-changelog {
   max-width: 30rem;
   min-height: 48px;
   border: 1px solid var(--ch-line);
-  border-radius: .6rem;
+  border-radius: var(--cv-radius-control);
   background: var(--ch-surface);
   padding-inline: .9rem .25rem;
   color: var(--ch-muted);
@@ -102,7 +102,7 @@ html[data-theme="light"] .cv-changelog {
   cursor: pointer;
   padding: .55rem .85rem;
   border: 1px solid transparent;
-  border-radius: .5rem;
+  border-radius: var(--cv-radius-control);
   min-height: 42px;
   color: var(--ch-muted);
   font-size: .875rem;
@@ -205,7 +205,7 @@ html[data-theme="light"] .cv-changelog {
   margin-top: 1rem;
   padding: 2.5rem 1rem;
   border: 1px solid var(--ch-line);
-  border-radius: .75rem;
+  border-radius: var(--cv-radius-card);
   background: var(--ch-surface);
   text-align: center;
 }

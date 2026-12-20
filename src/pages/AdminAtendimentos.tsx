@@ -135,6 +135,7 @@ export default function AdminAtendimentos() {
 
   const [busca, setBusca] = useState('')
   const [pagina, setPagina] = useState(1)
+  const [listaAberta, setListaAberta] = useState(false)
   const [filtroStatus, setFiltroStatus] = useState('todos')
   const [filtroAssunto, setFiltroAssunto] = useState('todos')
   const [filtroNotificacao, setFiltroNotificacao] = useState('todos')
@@ -379,27 +380,29 @@ export default function AdminAtendimentos() {
               <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Central de atendimento</h1>
               <p className="mt-2 text-sm text-gray-400">Gerencie as solicitações recebidas pela plataforma.</p>
             </div>
-            <button type="button" onClick={carregarAtendimentos} disabled={carregando || salvando} className={botao}>
+            <button type="button" onClick={carregarAtendimentos} disabled={carregando || salvando} data-refresh="" aria-label="Atualizar atendimentos" className={botao}>
               <RefreshCw size={16} aria-hidden="true" className={carregando ? 'motion-safe:animate-spin' : ''} />
               {carregando ? 'Atualizando...' : 'Atualizar'}
             </button>
           </header>
           {erroLogout && <p role="alert" className="rounded-lg border border-red-400/20 p-3 text-sm text-red-400">{erroLogout}</p>}
 
-          <section aria-label="Indicadores de atendimento" aria-busy={carregando} className="grid grid-cols-2 gap-3 xl:grid-cols-4 sm:gap-4">
+          <section aria-label="Indicadores de atendimento" aria-busy={carregando} className="cv-metric-grid">
             {indicadores.map(({ titulo, status, icone: Icon, cor }) => (
               <button key={status} type="button" aria-pressed={filtroStatus === status} disabled={carregando || !!erro}
-                onClick={() => { setFiltroStatus(filtroStatus === status ? 'todos' : status); setPagina(1) }}
-                className={painel + ' min-w-0 p-4 text-left transition hover:border-[#c5a46d]/60 sm:p-5 focus-visible:outline-2 focus-visible:outline-[#c5a46d] disabled:cursor-not-allowed ' + (filtroStatus === status ? '!border-[#c5a46d]' : '')}>
-                <Icon size={22} strokeWidth={1.7} className={cor} aria-hidden="true" />
-                <p className="mt-4 text-sm text-gray-400">{titulo}</p>
-                {carregando ? <div className="mt-2 h-8 w-16 rounded-md bg-white/10 motion-safe:animate-pulse" /> :
-                  <p className="mt-1 text-3xl font-semibold tabular-nums">{erro ? '—' : atendimentos.filter(a => a.status === status).length}</p>}
+                onClick={() => { setFiltroStatus(filtroStatus === status ? 'todos' : status); setPagina(1); setListaAberta(true) }}
+                className="cv-metric-cell transition-colors">
+                <Icon size={22} strokeWidth={1.7} className={cor + ' max-md:absolute max-md:right-3 max-md:bottom-4 max-md:size-4'} aria-hidden="true" />
+                <p className="text-xs leading-4 text-stone-300 md:mt-4 md:text-sm">{titulo}</p>
+                <div className="mt-1 flex min-h-7 items-center pr-5 md:min-h-9 md:pr-0">
+                  {carregando ? <div className="h-8 w-16 rounded-md bg-white/10 motion-safe:animate-pulse" /> :
+                    <p className="text-2xl leading-7 font-semibold tabular-nums tracking-tight md:text-3xl">{erro ? '—' : atendimentos.filter(a => a.status === status).length}</p>}
+                </div>
               </button>
             ))}
           </section>
 
-          <details className="cv-notificacoes">
+          <details className="cv-notificacoes cv-disclosure">
             <summary className="cursor-pointer rounded-xl border border-white/10 bg-[#191919] px-4 py-3 text-sm text-stone-300">Notificações por e-mail{filtroNotificacao !== 'todos' && ' · filtro ativo'}</summary>
           <section aria-labelledby="titulo-notificacoes" aria-busy={carregando} className={painel + ' p-4 sm:p-5'}>
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -411,7 +414,7 @@ export default function AdminAtendimentos() {
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:grid-cols-6">
               {(Object.keys(notificacaoLabels) as SituacaoNotificacao[]).map(situacao => (
                 <button key={situacao} type="button" aria-pressed={filtroNotificacao === situacao} disabled={carregando || !!erro}
-                  onClick={() => { setFiltroNotificacao(filtroNotificacao === situacao ? 'todos' : situacao); setPagina(1) }}
+                  onClick={() => { setFiltroNotificacao(filtroNotificacao === situacao ? 'todos' : situacao); setPagina(1); setListaAberta(true) }}
                   className={'min-w-0 rounded-lg border border-white/10 bg-[#171717] px-3 py-3 text-left transition hover:border-[#c5a46d]/60 focus-visible:outline-2 focus-visible:outline-[#c5a46d] disabled:cursor-not-allowed ' + (filtroNotificacao === situacao ? '!border-[#c5a46d]' : '')}>
                   <p className={'flex flex-wrap items-center gap-1.5 text-xs ' + notificacaoClasses[situacao].split(' ')[0]}>
                     <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />{notificacaoLabels[situacao]}
@@ -423,13 +426,13 @@ export default function AdminAtendimentos() {
             </div>
             <p className="mt-3 text-xs text-gray-400">Enviado indica aceitação pelo provedor, não confirmação de entrega.</p>
           </section></details>
+          {erro && !listaAberta && <p role="alert" className="rounded-lg border border-red-400/30 px-4 py-3 text-sm text-red-400">{erro}</p>}
+          <details className="cv-disclosure" open={listaAberta} onToggle={event => setListaAberta(event.currentTarget.open)}>
+            <summary id="titulo-lista" className="cursor-pointer rounded-xl border border-white/10 bg-[#191919] px-4 py-3 text-sm text-stone-300">Atendimentos{filtrosAtivos && ' · filtro ativo'}</summary>
           <section aria-labelledby="titulo-lista" aria-busy={carregando} className={painel + ' overflow-hidden'}>
             <div className="p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="titulo-lista" className="text-lg font-semibold">Atendimentos</h2>
-                {filtrosAtivos && <button type="button" onClick={limparFiltros} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-[#c5a46d] hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[#c5a46d]"><X size={14} aria-hidden="true" /> Limpar filtros</button>}
-              </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 2xl:grid-cols-[minmax(200px,1.3fr)_repeat(3,minmax(130px,1fr))]">
+              {filtrosAtivos && <div className="mb-3 flex justify-end"><button type="button" onClick={limparFiltros} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-[#c5a46d] hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[#c5a46d]"><X size={14} aria-hidden="true" /> Limpar filtros</button></div>}
+              <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-[minmax(200px,1.3fr)_repeat(3,minmax(130px,1fr))]">
                 <div className="relative min-w-0">
                   <Search size={17} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input type="search" aria-label="Pesquisar atendimento" placeholder="Nome, e-mail ou protocolo" value={busca}
@@ -499,7 +502,7 @@ export default function AdminAtendimentos() {
                   </div>
                 </div>
               </>}
-          </section>
+          </section></details>
         </div>
       </main>
       {/* Detalhes do atendimento */}

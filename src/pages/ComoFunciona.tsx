@@ -223,7 +223,7 @@ export default function ComoFunciona() {
       </section>
 
       {/* Chamada final */}
-      <section className="bg-[#171614] px-6 py-14 text-center">
+      <section className="rounded-xl bg-[#171614] px-6 py-14 text-center">
 
         <p className="mb-4 text-xs uppercase tracking-[0.25em] text-[#c6a66a]">
           Celevari

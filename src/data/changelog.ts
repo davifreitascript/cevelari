@@ -22,6 +22,11 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
     "items": [
       {
         "category": "Melhorias",
+        "title": "Cantos e indicadores mais consistentes",
+        "description": "Padronização visual das bordas, correção das superfícies dos indicadores e do código de autenticação no tema claro. A central de atendimento ganha indicadores agrupados no celular e uma lista recolhível por padrão."
+      },
+      {
+        "category": "Melhorias",
         "title": "Horário previsto de término da manutenção",
         "description": "O aviso exibe o horário de término no fuso de Brasília, incluindo a data quando necessário, em vez de uma contagem regressiva."
       },

@@ -223,9 +223,9 @@ function Dashboard() {
             </p>
           )}
 
-          <section aria-label="Resumo da plataforma" aria-busy={loading} className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10 md:rounded-none md:bg-transparent md:ring-0 md:gap-4 xl:grid-cols-4">
+          <section aria-label="Resumo da plataforma" aria-busy={loading} className="cv-metric-grid">
             {cards.map(({ titulo, valor, icone: Icon, cor }) => (
-              <div key={titulo} className="relative min-w-0 bg-[#191918] px-3.5 py-3 md:rounded-xl md:border md:border-white/10 md:p-5">
+              <div key={titulo} className="cv-metric-cell">
                 <Icon size={22} strokeWidth={1.7} className={cor + ' max-md:absolute max-md:right-3 max-md:bottom-4 max-md:size-4'} aria-hidden="true" />
                 <p className="text-xs leading-4 text-stone-300 md:mt-4 md:text-sm">{titulo}</p>
                 <div className="mt-1 flex min-h-7 items-center pr-5 md:min-h-9 md:pr-0">
