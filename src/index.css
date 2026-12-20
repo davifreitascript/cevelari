@@ -118,7 +118,8 @@ a {
     overflow-wrap: anywhere;
   }
   [data-painel] + main > .max-w-5xl:has(> fieldset) { padding: 0; }
-  [data-painel] + main :is(button, input:not([type=checkbox],[type=radio]),select,textarea) {
+  /* Indicadores agrupados não recebem o raio global dos controles móveis. */
+  [data-painel] + main :is(button, input:not([type=checkbox],[type=radio]),select,textarea):not(.cv-metric-cell) {
     border-radius: var(--cv-radius-control);
     min-height: 44px;
   }
