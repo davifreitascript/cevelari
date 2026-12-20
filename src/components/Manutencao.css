@@ -31,15 +31,17 @@ html[data-theme="light"] .cv-maintenance-banner {
   overflow-wrap: anywhere;
 }
 .cv-maintenance-copy strong { font-weight: 650; }
-.cv-maintenance-countdown {
+.cv-maintenance-deadline {
   display: flex;
   align-items: center;
   gap: .5rem;
   flex-shrink: 0;
-  max-width: 40%;
+  max-width: 45%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   font-size: .75rem;
 }
-.cv-maintenance-countdown time {
+.cv-maintenance-deadline time {
   padding: .25rem .55rem;
   border: 1px solid currentColor;
   border-radius: .375rem;
@@ -49,7 +51,7 @@ html[data-theme="light"] .cv-maintenance-banner {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.cv-maintenance-countdown strong { font-weight: 600; }
+.cv-maintenance-deadline strong { font-weight: 600; }
 .cv-public-content { padding-top: calc(var(--cv-aviso-altura, 0px) + 76px); }
 .cv-public-content.cv-public-home { padding-top: var(--cv-aviso-altura, 0px); }
 html:has(.cv-public-header) { scroll-padding-top: calc(76px + var(--cv-aviso-altura, 0px)); }
@@ -68,6 +70,6 @@ html:has(.cv-public-header) { scroll-padding-top: calc(76px + var(--cv-aviso-alt
   }
   .cv-maintenance-icon { align-self: start; margin-top: .1rem; }
   .cv-maintenance-copy { display: grid; gap: .125rem; }
-  .cv-maintenance-countdown { grid-column: 2; max-width: none; flex-wrap: wrap; }
-  .cv-maintenance-countdown time { padding-block: .15rem; }
+  .cv-maintenance-deadline { grid-column: 2; max-width: none; justify-content: flex-start; }
+  .cv-maintenance-deadline time { padding-block: .15rem; }
 }
