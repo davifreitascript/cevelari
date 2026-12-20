@@ -40,7 +40,7 @@ export function formatarChavePix(tipo: TipoChavePix, valor: string): string {
     return agrupar(valor.replace(/[\s-]/g, '').toLowerCase(), [8, 4, 4, 4, 12], ['-', '-', '-', '-'])
   }
   if (tipo === 'cpf' || tipo === 'cnpj') {
-    if (!/^[\d.\/\s-]*$/.test(valor)) return valor
+    if (!/^[\d./\s-]*$/.test(valor)) return valor
     const numeros = valor.replace(/\D/g, '')
     return tipo === 'cpf'
       ? agrupar(numeros, [3, 3, 3, 2], ['.', '.', '-'])
