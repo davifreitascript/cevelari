@@ -73,43 +73,37 @@ function DefinirSenha() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f5f1e9] px-6 py-16">
       <div className="w-full max-w-md border border-[#e2dbcf] bg-white p-8 shadow-sm sm:p-10">
-        <div className="mb-8 text-center">
+        <div className={concluido || verificando || !sessaoValida ? 'text-center' : 'mb-8 text-center'}>
           <p className="text-xs uppercase tracking-[0.3em] text-[#a1844f]">
             Acesso à plataforma
           </p>
 
           <h1 className="mt-5 font-serif text-3xl text-[#201d19]">
-            Defina sua senha
+            {concluido ? 'Senha cadastrada!' : verificando ? 'Validando convite' : !sessaoValida ? 'Convite indisponível' : 'Defina sua senha'}
           </h1>
 
-          <p className="mt-4 text-sm leading-7 text-[#686157]">
-            Crie uma senha para acessar sua área pessoal e gerenciar sua lista
-            de presentes.
-          </p>
+          {!concluido && !verificando && sessaoValida && (
+            <p className="mt-4 text-sm leading-7 text-[#686157]">
+              Crie uma senha para acessar sua área pessoal e gerenciar sua lista
+              de presentes.
+            </p>
+          )}
         </div>
 
         {verificando ? (
-          <p className="text-center text-sm text-[#686157]">
-            Verificando seu convite...
+          <p role="status" className="mt-4 text-center text-sm text-[#686157]">
+            Aguarde enquanto verificamos o acesso.
           </p>
         ) : concluido ? (
           <div className="text-center">
-            <h2 className="font-serif text-2xl text-[#201d19]">
-              Senha cadastrada!
-            </h2>
-
-            <p className="mt-4 text-sm leading-7 text-[#686157]">
-              Sua senha foi definida com sucesso. Entre na sua conta.
-              Se você se cadastrou diretamente, complete a inscrição para solicitar aprovação.
+            <p role="status" className="mt-4 text-sm leading-7 text-[#686157]">
+              Entre na sua conta para continuar. Se você se cadastrou diretamente,
+              complete a inscrição para solicitar aprovação.
             </p>
             <Link to="/login" className="mt-6 inline-block rounded bg-[#201d19] px-6 py-3 text-sm text-white">Continuar para o login</Link>
           </div>
         ) : !sessaoValida ? (
           <div className="text-center">
-            <h2 className="font-serif text-2xl text-[#201d19]">
-              Convite indisponível
-            </h2>
-
             <p className="mt-4 text-sm leading-7 text-[#686157]">
               Este convite é inválido, expirou ou já foi utilizado. Solicite
               um novo convite à administração.
