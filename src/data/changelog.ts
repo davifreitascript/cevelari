@@ -24,6 +24,11 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
         "category": "Novidades",
         "title": "Changelog da Celevari",
         "description": "Nova página pública para acompanhar novidades, melhorias, correções e mudanças de segurança em ordem cronológica."
+      },
+      {
+        "category": "Correções",
+        "title": "Reinicialização segura do formulário",
+        "description": "O formulário de cadastro passa a reiniciar seu estado ao trocar de conta, sem reutilizar os dados da inscrição anterior."
       }
     ]
   },

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { FunctionsHttpError } from '@supabase/supabase-js'
@@ -15,7 +15,14 @@ const botao = 'w-full rounded-lg bg-[#c5a46d] py-3 text-sm font-semibold text-[#
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
 
 export default function CadastroPublico() {
-  const { session, loading, isAdmin, isFormando, adminLoading, formandoLoading } = useAuth()
+  const auth = useAuth()
+  // Uma nova identidade recebe uma instância própria do formulário, sem
+  // reutilizar dados, resultado ou requisições pendentes de outra conta.
+  return <CadastroPublicoFormulario key={auth.session?.user.id ?? 'anonimo'} auth={auth} />
+}
+
+function CadastroPublicoFormulario({ auth }: { auth: ReturnType<typeof useAuth> }) {
+  const { session, loading, isAdmin, isFormando, adminLoading, formandoLoading } = auth
   const usuarioId = session?.user.id ?? null
   const { status, carregando, erro: erroStatus } = useSolicitacaoCadastro(usuarioId)
   const [email, setEmail] = useState('')
@@ -30,15 +37,6 @@ export default function CadastroPublico() {
   const [resultado, setResultado] = useState<StatusCadastro | null>(null)
   const enviandoRef = useRef(false)
   const turnstile = useRef<TurnstileInstance>(null)
-
-  // O estado de uma inscrição nunca é reutilizado ao trocar de conta.
-  useEffect(() => {
-    setResultado(null)
-    setNome('')
-    setCurso('')
-    setAceite(false)
-    setErro('')
-  }, [usuarioId])
 
   async function enviarEmail(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
