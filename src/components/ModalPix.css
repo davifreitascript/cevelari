@@ -1,0 +1,110 @@
+/* Dialog nativo: fica na camada superior do navegador, acima inclusive do header e do aviso de manutenção. */
+.cv-pix-dialog {
+  --pix-surface: #1d1b18;
+  --pix-soft: #2b2823;
+  --pix-ink: #f6f2e9;
+  --pix-muted: #c4beb3;
+  --pix-line: #4c4438;
+  --pix-accent: #e3c38c;
+  --pix-button: #d7b77d;
+  --pix-button-ink: #201a10;
+  --pix-danger: #fca5a5;
+  margin: auto;
+  inset: 0;
+  width: min(760px, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  color: var(--pix-ink);
+  background: var(--pix-surface);
+  border: 1px solid var(--pix-line);
+  border-radius: 1.125rem;
+  box-shadow: 0 24px 70px #0005;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-family: system-ui, sans-serif;
+  scrollbar-width: thin;
+}
+html[data-theme="light"] .cv-pix-dialog {
+  --pix-surface: #fff;
+  --pix-soft: #f6f4ef;
+  --pix-ink: #27231c;
+  --pix-muted: #605b51;
+  --pix-line: #e3ddd2;
+  --pix-accent: #76551a;
+  --pix-button: #201d19;
+  --pix-button-ink: #fff;
+  --pix-danger: #a12528;
+}
+.cv-pix-dialog::backdrop { background: rgb(18 15 11 / 58%); backdrop-filter: blur(3px); }
+html:has(.cv-pix-dialog[open]) { overflow: hidden; }
+.cv-pix-dialog-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .75rem;
+  background: var(--pix-surface);
+  padding: 1.15rem 1.5rem;
+  border-bottom: 1px solid var(--pix-line);
+}
+.cv-pix-dialog-header h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.5rem; line-height: 1.2; font-weight: 500; }
+.cv-pix-dialog-header p { font-size: .8125rem; color: var(--pix-muted); margin-top: .3rem; overflow-wrap: anywhere; }
+.cv-pix-close { flex: none; display: grid; place-items: center; height: 44px; width: 44px; margin: -.25rem -.25rem 0 0; border-radius: .55rem; color: var(--pix-muted); cursor: pointer; }
+.cv-pix-close:hover { background: var(--pix-soft); color: var(--pix-ink); }
+.cv-pix-dialog-body { padding: 1.25rem 1.5rem 1rem; }
+.cv-pix-payment-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas: "code amount" "code details";
+  align-items: start;
+  gap: .85rem 1.5rem;
+}
+.cv-pix-test { color: var(--pix-accent); background: var(--pix-soft); border: 1px solid var(--pix-line); border-radius: .5rem; padding: .65rem .8rem; margin-bottom: .8rem; font-size: .8125rem; }
+.cv-pix-amount { grid-area: amount; min-width: 0; }
+.cv-pix-amount > p:first-child, .cv-pix-label { font-size: .75rem; color: var(--pix-muted); }
+.cv-pix-amount strong { display: block; font-size: 2rem; font-weight: 650; line-height: 1.2; margin: .2rem 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cv-pix-timer { font-size: .8125rem; color: var(--pix-accent); margin-top: .45rem; }
+.cv-pix-timer span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.cv-pix-code { grid-area: code; min-width: 0; text-align: center; display: grid; gap: .6rem; }
+.cv-pix-qr { width: min(100%, 244px); margin-inline: auto; border: 1px solid #e0ddd6; background: #fff; border-radius: .75rem; padding: .5rem; }
+.cv-pix-qr :is(svg,img) { display: block; width: 100%; height: auto; }
+.cv-pix-hint { font-size: .75rem; color: var(--pix-muted); line-height: 1.4; }
+.cv-pix-payload { min-width: 0; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; font-size: .6875rem; color: var(--pix-muted); border: 1px solid var(--pix-line); background: var(--pix-soft); border-radius: .375rem; padding: .45rem .6rem; }
+.cv-pix-copy { display: block; width: 100%; min-height: 44px; border-radius: .5rem; background: var(--pix-button); color: var(--pix-button-ink); font-size: .875rem; font-weight: 600; padding: .65rem .8rem; cursor: pointer; }
+.cv-pix-copy:disabled { opacity: .5; cursor: not-allowed; }
+.cv-pix-copy:not(:disabled):hover { filter: brightness(.92); }
+.cv-pix-details { grid-area: details; min-width: 0; display: grid; gap: .75rem; }
+.cv-pix-status { display: flex; align-items: center; gap: .45rem; color: var(--pix-accent); font-size: .75rem; font-weight: 600; line-height: 1.4; }
+.cv-pix-status span { width: 7px; height: 7px; flex: none; background: currentColor; border-radius: 50%; }
+.cv-pix-receiver { display: grid; gap: .35rem; background: var(--pix-soft); border: 1px solid var(--pix-line); border-radius: .65rem; padding: .85rem; font-size: .75rem; line-height: 1.45; overflow-wrap: anywhere; color: var(--pix-muted); }
+.cv-pix-receiver-name { font-size: .875rem; font-weight: 650; color: var(--pix-ink); }
+.cv-pix-id { font-size: .6875rem; overflow-wrap: anywhere; }
+.cv-pix-disclaimer { font-size: .75rem; line-height: 1.5; color: var(--pix-muted); overflow-wrap: anywhere; }
+.cv-pix-error, .cv-pix-error-panel { color: var(--pix-danger); font-size: .8125rem; }
+.cv-pix-error-panel { display: grid; gap: .5rem; border: 1px solid var(--pix-line); background: var(--pix-soft); border-radius: .65rem; padding: 1rem; }
+.cv-pix-notice { font-size: .95rem; line-height: 1.6; padding: 1rem 0; color: var(--pix-ink); overflow-wrap: anywhere; }
+.cv-pix-dialog-footer { display: flex; justify-content: flex-end; border-top: 1px solid var(--pix-line); margin-top: 1rem; padding-top: .6rem; }
+.cv-pix-back { min-height: 44px; font-size: .8125rem; font-weight: 500; color: var(--pix-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cv-pix-reabrir { position: fixed; z-index: 45; bottom: max(1rem, env(safe-area-inset-bottom)); right: 1rem; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; border-radius: .6rem; color: #fff; background: #201d19; padding: .7rem 1rem; font-size: .8125rem; font-weight: 600; box-shadow: 0 3px 16px #0003; cursor: pointer; }
+.cv-pix-dialog :is(button,a):focus-visible, .cv-pix-reabrir:focus-visible { outline: 2px solid #af8846; outline-offset: 2px; }
+@media (width < 640px) {
+  .cv-pix-dialog { width: min(480px, calc(100% - 1rem)); max-height: calc(100dvh - 1rem); border-radius: .9rem; }
+  .cv-pix-dialog-header { padding: .75rem 1rem; align-items: center; }
+  .cv-pix-dialog-header h2 { font-size: 1.25rem; }
+  .cv-pix-dialog-header p { font-size: .75rem; }
+  .cv-pix-dialog-body { padding: .8rem 1rem; }
+  .cv-pix-payment-grid { grid-template-columns: minmax(0,1fr); grid-template-areas: "amount" "code" "details"; gap: .8rem; }
+  .cv-pix-amount { text-align: center; }
+  .cv-pix-amount strong { font-size: 1.625rem; }
+  .cv-pix-qr { width: min(100%, 220px); padding: .25rem; }
+  .cv-pix-code { gap: .4rem; }
+  .cv-pix-dialog-footer { justify-content: center; margin-top: .65rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cv-pix-dialog[open] { animation: cv-pix-open .18s ease-out; }
+  @keyframes cv-pix-open { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+}
