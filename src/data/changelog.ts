@@ -21,6 +21,11 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
     "date": "2026-12-20",
     "items": [
       {
+        "category": "Correções",
+        "title": "Junções dos indicadores de atendimento",
+        "description": "A grade de atendimento no celular mantém apenas os cantos externos arredondados, eliminando espaços nas divisórias internas."
+      },
+      {
         "category": "Melhorias",
         "title": "Cantos e indicadores mais consistentes",
         "description": "Padronização visual das bordas, correção das superfícies dos indicadores e do código de autenticação no tema claro. A central de atendimento ganha indicadores agrupados no celular e uma lista recolhível por padrão."
