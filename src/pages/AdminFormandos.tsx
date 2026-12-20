@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
-import { ChevronLeft, ChevronRight, Eye, EyeOff, GraduationCap, Pencil, Plus, RefreshCw, Search, Trash2, UserCheck, UserRound, Users, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eye, EyeOff, GraduationCap, Pencil, Plus, RefreshCw, Search, Archive, UserCheck, UserRound, Users, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import PainelSidebar from '../components/PainelSidebar'
 import { useAuth } from '../context/AuthContext'
@@ -14,6 +14,7 @@ interface Formando {
     foto_url: string | null
     publicado: boolean
     created_at: string
+    arquivado_em: string | null
 }
 
 const estadoInicial = {
@@ -71,7 +72,7 @@ export default function AdminFormandos() {
     const [loading, setLoading] = useState(true)
     const [falhaLista, setFalhaLista] = useState(false)
     const [busca, setBusca] = useState('')
-    const [filtro, setFiltro] = useState<'todos' | 'publicados' | 'ocultos'>('todos')
+    const [filtro, setFiltro] = useState<'todos' | 'publicados' | 'ocultos' | 'arquivados'>('todos')
     const [ordem, setOrdem] = useState<'nome' | 'recentes'>('nome')
     const [pagina, setPagina] = useState(1)
     const [acaoId, setAcaoId] = useState<string | null>(null)
@@ -98,7 +99,7 @@ export default function AdminFormandos() {
             for (let inicio = 0; ; inicio += lote) {
                 const { data, error, count } = await supabase
                     .from('formandos')
-                    .select('id,nome,curso,mensagem,foto_url,publicado,created_at', { count: 'exact' })
+                    .select('id,nome,curso,mensagem,foto_url,publicado,created_at,arquivado_em', { count: 'exact' })
                     .order('nome', { ascending: true })
                     .order('id', { ascending: true })
                     .range(inicio, inicio + lote - 1)
@@ -233,6 +234,8 @@ export default function AdminFormandos() {
                     .from('formandos')
                     .update(dados)
                     .eq('id', editandoId)
+                    .is('arquivado_em', null)
+                    .select('id').single()
                 : await supabase
                     .from('formandos')
                     .insert(dados)
@@ -289,6 +292,8 @@ export default function AdminFormandos() {
                 .from('formandos')
                 .update({ publicado: !formando.publicado })
                 .eq('id', formando.id)
+                .is('arquivado_em', null)
+                .select('id').single()
 
             if (error) {
                 setError('Não foi possível alterar a publicação.')
@@ -304,9 +309,10 @@ export default function AdminFormandos() {
         }
     }
 
-    async function excluirFormando(formando: Formando) {
+    async function arquivarFormando(formando: Formando) {
+        if (formando.arquivado_em || acaoId !== null) return
         const confirmado = window.confirm(
-            `Deseja realmente excluir o cadastro de ${formando.nome}?`
+            `Remover ${formando.nome} da turma? O perfil e os presentes sairão do site, e o acesso ao painel será desativado. O histórico financeiro será preservado. Confira eventuais pagamentos pendentes antes de continuar.`
         )
 
         if (!confirmado) return
@@ -316,46 +322,42 @@ export default function AdminFormandos() {
             setError('')
             setSuccess('')
 
-            const { error } = await supabase
-                .from('formandos')
-                .delete()
-                .eq('id', formando.id)
+            const { data, error } = await supabase.rpc('arquivar_formando', {
+                p_formando_id: formando.id,
+            })
 
             if (error) {
-                setError('Não foi possível excluir o formando.')
+                console.error('Erro ao arquivar formando:', error.code)
+                setError(error.code === '42501'
+                    ? 'A remoção requer uma sessão administrativa com autenticação em dois fatores.'
+                    : 'Não foi possível remover o formando. Atualize a lista e tente novamente.')
                 return
             }
 
-            if (editandoId === formando.id) {
-                limparFormulario()
+            if (data !== true) {
+                await carregarFormandos()
+                setError('O formando já foi removido ou não foi encontrado.')
+                return
             }
 
-            const caminhoFoto = extrairCaminhoFoto(formando.foto_url)
+            if (editandoId === formando.id) limparFormulario()
 
-            if (caminhoFoto) {
-                const { error: erroRemocao } = await supabase.storage
-                    .from('formandos')
-                    .remove([caminhoFoto])
-
-                if (erroRemocao) {
-                    console.error('Erro ao remover foto:', erroRemocao)
-                }
-            }
-
-            setSuccess('Formando excluído com sucesso!')
             await carregarFormandos()
+            setSuccess('Formando removido da turma. Histórico preservado em Arquivados.')
         } catch {
-            setError('Não foi possível concluir a operação. Atualize a lista antes de tentar novamente.')
+            setError('Não foi possível confirmar a remoção. Atualize a lista antes de tentar novamente.')
         } finally {
             setAcaoId(null)
         }
     }
 
     const bloqueado = loading || saving || acaoId !== null
-    const publicados = formandos.filter(f => f.publicado).length
+    const ativos = formandos.filter(f => !f.arquivado_em)
+    const publicados = ativos.filter(f => f.publicado).length
     const consulta = normalizar(busca)
     const filtrados = formandos.filter(f =>
-        (filtro === 'todos' || (filtro === 'publicados' ? f.publicado : !f.publicado)) &&
+        (filtro === 'arquivados' ? !!f.arquivado_em : !f.arquivado_em &&
+            (filtro === 'todos' || (filtro === 'publicados' ? f.publicado : !f.publicado))) &&
         (!consulta || normalizar(f.nome + ' ' + f.curso).includes(consulta))
     ).sort((a, b) => ordem === 'recentes'
         ? new Date(b.created_at).getTime() - new Date(a.created_at).getTime() || a.nome.localeCompare(b.nome, 'pt-BR')
@@ -364,9 +366,9 @@ export default function AdminFormandos() {
     const paginaAtual = Math.min(pagina, totalPaginas)
     const visiveis = filtrados.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina)
     const indicadores = [
-        { titulo: 'Formandos', valor: formandos.length, Icon: Users, cor: 'text-[#c5a46d]' },
+        { titulo: 'Formandos', valor: ativos.length, Icon: Users, cor: 'text-[#c5a46d]' },
         { titulo: 'Publicados', valor: publicados, Icon: UserCheck, cor: 'text-[#c5a46d]' },
-        { titulo: 'Ocultos', valor: formandos.length - publicados, Icon: EyeOff, cor: 'text-gray-400' },
+        { titulo: 'Ocultos', valor: ativos.length - publicados, Icon: EyeOff, cor: 'text-gray-400' },
     ]
 
     function limparFiltros() {
@@ -477,10 +479,11 @@ export default function AdminFormandos() {
                                     <input aria-label="Buscar por nome ou curso" placeholder="Buscar por nome ou curso" value={busca} onChange={e => { setBusca(e.target.value); setPagina(1) }} className={campo + ' pl-10 pr-10'} />
                                     {busca && <button type="button" aria-label="Limpar pesquisa" onClick={() => { setBusca(''); setPagina(1) }} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"><X size={16} /></button>}
                                 </div>
-                                <select aria-label="Filtrar por publicação" value={filtro} onChange={e => { setFiltro(e.target.value as typeof filtro); setPagina(1) }} className={campo + ' lg:w-auto'}>
-                                    <option value="todos">Todos os status</option>
+                                <select aria-label="Filtrar por status" value={filtro} onChange={e => { setFiltro(e.target.value as typeof filtro); setPagina(1) }} className={campo + ' lg:w-auto'}>
+                                    <option value="todos">Formandos ativos</option>
                                     <option value="publicados">Publicados</option>
                                     <option value="ocultos">Ocultos</option>
+                                    <option value="arquivados">Arquivados</option>
                                 </select>
                                 <select aria-label="Ordenar formandos" value={ordem} onChange={e => { setOrdem(e.target.value as typeof ordem); setPagina(1) }} className={campo + ' lg:w-auto'}>
                                     <option value="nome">Nome (A–Z)</option>
@@ -515,18 +518,20 @@ export default function AdminFormandos() {
                                     <p className="hidden break-words text-sm text-gray-400 xl:block">{f.curso}</p>
                                     <time dateTime={f.created_at} className="text-xs text-gray-400"><span className="xl:hidden">Cadastro: </span>{Number.isFinite(new Date(f.created_at).getTime()) ? formatoData.format(new Date(f.created_at)) : '—'}</time>
                                     <span className={'inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ' + (f.publicado ? 'border-emerald-400/20 bg-emerald-400/5 text-emerald-400/80' : 'border-white/10 text-gray-400')}>
-                                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />{f.publicado ? 'Publicado' : 'Oculto'}
+                                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />{f.arquivado_em ? 'Arquivado' : f.publicado ? 'Publicado' : 'Oculto'}
                                     </span>
                                     <div className="flex flex-wrap items-center gap-1 xl:justify-end">
+                                        {f.arquivado_em ? <span className="text-xs text-gray-400">Histórico preservado</span> : <>
                                         <button type="button" title="Editar" aria-label={'Editar ' + f.nome} disabled={bloqueado} onClick={() => iniciarEdicao(f)} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-gray-400 transition hover:bg-white/5 hover:text-[#c5a46d] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
                                             <Pencil size={17} strokeWidth={1.8} aria-hidden="true" /><span className="xl:sr-only">Editar</span>
                                         </button>
                                         <button type="button" title={f.publicado ? 'Ocultar' : 'Publicar'} aria-label={(f.publicado ? 'Ocultar ' : 'Publicar ') + f.nome} disabled={bloqueado} onClick={() => alterarPublicacao(f)} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-gray-400 transition hover:bg-white/5 hover:text-[#c5a46d] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
                                             {f.publicado ? <EyeOff size={17} strokeWidth={1.8} aria-hidden="true" /> : <Eye size={17} strokeWidth={1.8} aria-hidden="true" />}<span className="xl:sr-only">{f.publicado ? 'Ocultar' : 'Publicar'}</span>
                                         </button>
-                                        <button type="button" title="Excluir" aria-label={'Excluir ' + f.nome} disabled={bloqueado} onClick={() => excluirFormando(f)} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-gray-400 transition hover:bg-white/5 hover:text-red-400 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
-                                            <Trash2 size={17} strokeWidth={1.8} aria-hidden="true" /><span className="xl:sr-only">Excluir</span>
+                                        <button type="button" title="Remover da turma" aria-label={'Remover ' + f.nome} disabled={bloqueado} onClick={() => arquivarFormando(f)} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-gray-400 transition hover:bg-white/5 hover:text-red-400 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
+                                            <Archive size={17} strokeWidth={1.8} aria-hidden="true" /><span className="xl:sr-only">Remover</span>
                                         </button>
+                                        </>}
                                     </div>
                                 </li>)}
                             </ul>

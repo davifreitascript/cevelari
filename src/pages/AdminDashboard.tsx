@@ -79,6 +79,7 @@ async function buscarRecentes(signal: AbortSignal): Promise<FormandoRecente[] | 
     const { data, error } = await supabase
       .from('formandos')
       .select('id, nome, curso, foto_url, publicado, created_at')
+      .is('arquivado_em', null)
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
       .limit(5)
@@ -92,14 +93,14 @@ async function buscarRecentes(signal: AbortSignal): Promise<FormandoRecente[] | 
 async function buscarIndicadores(signal: AbortSignal): Promise<Indicadores> {
   const meses = ultimosSeisMeses()
   const [total, publicados, presentes, pendentes, recentes, contagens] = await Promise.all([
-    contar(supabase.from('formandos').select('id', { count: 'exact', head: true }).abortSignal(signal)),
-    contar(supabase.from('formandos').select('id', { count: 'exact', head: true }).eq('publicado', true).abortSignal(signal)),
-    contar(supabase.from('presentes').select('id', { count: 'exact', head: true }).abortSignal(signal)),
+    contar(supabase.from('formandos').select('id', { count: 'exact', head: true }).is('arquivado_em', null).abortSignal(signal)),
+    contar(supabase.from('formandos').select('id', { count: 'exact', head: true }).is('arquivado_em', null).eq('publicado', true).abortSignal(signal)),
+    contar(supabase.from('presentes').select('id,formandos!inner(id)', { count: 'exact', head: true }).is('formandos.arquivado_em', null).abortSignal(signal)),
     contar(supabase.from('atendimentos').select('id', { count: 'exact', head: true }).in('status', ['novo', 'em_atendimento']).abortSignal(signal)),
     buscarRecentes(signal),
     Promise.all(meses.map(({ inicio, fim }) =>
       contar(supabase.from('formandos').select('id', { count: 'exact', head: true })
-        .gte('created_at', inicio).lt('created_at', fim).abortSignal(signal)),
+        .is('arquivado_em', null).gte('created_at', inicio).lt('created_at', fim).abortSignal(signal)),
     )),
   ])
 
