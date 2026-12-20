@@ -21,6 +21,11 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
     "date": "2026-12-20",
     "items": [
       {
+        "category": "Melhorias",
+        "title": "Pagamento Pix em janela sobreposta",
+        "description": "O QR Code e o Pix Copia e Cola ficam em um modal responsivo, acima da página, com fechamento e reabertura sem gerar outro código."
+      },
+      {
         "category": "Novidades",
         "title": "Aviso de manutenção",
         "description": "O administrador pode publicar, atualizar e encerrar um aviso acima do cabeçalho público, com mensagem personalizável e contagem regressiva até o horário previsto de término."

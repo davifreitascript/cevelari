@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import Skeleton from '../components/Skeleton'
 import EmptyState from '../components/EmptyState'
-import { Gift, GraduationCap } from 'lucide-react'
+import { Gift, GraduationCap, QrCode } from 'lucide-react'
 import ConfirmarContribuicao from '../components/ConfirmarContribuicao'
 import ProgressoArrecadacao from '../components/ProgressoArrecadacao'
 import PagamentoPix from '../components/PagamentoPix'
+import ModalPix from '../components/ModalPix'
+import '../components/ModalPix.css'
 import type { ContribuicaoPix } from '../types/pagamento'
 
 interface Formando {
@@ -487,14 +489,31 @@ export default function Presentes() {
     titulo: string
     pix: ContribuicaoPix
   } | null>(null)
-  const [idParaRecuperar] = useState(
+  const [idEmAcompanhamento, setIdEmAcompanhamento] = useState(
     () => new URLSearchParams(window.location.search).get('contribuicao'),
   )
-  const [metodoRecuperacao] = useState(() => new URLSearchParams(window.location.search).get('metodo'))
-  const metodo = registro?.pix.metodo ?? metodoRecuperacao
-  const [recuperandoPix, setRecuperandoPix] = useState(Boolean(idParaRecuperar))
+  const [metodo, setMetodo] = useState(() => new URLSearchParams(window.location.search).get('metodo'))
+  const [modalAberto, setModalAberto] = useState(Boolean(idEmAcompanhamento))
+  const [recuperandoPix, setRecuperandoPix] = useState(Boolean(idEmAcompanhamento))
   const [avisoRecuperacao, setAvisoRecuperacao] = useState('')
-  const idEmAcompanhamento = registro?.pix.contribuicao_id ?? idParaRecuperar
+  const idAtual = useRef(idEmAcompanhamento)
+  const bloqueioLista = contribuicaoBloqueada || Boolean(idEmAcompanhamento)
+
+  function voltarAosPresentes() {
+    // Retirar apenas a referência de acompanhamento; não cancelar o pagamento.
+    const url = new URL(window.location.href)
+    url.searchParams.delete('contribuicao')
+    url.searchParams.delete('metodo')
+    window.history.replaceState(window.history.state, '', url)
+    idAtual.current = null
+    setIdEmAcompanhamento(null)
+    setMetodo(null)
+    setRegistro(null)
+    setAvisoRecuperacao('')
+    setRecuperandoPix(false)
+    setModalAberto(false)
+    window.requestAnimationFrame(() => document.getElementById('formando')?.focus({ preventScroll: true }))
+  }
 
   useEffect(() => {
     if (!idEmAcompanhamento) return
@@ -505,7 +524,7 @@ export default function Presentes() {
 
     async function recuperarPix(id: string) {
 
-      if (consultando || encerrado) return
+      if (consultando || encerrado || idAtual.current !== id) return
       consultando = true
 
       try {
@@ -523,7 +542,7 @@ export default function Presentes() {
           { body: { contribuicao_id: id, recuperacao_token: token, ...(metodo === 'pix_direto' ? { acao: 'consultar' } : {}) } },
         )
 
-        if (!ativo) return
+        if (!ativo || idAtual.current !== id) return
 
         if (error || !data || data.contribuicao_id !== id) {
           setAvisoRecuperacao(
@@ -627,14 +646,14 @@ export default function Presentes() {
           },
         })
       } catch {
-        if (ativo) {
+        if (ativo && idAtual.current === id) {
           setAvisoRecuperacao(
             'Falha ao recuperar o Pix. Atualize a página para tentar novamente.',
           )
         }
       } finally {
         consultando = false
-        if (ativo) setRecuperandoPix(false)
+        if (ativo && idAtual.current === id) setRecuperandoPix(false)
       }
     }
 
@@ -692,68 +711,6 @@ export default function Presentes() {
     }
   }, [contribuicaoBloqueada])
 
-  if (recuperandoPix || avisoRecuperacao) {
-    return (
-      <main className="min-h-screen bg-[#f5f1e9] px-6 py-32 text-center">
-        <p role="status" className="text-[#201d19]">
-          {recuperandoPix ? 'Recuperando seu Pix...' : avisoRecuperacao}
-        </p>
-
-        {avisoRecuperacao && (
-          <a
-            href="/presentes"
-            className="mt-5 inline-block text-sm underline"
-          >
-            Voltar aos presentes
-          </a>
-        )}
-      </main>
-    )
-  }
-
-  if (registro) {
-    return (
-      <main className="min-h-screen bg-[#f5f1e9] px-5 pb-20 pt-32">
-        <div className="mb-6 text-center">
-          <p className="text-xs uppercase tracking-[0.2em] text-[#a68a54]">
-            Sua contribuição
-          </p>
-
-          <h2 className="mt-2 font-serif text-2xl text-[#201d19]">
-            {registro.titulo}
-          </h2>
-
-          <p className="mt-2 text-sm text-[#686157]">
-            Para {registro.formandoNome}
-          </p>
-        </div>
-
-        <PagamentoPix
-          key={registro.pix.contribuicao_id}
-          valor={Number(registro.pix.valor)}
-          qrCode={registro.pix.qr_code}
-          qrCodeBase64={registro.pix.qr_code_base64 ?? ''}
-          expiraEm={registro.pix.pix_expira_em ?? undefined}
-          metodo={registro.pix.metodo}
-          txid={registro.pix.txid}
-          nomeRecebedor={registro.pix.nome_recebedor}
-          ambiente={registro.pix.ambiente}
-        />
-
-        <p className="mx-auto mt-5 max-w-md text-center text-xs leading-5 text-[#686157]">
-          {registro.pix.metodo === 'pix_direto'
-            ? 'Você pode acompanhar a contribuição nesta mesma aba. O recebimento depende da conferência do formando.'
-            : 'Mantenha esta página aberta enquanto a situação da contribuição não for confirmada.'}
-        </p>
-        {registro.pix.metodo === 'pix_direto' && (
-          <div className="mt-5 text-center">
-            <a href="/presentes" className="text-sm text-[#686157] underline">Voltar aos presentes</a>
-          </div>
-        )}
-      </main>
-    )
-  }
-
   return (
     <main className="min-h-screen bg-[#f5f1e9] px-5 pb-20 pt-32 text-[#201d19]">
       <div className="mx-auto max-w-5xl">
@@ -797,9 +754,9 @@ export default function Presentes() {
             <select
               id="formando"
               value={selecionadoId}
-              disabled={contribuicaoBloqueada}
+              disabled={bloqueioLista}
               onChange={event => {
-                if (!contribuicaoBloqueada) {
+                if (!bloqueioLista) {
                   setSelecionadoId(event.target.value)
                 }
               }}
@@ -820,7 +777,7 @@ export default function Presentes() {
             key={selecionado.id}
             formando={selecionado}
             aoEscolherOutro={() => {
-              if (!contribuicaoBloqueada) {
+              if (!bloqueioLista) {
                 setSelecionadoId('')
                 document.getElementById('formando')?.focus()
               }
@@ -829,15 +786,63 @@ export default function Presentes() {
               const url = new URL(window.location.href)
               url.searchParams.set('contribuicao', pix.contribuicao_id)
               if (pix.metodo === 'pix_direto') url.searchParams.set('metodo', 'pix_direto')
+              else url.searchParams.delete('metodo')
               window.history.replaceState(window.history.state, '', url)
+              idAtual.current = pix.contribuicao_id
+              setIdEmAcompanhamento(pix.contribuicao_id)
+              setMetodo(pix.metodo ?? null)
               setRegistro({ titulo, formandoNome: selecionado.nome, pix })
+              setAvisoRecuperacao('')
+              setRecuperandoPix(false)
+              setModalAberto(true)
               setContribuicaoBloqueada(false)
             }}
-            contribuicaoBloqueada={contribuicaoBloqueada}
+            contribuicaoBloqueada={bloqueioLista}
             setContribuicaoBloqueada={setContribuicaoBloqueada}
           />
         )}
       </div>
+
+      {idEmAcompanhamento && !modalAberto && (
+        <button type="button" autoFocus className="cv-pix-reabrir" onClick={() => setModalAberto(true)}>
+          <QrCode size={19} aria-hidden="true" />
+          Ver minha contribuição
+        </button>
+      )}
+
+      {idEmAcompanhamento && modalAberto && (
+        <ModalPix
+          titulo={registro && !avisoRecuperacao ? 'Pagamento via Pix' : 'Sua contribuição'}
+          subtitulo={registro && !avisoRecuperacao ? `${registro.titulo} · Para ${registro.formandoNome}` : undefined}
+          onFechar={() => setModalAberto(false)}
+        >
+          {recuperandoPix || avisoRecuperacao ? (
+            <p className="cv-pix-notice" role="status">
+              {recuperandoPix ? 'Recuperando seu Pix...' : avisoRecuperacao}
+            </p>
+          ) : registro ? (
+            <PagamentoPix
+              key={registro.pix.contribuicao_id}
+              valor={Number(registro.pix.valor)}
+              qrCode={registro.pix.qr_code}
+              qrCodeBase64={registro.pix.qr_code_base64 ?? ''}
+              expiraEm={registro.pix.pix_expira_em ?? undefined}
+              metodo={registro.pix.metodo}
+              txid={registro.pix.txid}
+              nomeRecebedor={registro.pix.nome_recebedor}
+              ambiente={registro.pix.ambiente}
+            />
+          ) : null}
+
+          {(avisoRecuperacao || (registro && registro.pix.metodo === 'pix_direto')) && (
+            <div className="cv-pix-dialog-footer">
+              <button type="button" onClick={voltarAosPresentes} className="cv-pix-back">
+                Voltar aos presentes
+              </button>
+            </div>
+          )}
+        </ModalPix>
+      )}
     </main>
   )
 }
