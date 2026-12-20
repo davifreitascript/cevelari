@@ -14,9 +14,10 @@ export function segundosRestantes(previsao: string | null, agora: number): numbe
 }
 
 export function formatarContagem(segundos: number): string {
-  const total = Number.isFinite(segundos) ? Math.max(0, Math.floor(segundos)) : 0
-  const dias = Math.floor(total / 86400)
-  const campos = [Math.floor(total / 3600) % 24, Math.floor(total / 60) % 60, total % 60]
+  // Arredonda para cima para não mostrar 00:00 enquanto ainda houver tempo.
+  const total = Number.isFinite(segundos) ? Math.max(0, Math.ceil(segundos / 60)) : 0
+  const dias = Math.floor(total / 1440)
+  const campos = [Math.floor(total / 60) % 24, total % 60]
   const horario = campos.map(valor => String(valor).padStart(2, '0')).join(':')
   return dias ? `${dias}d ${horario}` : horario
 }

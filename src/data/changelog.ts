@@ -22,6 +22,11 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
     "items": [
       {
         "category": "Melhorias",
+        "title": "Contagem regressiva de manutenção simplificada",
+        "description": "O aviso de manutenção exibe a previsão restante em horas e minutos, sem segundos."
+      },
+      {
+        "category": "Melhorias",
         "title": "Pagamento Pix em janela sobreposta",
         "description": "O QR Code e o Pix Copia e Cola ficam em um modal responsivo, acima da página, com fechamento e reabertura sem gerar outro código."
       },
