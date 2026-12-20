@@ -12,6 +12,7 @@ const linksNavegacao = [
 
 const linksInstitucionais = [
   { titulo: 'Sobre a Celevari', rota: '/sobre' },
+  { titulo: 'Changelog', rota: '/changelog' },
   { titulo: 'Como funciona', rota: '/como-funciona' },
   { titulo: 'Fale conosco', rota: '/contato' },
   { titulo: 'Termos de Uso', rota: '/termos-de-uso' },

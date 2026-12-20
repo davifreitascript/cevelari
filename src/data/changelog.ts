@@ -1,0 +1,256 @@
+export const categoriasChangelog = ["Novidades","Melhorias","Correções","Segurança","Infraestrutura"] as const
+
+export type CategoriaChangelog = (typeof categoriasChangelog)[number]
+
+export interface MudancaChangelog {
+  category: CategoriaChangelog
+  title: string
+  description: string
+}
+
+export interface GrupoChangelog {
+  date: string
+  version?: string
+  items: MudancaChangelog[]
+}
+
+// Datas no horário de Brasília. Acrescente as novas mudanças no topo,
+// agrupando por data de publicação e descrevendo apenas alterações entregues.
+export const historicoChangelog: readonly GrupoChangelog[] = [
+  {
+    "date": "2026-12-20",
+    "items": [
+      {
+        "category": "Novidades",
+        "title": "Changelog da Celevari",
+        "description": "Nova página pública para acompanhar novidades, melhorias, correções e mudanças de segurança em ordem cronológica."
+      },
+      {
+        "category": "Correções",
+        "title": "Reinicialização segura do formulário",
+        "description": "O formulário de cadastro passa a reiniciar seu estado ao trocar de conta, sem reutilizar os dados da inscrição anterior."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "version": "1.0",
+    "items": [
+      {
+        "category": "Novidades",
+        "title": "Cadastro direto de formandos",
+        "description": "Agora é possível solicitar uma conta pelo site, com confirmação de e-mail e aprovação administrativa antes do acesso ao painel. Convites individuais continuam disponíveis."
+      },
+      {
+        "category": "Correções",
+        "title": "Arquivamento seguro de formandos",
+        "description": "A administração pode arquivar perfis e preservar o histórico de contribuições, sem perder informações financeiras."
+      },
+      {
+        "category": "Melhorias",
+        "title": "Tema claro e escuro",
+        "description": "O tema claro passa a ser o padrão, com preferência salva, alternância animada e respeito à configuração de redução de movimento."
+      },
+      {
+        "category": "Melhorias",
+        "title": "Painéis mais leves no celular",
+        "description": "Navegação compacta, resumo de métricas, atalhos e melhor organização de links, formandos, atendimentos, presentes e Pix em telas pequenas."
+      },
+      {
+        "category": "Novidades",
+        "title": "Turma e galeria administráveis",
+        "description": "A área administrativa passa a permitir a atualização do conteúdo da turma e da galeria de fotos."
+      },
+      {
+        "category": "Melhorias",
+        "title": "Contribuições via Pix direto",
+        "description": "Fluxo de contribuição e confirmação de recebimentos simplificado, com limites de valor e orientações mais claras."
+      },
+      {
+        "category": "Correções",
+        "title": "Aceite dos documentos atualizado",
+        "description": "Ajustes de compatibilidade entre a versão vigente dos documentos e os fluxos de cadastro e Pix."
+      },
+      {
+        "category": "Segurança",
+        "title": "Proteções de cadastro e documentos",
+        "description": "Reforço das verificações do cadastro, aceite dos termos e proteção das páginas e comunicações."
+      },
+      {
+        "category": "Infraestrutura",
+        "title": "Publicação e verificações de versão",
+        "description": "Validação de build e análise de código automatizadas, versionamento das migrações e melhorias nos cabeçalhos de proteção."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "items": [
+      {
+        "category": "Melhorias",
+        "title": "Novo painel administrativo",
+        "description": "Interface modernizada, com organização de indicadores, navegação e gestão de cadastros mais clara."
+      },
+      {
+        "category": "Segurança",
+        "title": "Privacidade do Pix direto",
+        "description": "Reforço nas permissões e no isolamento de informações associadas aos recebimentos."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-15",
+    "items": [
+      {
+        "category": "Novidades",
+        "title": "Universo Celevari",
+        "description": "Nova experiência na página inicial, com navegação simplificada e apresentação visual renovada."
+      },
+      {
+        "category": "Melhorias",
+        "title": "Carregamento otimizado",
+        "description": "Carregamento sob demanda de páginas e otimização dos recursos para tornar a navegação mais leve."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-14",
+    "items": [
+      {
+        "category": "Novidades",
+        "title": "Login unificado",
+        "description": "Administradores e formandos passam a acessar suas respectivas áreas por uma única página de login."
+      },
+      {
+        "category": "Melhorias",
+        "title": "Experiência de autenticação",
+        "description": "Interface de verificação em duas etapas aprimorada, com melhor feedback e animações."
+      },
+      {
+        "category": "Melhorias",
+        "title": "Identidade visual e navegação",
+        "description": "Textos e apresentação da página inicial refinados, botão acessível de voltar ao topo e melhorias no painel administrativo."
+      },
+      {
+        "category": "Segurança",
+        "title": "Separação de informações públicas e privadas",
+        "description": "Aprimoramento da consulta aos perfis de formandos, limitando a exposição de informações privadas."
+      },
+      {
+        "category": "Correções",
+        "title": "Redirecionamentos de acesso",
+        "description": "Ajustes no domínio, sincronização dos serviços de cadastro e redirecionamentos de autenticação."
+      },
+      {
+        "category": "Infraestrutura",
+        "title": "Documentação técnica",
+        "description": "Reorganização da documentação do projeto e da arquitetura."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "items": [
+      {
+        "category": "Novidades",
+        "title": "Páginas institucionais e atendimento",
+        "description": "Páginas Sobre, Como funciona, Contato e documentos legais, além da central de atendimento administrativo."
+      },
+      {
+        "category": "Melhorias",
+        "title": "Acesso à conta e menu mobile",
+        "description": "Navegação adaptada à situação da conta e melhorias no acesso pelo celular."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12",
+    "items": [
+      {
+        "category": "Novidades",
+        "title": "Recuperação de senha",
+        "description": "Fluxo de recuperação e redefinição de senha integrado à autenticação."
+      },
+      {
+        "category": "Segurança",
+        "title": "Reforço de autenticação",
+        "description": "Aprimoramento dos controles de entrada e recuperação de contas."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-11",
+    "items": [
+      {
+        "category": "Novidades",
+        "title": "Entrar com Google",
+        "description": "Integração da autenticação com Google e atualização dos controles de acesso às áreas privadas."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "items": [
+      {
+        "category": "Infraestrutura",
+        "title": "Conciliação financeira",
+        "description": "Estrutura de registro e acompanhamento de pagamentos Pix da integração inicial."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "items": [
+      {
+        "category": "Novidades",
+        "title": "Metas para presentes",
+        "description": "Inclusão de metas de arrecadação e cálculo de valores na integração financeira original."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "items": [
+      {
+        "category": "Novidades",
+        "title": "Área individual do formando",
+        "description": "Login individual, painel próprio e acesso protegido à gestão de presentes."
+      },
+      {
+        "category": "Novidades",
+        "title": "Cadastro por convite",
+        "description": "Fluxo de cadastro individual integrado à autenticação e à definição de senha."
+      },
+      {
+        "category": "Infraestrutura",
+        "title": "Integração financeira inicial",
+        "description": "Preparação e integração de pagamentos Pix com Mercado Pago e testes administrativos. Essa integração antecedeu o Pix direto."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "items": [
+      {
+        "category": "Correções",
+        "title": "Navegação na hospedagem",
+        "description": "Configuração das rotas para permitir acesso direto às páginas e atualização do navegador."
+      },
+      {
+        "category": "Infraestrutura",
+        "title": "Preparação de pagamentos",
+        "description": "Estrutura inicial para integração das contribuições financeiras."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "items": [
+      {
+        "category": "Novidades",
+        "title": "Primeira versão em desenvolvimento",
+        "description": "Fundação da plataforma, páginas de formatura, painel administrativo, gestão de formandos, links de cadastro e integração com Supabase."
+      }
+    ]
+  }
+]

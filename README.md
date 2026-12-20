@@ -115,6 +115,10 @@ npm run build
 npm run preview
 ```
 
+## Changelog
+
+A página pública [Changelog](https://celevari.vercel.app/changelog) reúne as novidades, melhorias, correções e alterações de segurança. Ao entregar uma mudança, atualize `src/data/changelog.ts`, inserindo a entrada no grupo da data apropriada (horário de Brasília) ou criando um novo grupo no topo. Use uma descrição clara e pública, sem expor credenciais, dados pessoais ou detalhes operacionais sensíveis. Não anuncie uma correção ainda não entregue.
+
 ## Status do projeto
 
 Em desenvolvimento contínuo, com foco na evolução das funcionalidades, segurança, experiência do usuário e integração de pagamentos.
