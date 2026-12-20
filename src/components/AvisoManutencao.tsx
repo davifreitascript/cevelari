@@ -28,7 +28,7 @@ export function BannerManutencao({ aviso, ajusteRelogio }: { aviso: Aviso; ajust
           {restante > 0 ? <>
             <span>Previsão de término</span>
             <time dateTime={aviso.previsao_fim ?? undefined} role="timer" aria-live="off"
-              aria-label={`Previsão de término: ${new Date(aviso.previsao_fim!).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`}>
+              aria-label={`Previsão de término: ${new Date(aviso.previsao_fim!).toLocaleString('pt-BR')}`}>
               {formatarContagem(restante)}
             </time>
           </> : <strong role="status">Prazo estimado atingido. Aguarde nova atualização.</strong>}
