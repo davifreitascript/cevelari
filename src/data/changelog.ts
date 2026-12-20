@@ -21,6 +21,21 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
     "date": "2026-12-20",
     "items": [
       {
+        "category": "Melhorias",
+        "title": "Menu lateral mais compacto",
+        "description": "Navegação administrativa e do formando reorganizada, com melhor espaçamento, destaque da seção atual, menu móvel e suporte aos dois temas."
+      },
+      {
+        "category": "Correções",
+        "title": "Navegação a partir do rodapé",
+        "description": "Novas páginas começam no topo ao navegar pelos links internos, sem carregar a posição da página anterior."
+      },
+      {
+        "category": "Correções",
+        "title": "Confirmação de senha simplificada",
+        "description": "Depois de cadastrar a senha, a tela apresenta somente a confirmação e as instruções para continuar, sem repetir o conteúdo do formulário."
+      },
+      {
         "category": "Novidades",
         "title": "Changelog da Celevari",
         "description": "Nova página pública para acompanhar novidades, melhorias, correções e mudanças de segurança em ordem cronológica."

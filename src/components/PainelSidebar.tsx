@@ -1,4 +1,4 @@
-import ThemeToggle from '../components/ThemeToggle'
+import ThemeToggle from './ThemeToggle'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
@@ -15,7 +15,7 @@ import {
   LogOut,
   Menu,
   X,
-  ChevronRight, KeyRound,
+  KeyRound,
 } from 'lucide-react'
 
 interface PainelSidebarProps {
@@ -103,170 +103,79 @@ export default function PainelSidebar({
     }
   }
 
-  const classeItem =
-    'flex items-center gap-3 px-4 py-3 rounded-md text-sm transition-colors'
+  const fecharMenu = () => menu.current?.close()
+  const tituloArea = admin ? 'Administração' : 'Área do formando'
 
-  const navegacao = <>
-          <nav
-            aria-label="Navegação do painel"
-            className="flex-1"
-          >
-
-            <p className="px-4 mb-3 text-[10px] uppercase tracking-[0.2em] text-gray-500">
-              Gerenciamento
-            </p>
-
-            <div className="space-y-1">
-
-              {itens.map((item) => (
-                <NavLink
-                  key={item.rota}
-                  to={item.rota}
-                  end
-                  onClick={() => menu.current?.close()}
-                  className={({ isActive }) =>
-                    `${classeItem} ${isActive
-                      ? 'bg-[#c5a46d]/10 text-[#c5a46d]'
-                      : 'text-gray-400 hover:bg-white/5 hover:text-[#c5a46d]'
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <item.icone
-                        size={19}
-                        strokeWidth={1.7}
-                        aria-hidden="true"
-                      />
-
-                      <span className="flex-1">
-                        {item.titulo}
-                      </span>
-
-                      {isActive && (
-                        <ChevronRight size={15} aria-hidden="true" />
-                      )}
-                    </>
-                  )}
-                </NavLink>
-              ))}
-
-            </div>
-
-            <div className="border-t border-white/10 my-6" />
-
-            <p className="px-4 mb-3 text-[10px] uppercase tracking-[0.2em] text-gray-500">
-              Conta
-            </p>
-
-            <div className="space-y-1">
-
-              <NavLink
-                to={rotaSeguranca}
-                end
-                onClick={() => menu.current?.close()}
-                className={({ isActive }) =>
-                  `${classeItem} ${isActive
-                    ? 'bg-[#c5a46d]/10 text-[#c5a46d]'
-                    : 'text-gray-400 hover:bg-white/5 hover:text-[#c5a46d]'
-                  }`
-                }
-              >
-                <ShieldCheck size={19} strokeWidth={1.7} aria-hidden="true" />
-                Segurança
-              </NavLink>
-
-              <Link
-                to="/"
-                onClick={() => menu.current?.close()}
-                className={`${classeItem} text-gray-400 hover:bg-white/5 hover:text-[#c5a46d]`}
-              >
-                <Globe size={19} strokeWidth={1.7} aria-hidden="true" />
-                Ver site
-              </Link>
-
-            </div>
-
-          </nav>
-
-          {/* Encerrar sessão */}
-
-          <div className="border-t border-white/10 pt-4 mt-8">
-
-            <button
-              type="button"
-              onClick={() => { menu.current?.close(); void handleLogout() }}
-              disabled={saindo}
-              className={`${classeItem} w-full text-gray-400 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50`}
-            >
-              <LogOut size={19} strokeWidth={1.7} aria-hidden="true" />
-
-              {saindo ? 'Saindo...' : 'Sair da conta'}
-
-            </button>
-
-          </div>
-
-
-  </>
+  const navegacao = (
+    <>
+      <nav aria-label="Navegação do painel" className="cv-sidebar-nav">
+        <div className="cv-sidebar-group">
+          <p className="cv-sidebar-label">Gerenciamento</p>
+          {itens.map(({ rota, titulo, icone: Icone }) => (
+            <NavLink key={rota} to={rota} end onClick={fecharMenu} className="cv-sidebar-item">
+              <Icone size={19} strokeWidth={1.75} aria-hidden="true" />
+              <span>{titulo}</span>
+            </NavLink>
+          ))}
+        </div>
+        <div className="cv-sidebar-group">
+          <p className="cv-sidebar-label">Conta</p>
+          <NavLink to={rotaSeguranca} end onClick={fecharMenu} className="cv-sidebar-item">
+            <ShieldCheck size={19} strokeWidth={1.75} aria-hidden="true" />
+            <span>Segurança</span>
+          </NavLink>
+          <Link to="/" onClick={fecharMenu} className="cv-sidebar-item">
+            <Globe size={19} strokeWidth={1.75} aria-hidden="true" />
+            <span>Ver site</span>
+          </Link>
+        </div>
+      </nav>
+      <div className="cv-sidebar-actions">
+        <button type="button"
+          onClick={() => { fecharMenu(); void handleLogout() }}
+          disabled={saindo}
+          className="cv-sidebar-item cv-sidebar-logout">
+          <LogOut size={19} strokeWidth={1.75} aria-hidden="true" />
+          <span>{saindo ? 'Saindo...' : 'Sair da conta'}</span>
+        </button>
+      </div>
+    </>
+  )
 
   return (
-    <aside data-painel={area}
-      className="
-        w-full md:w-64 md:shrink-0
-        bg-[#181818]
-        border-b md:border-b-0 md:border-r
-        border-[#c5a46d]/20
-        flex flex-col
-      "
-    >
-      <div className="md:sticky md:top-0 md:h-screen md:overflow-y-auto flex flex-col">
-
-        {/* Identidade visual */}
-
-        <div className="flex items-center justify-between h-14 px-4 md:h-auto md:p-7 md:mb-4">
-
-          <Link to="/" className="block">
-
-            <h1 className="text-[#c5a46d] text-lg md:text-2xl font-serif tracking-widest">
-              CELEVARI
-            </h1>
-
-            <p className="hidden md:block text-gray-500 uppercase tracking-[0.2em] text-[10px] mt-2">
-              {admin ? 'Administração' : 'Área do formando'}
-            </p>
-
+    <aside data-painel={area} className="cv-sidebar w-full md:w-64 md:shrink-0">
+      <div className="cv-sidebar-shell">
+        <header className="cv-sidebar-header">
+          <Link to="/" className="cv-sidebar-brand">
+            <span className="cv-sidebar-wordmark">CELEVARI</span>
+            <span className="cv-sidebar-area">{tituloArea}</span>
           </Link>
           <ThemeToggle />
-
           <button type="button" onClick={() => menu.current?.showModal()}
-            className="md:hidden flex items-center gap-2 min-h-11 text-sm text-stone-300"
-            aria-haspopup="dialog" aria-controls="menu-painel">
-            {admin ? 'Admin' : 'Formando'} <Menu size={20} aria-hidden="true" />
+            className="cv-sidebar-menu-button md:hidden"
+            aria-label="Abrir menu do painel" aria-haspopup="dialog" aria-controls="menu-painel">
+            <Menu size={21} strokeWidth={1.75} aria-hidden="true" />
           </button>
-          <dialog ref={menu} id="menu-painel" aria-label="Menu do painel"
-            onClick={e => { if (e.target === e.currentTarget) menu.current?.close() }}
-            className="m-auto mb-0 w-full max-w-lg max-h-[90dvh] rounded-t-2xl bg-[#181818] text-white backdrop:bg-black/65">
-            <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-              <div className="flex items-center justify-between py-2 pl-4">
-                <strong>{admin ? 'Administração' : 'Área do formando'}</strong>
-                <button type="button" aria-label="Fechar menu" className="grid size-11 place-items-center" onClick={() => menu.current?.close()}><X size={20}/></button>
-              </div>
-              {navegacao}
-            </div>
-          </dialog>
-        </div>
+        </header>
 
-        <div className="hidden md:flex flex-col flex-1 px-4 pb-6">
+        <div className="cv-sidebar-desktop hidden md:flex">
           {navegacao}
-          <p className="text-gray-600 text-[10px] text-center mt-5 tracking-wider">
-            © {new Date().getFullYear()} CELEVARI
-          </p>
-
         </div>
 
+        <dialog ref={menu} id="menu-painel" aria-label="Menu do painel"
+          onClick={e => { if (e.target === e.currentTarget) fecharMenu() }}
+          className="cv-sidebar-dialog m-auto mb-0 w-full max-w-lg max-h-[90dvh] rounded-t-2xl backdrop:bg-black/65">
+          <div className="cv-sidebar-sheet">
+            <div className="cv-sidebar-sheet-header">
+              <strong>{tituloArea}</strong>
+              <button type="button" aria-label="Fechar menu" className="grid size-11 place-items-center rounded-lg" onClick={fecharMenu}>
+                <X size={20} aria-hidden="true" />
+              </button>
+            </div>
+            {navegacao}
+          </div>
+        </dialog>
       </div>
-
     </aside>
   )
 }
