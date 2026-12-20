@@ -15,11 +15,18 @@ test('não mostra tempo negativo nem NaN', () => {
   assert.equal(segundosRestantes(null, instante), 0)
   assert.equal(segundosRestantes('inválido', instante), 0)
 })
-test('formata segundos, horas e dias', () => {
-  assert.equal(formatarContagem(0), '00:00:00')
-  assert.equal(formatarContagem(3661), '01:01:01')
-  assert.equal(formatarContagem(90061), '1d 01:01:01')
-  assert.equal(formatarContagem(-1), '00:00:00')
+test('formata apenas horas e minutos, incluindo dias quando necessário', () => {
+  assert.equal(formatarContagem(0), '00:00')
+  assert.equal(formatarContagem(1), '00:01')
+  assert.equal(formatarContagem(59), '00:01')
+  assert.equal(formatarContagem(60), '00:01')
+  assert.equal(formatarContagem(61), '00:02')
+  assert.equal(formatarContagem(3660), '01:01')
+  assert.equal(formatarContagem(3661), '01:02')
+  assert.equal(formatarContagem(86341), '1d 00:00')
+  assert.equal(formatarContagem(90060), '1d 01:01')
+  assert.equal(formatarContagem(-1), '00:00')
+  assert.equal(formatarContagem(NaN), '00:00')
 })
 test('converte a previsão para o fuso local e volta ao instante original', () => {
   const local = paraDataLocal(fim)
