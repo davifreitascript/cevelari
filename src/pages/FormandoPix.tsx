@@ -4,8 +4,10 @@ import { KeyRound, Plus, Star, Pencil, Trash2, ShieldCheck, ArrowLeft, RefreshCw
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 import PainelSidebar from '../components/PainelSidebar'
+import CamposChavePix from '../components/CamposChavePix'
+import { CIDADE_OPERACAO_PIX, normalizarChavePix, validarChavePix, tiposChavePix, type TipoChavePix } from '../lib/chavePix'
 
-type Tipo = 'cpf' | 'cnpj' | 'email' | 'telefone' | 'aleatoria'
+type Tipo = TipoChavePix
 type Acao = 'adicionar' | 'editar' | 'principal' | 'excluir'
 type Chave = {
   id: string
@@ -21,19 +23,12 @@ type Rascunho = {
   tipo: Tipo
   chave: string
   nome: string
-  cidade: string
   confirmou: boolean
 }
 
-const tipos: Record<Tipo, string> = {
-  cpf: 'CPF',
-  cnpj: 'CNPJ',
-  email: 'E-mail',
-  telefone: 'Telefone',
-  aleatoria: 'Chave aleatória',
-}
+const tipos = tiposChavePix
 const vazio = (): Rascunho => ({
-  id: null, tipo: 'cpf', chave: '', nome: '', cidade: '', confirmou: false,
+  id: null, tipo: 'cpf', chave: '', nome: '', confirmou: false,
 })
 
 const mensagens: Record<string, string> = {
@@ -53,30 +48,6 @@ const botaoDourado = 'inline-flex items-center justify-center gap-2 rounded-md b
 function normalizarTexto(valor: string) {
   return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .trim().replace(/\s+/g, ' ').toUpperCase()
-}
-
-function normalizarChave(tipo: Tipo, valor: string) {
-  const chave = valor.trim()
-  if (tipo === 'cpf' || tipo === 'cnpj') return chave.replace(/[./\s-]/g, '')
-  if (tipo === 'telefone') {
-    const limpo = chave.replace(/[()\s-]/g, '')
-    if (limpo.startsWith('+')) return limpo
-    if (/^\d{10,11}$/.test(limpo)) return '+55' + limpo
-    if (/^55\d{10,11}$/.test(limpo)) return '+' + limpo
-    return limpo
-  }
-  return chave.toLowerCase()
-}
-
-function validarChave(tipo: Tipo, chave: string) {
-  if (new TextEncoder().encode(chave).length > 77) return false
-  switch (tipo) {
-    case 'cpf': return /^\d{11}$/.test(chave)
-    case 'cnpj': return /^\d{14}$/.test(chave)
-    case 'telefone': return /^\+55[1-9]\d{9,10}$/.test(chave)
-    case 'email': return /^[!-~]+$/.test(chave) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(chave)
-    case 'aleatoria': return /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(chave)
-  }
 }
 
 function textoSeguro(falha: unknown, padrao: string) {
@@ -148,7 +119,7 @@ function GestaoPix() {
     setConfirmacao(null)
     setRascunho(chave ? {
       id: chave.id, tipo: chave.tipo, chave: '',
-      nome: chave.nome_titular, cidade: chave.cidade_titular, confirmou: false,
+      nome: chave.nome_titular, confirmou: false,
     } : vazio())
   }
 
@@ -171,9 +142,9 @@ function GestaoPix() {
         p_acao: acao,
         p_id: id,
         p_tipo: dados?.tipo ?? null,
-        p_chave: dados ? normalizarChave(dados.tipo, dados.chave) : null,
+        p_chave: dados ? normalizarChavePix(dados.tipo, dados.chave) : null,
         p_nome_titular: dados ? normalizarTexto(dados.nome) : null,
-        p_cidade_titular: dados ? normalizarTexto(dados.cidade) : null,
+        p_cidade_titular: dados ? (chaves.find(chave => chave.id === id)?.cidade_titular || CIDADE_OPERACAO_PIX) : null,
         p_confirmacao: dados?.confirmou ?? false,
       })
       if (error || typeof data !== 'string') throw error ?? new Error()
@@ -203,13 +174,11 @@ function GestaoPix() {
   function salvar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!rascunho) return
-    const chave = normalizarChave(rascunho.tipo, rascunho.chave)
+    const chave = normalizarChavePix(rascunho.tipo, rascunho.chave)
     const nome = normalizarTexto(rascunho.nome)
-    const cidade = normalizarTexto(rascunho.cidade)
-    if (!validarChave(rascunho.tipo, chave) || !/^[A-Z0-9 .'-]{1,25}$/.test(nome) ||
-        !/^[A-Z0-9 .'-]{1,15}$/.test(cidade) || !/[A-Z0-9]/.test(nome) ||
-        !/[A-Z0-9]/.test(cidade) || !rascunho.confirmou) {
-      setErro('Confira a chave, os limites do nome e da cidade e confirme a titularidade.')
+    if (!validarChavePix(rascunho.tipo, chave) || !/^[A-Z0-9 .'-]{1,25}$/.test(nome) ||
+        !/[A-Z0-9]/.test(nome) || !rascunho.confirmou) {
+      setErro('Confira a chave, o limite do nome e confirme a titularidade.')
       return
     }
     void executar(rascunho.id ? 'editar' : 'adicionar', rascunho.id, rascunho)
@@ -293,7 +262,6 @@ function GestaoPix() {
                       </div>
                       <dl className="mt-5 space-y-1.5 text-sm">
                         <div><dt className="inline text-gray-500">Titular: </dt><dd className="inline break-words text-gray-300">{chave.nome_titular}</dd></div>
-                        <div><dt className="inline text-gray-500">Cidade: </dt><dd className="inline text-gray-300">{chave.cidade_titular}</dd></div>
                       </dl>
                       <div className="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-4">
                         {chave.ativo && !chave.principal && <button type="button" className={botao} disabled={bloqueado} onClick={() => solicitar('principal', chave)}><Star size={14} aria-hidden="true" /> Tornar principal</button>}
@@ -313,23 +281,14 @@ function GestaoPix() {
                   {rascunho.id && <p className="mt-2 text-sm text-gray-400">Informe novamente a chave completa. Os números e letras armazenados não são enviados ao navegador.</p>}
                   <form onSubmit={salvar} autoComplete="off" className="mt-6">
                     <fieldset disabled={bloqueado} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                      <label className="text-sm text-gray-300">Tipo de chave
-                        <select className={campo} value={rascunho.tipo} onChange={e => setRascunho({ ...rascunho, tipo: e.target.value as Tipo, chave: '', confirmou: false })}>
-                          {Object.entries(tipos).map(([valor, label]) => <option key={valor} value={valor}>{label}</option>)}
-                        </select>
-                      </label>
-                      <label className="text-sm text-gray-300">Chave Pix
-                        <input className={campo} value={rascunho.chave} required autoComplete="off" spellCheck={false}
-                          inputMode={rascunho.tipo === 'cpf' || rascunho.tipo === 'cnpj' ? 'numeric' : rascunho.tipo === 'telefone' ? 'tel' : rascunho.tipo === 'email' ? 'email' : 'text'}
-                          onChange={e => setRascunho({ ...rascunho, chave: e.target.value, confirmou: false })} />
-                      </label>
-                      <label className="text-sm text-gray-300">Nome do titular
+                      <div className="sm:col-span-2">
+                        <CamposChavePix tipo={rascunho.tipo} chave={rascunho.chave} disabled={bloqueado}
+                          onTipo={tipo => setRascunho({ ...rascunho, tipo, chave: '', confirmou: false })}
+                          onChave={chave => setRascunho({ ...rascunho, chave, confirmou: false })} />
+                      </div>
+                      <label className="text-sm text-gray-300 sm:col-span-2">Nome do titular
                         <input className={campo} required value={rascunho.nome} onChange={e => setRascunho({ ...rascunho, nome: e.target.value, confirmou: false })} />
                         <span className="mt-1 block text-xs text-gray-400">{normalizarTexto(rascunho.nome).length}/25 caracteres</span>
-                      </label>
-                      <label className="text-sm text-gray-300">Cidade do titular
-                        <input className={campo} required value={rascunho.cidade} onChange={e => setRascunho({ ...rascunho, cidade: e.target.value, confirmou: false })} />
-                        <span className="mt-1 block text-xs text-gray-400">{normalizarTexto(rascunho.cidade).length}/15 caracteres</span>
                       </label>
                       <label className="flex gap-3 text-sm leading-relaxed text-gray-300 sm:col-span-2">
                         <input type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-[#c5a46d]" checked={rascunho.confirmou} onChange={e => setRascunho({ ...rascunho, confirmou: e.target.checked })} />

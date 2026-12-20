@@ -22,6 +22,16 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
     "items": [
       {
         "category": "Melhorias",
+        "title": "Ajuste da foto de perfil no cadastro",
+        "description": "O cadastro por convite permite recortar, ampliar e reposicionar a fotografia antes do envio, com prévia do enquadramento."
+      },
+      {
+        "category": "Melhorias",
+        "title": "Preenchimento inteligente da chave Pix",
+        "description": "Seleção visual do tipo de chave, pontuação automática de CPF, CNPJ, telefone e chave aleatória, validação de formato e remoção do campo de cidade. A cidade técnica da operação é Salvador."
+      },
+      {
+        "category": "Melhorias",
         "title": "Menu lateral mais compacto",
         "description": "Navegação administrativa e do formando reorganizada, com melhor espaçamento, destaque da seção atual, menu móvel e suporte aos dois temas."
       },
