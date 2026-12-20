@@ -11,7 +11,7 @@ export default function AceiteLegal({ checked, onChange, disabled, escuro }: Pro
   const id = useId()
   const link = escuro ? 'text-[#d7ba85] underline' : 'text-[#795e2e] underline'
   return (
-    <div className={`rounded border p-4 text-sm ${escuro ? 'border-white/15 text-gray-300' : 'border-[#e2dbcf] text-[#686157]'}`}>
+    <div className={`rounded-lg border p-4 text-sm ${escuro ? 'border-white/15 text-gray-300' : 'border-[#e2dbcf] text-[#686157]'}`}>
       <div className="flex items-start gap-3">
         <input id={id} type="checkbox" required checked={checked} disabled={disabled}
           onChange={e => onChange(e.target.checked)} className="mt-1 accent-[#a1844f]" />

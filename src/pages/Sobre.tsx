@@ -83,7 +83,7 @@ export default function Sobre() {
           {valores.map(({ icone: Icone, titulo, descricao }) => (
             <article
               key={titulo}
-              className="rounded-sm border border-[#e8e4dc] bg-white p-6"
+              className="rounded-xl border border-[#e8e4dc] bg-white p-6"
             >
 
               <Icone
@@ -107,7 +107,7 @@ export default function Sobre() {
 
       </section>
 
-      <section className="bg-[#171614] px-6 py-12 text-center sm:px-12">
+      <section className="rounded-xl bg-[#171614] px-6 py-12 text-center sm:px-12">
 
         <p className="mb-4 text-xs uppercase tracking-[0.25em] text-[#c6a66a]">
           Celevari

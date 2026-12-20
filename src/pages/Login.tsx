@@ -139,7 +139,7 @@ export default function Login() {
           </p>
         </div>
 
-        <div className="border border-[#c5a46d]/30 rounded-sm p-6 sm:p-8 bg-[#181818]">
+        <div className="border border-[#c5a46d]/30 rounded-xl p-6 sm:p-8 bg-[#181818]">
 
           {verificando || (session && (isAdmin || isFormando)) ? (
             <p className="text-gray-400 text-sm text-center py-6">

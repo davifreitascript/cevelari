@@ -1,3 +1,34 @@
+.celevari-codigo {
+  --codigo-fundo: #222222;
+  --codigo-borda: #414141;
+  --codigo-vazio: #858585;
+  --codigo-texto: #f5f1e9;
+  --codigo-preenchido: #88734e;
+  --codigo-foco: #c5a46d;
+  --codigo-anel: #c5a46d33;
+  --codigo-sucesso-texto: #86efac;
+  --codigo-sucesso-fundo: #173025;
+  --codigo-sucesso-borda: #4ade80;
+  --codigo-erro-texto: #fca5a5;
+  --codigo-erro-fundo: #321f23;
+  --codigo-erro-borda: #f87171;
+}
+html[data-theme="light"] .celevari-codigo {
+  --codigo-fundo: #f4f2ee;
+  --codigo-borda: #d6d1c8;
+  --codigo-vazio: #746e64;
+  --codigo-texto: #27231d;
+  --codigo-preenchido: #a58b55;
+  --codigo-foco: #79591f;
+  --codigo-anel: #79591f22;
+  --codigo-sucesso-texto: #17603a;
+  --codigo-sucesso-fundo: #e5f4ea;
+  --codigo-sucesso-borda: #68a77d;
+  --codigo-erro-texto: #a12528;
+  --codigo-erro-fundo: #fdebec;
+  --codigo-erro-borda: #d88c8c;
+}
+
 .celevari-codigo-campo {
   position: relative;
   width: 100%;
@@ -28,10 +59,10 @@
   display: grid;
   place-items: center;
   height: clamp(46px, 12vw, 64px);
-  border: 1px solid #414141;
-  border-radius: 6px;
-  background: #222222;
-  color: #686868;
+  border: 1px solid var(--codigo-borda);
+  border-radius: var(--cv-radius-control, .625rem);
+  background: var(--codigo-fundo);
+  color: var(--codigo-vazio);
   font-size: clamp(18px, 5vw, 27px);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -40,23 +71,23 @@
 }
 
 .celevari-codigo-digito[data-preenchido="true"] {
-  color: #f5f1e9;
-  border-color: #88734e;
+  color: var(--codigo-texto);
+  border-color: var(--codigo-preenchido);
 }
 
 .celevari-codigo-campo:focus-within .celevari-codigo-digito[data-ativo="true"] {
-  border-color: #c5a46d;
-  box-shadow: 0 0 0 2px #c5a46d33;
+  border-color: var(--codigo-foco);
+  box-shadow: 0 0 0 2px var(--codigo-anel);
 }
 
 .celevari-codigo[data-estado="validando"] .celevari-codigo-digito {
-  border-color: #c5a46d;
+  border-color: var(--codigo-foco);
 }
 
 .celevari-codigo[data-estado="sucesso"] .celevari-codigo-digito {
-  color: #86efac;
-  background: #173025;
-  border-color: #4ade80;
+  color: var(--codigo-sucesso-texto);
+  background: var(--codigo-sucesso-fundo);
+  border-color: var(--codigo-sucesso-borda);
   animation: celevari-codigo-salto 450ms cubic-bezier(.2,.8,.3,1) both;
 }
 
@@ -65,9 +96,9 @@
 }
 
 .celevari-codigo[data-estado="erro"] .celevari-codigo-digito {
-  color: #fca5a5;
-  background: #321f23;
-  border-color: #f87171;
+  color: var(--codigo-erro-texto);
+  background: var(--codigo-erro-fundo);
+  border-color: var(--codigo-erro-borda);
 }
 
 .celevari-codigo-status {
@@ -83,7 +114,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #86efac;
+  color: var(--codigo-sucesso-texto);
   animation: celevari-codigo-aparecer 250ms ease-out both;
 }
 

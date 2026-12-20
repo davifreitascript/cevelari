@@ -100,7 +100,7 @@ function DefinirSenha() {
               Entre na sua conta para continuar. Se você se cadastrou diretamente,
               complete a inscrição para solicitar aprovação.
             </p>
-            <Link to="/login" className="mt-6 inline-block rounded bg-[#201d19] px-6 py-3 text-sm text-white">Continuar para o login</Link>
+            <Link to="/login" className="mt-6 inline-block rounded-lg bg-[#201d19] px-6 py-3 text-sm text-white">Continuar para o login</Link>
           </div>
         ) : !sessaoValida ? (
           <div className="text-center">

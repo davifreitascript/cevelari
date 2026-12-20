@@ -351,7 +351,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
 
               {imagemExibida && (
                 <img src={imagemExibida} alt="Prévia do presente"
-                  className="h-28 w-28 rounded object-cover" />
+                  className="h-28 w-28 rounded-lg object-cover" />
               )}
 
               <label className="flex items-center gap-2">
@@ -378,7 +378,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
             <span className="sr-only">Carregando presentes...</span>
             <div aria-hidden="true" className="space-y-3">
               {Array.from({ length: 3 }, (_, index) => (
-                <div key={index} className="flex flex-wrap items-center gap-4 bg-[#181818] p-4">
+                <div key={index} className="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 bg-[#181818] p-4">
                   <Skeleton className="h-16 w-16 shrink-0 rounded bg-[#363636]!" />
                   <div className="min-w-0 flex-1 space-y-2">
                     <Skeleton className="h-7 w-4/5 bg-[#363636]!" />
@@ -407,9 +407,9 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
         ) : (
           <ul className="cv-presentes space-y-3">
             {presentes.map(item => (
-              <li key={item.id} className="flex flex-wrap items-center gap-4 bg-[#181818] p-4">
+              <li key={item.id} className="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 bg-[#181818] p-4">
                 {item.imagem_url && (
-                  <img src={item.imagem_url} alt="" className="h-16 w-16 rounded object-cover" />
+                  <img src={item.imagem_url} alt="" className="h-16 w-16 rounded-lg object-cover" />
                 )}
                 <div className="min-w-0 flex-1">
                   <h2 className="break-words font-serif text-xl">{item.titulo}</h2>

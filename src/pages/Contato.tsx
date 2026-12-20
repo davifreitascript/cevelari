@@ -482,7 +482,7 @@ export default function Contato() {
 
           </div>
 
-          <div className="bg-[#171614] p-6">
+          <div className="rounded-xl bg-[#171614] p-6">
 
             <ShieldCheck
               size={28}
