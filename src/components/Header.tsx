@@ -52,7 +52,7 @@ function Header() {
 
   return (
     <header
-      className={`fixed left-0 top-0 z-50 w-full border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 motion-reduce:transition-none ${
+      className={`w-full border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 motion-reduce:transition-none ${
         transparente
           ? 'border-transparent bg-transparent'
           : 'border-[#c6a66a]/20 bg-[#171614]/95 backdrop-blur-md shadow-md'

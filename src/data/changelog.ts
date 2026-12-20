@@ -21,6 +21,11 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
     "date": "2026-12-20",
     "items": [
       {
+        "category": "Novidades",
+        "title": "Aviso de manutenção",
+        "description": "O administrador pode publicar, atualizar e encerrar um aviso acima do cabeçalho público, com mensagem personalizável e contagem regressiva até o horário previsto de término."
+      },
+      {
         "category": "Melhorias",
         "title": "Ajuste da foto de perfil no cadastro",
         "description": "O cadastro por convite permite recortar, ampliar e reposicionar a fotografia antes do envio, com prévia do enquadramento."
