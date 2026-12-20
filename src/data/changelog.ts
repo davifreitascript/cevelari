@@ -22,6 +22,11 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
     "items": [
       {
         "category": "Melhorias",
+        "title": "Contagem regressiva de manutenção com segundos",
+        "description": "Restaurado o formato de horas, minutos e segundos no aviso de manutenção."
+      },
+      {
+        "category": "Melhorias",
         "title": "Contagem regressiva de manutenção simplificada",
         "description": "O aviso de manutenção exibe a previsão restante em horas e minutos, sem segundos."
       },
