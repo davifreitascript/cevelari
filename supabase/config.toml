@@ -99,3 +99,7 @@ entrypoint = "./functions/consultar-contribuicao/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/pix-direto/index.ts"
+[functions.iniciar-cadastro-publico]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/iniciar-cadastro-publico/index.ts"

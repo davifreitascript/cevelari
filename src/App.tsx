@@ -20,6 +20,8 @@ const Formandos = lazy(() => import('./pages/Formandos'))
 const Galeria = lazy(() => import('./pages/Galeria'))
 const Presentes = lazy(() => import('./pages/Presentes'))
 const CadastroFormando = lazy(() => import('./pages/CadastroFormando'))
+const CadastroPublico = lazy(() => import('./pages/CadastroPublico'))
+const AdminSolicitacoesCadastro = lazy(() => import('./pages/AdminSolicitacoesCadastro'))
 const DefinirSenha = lazy(() => import('./pages/DefinirSenha'))
 const EsqueciSenha = lazy(() => import('./pages/EsqueciSenha'))
 const RedefinirSenha = lazy(() => import('./pages/RedefinirSenha'))
@@ -77,6 +79,8 @@ function App() {
 
         {/* Login unificado */}
         <Route path="/login" element={<Login />} />
+        <Route path="/criar-conta" element={<CadastroPublico />} />
+        <Route path="/cadastro-formando" element={<Navigate to="/criar-conta" replace />} />
 
         {/* Compatibilidade com as rotas antigas */}
         <Route
@@ -95,6 +99,7 @@ function App() {
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/links-cadastro" element={<AdminLinksCadastro />} />
           <Route path="/admin/formandos" element={<AdminFormandos />} />
+          <Route path="/admin/solicitacoes-cadastro" element={<AdminSolicitacoesCadastro />} />
           <Route path="/admin/atendimentos" element={<AdminAtendimentos />} />
           <Route
             path="/admin/seguranca"

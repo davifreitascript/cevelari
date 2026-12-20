@@ -2,6 +2,7 @@ import RequisitosSenha from '../components/RequisitosSenha'
 import { senhaValida } from '../lib/validarSenha'
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
+import { Link } from 'react-router-dom'
 
 function DefinirSenha() {
   const [verificando, setVerificando] = useState(true)
@@ -98,9 +99,10 @@ function DefinirSenha() {
             </h2>
 
             <p className="mt-4 text-sm leading-7 text-[#686157]">
-              Sua senha foi definida com sucesso. Você já pode acessar sua
-              conta pela área de login dos formandos.
+              Sua senha foi definida com sucesso. Entre na sua conta.
+              Se você se cadastrou diretamente, complete a inscrição para solicitar aprovação.
             </p>
+            <Link to="/login" className="mt-6 inline-block rounded bg-[#201d19] px-6 py-3 text-sm text-white">Continuar para o login</Link>
           </div>
         ) : !sessaoValida ? (
           <div className="text-center">

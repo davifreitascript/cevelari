@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import GoogleLoginButton from '../components/GoogleLoginButton'
 import PasswordInput from '../components/PasswordInput'
+import { useSolicitacaoCadastro } from '../hooks/useSolicitacaoCadastro'
 
 export default function Login() {
   const {
@@ -41,6 +42,8 @@ export default function Login() {
 
   const acessoNegado =
     !verificando && !!session && !isAdmin && !isFormando
+
+  const inscricao = useSolicitacaoCadastro(acessoNegado ? session?.user.id ?? null : null)
 
   useEffect(() => {
     if (verificando || !session) return
@@ -145,9 +148,17 @@ export default function Login() {
           ) : acessoNegado ? (
             <div className="space-y-5 text-center">
 
-              <p className="text-red-400 text-sm">
-                Esta conta não possui permissão de acesso ao Celevari.
+              <p className="text-sm text-gray-300" role="status">
+                {inscricao.carregando ? 'Verificando sua inscrição…' : inscricao.erro ? 'Não foi possível consultar seu cadastro.' :
+                  inscricao.status === 'pendente' ? 'Sua solicitação está aguardando aprovação. O painel será liberado após a análise da administração.' :
+                  inscricao.status === 'recusado' ? 'Sua solicitação de cadastro foi recusada. Entre em contato com a administração.' :
+                  inscricao.status === 'aprovado' ? 'A conta foi aprovada anteriormente. Atualize o acesso; se continuar bloqueado, contate a administração.' :
+                  'Complete seu cadastro para solicitar acesso como formando.'}
               </p>
+              {!inscricao.carregando && !inscricao.erro && (!inscricao.status || inscricao.status === 'aguardando_confirmacao') &&
+                <Link to="/criar-conta" className="block rounded-lg bg-[#c5a46d] px-4 py-3 text-sm font-semibold text-[#111111]">Completar cadastro</Link>}
+              {(inscricao.erro || inscricao.status === 'pendente' || inscricao.status === 'aprovado') &&
+                <button type="button" className="text-sm text-[#c5a46d] underline" onClick={() => window.location.reload()}>Atualizar acesso</button>}
 
               <p className="text-gray-400 text-sm break-all">
                 {session?.user.email}
@@ -253,6 +264,9 @@ export default function Login() {
                 loading={googleLoading}
                 disabled={bloqueado}
               />
+              <p className="mt-6 text-center text-sm text-gray-400">
+                Ainda não tem conta? <Link to="/criar-conta" className="font-medium text-[#c5a46d] hover:underline">Criar conta</Link>
+              </p>
             </>
           )}
 
