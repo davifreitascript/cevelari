@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Wrench } from 'lucide-react'
-import { segundosRestantes, formatarContagem } from '../lib/manutencao'
+import { formatarPrevisaoFim } from '../lib/manutencao'
 import { consultarManutencao } from '../lib/consultarManutencao'
 import type { ConsultaManutencao } from '../lib/consultarManutencao'
 import type { AvisoManutencao as Aviso } from '../lib/manutencao'
@@ -14,7 +14,7 @@ export function BannerManutencao({ aviso, ajusteRelogio }: { aviso: Aviso; ajust
     return () => window.clearInterval(intervalo)
   }, [])
 
-  const restante = segundosRestantes(aviso.previsao_fim, agora + ajusteRelogio)
+  const horario = formatarPrevisaoFim(aviso.previsao_fim, agora + ajusteRelogio)
 
   return (
     <aside className="cv-maintenance-banner" aria-label="Aviso de manutenção">
@@ -24,12 +24,11 @@ export function BannerManutencao({ aviso, ajusteRelogio }: { aviso: Aviso; ajust
           <strong>Manutenção em andamento</strong>
           <span>{aviso.mensagem}</span>
         </div>
-        <div className="cv-maintenance-countdown">
-          {restante > 0 ? <>
-            <span>Previsão de término</span>
-            <time dateTime={aviso.previsao_fim ?? undefined} role="timer" aria-live="off"
-              aria-label={`Previsão de término: ${new Date(aviso.previsao_fim!).toLocaleString('pt-BR')}`}>
-              {formatarContagem(restante)}
+        <div className="cv-maintenance-deadline">
+          {horario ? <>
+            <span>Previsão de término (Brasília)</span>
+            <time dateTime={aviso.previsao_fim ?? undefined}>
+              {horario}
             </time>
           </> : <strong role="status">Prazo estimado atingido. Aguarde nova atualização.</strong>}
         </div>

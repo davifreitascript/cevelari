@@ -7,18 +7,22 @@ export interface AvisoManutencao {
 
 export const mensagemPadrao = 'Estamos realizando uma manutenção. Algumas funcionalidades poderão apresentar instabilidade.'
 
-export function segundosRestantes(previsao: string | null, agora: number): number {
-  if (!previsao || !Number.isFinite(agora)) return 0
-  const fim = Date.parse(previsao)
-  return Number.isFinite(fim) ? Math.max(0, Math.ceil((fim - agora) / 1000)) : 0
-}
+const fusoOperacao = 'America/Sao_Paulo'
+const dataBrasilia = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: fusoOperacao, day: '2-digit', month: '2-digit', year: 'numeric',
+})
+const horaBrasilia = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: fusoOperacao, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+})
 
-export function formatarContagem(segundos: number): string {
-  const total = Number.isFinite(segundos) ? Math.max(0, Math.floor(segundos)) : 0
-  const dias = Math.floor(total / 86400)
-  const campos = [Math.floor(total / 3600) % 24, Math.floor(total / 60) % 60, total % 60]
-  const horario = campos.map(valor => String(valor).padStart(2, '0')).join(':')
-  return dias ? `${dias}d ${horario}` : horario
+export function formatarPrevisaoFim(previsao: string | null, agora: number): string | null {
+  if (!previsao || !Number.isFinite(agora)) return null
+  const fim = Date.parse(previsao)
+  if (!Number.isFinite(fim) || fim <= agora) return null
+
+  const horario = horaBrasilia.format(fim)
+  const data = dataBrasilia.format(fim)
+  return data === dataBrasilia.format(agora) ? horario : `${data} às ${horario}`
 }
 
 export function paraDataLocal(previsao: string | null): string {

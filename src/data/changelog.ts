@@ -22,6 +22,11 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
     "items": [
       {
         "category": "Melhorias",
+        "title": "Horário previsto de término da manutenção",
+        "description": "O aviso exibe o horário de término no fuso de Brasília, incluindo a data quando necessário, em vez de uma contagem regressiva."
+      },
+      {
+        "category": "Melhorias",
         "title": "Contagem regressiva de manutenção com segundos",
         "description": "Restaurado o formato de horas, minutos e segundos no aviso de manutenção."
       },

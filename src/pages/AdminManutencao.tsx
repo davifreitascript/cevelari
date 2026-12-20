@@ -135,7 +135,7 @@ function ConfiguracaoManutencao() {
         <label className="block text-sm font-medium">
           <span className="flex items-center gap-2"><Clock3 size={16} aria-hidden="true" /> Previsão de término</span>
           <input type="datetime-local" className={campo} value={previsao} onChange={e => setPrevisao(e.target.value)} required />
-          <span className="mt-2 block text-xs text-white/60">Fuso horário do dispositivo: {zona}</span>
+          <span className="mt-2 block text-xs text-white/60">Fuso horário do dispositivo: {zona}. No site, a previsão será exibida no horário de Brasília.</span>
         </label>
         <div role={falha ? 'alert' : 'status'} className={`text-sm ${falha ? 'text-red-400' : 'text-emerald-400'}`}>{feedback}</div>
         <div className="flex flex-wrap gap-3">
