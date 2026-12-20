@@ -11,6 +11,7 @@ const PainelSeguranca = lazy(() => import('./pages/PainelSeguranca'))
 const AdminAtendimentos = lazy(() => import('./pages/AdminAtendimentos'))
 const ComoFunciona = lazy(() => import('./pages/ComoFunciona'))
 const Sobre = lazy(() => import('./pages/Sobre'))
+const Changelog = lazy(() => import('./pages/Changelog'))
 const Contato = lazy(() => import('./pages/Contato'))
 const TermosDeUso = lazy(() => import('./pages/TermosDeUso'))
 const PoliticaDePrivacidade = lazy(() => import('./pages/PoliticaDePrivacidade'))
@@ -48,6 +49,7 @@ function App() {
           <Route path="/presentes" element={<Presentes />} />
           <Route path="/cadastro-formando/:token" element={<CadastroFormando />} />
           <Route path="/sobre" element={<Sobre />} />
+          <Route path="/changelog" element={<Changelog />} />
           <Route path="/como-funciona" element={<ComoFunciona />} />
           <Route path="/contato" element={<Contato />} />
           <Route path="/termos-de-uso" element={<TermosDeUso />} />
