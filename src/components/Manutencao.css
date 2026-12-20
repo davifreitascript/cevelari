@@ -1,0 +1,73 @@
+/* Aviso de manutenção: mantém o contraste nos dois temas. */
+.cv-maintenance-banner {
+  background: #392d1c;
+  color: #f8e4bf;
+  border-bottom: 1px solid #987a48;
+  font-family: system-ui, sans-serif;
+}
+html[data-theme="light"] .cv-maintenance-banner {
+  background: #f7ecd6;
+  color: #573c15;
+  border-color: #d8bd86;
+}
+.cv-maintenance-inner {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: .6rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+.cv-maintenance-icon { flex-shrink: 0; }
+.cv-maintenance-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15rem .65rem;
+  overflow-wrap: anywhere;
+}
+.cv-maintenance-copy strong { font-weight: 650; }
+.cv-maintenance-countdown {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-shrink: 0;
+  max-width: 40%;
+  font-size: .75rem;
+}
+.cv-maintenance-countdown time {
+  padding: .25rem .55rem;
+  border: 1px solid currentColor;
+  border-radius: .375rem;
+  font-size: .875rem;
+  font-weight: 650;
+  letter-spacing: .025em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cv-maintenance-countdown strong { font-weight: 600; }
+.cv-public-content { padding-top: calc(var(--cv-aviso-altura, 0px) + 76px); }
+.cv-public-content.cv-public-home { padding-top: var(--cv-aviso-altura, 0px); }
+html:has(.cv-public-header) { scroll-padding-top: calc(76px + var(--cv-aviso-altura, 0px)); }
+@media (width < 48rem) {
+  .cv-public-header > header > nav[aria-label="Navegação principal"] { height: 3.75rem; padding-inline: 1rem; }
+  .cv-public-header > header > nav[aria-label="Navegação principal"] a[aria-label] { min-width: 44px; min-height: 44px; }
+  .cv-public-content { padding-top: calc(var(--cv-aviso-altura, 0px) + 3.75rem); }
+  .cv-public-content.cv-public-home { padding-top: var(--cv-aviso-altura, 0px); }
+  html:has(.cv-public-header) { scroll-padding-top: calc(3.75rem + var(--cv-aviso-altura, 0px)); }
+  .cv-maintenance-inner {
+    display: grid;
+    grid-template-columns: 1.125rem minmax(0, 1fr);
+    gap: .4rem .55rem;
+    padding: .65rem 1rem;
+    font-size: .75rem;
+  }
+  .cv-maintenance-icon { align-self: start; margin-top: .1rem; }
+  .cv-maintenance-copy { display: grid; gap: .125rem; }
+  .cv-maintenance-countdown { grid-column: 2; max-width: none; flex-wrap: wrap; }
+  .cv-maintenance-countdown time { padding-block: .15rem; }
+}
