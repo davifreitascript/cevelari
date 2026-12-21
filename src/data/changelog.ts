@@ -21,6 +21,16 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
     "date": "2026-12-20",
     "items": [
       {
+        "category": "Correções",
+        "title": "Recuperação de cadastros incompletos",
+        "description": "Reservas de cadastro sem vínculo podem ser reutilizadas após um intervalo de segurança. A unicidade dos e-mails, a confirmação de identidade e a aprovação administrativa permanecem obrigatórias."
+      },
+      {
+        "category": "Infraestrutura",
+        "title": "Preparação para o domínio próprio",
+        "description": "A aplicação passa a aceitar o domínio celevari.com.br nas integrações do cadastro, atendimento e Pix, mantendo o endereço anterior durante a transição."
+      },
+      {
         "category": "Melhorias",
         "title": "Criação de conta com visual unificado",
         "description": "Cadastro e acompanhamento da aprovação adotam o layout compacto do login, com navegação superior, campos responsivos e suporte aos temas claro e escuro. Confirmação de e-mail, consentimento e verificação de segurança foram preservados."

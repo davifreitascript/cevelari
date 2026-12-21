@@ -7,7 +7,7 @@ Deno.serve((req) => {
     'Cache-Control': 'no-store',
     'Vary': 'Origin',
   }
-  if (['https://celevari.vercel.app','http://localhost:5173'].includes(origin)) {
+  if (['https://celevari.com.br','https://celevari.vercel.app','http://localhost:5173'].includes(origin)) {
     headers['Access-Control-Allow-Origin'] = origin
   }
   if (req.method === 'OPTIONS') return new Response(null, { status:204, headers })
