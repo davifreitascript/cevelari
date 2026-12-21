@@ -1,8 +1,8 @@
 /* EST.08.3 — sem remontar rotas nem animar o contêiner do checkout. */
-[data-cv-publico] { --cv-foco: #886326; }
+[data-cv-publico] { --cv-foco: #886326; --cv-field-focus: #886326; }
 .cv-universo, .cv-rodape { --cv-foco: #e2c388; }
 html[data-theme="light"] .cv-rodape { --cv-foco: #79591f; }
-:is([data-cv-publico], .cv-rodape) :is(a,button,input,textarea,select):focus-visible {
+:is([data-cv-publico], .cv-rodape) :is(a,button,input:is([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"])):focus-visible {
   outline: 2px solid var(--cv-foco);
   outline-offset: 3px;
   scroll-margin-top: 90px;

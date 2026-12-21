@@ -20,6 +20,7 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-21',
     items: [
+      { category: 'Correções', title: 'Contornos de foco dos formulários', description: 'Campos de pesquisa e formulário exibem um único contorno discreto na borda ao receber foco, sem anéis sobrepostos, preservando a navegação pelo teclado e os indicadores de erro.' },
       { category: 'Melhorias', title: 'Rolagem minimalista', description: 'Barras de rolagem mais finas e neutras, sem destaque dourado, com trilho transparente e tons discretos em ambos os temas.' },
       { category: 'Melhorias', title: 'Barras de rolagem discretas', description: 'A navegação no desktop utiliza barras de rolagem finas, com cores adaptadas aos temas claro e escuro, inclusive nos painéis, listas e modais. Dispositivos de toque e modos de alto contraste mantêm os controles nativos.' },
       { category: 'Segurança', title: 'Confirmação assistida de Pix', description: 'O formando confere o crédito bancário e confirma o registro sem digitar valor ou TXID. O banco protege os dados originais, impede duplicidade do registro e conserva o histórico. Intenções encerram a exibição após 48 horas; a administração pode cancelar registros contestados sem movimentar dinheiro.' },

@@ -1,6 +1,6 @@
 /* EST.08.2: escopo restrito ao conteúdo dos painéis e diálogos nativos.
    As variáveis vêm da EST.08.1. Não animar o main: pode conter overlays. */
-:is(.cv-painel, .cv-dialogo) :is(button, a, select, textarea, input):focus-visible {
+:is(.cv-painel, .cv-dialogo) :is(button, a, input:is([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"])):focus-visible {
   outline: 2px solid #c5a46d;
   outline-offset: 2px;
 }
