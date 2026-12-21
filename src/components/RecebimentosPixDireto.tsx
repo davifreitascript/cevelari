@@ -12,7 +12,7 @@ type Registro = {
   status:'aguardando_pagamento'|'recebido_informado'|'prazo_encerrado'|'cancelado'; criado_em:string; confirmado_em:string|null
 }
 
-const botao = 'cv-pix-button'
+const botao = 'cv-receb-pix-button'
 const moeda = (centavos:number) => (Number(centavos)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const mensagens:Record<string,string> = {
   PIX_CHAVE_INDISPONIVEL:'Cadastre uma chave principal válida em Minhas chaves Pix.',
@@ -33,7 +33,7 @@ function mensagem(erro:unknown) {
 export default function RecebimentosPixDireto() {
   const { session,mfaVerificado,mfaConfigurado,mfaLoading,mfaErro } = useAuth()
   if (mfaLoading || mfaErro || !mfaConfigurado || !mfaVerificado || !session) return (
-    <section className="cv-pix-panel">
+    <section className="cv-receb-pix-panel">
       <h2 className="flex items-center gap-2 font-serif text-xl"><ShieldCheck size={20} className="text-[#c5a46d]"/> Recebimentos Pix</h2>
       <p className="mt-3 text-sm text-gray-400">Ative e confirme a autenticação em dois fatores para acessar seus recebimentos.</p>
       <Link to="/formando/seguranca" className={botao+' mt-4'}>Acessar segurança</Link>
@@ -108,39 +108,39 @@ function Painel() {
 
   const bloqueado=ocupado||carregando
   return (
-    <section className="cv-pix-panel" aria-labelledby="cv-pix-heading">
-      <header className="cv-pix-heading">
-        <h2 id="cv-pix-heading"><Wallet size={21} aria-hidden="true"/> Recebimentos Pix</h2>
+    <section className="cv-receb-pix-panel" aria-labelledby="cv-receb-pix-heading">
+      <header className="cv-receb-pix-heading">
+        <h2 id="cv-receb-pix-heading"><Wallet size={21} aria-hidden="true"/> Recebimentos Pix</h2>
         <button type="button" disabled={bloqueado} onClick={()=>{setAlvo(null);setErro('');setCarregando(true);setRevisao(n=>n+1)}} className={botao}><RefreshCw size={15} aria-hidden="true"/> Atualizar</button>
       </header>
-      {erro && (!alvo || !lista.some(item=>item.id===alvo.id)) && <p role="alert" className="cv-pix-alert text-red-300">{erro}</p>}
-      {aviso && <p role="status" className="cv-pix-alert text-emerald-300">{aviso}</p>}
-      {carregando ? <p role="status" className="cv-pix-empty">Carregando recebimentos...</p> : (
+      {erro && (!alvo || !lista.some(item=>item.id===alvo.id)) && <p role="alert" className="cv-receb-pix-alert text-red-300">{erro}</p>}
+      {aviso && <p role="status" className="cv-receb-pix-alert text-emerald-300">{aviso}</p>}
+      {carregando ? <p role="status" className="cv-receb-pix-empty">Carregando recebimentos...</p> : (
         <>
           {config && (
-            <div className="cv-pix-config">
-              <div className="cv-pix-config-main">
-                <div className="cv-pix-config-status">
-                  <span className="cv-pix-label">Ambiente</span>
-                  <span className="cv-pix-badge" data-tone={config.modo==='producao'?'green':config.modo==='teste'?'amber':'neutral'}>
-                    <span className="cv-pix-dot" aria-hidden="true"/>
+            <div className="cv-receb-pix-config">
+              <div className="cv-receb-pix-config-main">
+                <div className="cv-receb-pix-config-status">
+                  <span className="cv-receb-pix-label">Ambiente</span>
+                  <span className="cv-receb-pix-badge" data-tone={config.modo==='producao'?'green':config.modo==='teste'?'amber':'neutral'}>
+                    <span className="cv-receb-pix-dot" aria-hidden="true"/>
                     {config.modo==='teste'?'Teste (simulação)':config.modo==='producao'?'Produção':'Desativado'}
                   </span>
                 </div>
-                <div className="cv-pix-config-status">
-                  <span className="cv-pix-label">Chave principal</span>
-                  <span className="cv-pix-key" data-tone={config.autorizado?'green':'neutral'}>
+                <div className="cv-receb-pix-config-status">
+                  <span className="cv-receb-pix-label">Chave principal</span>
+                  <span className="cv-receb-pix-key" data-tone={config.autorizado?'green':'neutral'}>
                     {config.autorizado?<CircleCheck size={16} aria-hidden="true"/>:<CircleAlert size={16} aria-hidden="true"/>}
                     {config.autorizado?'Autorizada neste ambiente':'Não autorizada ou alterada'}
                   </span>
                 </div>
-                <div className="cv-pix-actions">
+                <div className="cv-receb-pix-actions">
                   <Link to="/formando/pix" className={botao}><Settings2 size={15} aria-hidden="true"/> Gerenciar chaves</Link>
-                  {config.autorizado && <button type="button" disabled={bloqueado} onClick={()=>void alterar(false)} className={botao+' cv-pix-button-quiet'}>Desativar novas gerações</button>}
+                  {config.autorizado && <button type="button" disabled={bloqueado} onClick={()=>void alterar(false)} className={botao+' cv-receb-pix-button-quiet'}>Desativar novas gerações</button>}
                 </div>
               </div>
               {!config.autorizado && config.modo!=='desativado' && (
-                <div className="cv-pix-authorization">
+                <div className="cv-receb-pix-authorization">
                   <label className="flex items-start gap-3 text-sm text-gray-400 leading-6">
                     <input type="checkbox" className="mt-1 accent-[#c5a46d]" checked={aceite} disabled={bloqueado}
                       onChange={e=>setAceite(e.target.checked)}/>
@@ -148,57 +148,57 @@ function Painel() {
                       ? 'Autorizo o teste do fluxo com uma chave fictícia, sem pagamento real.'
                       : 'Declaro que a chave principal pertence à minha conta e autorizo sua inclusão no código Pix entregue aos visitantes. Entendo que a chave e os dados do titular podem ser lidos a partir do código e que devo conferir os créditos no banco.'}
                   </label>
-                  <button type="button" disabled={bloqueado||!aceite} onClick={()=>void alterar(true)} className={botao+' cv-pix-button-primary'}>Autorizar chave principal</button>
+                  <button type="button" disabled={bloqueado||!aceite} onClick={()=>void alterar(true)} className={botao+' cv-receb-pix-button-primary'}>Autorizar chave principal</button>
                   <p className="text-xs text-gray-500">Ao alterar ou substituir a chave principal, será necessário autorizar novamente. Prefira uma chave aleatória para preservar sua privacidade.</p>
                 </div>
               )}
             </div>
           )}
-          <aside className="cv-pix-info">
+          <aside className="cv-receb-pix-info">
             <Info size={18} aria-hidden="true"/>
             <div>
               <strong>Conferência manual do Pix</strong>
               <p>A Celevari não se comunica com o banco neste fluxo. Confira o crédito no extrato, incluindo o valor e o TXID, antes de confirmar. O valor e o identificador são fixos desde a geração. Não contabilize o mesmo crédito duas vezes.</p>
             </div>
           </aside>
-          <div className="cv-pix-history">
+          <div className="cv-receb-pix-history">
             <h3>Histórico de recebimentos</h3>
-            {lista.length===0 ? <div className="cv-pix-empty"><ReceiptText size={24} aria-hidden="true"/><p>Nenhuma contribuição Pix nesta página.</p></div> : (
-              <ul className="cv-pix-list">
+            {lista.length===0 ? <div className="cv-receb-pix-empty"><ReceiptText size={24} aria-hidden="true"/><p>Nenhuma contribuição Pix nesta página.</p></div> : (
+              <ul className="cv-receb-pix-list">
                 {lista.map(item=>(
-                  <li key={item.id} className="cv-pix-record">
-                    <div className="cv-pix-record-header">
-                      <div className="cv-pix-record-name">
-                        <span className="cv-pix-record-icon"><ReceiptText size={19} aria-hidden="true"/></span>
+                  <li key={item.id} className="cv-receb-pix-record">
+                    <div className="cv-receb-pix-record-header">
+                      <div className="cv-receb-pix-record-name">
+                        <span className="cv-receb-pix-record-icon"><ReceiptText size={19} aria-hidden="true"/></span>
                         <div className="min-w-0">
-                          <p className="cv-pix-title">{item.presente_titulo}</p>
-                          <p className="cv-pix-subtitle">{item.nome_contribuinte}</p>
+                          <p className="cv-receb-pix-title">{item.presente_titulo}</p>
+                          <p className="cv-receb-pix-subtitle">{item.nome_contribuinte}</p>
                         </div>
                       </div>
-                      <div className="cv-pix-amount">
+                      <div className="cv-receb-pix-amount">
                         <p>{moeda(item.valor_centavos)}</p>
                         <span>{item.ambiente==='teste'?'Simulação':'Produção'}</span>
                       </div>
                     </div>
-                    <dl className="cv-pix-details">
-                      <div><dt>TXID</dt><dd className="cv-pix-txid">{item.txid}</dd></div>
+                    <dl className="cv-receb-pix-details">
+                      <div><dt>TXID</dt><dd className="cv-receb-pix-txid">{item.txid}</dd></div>
                       <div><dt>Recebedor</dt><dd>{item.titular} · {item.chave_mascarada}</dd></div>
                       <div><dt>Gerado em</dt><dd><time dateTime={item.criado_em}>{new Date(item.criado_em).toLocaleString('pt-BR')}</time></dd></div>
                     </dl>
-                    <div className="cv-pix-record-footer">
-                      {item.status==='cancelado' ? <span className="cv-pix-badge" data-tone="neutral"><Ban size={14} aria-hidden="true"/> Registro cancelado pela administração</span> : item.status==='recebido_informado' ?
-                        <span className="cv-pix-badge" data-tone="green"><CircleCheck size={14} aria-hidden="true"/>{item.ambiente==='teste'?'Simulação registrada':'Recebimento informado'}</span> :
+                    <div className="cv-receb-pix-record-footer">
+                      {item.status==='cancelado' ? <span className="cv-receb-pix-badge" data-tone="neutral"><Ban size={14} aria-hidden="true"/> Registro cancelado pela administração</span> : item.status==='recebido_informado' ?
+                        <span className="cv-receb-pix-badge" data-tone="green"><CircleCheck size={14} aria-hidden="true"/>{item.ambiente==='teste'?'Simulação registrada':'Recebimento informado'}</span> :
                         <>
-                          <span className="cv-pix-badge" data-tone="amber"><Clock3 size={14} aria-hidden="true"/>{item.status==='prazo_encerrado'?'Prazo encerrado · confirme apenas se houve crédito':'Aguardando conferência'}</span>
-                          <button type="button" className={botao+' cv-pix-button-primary'} disabled={bloqueado} onClick={()=>abrir(item)}>
+                          <span className="cv-receb-pix-badge" data-tone="amber"><Clock3 size={14} aria-hidden="true"/>{item.status==='prazo_encerrado'?'Prazo encerrado · confirme apenas se houve crédito':'Aguardando conferência'}</span>
+                          <button type="button" className={botao+' cv-receb-pix-button-primary'} disabled={bloqueado} onClick={()=>abrir(item)}>
                             {item.ambiente==='teste'?'Simular recebimento':'Conferir recebimento'}
                           </button>
                         </>}
                     </div>
                     {alvo?.id===item.id && (
-                      <form onSubmit={confirmar} className="cv-pix-confirm space-y-4">
+                      <form onSubmit={confirmar} className="cv-receb-pix-confirm space-y-4">
                         <h3 className="font-serif text-lg">{alvo.ambiente==='teste'?'Simular recebimento':'Registrar crédito conferido no banco'}</h3>
-                        <div className="cv-pix-confirm-data space-y-2">
+                        <div className="cv-receb-pix-confirm-data space-y-2">
                           <p className="text-sm text-gray-400">{alvo.presente_titulo} · {alvo.nome_contribuinte}</p>
                           <p className="text-2xl font-semibold text-[#c5a46d]">{moeda(alvo.valor_centavos)}</p>
                           <p className="break-all text-xs text-gray-400">TXID: {alvo.txid}</p>
@@ -213,7 +213,7 @@ function Painel() {
                           </label>
                           {erro && <p role="alert" className="text-sm text-red-300">{erro}</p>}
                           <div className="flex flex-wrap gap-2">
-                            <button type="submit" disabled={!declaracao} className={botao+' cv-pix-button-primary'}>{ocupado?'Registrando...':'Confirmar recebimento'}</button>
+                            <button type="submit" disabled={!declaracao} className={botao+' cv-receb-pix-button-primary'}>{ocupado?'Registrando...':'Confirmar recebimento'}</button>
                             <button type="button" className={botao} onClick={()=>setAlvo(null)}>Cancelar</button>
                           </div>
                         </fieldset>
@@ -223,7 +223,7 @@ function Painel() {
                 ))}
               </ul>
             )}
-            <nav aria-label="Paginação dos recebimentos Pix" className="cv-pix-pagination">
+            <nav aria-label="Paginação dos recebimentos Pix" className="cv-receb-pix-pagination">
               <button type="button" className={botao} disabled={bloqueado||pagina===0} onClick={()=>{setAlvo(null);setCarregando(true);setPagina(n=>n-1)}}><ChevronLeft size={16} aria-hidden="true"/> Anterior</button>
               <span>Página {pagina+1}</span>
               <button type="button" className={botao} disabled={bloqueado||lista.length<30} onClick={()=>{setAlvo(null);setCarregando(true);setPagina(n=>n+1)}}>Próxima <ChevronRight size={16} aria-hidden="true"/></button>

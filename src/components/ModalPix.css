@@ -53,7 +53,7 @@ html:has(.cv-pix-dialog[open]) { overflow: hidden; }
 .cv-pix-dialog-header h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.5rem; line-height: 1.2; font-weight: 500; }
 .cv-pix-dialog-header p { font-size: .8125rem; color: var(--pix-muted); margin-top: .3rem; overflow-wrap: anywhere; }
 .cv-pix-close { flex: none; display: grid; place-items: center; height: 44px; width: 44px; margin: -.25rem -.25rem 0 0; border-radius: var(--cv-radius-control); color: var(--pix-muted); cursor: pointer; }
-.cv-pix-close:hover { background: var(--pix-soft); color: var(--pix-ink); }
+@media (hover: hover) { .cv-pix-close:not(:disabled):hover { background: var(--pix-soft); color: var(--pix-ink); } }
 .cv-pix-dialog-body { padding: 1.25rem 1.5rem 1rem; }
 .cv-pix-payment-grid {
   display: grid;
@@ -75,7 +75,7 @@ html:has(.cv-pix-dialog[open]) { overflow: hidden; }
 .cv-pix-payload { min-width: 0; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; font-size: .6875rem; color: var(--pix-muted); border: 1px solid var(--pix-line); background: var(--pix-soft); border-radius: var(--cv-radius-control); padding: .45rem .6rem; }
 .cv-pix-copy { display: block; width: 100%; min-height: 44px; border-radius: var(--cv-radius-control); background: var(--pix-button); color: var(--pix-button-ink); font-size: .875rem; font-weight: 600; padding: .65rem .8rem; cursor: pointer; }
 .cv-pix-copy:disabled { opacity: .5; cursor: not-allowed; }
-.cv-pix-copy:not(:disabled):hover { filter: brightness(.92); }
+@media (hover: hover) { .cv-pix-copy:not(:disabled):hover { filter: brightness(.92); } }
 .cv-pix-details { grid-area: details; min-width: 0; display: grid; gap: .75rem; }
 .cv-pix-status { display: flex; align-items: center; gap: .45rem; color: var(--pix-accent); font-size: .75rem; font-weight: 600; line-height: 1.4; }
 .cv-pix-status span { width: 7px; height: 7px; flex: none; background: currentColor; border-radius: 50%; }

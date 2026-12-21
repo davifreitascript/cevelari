@@ -28,7 +28,7 @@ const extensoes: Record<string, string> = {
 }
 
 const campo = 'w-full rounded-sm border border-gray-700 bg-[#222] px-4 py-3 text-white focus:border-[#c5a46d]'
-const botao = 'rounded-sm border border-[#c5a46d]/50 px-4 py-2 text-sm text-[#d7ba85] disabled:opacity-50'
+const botao = 'rounded-sm border border-[#c5a46d]/50 px-4 py-2 text-sm text-[#d7ba85] hover:bg-[#c5a46d]/10 hover:border-[#c5a46d] transition-colors disabled:opacity-50'
 
 function formatarMoeda(valor: number) {
   return valor.toLocaleString('pt-BR', {

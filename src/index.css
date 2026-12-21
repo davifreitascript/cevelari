@@ -2,6 +2,15 @@
 @import "./styles/motion.css";
 @import "./styles/scrollbar.css";
 
+/* Hover de utilitários somente em controles disponíveis e dispositivos com mouse. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover:where(:not(:disabled, [aria-disabled="true"])) {
+      @slot;
+    }
+  }
+}
+
 /* Escala de cantos da Celevari: controles e superfícies. */
 @theme {
   --radius-sm: .625rem;
@@ -19,6 +28,11 @@
     border-radius: var(--cv-radius-card);
   }
   input::file-selector-button { border-radius: var(--cv-radius-control); }
+  @media (hover: hover) {
+    :where(button:not([class*="hover:"]), input:is([type="submit"], [type="button"], [type="reset"])):hover:where(:not(:disabled, [aria-disabled="true"])) {
+      background-color: var(--cv-control-hover, #ffffff0c);
+    }
+  }
 }
 
 
@@ -53,6 +67,19 @@ body {
 
 a {
   text-decoration: none;
+}
+
+/* Cursor semântico: não altera campos de texto, áreas de arraste ou divisores. */
+:where(button, a[href], summary, select, [role="button"], [role="tab"],
+  input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"], [type="color"], [type="range"]),
+  label:has(input:is([type="checkbox"], [type="radio"]):enabled)) {
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button { cursor: pointer; }
+html :is(button, a[href], summary, input, select, textarea, [role="button"], [role="tab"]):is(:disabled, [aria-disabled="true"]),
+html label:has(input:is([type="checkbox"], [type="radio"]):disabled),
+input[type="file"]:disabled::file-selector-button {
+  cursor: not-allowed;
 }
 
 /* Hero cinematográfico — revelação por máscara */
@@ -202,6 +229,7 @@ html[data-theme="light"] {
   --cv-muted: #595650;
   --cv-gold: #79591f;
   --cv-field-focus: #79591f;
+  --cv-control-hover: #79591f0d;
   background: var(--cv-soft);
   color: #241f19;
 }
@@ -365,10 +393,11 @@ html[data-theme="light"] :is(input, textarea, select)[aria-invalid="true"]:focus
 }
 
 @media (hover: hover) {
-  html[data-theme="light"] .hover\:bg-white\/5:hover { background-color: #edeae4; }
-  html[data-theme="light"] :is(.hover\:text-white, [class*="hover:text-[#"]):hover { color: #563b0f; }
-  html[data-theme="light"] [class~="hover:bg-[#a1844f]"]:hover { background-color: var(--cv-gold); color: white; }
-  html[data-theme="light"] :is(.hover\:text-red-300, .hover\:text-red-400):hover { color: #941e2a; }
+  html[data-theme="light"] .hover\:bg-white\/5:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: #edeae4; }
+  html[data-theme="light"] :is(.hover\:text-white, [class*="hover:text-[#"]):hover:where(:not(:disabled, [aria-disabled="true"])) { color: #563b0f; }
+  html[data-theme="light"] [class~="hover:bg-[#a1844f]"]:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--cv-gold); color: white; }
+  html[data-theme="light"] :is(.hover\:text-red-300, .hover\:text-red-400):hover:where(:not(:disabled, [aria-disabled="true"])) { color: #941e2a; }
+  html[data-theme="light"] :is([class~="hover:bg-white/[0.02]"], [class~="hover:bg-white/[0.035]"]):hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--cv-control-hover); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -453,7 +482,7 @@ html[data-theme="light"] .cv-sidebar {
 }
 .cv-sidebar-item svg { flex-shrink:0; }
 .cv-sidebar-item span { min-width:0; }
-.cv-sidebar-item:hover { color:var(--panel-ink); background:var(--panel-hover); }
+.cv-sidebar-item:hover:where(:not(:disabled, [aria-disabled="true"])) { color:var(--panel-ink); background:var(--panel-hover); }
 .cv-sidebar-item[aria-current="page"] {
   color:var(--panel-accent); background:var(--panel-selected); font-weight:600;
 }
@@ -467,8 +496,8 @@ html[data-theme="light"] .cv-sidebar {
 }
 .cv-sidebar-actions { margin-top:auto; border-top:1px solid var(--panel-line); padding:.625rem; flex-shrink:0; }
 .cv-sidebar-logout { cursor:pointer; }
-.cv-sidebar-logout:hover { color:var(--panel-danger); background:var(--panel-hover); }
-.cv-sidebar-logout:disabled { opacity:.5; cursor:wait; }
+.cv-sidebar-logout:not(:disabled):hover { color:var(--panel-danger); background:var(--panel-hover); }
+.cv-sidebar-logout:disabled { opacity:.5; cursor:not-allowed; }
 .cv-sidebar-dialog {
   background:var(--panel-surface); color:var(--panel-ink);
   border:1px solid var(--panel-line); padding:0;
