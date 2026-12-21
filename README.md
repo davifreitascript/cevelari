@@ -10,7 +10,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0891B2?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel)
 
-[**Acessar aplicação**](https://formandos.vercel.app/)
+[**Acessar aplicação**](https://celevari.com.br/)
 
 </div>
 
@@ -117,7 +117,7 @@ npm run preview
 
 ## Changelog
 
-A página pública [Changelog](https://celevari.vercel.app/changelog) reúne as novidades, melhorias, correções e alterações de segurança. Ao entregar uma mudança, atualize `src/data/changelog.ts`, inserindo a entrada no grupo da data apropriada (horário de Brasília) ou criando um novo grupo no topo. Use uma descrição clara e pública, sem expor credenciais, dados pessoais ou detalhes operacionais sensíveis. Não anuncie uma correção ainda não entregue.
+A página pública [Changelog](https://celevari.com.br/changelog) reúne as novidades, melhorias, correções e alterações de segurança. Ao entregar uma mudança, atualize `src/data/changelog.ts`, inserindo a entrada no grupo da data apropriada (horário de Brasília) ou criando um novo grupo no topo. Use uma descrição clara e pública, sem expor credenciais, dados pessoais ou detalhes operacionais sensíveis. Não anuncie uma correção ainda não entregue.
 
 ## Status do projeto
 

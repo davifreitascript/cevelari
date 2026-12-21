@@ -8,7 +8,7 @@ const secoes = [
     titulo: '1. Identificação da plataforma',
     paragrafos: [
       IDENTIFICACAO_PUBLICA,
-      'A plataforma está disponível em celevari.vercel.app e possui como canal oficial de atendimento o e-mail suporte.celevari@gmail.com.',
+      'A plataforma está disponível em celevari.com.br e possui como canal oficial de atendimento o e-mail suporte.celevari@gmail.com.',
     ],
   },
   {

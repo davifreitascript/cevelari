@@ -18,6 +18,10 @@ export interface GrupoChangelog {
 // agrupando por data de publicação e descrevendo apenas alterações entregues.
 export const historicoChangelog: readonly GrupoChangelog[] = [
   {
+    date: '2026-12-21',
+    items: [{ category: 'Infraestrutura', title: 'Domínio oficial e indexação', description: 'Documentação e links de atendimento atualizados para celevari.com.br, com sitemap público e metadados de indexação por rota.' }]
+  },
+  {
     "date": "2026-12-20",
     "items": [
       {

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://celevari.com.br/sitemap.xml
