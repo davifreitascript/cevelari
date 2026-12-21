@@ -9,6 +9,7 @@ const ConfigurarMfa = lazy(() => import('./pages/ConfigurarMfa'))
 const VerificarMfa = lazy(() => import('./pages/VerificarMfa'))
 const PainelSeguranca = lazy(() => import('./pages/PainelSeguranca'))
 const AdminAtendimentos = lazy(() => import('./pages/AdminAtendimentos'))
+const AdminNotificacoes = lazy(() => import('./pages/AdminNotificacoes'))
 const ComoFunciona = lazy(() => import('./pages/ComoFunciona'))
 const Sobre = lazy(() => import('./pages/Sobre'))
 const Changelog = lazy(() => import('./pages/Changelog'))
@@ -122,6 +123,7 @@ function App() {
           <Route path="/admin/formandos" element={<AdminFormandos />} />
           <Route path="/admin/solicitacoes-cadastro" element={<AdminSolicitacoesCadastro />} />
           <Route path="/admin/atendimentos" element={<AdminAtendimentos />} />
+          <Route path="/admin/notificacoes" element={<AdminNotificacoes />} />
           <Route
             path="/admin/seguranca"
             element={<PainelSeguranca area="admin" />}
