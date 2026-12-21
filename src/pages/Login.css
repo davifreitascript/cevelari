@@ -108,7 +108,7 @@ html[data-theme="light"] .cv-login {
 .cv-login-link { color: var(--login-accent); }
 .cv-login-link:hover, .cv-login-back:hover { color: var(--login-accent); text-decoration: underline; text-underline-offset: 3px; }
 .cv-login-forgot { font-size: 12px; margin-bottom: 7px; }
-.cv-login #login-email, .cv-login #login-password {
+.cv-login :is(#login-email, #login-password, input.cv-login-input) {
   width: 100%;
   min-height: 48px;
   border: 1px solid var(--login-line);
@@ -120,7 +120,7 @@ html[data-theme="light"] .cv-login {
   outline: none;
 }
 .cv-login #login-password { padding-right: 50px; }
-.cv-login #login-email:focus, .cv-login #login-password:focus {
+.cv-login :is(#login-email, #login-password, input.cv-login-input):focus {
   border-color: var(--login-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--login-accent) 15%, transparent);
 }
@@ -166,10 +166,61 @@ html[data-theme="light"] .cv-login {
   .cv-login-form { gap: 11px; }
   .cv-login-divider { margin-block: 11px; }
   .cv-login-register { margin-top: 13px; }
-  .cv-login #login-email, .cv-login #login-password, .cv-login-submit, .cv-login-secondary, .cv-login-google > button { min-height: 44px; padding-block: 8px; }
+  .cv-login :is(#login-email, #login-password, input.cv-login-input), .cv-login-submit, .cv-login-secondary, .cv-login-google > button { min-height: 44px; padding-block: 8px; }
   .cv-login-content { padding-block: 20px; }
 }
 @media (width < 48rem) and (max-height: 680px) {
   .cv-login-intro { padding-top: 19px; gap: 5px; }
   .cv-login-content { padding: 17px 19px 19px; }
+}
+
+/* Cadastro público: reaproveita o layout de acesso e preserva a verificação. */
+.cv-signup-label {
+  display: block;
+  color: var(--login-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.cv-signup-label input { margin-top: 7px; }
+.cv-signup-hint { color: var(--login-muted); font-size: 13px; line-height: 1.5; }
+.cv-signup-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--login-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.cv-signup input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin-top: 2px;
+  accent-color: var(--login-accent);
+}
+.cv-signup-legal > div {
+  border-color: var(--login-line);
+  color: var(--login-text);
+  background: var(--login-field);
+  padding: 12px;
+  font-size: 13px;
+}
+.cv-signup-legal a { color: var(--login-accent); }
+.cv-signup-turnstile { min-width: 0; max-width: 100%; overflow-x: auto; }
+.cv-signup-icon { margin-inline: auto; color: var(--login-accent); }
+.cv-signup-icon-error { color: var(--login-error); }
+.cv-signup-status-title { font-size: 18px; font-weight: 600; color: var(--login-text); }
+.cv-signup-status-copy { font-size: 14px; line-height: 1.6; color: var(--login-muted); }
+@media (width >= 48rem) {
+  .cv-signup .cv-login-intro h1 { max-width: 12ch; overflow-wrap: anywhere; }
+}
+@media (width <= 380px) {
+  .cv-signup { padding-inline: 8px; }
+  .cv-signup .cv-login-content { padding-inline: 12px; }
+}
+@media (width <= 340px) {
+  .cv-signup { padding-inline: 0; }
+  .cv-signup .cv-login-header { padding-inline: 12px; }
+  .cv-signup .cv-login-card { border-inline: 0; }
+  .cv-signup .cv-login-content { padding-inline: 10px; }
 }
