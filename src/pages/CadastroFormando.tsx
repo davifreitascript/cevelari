@@ -1,3 +1,4 @@
+import MonogramaCelevari from '../components/MonogramaCelevari'
 import { useEffect, useState, type SyntheticEvent } from 'react'
 import AceiteLegal from '../components/AceiteLegal'
 import AjustarFotoPerfil from '../components/AjustarFotoPerfil'
@@ -412,7 +413,7 @@ function CadastroFormando() {
         )}
 
         <p className="mt-8 text-center font-serif text-lg tracking-[0.12em] text-[#a1844f]">
-          CELEVARI
+          <span className="cv-marca"><MonogramaCelevari /><span>CELEVARI</span></span>
         </p>
       </div>
     </main>

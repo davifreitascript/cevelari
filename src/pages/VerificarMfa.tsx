@@ -1,3 +1,4 @@
+import MonogramaCelevari from '../components/MonogramaCelevari'
 import {
   useEffect,
   useRef,
@@ -219,6 +220,7 @@ export default function VerificarMfa() {
       <div className="w-full max-w-md">
 
         <div className="text-center mb-10">
+          <MonogramaCelevari className="cv-auth-monograma text-[#c5a46d]" />
 
           <p className="text-[#c5a46d] uppercase tracking-[0.35em] text-xs mb-4">
             Verificação de segurança

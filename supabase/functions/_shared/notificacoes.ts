@@ -77,7 +77,7 @@ Celevari
 <td style="padding:40px 28px;text-align:center;">
 
 <p style="font-family:Georgia,serif;font-size:30px;letter-spacing:4px;color:#c5a46d;margin:0;">
-CELEVARI
+<img src="https://celevari.com.br/monograma-escuro.png" width="32" height="34" alt="" style="display:inline-block;vertical-align:middle;margin-right:8px">CELEVARI
 </p>
 
 <p style="font-size:10px;letter-spacing:2px;color:#a3a3a3;margin-top:12px;">

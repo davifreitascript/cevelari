@@ -1,3 +1,4 @@
+import MonogramaCelevari from '../components/MonogramaCelevari'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
@@ -113,7 +114,7 @@ function CadastroPublicoFormulario({ auth }: { auth: ReturnType<typeof useAuth> 
           <ArrowLeft size={19} strokeWidth={1.8} aria-hidden="true" />
           <span>Voltar ao login</span>
         </Link>
-        <Link to="/" className="cv-login-brand" aria-label="Celevari, início">Celevari<span>.</span></Link>
+        <Link to="/" className="cv-login-brand" aria-label="Celevari, início"><span className="cv-marca"><MonogramaCelevari className="cv-login-monograma" /><span className="cv-login-wordmark">Celevari<span>.</span></span></span></Link>
         <ThemeToggle />
       </header>
 

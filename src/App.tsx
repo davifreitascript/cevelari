@@ -1,3 +1,4 @@
+import MonogramaCelevari from './components/MonogramaCelevari'
 import { lazy, Suspense, useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
@@ -56,7 +57,7 @@ function App() {
     return () => { canonical.remove(); robots.remove() }
   }, [pathname])
   return (
-    <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-[#171614] text-sm text-[#c6a66a]">Carregando…</div>}>
+    <Suspense fallback={<div role="status" className="flex min-h-screen flex-col gap-3 items-center justify-center bg-[#171614] text-sm text-[#c6a66a]"><MonogramaCelevari className="cv-loading-monograma" />Carregando…</div>}>
       <Routes>
 
         {/* Páginas públicas */}

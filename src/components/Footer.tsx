@@ -1,3 +1,4 @@
+import MonogramaCelevari from './MonogramaCelevari'
 
 import { Link } from 'react-router-dom'
 import { Mail, UserRound, ShieldCheck } from 'lucide-react'
@@ -36,7 +37,7 @@ function Footer() {
               to="/"
               className="inline-block font-serif text-3xl tracking-[0.18em] text-[#c6a66a] transition hover:text-[#ddc18a]"
             >
-              CELEVARI
+              <span className="cv-marca"><MonogramaCelevari /><span>CELEVARI</span></span>
             </Link>
 
             <p className="mt-4 text-[10px] font-medium uppercase tracking-[0.25em] text-[#c6a66a]">

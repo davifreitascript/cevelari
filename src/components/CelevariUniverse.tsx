@@ -1,3 +1,4 @@
+import MonogramaCelevari from './MonogramaCelevari'
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -33,7 +34,7 @@ export default function CelevariUniverse() {
           </div>
         ))}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-serif text-3xl text-[#f5f1e9] sm:text-4xl">Celevari<span className="text-[#c6a66a]">.</span></span>
+          <span className="font-serif text-3xl text-[#f5f1e9] sm:text-4xl"><span className="cv-marca"><MonogramaCelevari className="text-[#c6a66a]" /><span>Celevari<span className="text-[#c6a66a]">.</span></span></span></span>
           <span className="mt-2 text-[8px] uppercase tracking-[0.2em] text-[#c6a66a]">Celebre conquistas</span>
         </div>
       </div>

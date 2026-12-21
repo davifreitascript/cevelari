@@ -20,6 +20,7 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-21',
     items: [
+      { category: 'Melhorias', title: 'Novo monograma da Celevari', description: 'A identidade visual recebe o monograma C no site, nos painéis, nas telas de acesso e no favicon, mantendo as cores e a tipografia da marca.' },
       { category: 'Correções', title: 'Contornos de foco dos formulários', description: 'Campos de pesquisa e formulário exibem um único contorno discreto na borda ao receber foco, sem anéis sobrepostos, preservando a navegação pelo teclado e os indicadores de erro.' },
       { category: 'Melhorias', title: 'Rolagem minimalista', description: 'Barras de rolagem mais finas e neutras, sem destaque dourado, com trilho transparente e tons discretos em ambos os temas.' },
       { category: 'Melhorias', title: 'Barras de rolagem discretas', description: 'A navegação no desktop utiliza barras de rolagem finas, com cores adaptadas aos temas claro e escuro, inclusive nos painéis, listas e modais. Dispositivos de toque e modos de alto contraste mantêm os controles nativos.' },

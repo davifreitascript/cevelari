@@ -618,3 +618,14 @@ html[data-theme="light"] .cv-sidebar {
 @media (width >= 80rem) {
   .cv-metric-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Monograma C — a marca conserva a tipografia e o dourado de cada superfície. */
+.cv-marca { display:inline-flex; align-items:center; gap:.28em; white-space:nowrap; vertical-align:middle; }
+.cv-monograma { display:inline-block; width:1.15em; height:1.15em; flex:none; vertical-align:middle; }
+.cv-auth-monograma { display:block; width:2rem; height:2rem; margin:0 auto .65rem; }
+.cv-loading-monograma { width:3rem; height:3rem; }
+.cv-sidebar-wordmark .cv-monograma { width:1em; height:1em; }
+.cv-sidebar-wordmark { gap:.16em; }
+@media (width >= 48rem) {
+  .cv-sidebar-header-desktop .cv-sidebar-wordmark { font-size:clamp(1.075rem, calc(var(--cv-sidebar-largura, 256px) / 12), 1.375rem); }
+}

@@ -1,3 +1,4 @@
+import MonogramaCelevari from '../components/MonogramaCelevari'
 import RequisitosSenha from '../components/RequisitosSenha'
 import { senhaValida } from '../lib/validarSenha'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -181,7 +182,7 @@ function DefinirSenha() {
         )}
 
         <p className="mt-8 text-center font-serif text-lg tracking-[0.12em] text-[#a1844f]">
-          CELEVARI
+          <span className="cv-marca"><MonogramaCelevari /><span>CELEVARI</span></span>
         </p>
       </div>
     </main>
