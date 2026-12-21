@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Wrench } from 'lucide-react'
 import { formatarPrevisaoFim } from '../lib/manutencao'
-import { consultarManutencao } from '../lib/consultarManutencao'
-import type { ConsultaManutencao } from '../lib/consultarManutencao'
+import { useCentralNotificacoes } from '../context/CentralNotificacoesContext'
 import type { AvisoManutencao as Aviso } from '../lib/manutencao'
 import './Manutencao.css'
 
@@ -38,35 +37,7 @@ export function BannerManutencao({ aviso, ajusteRelogio }: { aviso: Aviso; ajust
 }
 
 export default function AvisoManutencao() {
-  const [consulta, setConsulta] = useState<ConsultaManutencao | null>(null)
-
-  useEffect(() => {
-    let montado = true
-    let consultando = false
-    async function atualizar() {
-      if (consultando || document.hidden) return
-      consultando = true
-      try {
-        const resultado = await consultarManutencao()
-        if (montado) setConsulta(resultado)
-      } catch {
-        // Não ocultar um aviso ativo em caso de falha temporária de rede.
-      } finally {
-        consultando = false
-      }
-    }
-    void atualizar()
-    const intervalo = window.setInterval(atualizar, 15000)
-    document.addEventListener('visibilitychange', atualizar)
-    window.addEventListener('focus', atualizar)
-    return () => {
-      montado = false
-      window.clearInterval(intervalo)
-      document.removeEventListener('visibilitychange', atualizar)
-      window.removeEventListener('focus', atualizar)
-    }
-  }, [])
-
+  const { manutencao: consulta } = useCentralNotificacoes()
   return consulta?.aviso.ativo
     ? <BannerManutencao aviso={consulta.aviso} ajusteRelogio={consulta.ajusteRelogio} />
     : null
