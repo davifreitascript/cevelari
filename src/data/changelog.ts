@@ -22,6 +22,11 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
     "items": [
       {
         "category": "Melhorias",
+        "title": "Nova experiência de login",
+        "description": "Tela de entrada redesenhada com layout compacto e responsivo, formulário integrado e navegação superior. Evita rolagem vertical desnecessária e mantém acesso ao Google, recuperação de senha e temas claro e escuro."
+      },
+      {
+        "category": "Melhorias",
         "title": "Animações e transições mais consistentes",
         "description": "Integração das melhorias de movimento nas páginas públicas e nos painéis, com indicadores numéricos animados na primeira carga, estados de carregamento e transições de diálogo. As animações respeitam a preferência de movimento reduzido."
       },
