@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ShieldCheck, Wallet, RefreshCw } from 'lucide-react'
+import { ShieldCheck, Wallet, RefreshCw, CircleCheck, CircleAlert, Clock3, Ban, Settings2, ChevronLeft, ChevronRight, Info, ReceiptText } from 'lucide-react'
+import '../styles/recebimentos-pix.css'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 
@@ -11,7 +12,7 @@ type Registro = {
   status:'aguardando_pagamento'|'recebido_informado'|'prazo_encerrado'|'cancelado'; criado_em:string; confirmado_em:string|null
 }
 
-const botao = 'inline-flex items-center justify-center gap-2 rounded-md border border-[#c5a46d]/40 px-4 py-2.5 text-sm text-[#d7ba85] hover:bg-[#c5a46d]/10 disabled:opacity-40'
+const botao = 'cv-pix-button'
 const moeda = (centavos:number) => (Number(centavos)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const mensagens:Record<string,string> = {
   PIX_CHAVE_INDISPONIVEL:'Cadastre uma chave principal válida em Minhas chaves Pix.',
@@ -32,7 +33,7 @@ function mensagem(erro:unknown) {
 export default function RecebimentosPixDireto() {
   const { session,mfaVerificado,mfaConfigurado,mfaLoading,mfaErro } = useAuth()
   if (mfaLoading || mfaErro || !mfaConfigurado || !mfaVerificado || !session) return (
-    <section className="rounded-lg border border-[#c5a46d]/25 bg-[#181818] p-5">
+    <section className="cv-pix-panel">
       <h2 className="flex items-center gap-2 font-serif text-xl"><ShieldCheck size={20} className="text-[#c5a46d]"/> Recebimentos Pix</h2>
       <p className="mt-3 text-sm text-gray-400">Ative e confirme a autenticação em dois fatores para acessar seus recebimentos.</p>
       <Link to="/formando/seguranca" className={botao+' mt-4'}>Acessar segurança</Link>
@@ -107,24 +108,39 @@ function Painel() {
 
   const bloqueado=ocupado||carregando
   return (
-    <section className="rounded-lg border border-[#c5a46d]/25 bg-[#181818] p-5 sm:p-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-serif text-xl"><Wallet size={21} className="text-[#c5a46d]" aria-hidden="true"/> Recebimentos Pix</h2>
-        <button type="button" disabled={bloqueado} onClick={()=>{setAlvo(null);setErro('');setCarregando(true);setRevisao(n=>n+1)}} className={botao}><RefreshCw size={14} aria-hidden="true"/> Atualizar</button>
-      </div>
-      {erro && !alvo && <p role="alert" className="rounded-md border border-red-500/30 p-3 text-sm text-red-300">{erro}</p>}
-      {aviso && <p role="status" className="text-sm text-emerald-300">{aviso}</p>}
-      {carregando ? <p role="status" className="text-sm text-gray-400">Carregando recebimentos...</p> : (
+    <section className="cv-pix-panel" aria-labelledby="cv-pix-heading">
+      <header className="cv-pix-heading">
+        <h2 id="cv-pix-heading"><Wallet size={21} aria-hidden="true"/> Recebimentos Pix</h2>
+        <button type="button" disabled={bloqueado} onClick={()=>{setAlvo(null);setErro('');setCarregando(true);setRevisao(n=>n+1)}} className={botao}><RefreshCw size={15} aria-hidden="true"/> Atualizar</button>
+      </header>
+      {erro && (!alvo || !lista.some(item=>item.id===alvo.id)) && <p role="alert" className="cv-pix-alert text-red-300">{erro}</p>}
+      {aviso && <p role="status" className="cv-pix-alert text-emerald-300">{aviso}</p>}
+      {carregando ? <p role="status" className="cv-pix-empty">Carregando recebimentos...</p> : (
         <>
           {config && (
-            <div className="rounded-lg border border-white/10 p-4 space-y-3">
-              <p className="text-sm text-gray-300">Ambiente: <span className="text-[#c5a46d]">{config.modo==='teste'?'Teste (simulação)':config.modo==='producao'?'Produção':'Desativado'}</span></p>
-              <p className="text-sm text-gray-300">Chave principal: {config.autorizado?'autorizada neste ambiente':'não autorizada ou alterada'}</p>
-              <Link to="/formando/pix" className="text-sm text-[#c5a46d] underline">Gerenciar chaves Pix</Link>
-              {config.autorizado ? (
-                <button type="button" disabled={bloqueado} onClick={()=>void alterar(false)} className={botao+' block'}>Desativar novas gerações</button>
-              ): config.modo!=='desativado' ? (
-                <>
+            <div className="cv-pix-config">
+              <div className="cv-pix-config-main">
+                <div className="cv-pix-config-status">
+                  <span className="cv-pix-label">Ambiente</span>
+                  <span className="cv-pix-badge" data-tone={config.modo==='producao'?'green':config.modo==='teste'?'amber':'neutral'}>
+                    <span className="cv-pix-dot" aria-hidden="true"/>
+                    {config.modo==='teste'?'Teste (simulação)':config.modo==='producao'?'Produção':'Desativado'}
+                  </span>
+                </div>
+                <div className="cv-pix-config-status">
+                  <span className="cv-pix-label">Chave principal</span>
+                  <span className="cv-pix-key" data-tone={config.autorizado?'green':'neutral'}>
+                    {config.autorizado?<CircleCheck size={16} aria-hidden="true"/>:<CircleAlert size={16} aria-hidden="true"/>}
+                    {config.autorizado?'Autorizada neste ambiente':'Não autorizada ou alterada'}
+                  </span>
+                </div>
+                <div className="cv-pix-actions">
+                  <Link to="/formando/pix" className={botao}><Settings2 size={15} aria-hidden="true"/> Gerenciar chaves</Link>
+                  {config.autorizado && <button type="button" disabled={bloqueado} onClick={()=>void alterar(false)} className={botao+' cv-pix-button-quiet'}>Desativar novas gerações</button>}
+                </div>
+              </div>
+              {!config.autorizado && config.modo!=='desativado' && (
+                <div className="cv-pix-authorization">
                   <label className="flex items-start gap-3 text-sm text-gray-400 leading-6">
                     <input type="checkbox" className="mt-1 accent-[#c5a46d]" checked={aceite} disabled={bloqueado}
                       onChange={e=>setAceite(e.target.checked)}/>
@@ -132,72 +148,88 @@ function Painel() {
                       ? 'Autorizo o teste do fluxo com uma chave fictícia, sem pagamento real.'
                       : 'Declaro que a chave principal pertence à minha conta e autorizo sua inclusão no código Pix entregue aos visitantes. Entendo que a chave e os dados do titular podem ser lidos a partir do código e que devo conferir os créditos no banco.'}
                   </label>
-                  <button type="button" disabled={bloqueado||!aceite} onClick={()=>void alterar(true)} className={botao}>Autorizar chave principal</button>
+                  <button type="button" disabled={bloqueado||!aceite} onClick={()=>void alterar(true)} className={botao+' cv-pix-button-primary'}>Autorizar chave principal</button>
                   <p className="text-xs text-gray-500">Ao alterar ou substituir a chave principal, será necessário autorizar novamente. Prefira uma chave aleatória para preservar sua privacidade.</p>
-                </>
-              ):null}
+                </div>
+              )}
             </div>
           )}
-          <p className="text-xs leading-5 text-gray-400">A Celevari não se comunica com o banco neste fluxo. O valor e o identificador são registrados na geração do Pix e não podem ser editados. Confira o crédito no extrato, inclusive o valor e o TXID, antes de confirmar. Não contabilize o mesmo crédito duas vezes.</p>
-          {lista.length===0 ? <p className="text-sm text-gray-400">Nenhuma contribuição Pix nesta página.</p> : (
-            <ul className="space-y-3">
-              {lista.map(item=>(
-                <li key={item.id} className="rounded-md border border-white/10 p-4">
-                  <div className="flex flex-wrap justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="break-words font-medium">{item.presente_titulo}</p>
-                      <p className="text-sm text-gray-400 break-words">{item.nome_contribuinte}</p>
+          <aside className="cv-pix-info">
+            <Info size={18} aria-hidden="true"/>
+            <div>
+              <strong>Conferência manual do Pix</strong>
+              <p>A Celevari não se comunica com o banco neste fluxo. Confira o crédito no extrato, incluindo o valor e o TXID, antes de confirmar. O valor e o identificador são fixos desde a geração. Não contabilize o mesmo crédito duas vezes.</p>
+            </div>
+          </aside>
+          <div className="cv-pix-history">
+            <h3>Histórico de recebimentos</h3>
+            {lista.length===0 ? <div className="cv-pix-empty"><ReceiptText size={24} aria-hidden="true"/><p>Nenhuma contribuição Pix nesta página.</p></div> : (
+              <ul className="cv-pix-list">
+                {lista.map(item=>(
+                  <li key={item.id} className="cv-pix-record">
+                    <div className="cv-pix-record-header">
+                      <div className="cv-pix-record-name">
+                        <span className="cv-pix-record-icon"><ReceiptText size={19} aria-hidden="true"/></span>
+                        <div className="min-w-0">
+                          <p className="cv-pix-title">{item.presente_titulo}</p>
+                          <p className="cv-pix-subtitle">{item.nome_contribuinte}</p>
+                        </div>
+                      </div>
+                      <div className="cv-pix-amount">
+                        <p>{moeda(item.valor_centavos)}</p>
+                        <span>{item.ambiente==='teste'?'Simulação':'Produção'}</span>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="font-medium text-[#c5a46d]">{moeda(item.valor_centavos)}</p>
-                      <p className="text-xs text-gray-400">{item.ambiente==='teste'?'Simulação':'Produção'}</p>
+                    <dl className="cv-pix-details">
+                      <div><dt>TXID</dt><dd className="cv-pix-txid">{item.txid}</dd></div>
+                      <div><dt>Recebedor</dt><dd>{item.titular} · {item.chave_mascarada}</dd></div>
+                      <div><dt>Gerado em</dt><dd><time dateTime={item.criado_em}>{new Date(item.criado_em).toLocaleString('pt-BR')}</time></dd></div>
+                    </dl>
+                    <div className="cv-pix-record-footer">
+                      {item.status==='cancelado' ? <span className="cv-pix-badge" data-tone="neutral"><Ban size={14} aria-hidden="true"/> Registro cancelado pela administração</span> : item.status==='recebido_informado' ?
+                        <span className="cv-pix-badge" data-tone="green"><CircleCheck size={14} aria-hidden="true"/>{item.ambiente==='teste'?'Simulação registrada':'Recebimento informado'}</span> :
+                        <>
+                          <span className="cv-pix-badge" data-tone="amber"><Clock3 size={14} aria-hidden="true"/>{item.status==='prazo_encerrado'?'Prazo encerrado · confirme apenas se houve crédito':'Aguardando conferência'}</span>
+                          <button type="button" className={botao+' cv-pix-button-primary'} disabled={bloqueado} onClick={()=>abrir(item)}>
+                            {item.ambiente==='teste'?'Simular recebimento':'Conferir recebimento'}
+                          </button>
+                        </>}
                     </div>
-                  </div>
-                  <p className="mt-3 break-all text-xs text-gray-400">Identificador: {item.txid}</p>
-                  <p className="mt-1 text-xs text-gray-400">{item.titular} · {item.chave_mascarada}</p>
-                  <p className="mt-1 text-xs text-gray-400">{new Date(item.criado_em).toLocaleString('pt-BR')}</p>
-                  {item.status==='cancelado' ? <p className="mt-3 text-sm text-gray-400">Registro cancelado pela administração</p> : item.status==='recebido_informado' ?
-                    <p className="mt-3 text-sm text-emerald-300">{item.ambiente==='teste'?'Simulação registrada':'Recebimento informado'}</p> :
-                    <>
-                      <p className="mt-3 text-sm text-gray-400">{item.status==='prazo_encerrado'?'Prazo de geração encerrado · confirme apenas se houve crédito':'Aguardando conferência'}</p>
-                      <button type="button" className={botao+' mt-2'} disabled={bloqueado} onClick={()=>abrir(item)}>
-                        {item.ambiente==='teste'?'Simular recebimento':'Conferir recebimento'}
-                      </button>
-                    </>}
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="flex items-center justify-between">
-            <button type="button" className={botao} disabled={bloqueado||pagina===0} onClick={()=>{setAlvo(null);setCarregando(true);setPagina(n=>n-1)}}>Anterior</button>
-            <span className="text-xs text-gray-400">Página {pagina+1}</span>
-            <button type="button" className={botao} disabled={bloqueado||lista.length<30} onClick={()=>{setAlvo(null);setCarregando(true);setPagina(n=>n+1)}}>Próxima</button>
+                    {alvo?.id===item.id && (
+                      <form onSubmit={confirmar} className="cv-pix-confirm space-y-4">
+                        <h3 className="font-serif text-lg">{alvo.ambiente==='teste'?'Simular recebimento':'Registrar crédito conferido no banco'}</h3>
+                        <div className="cv-pix-confirm-data space-y-2">
+                          <p className="text-sm text-gray-400">{alvo.presente_titulo} · {alvo.nome_contribuinte}</p>
+                          <p className="text-2xl font-semibold text-[#c5a46d]">{moeda(alvo.valor_centavos)}</p>
+                          <p className="break-all text-xs text-gray-400">TXID: {alvo.txid}</p>
+                          <p className="text-xs text-gray-400">Recebedor: {alvo.titular} · {alvo.chave_mascarada}</p>
+                          <p className="text-xs text-gray-400">Valor fixado na geração do Pix, sem possibilidade de edição.</p>
+                        </div>
+                        {alvo.status==='prazo_encerrado' && <p className="text-sm text-gray-400">O prazo da intenção acabou, mas o código já copiado pode ter sido pago. Confira o crédito real antes de confirmar.</p>}
+                        <fieldset className="space-y-4" disabled={bloqueado}>
+                          <label className="flex items-start gap-3 text-sm text-gray-300 leading-6">
+                            <input type="checkbox" className="mt-1 accent-[#c5a46d]" required checked={declaracao} onChange={e=>setDeclaracao(e.target.checked)}/>
+                            {alvo.ambiente==='teste'?'Confirmo que esta operação é apenas uma simulação.':'Conferi o crédito efetivamente recebido na minha conta, o valor, o destinatário e o TXID. Declaro que esta transação não foi contabilizada antes.'}
+                          </label>
+                          {erro && <p role="alert" className="text-sm text-red-300">{erro}</p>}
+                          <div className="flex flex-wrap gap-2">
+                            <button type="submit" disabled={!declaracao} className={botao+' cv-pix-button-primary'}>{ocupado?'Registrando...':'Confirmar recebimento'}</button>
+                            <button type="button" className={botao} onClick={()=>setAlvo(null)}>Cancelar</button>
+                          </div>
+                        </fieldset>
+                      </form>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <nav aria-label="Paginação dos recebimentos Pix" className="cv-pix-pagination">
+              <button type="button" className={botao} disabled={bloqueado||pagina===0} onClick={()=>{setAlvo(null);setCarregando(true);setPagina(n=>n-1)}}><ChevronLeft size={16} aria-hidden="true"/> Anterior</button>
+              <span>Página {pagina+1}</span>
+              <button type="button" className={botao} disabled={bloqueado||lista.length<30} onClick={()=>{setAlvo(null);setCarregando(true);setPagina(n=>n+1)}}>Próxima <ChevronRight size={16} aria-hidden="true"/></button>
+            </nav>
           </div>
         </>
-      )}
-      {alvo && (
-        <form onSubmit={confirmar} className="rounded-lg border border-[#c5a46d]/40 p-4 space-y-4">
-          <h3 className="font-serif text-lg">{alvo.ambiente==='teste'?'Simular recebimento':'Registrar crédito conferido no banco'}</h3>
-          <div className="rounded-lg border border-white/10 p-4 space-y-2">
-            <p className="text-sm text-gray-400">{alvo.presente_titulo} · {alvo.nome_contribuinte}</p>
-            <p className="text-2xl font-semibold text-[#c5a46d]">{moeda(alvo.valor_centavos)}</p>
-            <p className="break-all text-xs text-gray-400">TXID: {alvo.txid}</p>
-            <p className="text-xs text-gray-400">Recebedor: {alvo.titular} · {alvo.chave_mascarada}</p>
-            <p className="text-xs text-gray-400">Valor fixado na geração do Pix, sem possibilidade de edição.</p>
-          </div>
-          {alvo.status==='prazo_encerrado' && <p className="text-sm text-gray-400">O prazo da intenção acabou, mas o código já copiado pode ter sido pago. Confira o crédito real antes de confirmar.</p>}
-          <fieldset className="space-y-4" disabled={bloqueado}>
-            <label className="flex items-start gap-3 text-sm text-gray-300 leading-6">
-              <input type="checkbox" className="mt-1 accent-[#c5a46d]" required checked={declaracao} onChange={e=>setDeclaracao(e.target.checked)}/>
-              {alvo.ambiente==='teste'?'Confirmo que esta operação é apenas uma simulação.':'Conferi o crédito efetivamente recebido na minha conta, o valor, o destinatário e o TXID. Declaro que esta transação não foi contabilizada antes.'}
-            </label>
-            {erro && <p role="alert" className="text-sm text-red-300">{erro}</p>}
-            <div className="flex flex-wrap gap-2">
-              <button type="submit" disabled={!declaracao} className={botao}>{ocupado?'Registrando...':'Confirmar recebimento'}</button>
-              <button type="button" className={botao} onClick={()=>setAlvo(null)}>Cancelar</button>
-            </div>
-          </fieldset>
-        </form>
       )}
     </section>
   )
