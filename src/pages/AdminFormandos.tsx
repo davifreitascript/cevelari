@@ -1,3 +1,5 @@
+import NumeroPainel from '../components/NumeroPainel'
+import '../styles/painel-motion.css'
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { ChevronLeft, ChevronRight, Eye, EyeOff, GraduationCap, Pencil, Plus, RefreshCw, Search, Archive, UserCheck, UserRound, Users, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -70,6 +72,7 @@ export default function AdminFormandos() {
 
     const [formandos, setFormandos] = useState<Formando[]>([])
     const [loading, setLoading] = useState(true)
+    const [primeiraCarga, setPrimeiraCarga] = useState(true)
     const [falhaLista, setFalhaLista] = useState(false)
     const [busca, setBusca] = useState('')
     const [filtro, setFiltro] = useState<'todos' | 'publicados' | 'ocultos' | 'arquivados'>('todos')
@@ -126,6 +129,7 @@ export default function AdminFormandos() {
     }, [])
 
     async function carregarFormandos() {
+        setPrimeiraCarga(false)
         setLoading(true)
         setPagina(1)
         setError('')
@@ -381,7 +385,7 @@ export default function AdminFormandos() {
     return (
         <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
             <PainelSidebar area="admin" onLogout={handleLogout} />
-            <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
+            <main className="cv-painel flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
                 <div className="mx-auto max-w-[1600px] space-y-6">
                     <header className="flex flex-wrap items-center justify-between gap-4">
                         <div>
@@ -408,14 +412,14 @@ export default function AdminFormandos() {
                             <div key={titulo} className={painel + ' p-4 sm:p-5'}>
                                 <Icon size={22} strokeWidth={1.7} className={cor} aria-hidden="true" />
                                 <p className="mt-4 text-sm text-gray-400">{titulo}</p>
-                                {loading ? <div aria-label="Carregando" className="mt-2 h-8 w-16 rounded-md bg-white/10 motion-safe:animate-pulse" /> :
-                                    <p className="mt-1 text-3xl font-semibold tabular-nums">{falhaLista ? '—' : valor.toLocaleString('pt-BR')}</p>}
+                                {loading ? <div aria-label="Carregando" className="mt-2 h-8 w-16 rounded-md bg-white/10 celevari-motion-skeleton" /> :
+                                    <p className="mt-1 text-3xl font-semibold tabular-nums">{falhaLista ? '—' : <NumeroPainel valor={valor} animar={primeiraCarga} />}</p>}
                             </div>
                         ))}
                     </section>
 
                     {showForm && (
-                        <form onSubmit={salvarFormando} className={painel + ' p-4 sm:p-6'}>
+                        <form data-cv-entrada="" onSubmit={salvarFormando} className={painel + ' p-4 sm:p-6'}>
                             <div className="mb-5 flex items-center justify-between gap-3">
                                 <h2 className="text-lg font-semibold">{editandoId ? 'Editar formando' : 'Novo formando'}</h2>
                                 <button type="button" title="Fechar formulário" aria-label="Fechar formulário" disabled={bloqueado} onClick={limparFormulario} className="rounded-lg p-2 text-gray-400 hover:text-white disabled:opacity-50"><X size={20} /></button>
@@ -493,7 +497,7 @@ export default function AdminFormandos() {
                         </div>
                         {loading ? <div role="status" className="space-y-4 border-t border-white/10 p-5">
                             <span className="sr-only">Carregando formandos</span>
-                            {[0, 1, 2, 3].map(i => <div key={i} className="flex items-center gap-4 motion-safe:animate-pulse">
+                            {[0, 1, 2, 3].map(i => <div key={i} className="flex items-center gap-4 celevari-motion-skeleton">
                                 <div className="h-11 w-11 shrink-0 rounded-full bg-white/10" /><div className="flex-1"><div className="h-4 w-1/2 rounded bg-white/10" /><div className="mt-2 h-3 w-1/3 rounded bg-white/10" /></div><div className="h-6 w-20 rounded bg-white/10" />
                             </div>)}
                         </div> : falhaLista ? <div className="border-t border-white/10 px-4 py-12 text-center text-sm text-gray-400">
@@ -507,7 +511,7 @@ export default function AdminFormandos() {
                                 <span>Formando</span><span>Curso</span><span>Cadastro</span><span>Status</span><span className="text-right">Ações</span>
                             </div>
                             <ul className="divide-y divide-white/10 border-t border-white/10 xl:border-t-0">
-                                {visiveis.map(f => <li key={f.id} className="grid min-w-0 grid-cols-1 gap-3 px-4 py-4 transition hover:bg-white/[0.02] sm:px-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_112px_120px_132px] xl:items-center">
+                                {visiveis.map(f => <li data-cv-linha="" key={f.id} className="grid min-w-0 grid-cols-1 gap-3 px-4 py-4 transition hover:bg-white/[0.02] sm:px-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_112px_120px_132px] xl:items-center">
                                     <div className="flex min-w-0 items-center gap-3">
                                         <FotoFormando key={f.foto_url ?? 'sem-foto'} formando={f} />
                                         <div className="min-w-0">

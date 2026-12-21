@@ -1,0 +1,120 @@
+/* Celevari — sistema de movimento. Classes opt-in, sem alterar o layout. */
+:root {
+  --celevari-motion-fast: 150ms;
+  --celevari-motion-normal: 200ms;
+  --celevari-motion-enter: 250ms;
+  --celevari-motion-header: 300ms;
+  --celevari-motion-count: 500ms;
+  --celevari-motion-reveal: 800ms;
+  --celevari-motion-skeleton: 1500ms;
+  --celevari-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --celevari-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Botões e links que se comportam como botões. */
+.celevari-motion-action,
+.celevari-motion-nav {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: var(--celevari-motion-fast);
+  transition-timing-function: var(--celevari-ease-standard);
+}
+
+.celevari-motion-nav {
+  transition-duration: var(--celevari-motion-normal);
+}
+
+.celevari-motion-action:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.98);
+}
+
+.celevari-motion-nav:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.99);
+}
+
+.celevari-motion-action:focus-visible,
+.celevari-motion-nav:focus-visible {
+  outline: 2px solid #c5a46d;
+  outline-offset: 3px;
+}
+
+/* Cabeçalho: mantém a compactação já existente. */
+.celevari-motion-header {
+  transition: background-color var(--celevari-motion-header), border-color var(--celevari-motion-header),
+    box-shadow var(--celevari-motion-header), backdrop-filter var(--celevari-motion-header);
+}
+
+.celevari-motion-header-size {
+  transition: height var(--celevari-motion-header) var(--celevari-ease-standard);
+}
+
+@keyframes celevari-motion-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Apenas no mobile; o menu fechado continua usando display: none. */
+@media (width < 48rem) {
+  .celevari-motion-mobile-menu {
+    animation: celevari-motion-fade-in var(--celevari-motion-enter) var(--celevari-ease-enter) both;
+  }
+}
+
+/* Scroll Reveal: revela uma única vez, com o tempo original. */
+.celevari-motion-reveal {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--celevari-motion-reveal) var(--celevari-ease-enter),
+    transform var(--celevari-motion-reveal) var(--celevari-ease-enter);
+}
+
+.celevari-motion-reveal[data-visible="false"] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* O teclado não precisa aguardar o término do efeito. */
+.celevari-motion-reveal:focus-within {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+@keyframes celevari-motion-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.celevari-motion-skeleton {
+  animation: celevari-motion-pulse var(--celevari-motion-skeleton) ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto !important;
+  }
+
+  .celevari-motion-action,
+  .celevari-motion-nav,
+  .celevari-motion-header,
+  .celevari-motion-header-size,
+  .celevari-motion-reveal {
+    transition: none !important;
+  }
+
+  .celevari-motion-action:active:not(:disabled):not([aria-disabled="true"]),
+  .celevari-motion-nav:active:not(:disabled):not([aria-disabled="true"]),
+  .celevari-motion-reveal,
+  .celevari-motion-reveal[data-visible="false"] {
+    transform: none;
+  }
+
+  .celevari-motion-reveal,
+  .celevari-motion-reveal[data-visible="false"] {
+    opacity: 1;
+  }
+
+  .celevari-motion-mobile-menu,
+  .celevari-motion-skeleton {
+    animation: none;
+  }
+}

@@ -1,0 +1,49 @@
+/* EST.08.3 — sem remontar rotas nem animar o contêiner do checkout. */
+[data-cv-publico] { --cv-foco: #886326; }
+.cv-universo, .cv-rodape { --cv-foco: #e2c388; }
+:is([data-cv-publico], .cv-rodape) :is(a,button,input,textarea,select):focus-visible {
+  outline: 2px solid var(--cv-foco);
+  outline-offset: 3px;
+  scroll-margin-top: 90px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-cv-publico="interna"] main h1,
+  .cv-descricao {
+    animation: cv-publico-entrar var(--celevari-motion-enter) var(--celevari-ease-enter);
+  }
+  [data-cv-publico] form [role="alert"] {
+    animation: celevari-motion-fade-in var(--celevari-motion-fast) ease-out;
+  }
+  [data-cv-publico] :is(button,input,textarea,select) {
+    transition-property: color, background-color, border-color, box-shadow, scale, opacity, translate, transform;
+    transition-duration: var(--celevari-motion-fast);
+    transition-timing-function: var(--celevari-ease-standard);
+  }
+  [data-cv-publico] button:enabled:active:not([aria-disabled="true"]) { scale: .98; }
+  .cv-rodape a {
+    transition: color var(--celevari-motion-normal), text-decoration-color var(--celevari-motion-normal);
+    text-decoration: underline transparent;
+    text-underline-offset: 5px;
+  }
+  .cv-rodape a:is(:hover,:focus-visible) { text-decoration-color: currentColor; }
+  .cv-universo a span { display:inline-block; transition: translate var(--celevari-motion-normal); }
+  .cv-universo a:is(:hover,:focus-visible) span { translate: 2px -2px; }
+  .cv-perfil, .cv-presente { transition: border-color var(--celevari-motion-normal); }
+  .cv-perfil img, .cv-presente > div:first-child > img {
+    transition: scale 420ms var(--celevari-ease-enter);
+  }
+  .cv-presente:focus-within { border-color: #b0925e; }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  :is(.cv-perfil,.cv-presente):hover { border-color: #b0925e; }
+  .cv-perfil:hover img, .cv-presente:hover > div:first-child > img { scale: 1.035; }
+}
+@media (prefers-reduced-motion:reduce) {
+  [data-cv-publico] :is(a,button,input,textarea,select), .cv-universo *, .cv-rodape a {
+    transition: none;
+  }
+}
+@keyframes cv-publico-entrar {
+  from { opacity: .65; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}

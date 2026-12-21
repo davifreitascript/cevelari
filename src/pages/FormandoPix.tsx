@@ -1,3 +1,4 @@
+import '../styles/painel-motion.css'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { KeyRound, Plus, Star, Pencil, Trash2, ShieldCheck, ArrowLeft, RefreshCw } from 'lucide-react'
@@ -189,7 +190,7 @@ function GestaoPix() {
   return (
     <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
       <PainelSidebar area="formando" onLogout={sair} />
-      <main className="flex-1 min-w-0 p-5 sm:p-8 md:p-10">
+      <main className="cv-painel flex-1 min-w-0 p-5 sm:p-8 md:p-10">
         <div className="mx-auto max-w-5xl">
           <Link to="/formando/painel" className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-[#c5a46d]">
             <ArrowLeft size={16} aria-hidden="true" /> Visão geral
@@ -276,7 +277,7 @@ function GestaoPix() {
               )}
 
               {rascunho && (
-                <section className="mt-6 rounded-lg border border-[#c5a46d]/30 bg-[#181818] p-5 sm:p-7">
+                <section data-cv-entrada="" className="mt-6 rounded-lg border border-[#c5a46d]/30 bg-[#181818] p-5 sm:p-7">
                   <h2 className="font-serif text-xl">{rascunho.id ? 'Editar chave Pix' : 'Nova chave Pix'}</h2>
                   {rascunho.id && <p className="mt-2 text-sm text-gray-400">Informe novamente a chave completa. Os números e letras armazenados não são enviados ao navegador.</p>}
                   <form onSubmit={salvar} autoComplete="off" className="mt-6">
@@ -304,7 +305,7 @@ function GestaoPix() {
               )}
 
               {confirmacao && (
-                <section className="mt-6 rounded-lg border border-[#c5a46d]/30 bg-[#181818] p-6">
+                <section data-cv-entrada="" className="mt-6 rounded-lg border border-[#c5a46d]/30 bg-[#181818] p-6">
                   <h2 className="font-serif text-xl">{confirmacao.acao === 'excluir' ? 'Excluir esta chave?' : 'Alterar a chave principal?'}</h2>
                   <p className="mt-3 text-sm text-gray-400">{tipos[confirmacao.chave.tipo]} · {confirmacao.chave.chave_mascarada}</p>
                   <p className="mt-2 text-sm text-gray-400">A mudança afeta futuras cobranças; não cancela códigos Pix eventualmente já emitidos.</p>

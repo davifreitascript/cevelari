@@ -1,3 +1,6 @@
+import { fecharDialogo } from '../lib/fecharDialogo'
+import NumeroPainel from '../components/NumeroPainel'
+import '../styles/painel-motion.css'
 import { Link2, CheckCircle2, Link2Off, Plus, RefreshCw, Copy, Check, Trash2, ChevronLeft, ChevronRight, X, AlertTriangle, SearchX } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -55,6 +58,7 @@ export default function AdminLinksCadastro() {
   const [sucesso, setSucesso] = useState('')
   const [linksCadastro, setLinksCadastro] = useState<LinkCadastro[]>([])
   const [loadingLinks, setLoadingLinks] = useState(true)
+  const [primeiraCarga, setPrimeiraCarga] = useState(true)
   const [falhaHistorico, setFalhaHistorico] = useState(false)
   const [excluindoLinks, setExcluindoLinks] = useState(false)
   const [filtro, setFiltro] = useState<Filtro>('todos')
@@ -109,6 +113,7 @@ export default function AdminLinksCadastro() {
   }, [])
 
   async function loadLinksCadastro() {
+    setPrimeiraCarga(false)
     setLoadingLinks(true)
     setFalhaHistorico(false)
     setSelecionados([])
@@ -173,9 +178,9 @@ export default function AdminLinksCadastro() {
     }
   }
 
-  function fecharConfirmacao() {
+  async function fecharConfirmacao() {
     if (excluindoLinks) return
-    dialogRef.current?.close()
+    if (!await fecharDialogo(dialogRef.current)) return
     setConfirmacao(null)
   }
 
@@ -197,7 +202,7 @@ export default function AdminLinksCadastro() {
         setLinkGerado(null)
         setCopiado(false)
       }
-      dialogRef.current?.close()
+      await fecharDialogo(dialogRef.current)
       setConfirmacao(null)
       if (removidos.size === ids.length) {
         setSucesso(`${removidos.size} link(s) excluído(s) com sucesso.`)
@@ -208,7 +213,7 @@ export default function AdminLinksCadastro() {
     } catch {
       // Não repetir exclusão automaticamente diante de um resultado incerto.
       if (linkGerado?.id && ids.includes(linkGerado.id)) { setLinkGerado(null); setCopiado(false) }
-      dialogRef.current?.close()
+      await fecharDialogo(dialogRef.current)
       setConfirmacao(null)
       setErroLink('Não foi possível confirmar a exclusão dos links. Confira o histórico atualizado antes de tentar novamente.')
       await loadLinksCadastro()
@@ -248,7 +253,7 @@ export default function AdminLinksCadastro() {
   return (
     <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
       <PainelSidebar area="admin" onLogout={handleLogout} />
-      <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
+      <main className="cv-painel flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
         <div className="mx-auto max-w-[1600px] space-y-6">
           <header className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -269,7 +274,7 @@ export default function AdminLinksCadastro() {
           {erroLink && <p role="alert" className="rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-400">{erroLink}</p>}
           {sucesso && <p role="status" className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 p-3 text-sm text-emerald-400">{sucesso}</p>}
           {linkGerado && (
-            <section aria-label="Link gerado" className={painel + ' border-[#c5a46d]/30 p-4 sm:p-5'}>
+            <section data-cv-entrada="" aria-label="Link gerado" className={painel + ' border-[#c5a46d]/30 p-4 sm:p-5'}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="flex items-center gap-2 text-base font-semibold"><Link2 size={19} className="text-[#c5a46d]" aria-hidden="true" /> Link gerado</h2>
                 <button type="button" aria-label="Ocultar link gerado" title="Ocultar link gerado" onClick={() => { setLinkGerado(null); setCopiado(false) }} disabled={ocupado} className="rounded-lg p-2 text-gray-400 hover:text-white disabled:opacity-50"><X size={18} /></button>
@@ -287,23 +292,23 @@ export default function AdminLinksCadastro() {
           )}
           <section aria-label="Indicadores dos links recentes" aria-busy={loadingLinks} className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
             {cards.map(({ status, label, value, Icon, color }) => (
-              <button key={status} type="button" aria-pressed={filtro === status} onClick={() => alterarFiltro(filtro === status ? 'todos' : status)} disabled={ocupado || falhaHistorico}
+              <button key={status} type="button" data-cv-card="" aria-pressed={filtro === status} onClick={() => alterarFiltro(filtro === status ? 'todos' : status)} disabled={ocupado || falhaHistorico}
                 className={painel + ' p-4 text-left transition hover:border-[#c5a46d]/60 sm:p-5 focus-visible:outline-2 focus-visible:outline-[#c5a46d] disabled:cursor-not-allowed ' + (filtro === status ? '!border-[#c5a46d]' : '')}>
                 <Icon size={22} className={color} strokeWidth={1.7} aria-hidden="true" />
                 <p className="mt-4 text-sm text-gray-400">{label}</p>
-                {loadingLinks ? <Skeleton className="mt-2 h-8 w-16 rounded-lg bg-[#363636]!" /> : <p className="mt-1 text-3xl font-semibold tabular-nums">{falhaHistorico ? '—' : value}</p>}
+                {loadingLinks ? <Skeleton className="mt-2 h-8 w-16 rounded-lg bg-[#363636]!" /> : <p className="mt-1 text-3xl font-semibold tabular-nums">{falhaHistorico ? '—' : <NumeroPainel valor={value} animar={primeiraCarga} />}</p>}
               </button>
             ))}
           </section>
           <section aria-label="Taxa de utilização" className={painel + ' p-4 sm:p-5'}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">Taxa de utilização</h2>
-              {loadingLinks ? <Skeleton className="h-6 w-12 bg-[#363636]!" /> : <p className="text-xl font-semibold tabular-nums text-[#c5a46d]">{falhaHistorico || !classificados.length ? '—' : taxa + '%'}</p>}
+              {loadingLinks ? <Skeleton className="h-6 w-12 bg-[#363636]!" /> : <p className="text-xl font-semibold tabular-nums text-[#c5a46d]">{falhaHistorico || !classificados.length ? '—' : <><NumeroPainel valor={taxa} animar={primeiraCarga} />%</>}</p>}
             </div>
             {loadingLinks ? <Skeleton className="mt-4 h-2 w-full rounded-full bg-[#363636]!" /> : falhaHistorico ? <p className="mt-3 text-sm text-gray-400">Dados indisponíveis.</p> :
               <>
                 <div role="progressbar" aria-label="Taxa de utilização dos links recentes" aria-valuemin={0} aria-valuemax={100} aria-valuenow={classificados.length ? taxa : undefined} className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
-                  <div className="h-full rounded-full bg-[#c5a46d] motion-safe:transition-all" style={{ width: taxa + '%' }} />
+                  <div data-cv-progresso={primeiraCarga} className="h-full rounded-full bg-[#c5a46d]" style={{ width: taxa + '%' }} />
                 </div>
                 <p className="mt-3 text-xs text-gray-400">{linksUtilizados} de {classificados.length} links utilizados · últimos {limite} registros</p>
               </>}
@@ -341,7 +346,7 @@ export default function AdminLinksCadastro() {
                   <span /><span>Gerado em</span><span>Expira em</span><span>Utilizado em</span><span>Status</span><span className="sr-only">Ações</span>
                 </div>
                 <ul className="divide-y divide-white/10 border-t border-white/10">
-                  {visiveis.map(link => <li key={link.id} className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3 px-4 py-4 sm:px-5 xl:grid-cols-[20px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_120px_40px] xl:items-center">
+                  {visiveis.map(link => <li data-cv-linha="" key={link.id} className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3 px-4 py-4 sm:px-5 xl:grid-cols-[20px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_120px_40px] xl:items-center">
                     <input type="checkbox" aria-label={'Selecionar link gerado em ' + formatarData(link.created_at) + ' (' + link.id + ')'} checked={selecionados.includes(link.id)} disabled={ocupado} onChange={() => setSelecionados(atuais => atuais.includes(link.id) ? atuais.filter(id => id !== link.id) : [...atuais, link.id])} className="mt-1 h-4 w-4 accent-[#c5a46d] xl:mt-0" />
                     <div className="min-w-0">
                       <p className="break-words text-sm font-medium"><span className="text-gray-400 xl:hidden">Gerado em: </span>{formatarData(link.created_at)}</p>
@@ -368,7 +373,7 @@ export default function AdminLinksCadastro() {
         </div>
       </main>
       {confirmacao && (
-        <dialog ref={dialogRef} aria-labelledby="titulo-exclusao" onCancel={e => { e.preventDefault(); fecharConfirmacao() }} className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-white/15 bg-[#1b1b1b] p-5 text-white shadow-2xl backdrop:bg-black/80 sm:p-6">
+        <dialog ref={dialogRef} aria-labelledby="titulo-exclusao" onCancel={e => { e.preventDefault(); fecharConfirmacao() }} className="cv-dialogo fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-white/15 bg-[#1b1b1b] p-5 text-white shadow-2xl backdrop:bg-black/80 sm:p-6">
           <AlertTriangle size={26} className="text-red-400" aria-hidden="true" />
           <h2 id="titulo-exclusao" className="mt-4 text-lg font-semibold">Excluir {confirmacao.length} link(s)?</h2>
           <p className="mt-3 text-sm leading-relaxed text-gray-300">A exclusão remove os registros do histórico e invalida links ainda disponíveis. Essa ação é permanente.</p>
