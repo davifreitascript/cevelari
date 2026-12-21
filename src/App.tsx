@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -36,7 +36,24 @@ const AdminManutencao = lazy(() => import('./pages/AdminManutencao'))
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
 const AdminFormandos = lazy(() => import('./pages/AdminFormandos'))
 
+const publicPaths = new Set(['/', '/turma', '/formandos', '/galeria', '/presentes', '/sobre', '/changelog', '/como-funciona', '/contato', '/termos-de-uso', '/politica-de-privacidade'])
+
 function App() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const canonical = document.createElement('link')
+    canonical.rel = 'canonical'
+    const robots = document.createElement('meta')
+    robots.name = 'robots'
+    if (publicPaths.has(pathname)) {
+      canonical.href = `https://celevari.com.br${pathname}`
+      document.head.appendChild(canonical)
+    } else {
+      robots.content = 'noindex, nofollow'
+      document.head.appendChild(robots)
+    }
+    return () => { canonical.remove(); robots.remove() }
+  }, [pathname])
   return (
     <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-[#171614] text-sm text-[#c6a66a]">Carregando…</div>}>
       <Routes>
