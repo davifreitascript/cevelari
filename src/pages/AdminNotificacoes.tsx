@@ -7,8 +7,12 @@ import { supabase } from '../lib/supabase'
 import './AdminNotificacoes.css'
 
 type Destinatario = { id: string; nome: string; email: string }
-type Registro = { id: string; assunto: string; quantidade: number; estado: 'processando' | 'aceito' | 'rejeitado' | 'indeterminado'; criado_em: string }
-type Consulta = { destinatarios: Destinatario[]; historico: Registro[]; restantes: number }
+type Registro = { id: string; assunto: string; quantidade: number; estado: 'processando' | 'aceito' | 'rejeitado' | 'indeterminado'; criado_em: string; entregas?: Record<string,number> }
+type Modelo = {id:string; nome:string; assunto:string; mensagem:string}
+type Agendamento = {id:string; assunto:string; quantidade:number; estado:string; enviar_em:string}
+type Consulta = { destinatarios: Destinatario[]; historico: Registro[]; restantes: number; modelos:Modelo[]; agendamentos:Agendamento[]; monitoramentoConfigurado:boolean }
+const estadosAgenda:Record<string,string> = {agendado:'Agendado',processando:'Em processamento',aceito:'Aceito pelo Resend',rejeitado:'Rejeitado',indeterminado:'Verificar no Resend',cancelado:'Cancelado',limite:'Limite de envio atingido',expirado:'Horário expirado',inelegivel:'Destinatário ou administrador inelegível'}
+const estadosEntrega:Record<string,string>={enviado:'Enviado',entregue:'Entregue',atrasado:'Atrasado',recusado:'Recusado',falhou:'Falhou',reclamacao:'Reclamação',sem_confirmacao:'Sem confirmação'}
 const estados = { processando: 'Em processamento', aceito: 'Aceito pelo Resend', rejeitado: 'Rejeitado', indeterminado: 'Verificar no Resend' }
 const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Bahia' })
 const normalizar = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR').trim()
@@ -33,6 +37,12 @@ function Notificacoes() {
   const [selecionados, setSelecionados] = useState<string[]>([])
   const [assunto, setAssunto] = useState('')
   const [mensagem, setMensagem] = useState('')
+  const [modeloId,setModeloId]=useState('')
+  const [nomeModelo,setNomeModelo]=useState('')
+  const [modo,setModo]=useState<'agora'|'agendar'>('agora')
+  const [horario,setHorario]=useState('')
+  const [agora,setAgora]=useState(()=>Date.now())
+  const [alterando,setAlterando]=useState(false)
   const [enviando, setEnviando] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [falha, setFalha] = useState(false)
@@ -65,11 +75,15 @@ function Notificacoes() {
     return () => { window.clearTimeout(timer); controller.abort() }
   }, [carregar])
 
+  useEffect(()=>{const timer=window.setInterval(()=>setAgora(Date.now()),15000);return ()=>window.clearInterval(timer)},[])
+
   const lista = consulta?.destinatarios ?? []
   const filtrados = lista.filter(d => normalizar(d.nome + ' ' + d.email).includes(normalizar(busca)))
-  const limite = Math.min(20, consulta?.restantes ?? 0)
+  const limite = modo==='agendar'?20:Math.min(20, consulta?.restantes ?? 0)
+  const horarioISO = horario ? new Date(horario+'-03:00') : null
+  const horarioValido = !!horarioISO && Number.isFinite(horarioISO.getTime()) && horarioISO.getTime() >= agora+120000 && horarioISO.getTime() <= agora+30*86400000
   const selecionadosDados = lista.filter(d => selecionados.includes(d.id))
-  const podeEnviar = !!consulta && selecionados.length > 0 && selecionados.length <= limite && !!assunto.trim() && !!mensagem.trim() && !enviando && !incerto && !carregando
+  const podeEnviar = !!consulta && selecionados.length > 0 && selecionados.length <= limite && !!assunto.trim() && !!mensagem.trim() && !enviando && !incerto && !carregando && !alterando && (modo==='agora'||horarioValido)
 
   function atualizar() {
     setCarregando(true)
@@ -81,6 +95,29 @@ function Notificacoes() {
   function selecionarVisiveis() {
     setSelecionados(s => [...new Set([...s, ...filtrados.map(d => d.id)])].slice(0, limite))
   }
+  function usarModelo(id:string) {
+    setModeloId(id)
+    const m=consulta?.modelos.find(item=>item.id===id)
+    setNomeModelo(m?.nome??'')
+    if(m){setAssunto(m.assunto);setMensagem(m.mensagem)}
+  }
+  async function alterar(body:object, mensagemSucesso:string) {
+    if(alterando||enviando||incerto)return false
+    setAlterando(true)
+    setFeedback('')
+    setFalha(false)
+    try {await chamar(body);setFeedback(mensagemSucesso);await carregar();return true}
+    catch(e){setFalha(true);setFeedback(e instanceof Error?e.message:'Não foi possível concluir.');return false}
+    finally{setAlterando(false)}
+  }
+  function salvarModelo(atualizarExistente:boolean) {
+    if(atualizarExistente&&!window.confirm('Salvar as alterações neste modelo?'))return
+    void alterar({acao:'salvar_modelo',...(atualizarExistente?{id:modeloId}:{}),nome:nomeModelo,assunto,mensagem},'Modelo salvo.')
+  }
+  function excluirModelo() {
+    if(!modeloId||!window.confirm('Excluir este modelo? Os agendamentos existentes não serão alterados.'))return
+    void alterar({acao:'excluir_modelo',id:modeloId},'Modelo excluído.').then(ok=>{if(ok){setModeloId('');setNomeModelo('')}})
+  }
   function revisar() { if (podeEnviar) dialogo.current?.showModal() }
   async function enviar() {
     if (!podeEnviar || emEnvio.current) return
@@ -91,12 +128,19 @@ function Notificacoes() {
     pedido.current ??= crypto.randomUUID()
     dialogo.current?.close()
     try {
+      if(modo==='agendar' && horarioISO) {
+        await chamar({acao:'agendar',id:pedido.current,ids:selecionados,assunto,mensagem,enviar_em:horarioISO.toISOString()})
+        setFeedback('Comunicado agendado. A elegibilidade e o limite serão verificados no horário previsto.')
+        setSelecionados([]);setAssunto('');setMensagem('');setHorario('');setModeloId('');setNomeModelo('');pedido.current=null
+        return
+      }
       const { registro } = await chamar<{ registro: Registro }>({ acao: 'enviar', id: pedido.current, ids: selecionados, assunto, mensagem })
       if (registro.estado === 'aceito') {
         setFeedback(`${registro.quantidade} e-mail(s) aceito(s) pelo Resend. A entrega pode ser acompanhada no painel do provedor.`)
         setSelecionados([])
         setAssunto('')
         setMensagem('')
+        setModeloId('');setNomeModelo('')
         pedido.current = null
       } else {
         setFalha(true)
@@ -158,27 +202,38 @@ function Notificacoes() {
           <div className="cv-notif-section-title"><h2>Nova mensagem</h2><Mail size={18} aria-hidden="true"/></div>
           <div className="cv-notif-from"><span>De</span><strong>notificacoes@celevari.com.br</strong><span>Responder para</span><strong>suporte@celevari.com.br</strong></div>
           <form onSubmit={e => { e.preventDefault(); revisar() }}>
-            <fieldset disabled={enviando || incerto} className="cv-notif-fields">
+            <fieldset disabled={enviando || incerto || alterando} className="cv-notif-fields">
+              <div className="cv-notif-modelos">
+                <label>Modelo de e-mail<select value={modeloId} onChange={e=>usarModelo(e.target.value)}><option value="">Nova mensagem</option>{consulta.modelos.map(m=><option key={m.id} value={m.id}>{m.nome}</option>)}</select></label>
+                <label>Nome do modelo<input value={nomeModelo} maxLength={80} placeholder="Ex.: Aviso de formatura" onChange={e=>setNomeModelo(e.target.value)}/></label>
+                <div className="cv-notif-model-actions"><button type="button" className="cv-notif-secondary" disabled={!nomeModelo.trim()||!assunto.trim()||!mensagem.trim()} onClick={()=>salvarModelo(false)}>Salvar novo</button>{modeloId&&<><button type="button" className="cv-notif-secondary" disabled={!nomeModelo.trim()||!assunto.trim()||!mensagem.trim()} onClick={()=>salvarModelo(true)}>Atualizar modelo</button><button type="button" className="cv-notif-secondary" onClick={excluirModelo}>Excluir modelo</button></>}</div>
+              </div>
               <label>Assunto<input value={assunto} onChange={e => setAssunto(e.target.value)} placeholder="Ex.: Atualização importante da formatura" maxLength={120} required /><small>{assunto.length}/120</small></label>
               <label>Mensagem<textarea value={mensagem} onChange={e => setMensagem(e.target.value)} placeholder="Escreva o comunicado para os formandos…" rows={7} maxLength={3000} required /><small>{mensagem.length}/3000</small></label>
+              <label>Quando enviar<select value={modo} onChange={e=>setModo(e.target.value==='agendar'?'agendar':'agora')}><option value="agora">Enviar agora</option><option value="agendar">Agendar envio</option></select></label>
+              {modo==='agendar'&&<><label>Data e horário (Bahia)<input type="datetime-local" value={horario} onChange={e=>{setAgora(Date.now());setHorario(e.target.value)}} required/></label><p className="cv-notif-muted">Entre 2 minutos e 30 dias no futuro. O envio ocorrerá em até 15 minutos do horário previsto, somente se todos os destinatários ainda forem elegíveis e houver limite disponível.</p></>}
               <p className="cv-notif-muted"><ShieldCheck size={15} aria-hidden="true"/> Cada destinatário recebe um e-mail individual. Use apenas comunicados relacionados à plataforma.</p>
-              <button type="submit" className="cv-notif-primary" disabled={!podeEnviar}><Send size={17} aria-hidden="true"/>{enviando ? 'Enviando…' : 'Revisar e enviar'}</button>
+              <button type="submit" className="cv-notif-primary" disabled={!podeEnviar}><Send size={17} aria-hidden="true"/>{enviando ? 'Processando…' : modo==='agendar'?'Revisar agendamento':'Revisar e enviar'}</button>
             </fieldset>
           </form>
         </section>
       </div>
       <section className="cv-notif-card">
+        <div className="cv-notif-section-title"><h2>Agendamentos</h2><span>Horário da Bahia</span></div>
+        {!consulta.agendamentos.length?<p className="cv-notif-muted">Nenhum comunicado agendado.</p>:<div className="cv-notif-history">{consulta.agendamentos.map(a=><div key={a.id}><div><strong>{a.assunto}</strong><small>{dataHora.format(new Date(a.enviar_em))} · {a.quantidade} destinatário(s)</small><small>{estadosAgenda[a.estado]??a.estado}</small></div>{a.estado==='agendado'&&<button type="button" className="cv-notif-secondary" disabled={alterando||enviando||incerto} onClick={()=>{if(window.confirm('Cancelar este agendamento?'))void alterar({acao:'cancelar_agendamento',id:a.id},'Agendamento cancelado.')}}>Cancelar</button>}</div>)}</div>}
+      </section>
+      <section className="cv-notif-card">
         <div className="cv-notif-section-title"><h2>Histórico de envios</h2><span>Últimos 20</span></div>
-        {consulta.historico.length === 0 ? <p className="cv-notif-muted">Nenhum comunicado enviado até o momento.</p> : <div className="cv-notif-history">{consulta.historico.map(reg => <div key={reg.id}><div><strong>{reg.assunto}</strong><small>{dataHora.format(new Date(reg.criado_em))} · {reg.quantidade} destinatário(s)</small></div><span className={`cv-notif-state cv-notif-${reg.estado}`}>{estados[reg.estado]}</span></div>)}</div>}
-        <p className="cv-notif-muted">A aceitação do envio não comprova a entrega na caixa de entrada. Consulte o Resend para acompanhar o resultado.</p>
+        {consulta.historico.length === 0 ? <p className="cv-notif-muted">Nenhum comunicado enviado até o momento.</p> : <div className="cv-notif-history">{consulta.historico.map(reg => <div key={reg.id}><div><strong>{reg.assunto}</strong><small>{dataHora.format(new Date(reg.criado_em))} · {reg.quantidade} destinatário(s)</small>{reg.entregas&&<small className="cv-notif-delivery">{Object.entries(reg.entregas).map(([estado,q])=>`${estadosEntrega[estado]??estado}: ${q}`).join(' · ')}</small>}</div><span className={`cv-notif-state cv-notif-${reg.estado}`}>{estados[reg.estado]}</span></div>)}</div>}
+        <p className="cv-notif-muted">{consulta.monitoramentoConfigurado?'A entrega é atualizada pelos eventos do Resend. Sem confirmação não significa falha; mensagens antigas podem não ter eventos disponíveis.':'Monitoramento de entrega ainda não configurado. Os envios continuam funcionando; ative o webhook no Resend para acompanhar os resultados.'}</p>
       </section>
     </>}
     <dialog ref={dialogo} className="cv-notif-dialog" aria-labelledby="cv-notif-confirm-title">
-      <div className="cv-notif-dialog-head"><h2 id="cv-notif-confirm-title">Confirmar envio</h2><button type="button" aria-label="Fechar" onClick={() => dialogo.current?.close()}><X size={20}/></button></div>
-      <p>Você enviará este comunicado individualmente para {selecionadosDados.length} formando(s).</p>
+      <div className="cv-notif-dialog-head"><h2 id="cv-notif-confirm-title">{modo==='agendar'?'Confirmar agendamento':'Confirmar envio'}</h2><button type="button" aria-label="Fechar" onClick={() => dialogo.current?.close()}><X size={20}/></button></div>
+      <p>Você enviará este comunicado individualmente para {selecionadosDados.length} formando(s){modo==='agendar'&&horarioISO&&horarioValido?' em '+dataHora.format(horarioISO):''}.</p>
       <ul className="cv-notif-confirm-list">{selecionadosDados.map(d => <li key={d.id}>{d.nome} <small>{d.email}</small></li>)}</ul>
       <div className="cv-notif-preview"><strong>{assunto}</strong><p>{mensagem}</p></div>
-      <div className="cv-notif-dialog-actions"><button type="button" className="cv-notif-secondary" onClick={() => dialogo.current?.close()}>Voltar</button><button type="button" className="cv-notif-primary" disabled={!podeEnviar} onClick={() => void enviar()}><Send size={17}/> Enviar agora</button></div>
+      <div className="cv-notif-dialog-actions"><button type="button" className="cv-notif-secondary" onClick={() => dialogo.current?.close()}>Voltar</button><button type="button" className="cv-notif-primary" disabled={!podeEnviar} onClick={() => void enviar()}><Send size={17}/> {modo==='agendar'?'Agendar':'Enviar agora'}</button></div>
     </dialog>
   </div>
 }
