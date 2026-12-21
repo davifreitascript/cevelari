@@ -1,24 +1,13 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
-
-function resposta(body: Record<string, unknown>, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      ...corsHeaders,
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-    },
-  })
-}
+import { cabecalhosJson, origemPermitida, lerJsonLimitado, ErroCorpo } from '../_shared/http-seguro.ts'
 
 Deno.serve(async (req) => {
+  const corsHeaders = cabecalhosJson(req)
+  function resposta(body: Record<string, unknown>, status = 200) {
+    return Response.json(body, { status, headers: corsHeaders })
+  }
+  if (!origemPermitida(req)) return resposta({ erro: 'Origem não permitida.' }, 403)
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
@@ -28,7 +17,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { token } = await req.json()
+    const { token } = await lerJsonLimitado(req, 2048)
 
     // Confere o formato do token.
     if (
@@ -61,7 +50,7 @@ Deno.serve(async (req) => {
       .maybeSingle()
 
     if (error) {
-      console.error('Erro ao validar link:', error)
+      console.error('Erro ao validar link:', error.code)
       return resposta({ erro: 'Não foi possível validar o link.' }, 500)
     }
 
@@ -69,7 +58,8 @@ Deno.serve(async (req) => {
       valido: Boolean(data),
     })
   } catch (error) {
-    console.error('Erro interno:', error)
+    if (error instanceof ErroCorpo) return resposta({ erro: 'Solicitação inválida.' }, error.status)
+    console.error('Erro interno ao validar link.')
     return resposta({ erro: 'Erro interno na validação.' }, 500)
   }
 })
