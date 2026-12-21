@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
+import { useAuth } from './AuthContext'
+import { CentralNotificacoesContext } from './CentralNotificacoesContext'
+import { historicoChangelog } from '../data/changelog'
+import { consultarManutencao, type ConsultaManutencao } from '../lib/consultarManutencao'
+import { avisoAtual, avisoQuantidade, cadastroNotificacao, chaveLeitura, lerIds, marcarIds, novidadesPublicas, type NotificacaoCentral } from '../lib/centralNotificacoes'
+import { supabase } from '../lib/supabase'
+
+const novidades = novidadesPublicas(historicoChangelog)
+type Privadas = { escopo: string; lista: NotificacaoCentral[]; falha: boolean }
+
+function lerStorage(chave: string) {
+  try { return lerIds(localStorage.getItem(chave)) } catch { return [] }
+}
+
+export function CentralNotificacoesProvider({ children }: { children: ReactNode }) {
+  const auth = useAuth()
+  const { pathname } = useLocation()
+  const uid = auth.session?.user.id ?? null
+  const pronto = !auth.loading && !auth.adminLoading && !auth.formandoLoading && !auth.mfaLoading && !auth.mfaErro
+  const admin = pronto && auth.isAdmin && auth.mfaVerificado
+  const formando = pronto && auth.isFormando
+  // A consulta de Pix exige AAL2; nenhuma mensagem bancária deve aparecer sem a verificação.
+  const pix = formando && auth.mfaVerificado
+  const conta = !!uid && pronto && !auth.isAdmin && (!auth.mfaConfigurado || auth.mfaVerificado)
+  const escopo = uid && pronto ? [uid, admin, formando, pix, conta].join(':') : ''
+  const [privadas, setPrivadas] = useState<Privadas | null>(null)
+  const [manutencao, setManutencao] = useState<ConsultaManutencao | null>(null)
+  const [falhaManutencao, setFalhaManutencao] = useState(false)
+  const [revisao, setRevisao] = useState(0)
+  const atualizar = useCallback(() => setRevisao(n => n + 1), [])
+
+  // Uma única consulta periódica alimenta o banner público e a central.
+  useEffect(() => {
+    let ativo = true
+    let consultando = false
+    async function consultar() {
+      if (consultando || document.hidden) return
+      consultando = true
+      try {
+        const dados = await consultarManutencao()
+        if (ativo) { setManutencao(dados); setFalhaManutencao(false) }
+      } catch {
+        if (ativo) setFalhaManutencao(true)
+      } finally { consultando = false }
+    }
+    void consultar()
+    const timer = window.setInterval(consultar, 15000)
+    window.addEventListener('focus', consultar)
+    document.addEventListener('visibilitychange', consultar)
+    return () => {
+      ativo = false
+      window.clearInterval(timer)
+      window.removeEventListener('focus', consultar)
+      document.removeEventListener('visibilitychange', consultar)
+    }
+  }, [revisao])
+
+  useEffect(() => {
+    if (!uid || !escopo || !(admin || conta || pix)) return
+    let ativo = true
+    let consultando = false
+    const abortar = new AbortController()
+    async function consultar() {
+      if (consultando || document.hidden) return
+      consultando = true
+      // Apenas campos necessários, escopo do usuário e RLS existentes.
+      const tarefas: PromiseLike<NotificacaoCentral[]>[] = []
+      if (conta) tarefas.push(supabase.from('solicitacoes_cadastro_formando')
+        .select('status,solicitado_em,decidido_em').eq('auth_user_id', uid!).abortSignal(abortar.signal).maybeSingle()
+        .then(({ data, error }) => {
+          if (error) throw error
+          return cadastroNotificacao(data?.status, data?.decidido_em ?? data?.solicitado_em ?? null, formando)
+        }))
+      if (admin) {
+        tarefas.push(supabase.from('solicitacoes_cadastro_formando').select('id', { count: 'exact', head: true })
+          .eq('status', 'pendente').abortSignal(abortar.signal).then(({ count, error }) => {
+            if (error) throw error
+            return avisoQuantidade('admin', 'admin:solicitacoes', count, 'Solicitações de cadastro', '{n} solicitação(ões) aguardando análise.', '/admin/solicitacoes-cadastro')
+          }))
+        tarefas.push(supabase.from('atendimentos').select('id', { count: 'exact', head: true })
+          .eq('status', 'novo').abortSignal(abortar.signal).then(({ count, error }) => {
+            if (error) throw error
+            return avisoQuantidade('admin', 'admin:atendimentos', count, 'Novos atendimentos', '{n} atendimento(s) aguardando resposta.', '/admin/atendimentos')
+          }))
+      }
+      if (pix) tarefas.push(supabase.rpc('resumo_pix_direto_formando').abortSignal(abortar.signal).then(({ data, error }) => {
+        if (error) throw error
+        return avisoQuantidade('pix', 'pix:pendentes', data?.pendentes, 'Intenções Pix aguardando conferência',
+          '{n} contribuição(ões) gerada(s). Confira seu extrato antes de registrar o recebimento.', '/formando/presentes')
+      }))
+      try {
+        const resultados = await Promise.allSettled(tarefas)
+        if (ativo) setPrivadas({ escopo, lista: resultados.flatMap(r => r.status === 'fulfilled' ? r.value : []), falha: resultados.some(r => r.status === 'rejected') })
+      } finally { consultando = false }
+    }
+    void consultar()
+    const timer = window.setInterval(consultar, 60000)
+    window.addEventListener('focus', consultar)
+    document.addEventListener('visibilitychange', consultar)
+    return () => {
+      ativo = false; abortar.abort()
+      window.clearInterval(timer)
+      window.removeEventListener('focus', consultar)
+      document.removeEventListener('visibilitychange', consultar)
+    }
+  }, [uid, escopo, admin, conta, pix, formando, pathname, revisao])
+
+  const chave = chaveLeitura(uid)
+  const [leitura, setLeitura] = useState<{ chave: string; ids: string[] }>(() => ({ chave, ids: lerStorage(chave) }))
+  const lidas = leitura.chave === chave ? leitura.ids : lerStorage(chave)
+  useEffect(() => {
+    function sincronizar(e: StorageEvent) {
+      if (e.key === chave || e.key === null) setLeitura({ chave, ids: lerStorage(chave) })
+    }
+    window.addEventListener('storage', sincronizar)
+    return () => window.removeEventListener('storage', sincronizar)
+  }, [chave])
+  function marcar(ids: readonly string[]) {
+    const novas = marcarIds(lidas, ids)
+    setLeitura({ chave, ids: novas })
+    try { localStorage.setItem(chave, JSON.stringify(novas)) } catch { /* Mantém estado local se armazenamento bloqueado. */ }
+  }
+  const atual = escopo && privadas?.escopo === escopo ? privadas : null
+  const lista = [...avisoAtual(manutencao?.aviso), ...(atual?.lista ?? []), ...novidades]
+  return <CentralNotificacoesContext.Provider value={{
+    lista, lidas, marcar, atualizar, manutencao,
+    carregando: !manutencao && !falhaManutencao || !!escopo && (admin || conta || pix) && !atual,
+    falha: falhaManutencao || !!atual?.falha,
+  }}>{children}</CentralNotificacoesContext.Provider>
+}

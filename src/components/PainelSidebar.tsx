@@ -1,5 +1,6 @@
 import MonogramaCelevari from './MonogramaCelevari'
 import ThemeToggle from './ThemeToggle'
+import CentralNotificacoes from './CentralNotificacoes'
 import MenuPerfilPainel from './MenuPerfilPainel'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
@@ -180,7 +181,7 @@ export default function PainelSidebar({
         icone: Wrench,
       },
       {
-        titulo: 'Notificações',
+        titulo: 'Comunicados por e-mail',
         rota: '/admin/notificacoes',
         icone: Mail,
       },
@@ -237,7 +238,7 @@ export default function PainelSidebar({
         </div>
       </nav>
       <div className="cv-sidebar-actions">
-        {desktop && <ThemeToggle sidebar />}
+        {desktop && <><ThemeToggle sidebar /><CentralNotificacoes sidebar compacto={compacto} /></> }
         <MenuPerfilPainel key={usuario?.id ?? 'sem-conta'} perfil={perfil} compacto={compacto}
           saindo={saindo} fecharMenu={fecharMenu} onLogout={() => { void handleLogout() }}/>
       </div>
@@ -254,6 +255,7 @@ export default function PainelSidebar({
             <span className="cv-sidebar-area">{tituloArea}</span>
           </Link>
           <ThemeToggle />
+          <CentralNotificacoes />
           <button type="button" onClick={() => menu.current?.showModal()}
             className="cv-sidebar-menu-button md:hidden"
             aria-label="Abrir menu do painel" aria-haspopup="dialog" aria-controls="menu-painel">

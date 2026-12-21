@@ -8,6 +8,7 @@ import App from './App'
 import ResetNavigationScroll from './components/ResetNavigationScroll'
 import { AuthProvider } from './context/AuthProvider'
 import { ToastProvider } from './context/ToastProvider'
+import { CentralNotificacoesProvider } from './context/CentralNotificacoesProvider'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -15,7 +16,9 @@ createRoot(document.getElementById('root')!).render(
       <ResetNavigationScroll />
       <AuthProvider>
         <ToastProvider>
-          <App />
+          <CentralNotificacoesProvider>
+            <App />
+          </CentralNotificacoesProvider>
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>
