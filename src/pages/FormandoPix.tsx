@@ -1,3 +1,4 @@
+import { useToast } from '../context/ToastContext'
 import '../styles/painel-motion.css'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -64,6 +65,7 @@ export default function FormandoPix() {
 }
 
 function GestaoPix() {
+  const notificar = useToast()
   const { signOut, mfaConfigurado, mfaVerificado, mfaLoading, mfaErro } = useAuth()
   const navigate = useNavigate()
   const autorizado = !mfaLoading && !mfaErro && mfaConfigurado && mfaVerificado
@@ -75,7 +77,7 @@ function GestaoPix() {
   const [confirmacao, setConfirmacao] = useState<{ acao: 'principal' | 'excluir'; chave: Chave } | null>(null)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
-  const [aviso, setAviso] = useState('')
+
   const emEnvio = useRef(false)
   const ativos = chaves.filter(chave => chave.ativo).length
 
@@ -116,7 +118,7 @@ function GestaoPix() {
 
   function abrir(chave?: Chave) {
     setErro('')
-    setAviso('')
+
     setConfirmacao(null)
     setRascunho(chave ? {
       id: chave.id, tipo: chave.tipo, chave: '',
@@ -126,7 +128,7 @@ function GestaoPix() {
 
   function solicitar(acao: 'principal' | 'excluir', chave: Chave) {
     setErro('')
-    setAviso('')
+
     setRascunho(null)
     setConfirmacao({ acao, chave })
   }
@@ -136,7 +138,7 @@ function GestaoPix() {
     emEnvio.current = true
     setSalvando(true)
     setErro('')
-    setAviso('')
+
 
     try {
       const { data, error } = await supabase.rpc('gerenciar_minhas_chaves_pix', {
@@ -152,7 +154,7 @@ function GestaoPix() {
 
       setRascunho(null)
       setConfirmacao(null)
-      setAviso({
+      notificar('sucesso', {
         adicionar: 'Chave cadastrada com sucesso.',
         editar: 'Chave atualizada com sucesso.',
         principal: 'Chave principal atualizada.',
@@ -210,7 +212,7 @@ function GestaoPix() {
           </div>
 
           {erro && <p role="alert" className="mt-5 rounded-md border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-300">{erro}</p>}
-          {aviso && <p role="status" className="mt-5 rounded-md border border-emerald-500/25 bg-emerald-500/5 p-4 text-sm text-emerald-300">{aviso}</p>}
+
 
           {!autorizado ? (
             <section className="mt-8 rounded-lg border border-[#c5a46d]/25 bg-[#181818] p-6">
@@ -228,7 +230,7 @@ function GestaoPix() {
                   {listaValida ? chaves.length + ' de 5 chaves cadastradas' : 'Chaves cadastradas'}
                 </h2>
                 <button type="button" disabled={salvando || carregando} className={botao}
-                  onClick={() => { setErro(''); setAviso(''); setRascunho(null); setConfirmacao(null); setRevisao(n => n + 1) }}>
+                  onClick={() => { setErro(''); setRascunho(null); setConfirmacao(null); setRevisao(n => n + 1) }}>
                   <RefreshCw size={14} aria-hidden="true" /> Atualizar
                 </button>
               </div>

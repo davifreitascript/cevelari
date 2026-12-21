@@ -20,6 +20,7 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-21',
     items: [
+      { category: 'Melhorias', title: 'Notificações flutuantes', description: 'Confirmações de ações nos painéis e de cópia de links aparecem em avisos temporários discretos, com fechamento manual, suporte aos dois temas e movimento reduzido. Alertas críticos permanecem nas respectivas telas.' },
       { category: 'Melhorias', title: 'Menu de perfil nos painéis', description: 'A área administrativa e a do formando mostram nome, avatar ou iniciais e identificação da conta no rodapé do menu lateral. Segurança, acesso ao site e saída ficam agrupados em um menu responsivo, inclusive com a navegação recolhida.' },
       { category: 'Correções', title: 'Hover e cursor dos controles', description: 'Botões e links interativos recebem cursor consistente; os estados de hover respeitam o tema e os controles desativados. Os estilos dos recebimentos Pix ficam isolados do modal público.' },
       { category: 'Melhorias', title: 'Recebimentos Pix mais organizados', description: 'O painel do formando apresenta ambiente, autorização da chave, valores, identificadores e estados em um histórico compacto e responsivo. A conferência manual é exibida junto ao recebimento, mantendo os valores fixos e as proteções existentes.' },

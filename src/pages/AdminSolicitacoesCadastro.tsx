@@ -1,3 +1,4 @@
+import { useToast } from '../context/ToastContext'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, RefreshCw, UserCheck, Users } from 'lucide-react'
@@ -23,6 +24,7 @@ const porPagina = 20
 const formatoData = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Bahia' })
 
 export default function AdminSolicitacoesCadastro() {
+  const notificar = useToast()
   const { signOut } = useAuth()
   const navigate = useNavigate()
   const [filtro, setFiltro] = useState<Status>('pendente')
@@ -34,7 +36,7 @@ export default function AdminSolicitacoesCadastro() {
   const [falhaLista, setFalhaLista] = useState(false)
   const [acao, setAcao] = useState<string | null>(null)
   const [erro, setErro] = useState('')
-  const [sucesso, setSucesso] = useState('')
+
 
   useEffect(() => {
     let ativo = true
@@ -69,7 +71,7 @@ export default function AdminSolicitacoesCadastro() {
     if (!window.confirm(mensagem)) return
     setAcao(s.id)
     setErro('')
-    setSucesso('')
+
     try {
       const { data, error } = await supabase.rpc('decidir_solicitacao_cadastro_formando', { p_id: s.id, p_aprovar: aprovar })
       if (error) {
@@ -84,7 +86,7 @@ export default function AdminSolicitacoesCadastro() {
         throw error
       }
       if (data !== (aprovar ? 'aprovado' : 'recusado')) throw new Error('Resposta inesperada')
-      setSucesso(aprovar ? 'Conta aprovada. O formando já pode entrar no painel.' : 'Solicitação recusada.')
+      notificar('sucesso', aprovar ? 'Conta aprovada. O formando já pode entrar no painel.' : 'Solicitação recusada.')
       setRevisao(r => r + 1)
     } catch {
       setErro('Não foi possível concluir a análise. Atualize a lista antes de tentar novamente.')
@@ -109,12 +111,12 @@ export default function AdminSolicitacoesCadastro() {
             </div>
             <button type="button" data-refresh="" aria-label="Atualizar" className={botao} disabled={bloqueado} onClick={() => { setErro(''); setRevisao(v => v + 1) }}><RefreshCw size={16} aria-hidden /> Atualizar</button>
           </header>
-          {sucesso && <p role="status" className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 p-3 text-sm text-emerald-400">{sucesso}</p>}
+
           {erro && <p role="alert" className="rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-400">{erro}</p>}
           <section className={painel + ' overflow-hidden'} aria-busy={carregando}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 p-4">
               <label className="text-sm text-gray-400">Status
-                <select value={filtro} disabled={bloqueado} onChange={e => { setFiltro(e.target.value as Status); setPagina(0); setErro(''); setSucesso('') }}
+                <select value={filtro} disabled={bloqueado} onChange={e => { setFiltro(e.target.value as Status); setPagina(0); setErro('') }}
                   className="ml-2 rounded-lg border border-white/15 bg-[#222222] px-3 py-2 text-sm text-white">
                   {Object.entries(titulos).map(([value,label]) => <option value={value} key={value}>{label}</option>)}
                 </select>

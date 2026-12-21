@@ -1,3 +1,4 @@
+import { useToast } from '../context/ToastContext'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bell, Mail, Search, Send, RefreshCw, ShieldCheck, X, Check, Clock3 } from 'lucide-react'
@@ -31,6 +32,7 @@ async function chamar<T>(body: object): Promise<T> {
 }
 
 function Notificacoes() {
+  const notificar = useToast()
   const [consulta, setConsulta] = useState<Consulta | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [busca, setBusca] = useState('')
@@ -106,7 +108,7 @@ function Notificacoes() {
     setAlterando(true)
     setFeedback('')
     setFalha(false)
-    try {await chamar(body);setFeedback(mensagemSucesso);await carregar();return true}
+    try {await chamar(body);notificar('sucesso', mensagemSucesso);await carregar();return true}
     catch(e){setFalha(true);setFeedback(e instanceof Error?e.message:'Não foi possível concluir.');return false}
     finally{setAlterando(false)}
   }
