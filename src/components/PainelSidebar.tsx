@@ -1,5 +1,10 @@
 import MonogramaCelevari from './MonogramaCelevari'
 import ThemeToggle from './ThemeToggle'
+import MenuPerfilPainel from './MenuPerfilPainel'
+import { useAuth } from '../context/AuthContext'
+import { supabase } from '../lib/supabase'
+import { fotoPerfil, nomePerfil, textoPerfil } from '../lib/perfilPainel'
+import '../styles/menu-perfil-painel.css'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 import { Link, NavLink } from 'react-router-dom'
@@ -17,9 +22,6 @@ import {
   Link2,
   Gift,
   Headset,
-  ShieldCheck,
-  Globe,
-  LogOut,
   Menu,
   X,
   KeyRound,
@@ -38,6 +40,31 @@ export default function PainelSidebar({
   area,
   onLogout,
 }: PainelSidebarProps) {
+  const { session, formandoId, isFormando } = useAuth()
+  const usuario = session?.user
+  const idPerfil = area === 'formando' && isFormando && usuario ? formandoId : null
+  const chavePerfil = idPerfil && usuario ? usuario.id + ':' + idPerfil : null
+  const [dadosPerfil, setDadosPerfil] = useState<{ chave: string; nome: string; foto_url: string | null } | null>(null)
+  useEffect(() => {
+    if (!idPerfil || !chavePerfil) return
+    let ativo = true
+    void (async () => {
+      try {
+        const { data, error } = await supabase.from('formandos').select('nome,foto_url').eq('id', idPerfil).maybeSingle()
+        if (ativo && !error && data) setDadosPerfil({ chave: chavePerfil, nome: data.nome, foto_url: data.foto_url })
+      } catch { /* Identidade da sessão continua disponível se a foto falhar. */ }
+    })()
+    return () => { ativo = false }
+  }, [idPerfil, chavePerfil])
+  const dados = dadosPerfil?.chave === chavePerfil ? dadosPerfil : null
+  const metadata = usuario?.user_metadata
+  const perfil = {
+    area,
+    nome: nomePerfil(dados?.nome, metadata, usuario?.email, area),
+    email: textoPerfil(usuario?.email),
+    foto: fotoPerfil(dados?.foto_url, supabase.storage.from('formandos').getPublicUrl('').data.publicUrl) ??
+      fotoPerfil(metadata?.avatar_url) ?? fotoPerfil(metadata?.picture),
+  }
   const menu = useRef<HTMLDialogElement>(null)
   const arraste = useRef<{ id: number; x: number; largura: number } | null>(null)
   const [previa, setPrevia] = useState<number | null>(null)
@@ -181,10 +208,6 @@ export default function PainelSidebar({
       },
     ]
 
-  const rotaSeguranca = admin
-    ? '/admin/seguranca'
-    : '/formando/seguranca'
-
   async function handleLogout() {
     if (saindo) return
 
@@ -212,28 +235,11 @@ export default function PainelSidebar({
             </NavLink>
           ))}
         </div>
-        <div className="cv-sidebar-group">
-          <p className="cv-sidebar-label">Conta</p>
-          <NavLink to={rotaSeguranca} end onClick={fecharMenu} className="cv-sidebar-item" aria-label="Segurança" title={compacto ? "Segurança" : undefined}>
-            <ShieldCheck size={19} strokeWidth={1.75} aria-hidden="true" />
-            <span>Segurança</span>
-          </NavLink>
-          <Link to="/" onClick={fecharMenu} className="cv-sidebar-item" aria-label="Ver site" title={compacto ? "Ver site" : undefined}>
-            <Globe size={19} strokeWidth={1.75} aria-hidden="true" />
-            <span>Ver site</span>
-          </Link>
-        </div>
       </nav>
       <div className="cv-sidebar-actions">
         {desktop && <ThemeToggle sidebar />}
-        <button type="button"
-          onClick={() => { fecharMenu(); void handleLogout() }}
-          disabled={saindo}
-          className="cv-sidebar-item cv-sidebar-logout"
-          aria-label={saindo ? "Saindo..." : "Sair da conta"} title={compacto ? "Sair da conta" : undefined}>
-          <LogOut size={19} strokeWidth={1.75} aria-hidden="true" />
-          <span>{saindo ? 'Saindo...' : 'Sair da conta'}</span>
-        </button>
+        <MenuPerfilPainel key={usuario?.id ?? 'sem-conta'} perfil={perfil} compacto={compacto}
+          saindo={saindo} fecharMenu={fecharMenu} onLogout={() => { void handleLogout() }}/>
       </div>
     </>
   )
