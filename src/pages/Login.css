@@ -181,7 +181,7 @@ html[data-theme="light"] .cv-login {
   font-size: 13px;
   font-weight: 600;
 }
-.cv-signup-label input { margin-top: 7px; }
+.cv-signup-label input { margin-top: 7px; font-weight: 400; }
 .cv-signup-hint { color: var(--login-muted); font-size: 13px; line-height: 1.5; }
 .cv-signup-consent {
   display: flex;
@@ -206,7 +206,8 @@ html[data-theme="light"] .cv-login {
   font-size: 13px;
 }
 .cv-signup-legal a { color: var(--login-accent); }
-.cv-signup-turnstile { min-width: 0; max-width: 100%; overflow-x: auto; }
+.cv-signup-turnstile { min-width: 0; max-width: 100%; overflow-x: auto; padding-bottom: 8px; }
+.cv-signup-turnstile iframe { display: block; }
 .cv-signup-icon { margin-inline: auto; color: var(--login-accent); }
 .cv-signup-icon-error { color: var(--login-error); }
 .cv-signup-status-title { font-size: 18px; font-weight: 600; color: var(--login-text); }
