@@ -1,6 +1,7 @@
 /* EST.08.3 — sem remontar rotas nem animar o contêiner do checkout. */
 [data-cv-publico] { --cv-foco: #886326; }
 .cv-universo, .cv-rodape { --cv-foco: #e2c388; }
+html[data-theme="light"] .cv-rodape { --cv-foco: #79591f; }
 :is([data-cv-publico], .cv-rodape) :is(a,button,input,textarea,select):focus-visible {
   outline: 2px solid var(--cv-foco);
   outline-offset: 3px;
@@ -19,7 +20,7 @@
     transition-duration: var(--celevari-motion-fast);
     transition-timing-function: var(--celevari-ease-standard);
   }
-  [data-cv-publico] button:enabled:active:not([aria-disabled="true"]) { scale: .98; }
+  [data-cv-publico] button:enabled:active:not([aria-disabled="true"]):not(.cv-theme):not(dialog *) { scale: .98; }
   .cv-rodape a {
     transition: color var(--celevari-motion-normal), text-decoration-color var(--celevari-motion-normal);
     text-decoration: underline transparent;

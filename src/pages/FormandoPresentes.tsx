@@ -1,3 +1,4 @@
+import '../styles/painel-motion.css'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PainelSidebar from '../components/PainelSidebar'
@@ -263,7 +264,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
   return (
     <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
       <PainelSidebar area="formando" onLogout={handleLogout} />
-      <main className="flex-1 min-w-0 p-5 sm:p-8 md:p-10">
+      <main className="cv-painel flex-1 min-w-0 p-5 sm:p-8 md:p-10">
       <div className="mx-auto max-w-3xl space-y-6">
         {erroLogout && <p role="alert" className="mb-5 text-sm text-red-400">{erroLogout}</p>}
 

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import NumeroPainel from '../components/NumeroPainel'
+import '../styles/painel-motion.css'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, Gift, GraduationCap, Headset, RefreshCw, UserCheck, UserRound } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, } from 'recharts'
@@ -36,7 +38,6 @@ const tooltip = {
   color: '#f5f5f5',
   fontSize: 13,
 }
-const formatoNumero = new Intl.NumberFormat('pt-BR')
 const formatoData = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Bahia', day: '2-digit', month: 'short', year: 'numeric',
 })
@@ -202,7 +203,7 @@ function Dashboard() {
   return (
     <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
       <PainelSidebar area="admin" onLogout={handleLogout} />
-      <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
+      <main className="cv-painel flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
         <div className="mx-auto max-w-[1600px] space-y-6">
           <header className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -232,7 +233,7 @@ function Dashboard() {
                   {loading ? <>
                     <span className="sr-only">Carregando {titulo}</span>
                     <Skeleton className="h-8 w-16 bg-[#363636]!" />
-                  </> : <p className="text-2xl leading-7 font-semibold tabular-nums tracking-tight md:text-3xl">{valor == null ? '—' : formatoNumero.format(valor)}</p>}
+                  </> : <p className="text-2xl leading-7 font-semibold tabular-nums tracking-tight md:text-3xl">{valor == null ? '—' : <NumeroPainel valor={valor} animar={revisao === 0} />}</p>}
                 </div>
               </div>
             ))}

@@ -1,3 +1,4 @@
+import '../styles/painel-motion.css'
 import { useEffect, useState } from 'react'
 import { Gift, KeyRound, ChevronRight } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -62,7 +63,7 @@ export default function FormandoDashboard() {
     return (
       <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
         <PainelSidebar area="formando" onLogout={handleLogout} />
-        <main className="flex-1 min-w-0 p-5 sm:p-8 md:p-10">
+        <main className="cv-painel flex-1 min-w-0 p-5 sm:p-8 md:p-10">
           <span role="status" className="sr-only">Carregando seu painel...</span>
           <div aria-hidden="true">
             <div className="mb-10">
@@ -110,7 +111,7 @@ export default function FormandoDashboard() {
         area="formando"
         onLogout={handleLogout} />
 
-      <main className="min-w-0 flex-1 p-4 sm:p-8">
+      <main className="cv-painel min-w-0 flex-1 p-4 sm:p-8">
         <div className="mx-auto max-w-5xl">
           <header className="flex items-center gap-3 py-2">
             <img src={formando.foto_url} alt="" className="size-12 sm:size-16 rounded-full object-cover ring-1 ring-[#c5a46d]/40"/>
