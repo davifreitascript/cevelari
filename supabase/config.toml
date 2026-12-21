@@ -103,3 +103,8 @@ entrypoint = "./functions/pix-direto/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/iniciar-cadastro-publico/index.ts"
+
+[functions.notificar-formandos]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/notificar-formandos/index.ts"

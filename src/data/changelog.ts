@@ -20,6 +20,7 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-21',
     items: [
+      { category: 'Novidades', title: 'Notificações aos formandos', description: 'O painel administrativo permite selecionar formandos com e-mail confirmado, escrever comunicados, revisar o envio individual e consultar o histórico. O recurso exige verificação em duas etapas e possui limites de envio.' },
       { category: 'Infraestrutura', title: 'E-mail profissional Celevari', description: 'Canal de suporte atualizado para suporte@celevari.com.br em todo o site, incluindo documentos legais e recuperação de acesso. Os e-mails automáticos de autenticação usam notificacoes@celevari.com.br, com domínio verificado no Resend.' },
       { category: 'Melhorias', title: 'Colagem do código de segurança', description: 'A autenticação em duas etapas permite colar os seis dígitos de uma vez, com botão dedicado, suporte à colagem nativa e verificação automática já existente.' },
       { category: 'Infraestrutura', title: 'Domínio oficial e indexação', description: 'Documentação e links de atendimento atualizados para celevari.com.br, com sitemap público e metadados de indexação por rota.' }]

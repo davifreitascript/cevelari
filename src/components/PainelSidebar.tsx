@@ -17,6 +17,7 @@ import {
   X,
   KeyRound,
   Wrench,
+  Mail,
 } from 'lucide-react'
 
 interface PainelSidebarProps {
@@ -68,6 +69,11 @@ export default function PainelSidebar({
         titulo: 'Manutenção',
         rota: '/admin/manutencao',
         icone: Wrench,
+      },
+      {
+        titulo: 'Notificações',
+        rota: '/admin/notificacoes',
+        icone: Mail,
       },
       {
         titulo: 'Atendimentos',
