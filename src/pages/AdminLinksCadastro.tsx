@@ -1,3 +1,4 @@
+import { useToast } from '../context/ToastContext'
 import { fecharDialogo } from '../lib/fecharDialogo'
 import NumeroPainel from '../components/NumeroPainel'
 import '../styles/painel-motion.css'
@@ -48,6 +49,7 @@ function statusLink(link: LinkCadastro, agora: number): StatusLink {
 }
 
 export default function AdminLinksCadastro() {
+  const notificar = useToast()
   const { signOut } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState('')
@@ -55,7 +57,7 @@ export default function AdminLinksCadastro() {
   const [linkGerado, setLinkGerado] = useState<LinkGerado | null>(null)
   const [copiado, setCopiado] = useState(false)
   const [erroLink, setErroLink] = useState('')
-  const [sucesso, setSucesso] = useState('')
+
   const [linksCadastro, setLinksCadastro] = useState<LinkCadastro[]>([])
   const [loadingLinks, setLoadingLinks] = useState(true)
   const [primeiraCarga, setPrimeiraCarga] = useState(true)
@@ -141,7 +143,7 @@ export default function AdminLinksCadastro() {
     if (ocupado) return
     setGerandoLink(true)
     setErroLink('')
-    setSucesso('')
+
     setCopiado(false)
     setLinkGerado(null)
     try {
@@ -152,6 +154,7 @@ export default function AdminLinksCadastro() {
         id: typeof data.id === 'string' ? data.id : null,
         expiraEm: typeof data.expira_em === 'string' ? data.expira_em : null,
       })
+      notificar('info', 'Link de cadastro gerado.')
       await loadLinksCadastro()
     } catch {
       setErroLink('Não foi possível gerar o link. Verifique sua sessão e tente novamente.')
@@ -173,6 +176,7 @@ export default function AdminLinksCadastro() {
     try {
       await navigator.clipboard.writeText(linkGerado.url)
       setCopiado(true)
+      notificar('sucesso', 'Link copiado.')
     } catch {
       setErroLink('Não foi possível copiar automaticamente. Selecione o endereço e copie manualmente.')
     }
@@ -189,7 +193,7 @@ export default function AdminLinksCadastro() {
     const ids = [...confirmacao]
     setExcluindoLinks(true)
     setErroLink('')
-    setSucesso('')
+
     try {
       const { data, error } = await supabase
         .from('links_cadastro_formandos')
@@ -205,7 +209,7 @@ export default function AdminLinksCadastro() {
       await fecharDialogo(dialogRef.current)
       setConfirmacao(null)
       if (removidos.size === ids.length) {
-        setSucesso(`${removidos.size} link(s) excluído(s) com sucesso.`)
+        notificar('sucesso', `${removidos.size} link(s) excluído(s) com sucesso.`)
       } else {
         setErroLink(`${removidos.size} de ${ids.length} links foram excluídos. Os demais podem estar indisponíveis ou sem permissão de exclusão.`)
       }
@@ -272,7 +276,7 @@ export default function AdminLinksCadastro() {
           </header>
           {error && <p role="alert" className="rounded-lg border border-red-400/20 p-3 text-sm text-red-400">{error}</p>}
           {erroLink && <p role="alert" className="rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-400">{erroLink}</p>}
-          {sucesso && <p role="status" className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 p-3 text-sm text-emerald-400">{sucesso}</p>}
+
           {linkGerado && (
             <section data-cv-entrada="" aria-label="Link gerado" className={painel + ' border-[#c5a46d]/30 p-4 sm:p-5'}>
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -285,7 +289,7 @@ export default function AdminLinksCadastro() {
                   <input aria-label="Endereço do link gerado" readOnly value={linkGerado.url} onFocus={e => e.target.select()} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#131313] px-3 py-3 font-mono text-sm text-gray-300 outline-none focus:border-[#c5a46d]" />
                   <button type="button" onClick={handleCopiarLink} disabled={ocupado} className={primary}>{copiado ? <Check size={16} /> : <Copy size={16} />}{copiado ? 'Copiado!' : 'Copiar link'}</button>
                 </div>
-                <p role="status" className="sr-only">{copiado ? 'Link copiado.' : ''}</p>
+
                 <p className="mt-3 text-xs text-gray-400">O endereço completo é exibido apenas nesta geração. O histórico não permite recuperar o token original.</p>
               </>}
             </section>

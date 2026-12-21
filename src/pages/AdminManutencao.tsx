@@ -1,3 +1,4 @@
+import { useToast } from '../context/ToastContext'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -14,6 +15,7 @@ const campo = 'block w-full rounded-lg border border-white/20 bg-[#121212] p-3 m
 const botao = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-[#c5a46d]/60 px-4 py-2.5 text-sm font-medium text-[#c5a46d] hover:bg-[#c5a46d]/10 disabled:opacity-50'
 
 function ConfiguracaoManutencao() {
+  const notificar = useToast()
   const [consulta, setConsulta] = useState<ConsultaManutencao | null>(null)
   const [mensagem, setMensagem] = useState(mensagemPadrao)
   const [previsao, setPrevisao] = useState('')
@@ -77,7 +79,7 @@ function ConfiguracaoManutencao() {
       setConsulta({ aviso: data, ajusteRelogio: consulta.ajusteRelogio })
       setMensagem(data.mensagem)
       setPrevisao(paraDataLocal(data.previsao_fim))
-      setFeedback(ativar ? 'Aviso publicado. O site será atualizado em instantes.' : 'Manutenção encerrada. O aviso será removido em instantes.')
+      notificar('sucesso', ativar ? 'Aviso publicado. O site será atualizado em instantes.' : 'Manutenção encerrada. O aviso será removido em instantes.')
     } catch {
       setFalha(true)
       setFeedback('Falha de conexão. Recarregue a configuração para conferir o estado antes de tentar novamente.')

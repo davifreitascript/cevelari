@@ -1,3 +1,4 @@
+import { useToast } from '../context/ToastContext'
 import NumeroPainel from '../components/NumeroPainel'
 import '../styles/painel-motion.css'
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
@@ -56,6 +57,7 @@ function FotoFormando({ formando }: { formando: Formando }) {
 }
 
 export default function AdminFormandos() {
+    const notificar = useToast()
     const { signOut } = useAuth()
     const navigate = useNavigate()
     const [erroLogout, setErroLogout] = useState('')
@@ -81,7 +83,7 @@ export default function AdminFormandos() {
     const [acaoId, setAcaoId] = useState<string | null>(null)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
-    const [success, setSuccess] = useState('')
+
     const [showForm, setShowForm] = useState(false)
     const [editandoId, setEditandoId] = useState<string | null>(null)
 
@@ -164,7 +166,7 @@ export default function AdminFormandos() {
         setPublicado(formando.publicado)
         setShowForm(true)
         setError('')
-        setSuccess('')
+
         window.scrollTo({ top: 0, behavior: 'smooth' })
     }
 
@@ -174,7 +176,7 @@ export default function AdminFormandos() {
 
         setSaving(true)
         setError('')
-        setSuccess('')
+
 
         try {
             const estavaEditando = Boolean(editandoId)
@@ -258,7 +260,7 @@ export default function AdminFormandos() {
 
             limparFormulario()
 
-            setSuccess(
+            notificar('sucesso',
                 estavaEditando
                     ? 'Formando atualizado com sucesso!'
                     : 'Formando cadastrado com sucesso!'
@@ -290,7 +292,7 @@ export default function AdminFormandos() {
         setAcaoId(formando.id)
         try {
             setError('')
-            setSuccess('')
+
 
             const { error } = await supabase
                 .from('formandos')
@@ -304,7 +306,7 @@ export default function AdminFormandos() {
                 return
             }
 
-            setSuccess('Publicação atualizada com sucesso!')
+            notificar('sucesso', 'Publicação atualizada com sucesso!')
             await carregarFormandos()
         } catch {
             setError('Não foi possível concluir a operação. Atualize a lista antes de tentar novamente.')
@@ -324,7 +326,7 @@ export default function AdminFormandos() {
         setAcaoId(formando.id)
         try {
             setError('')
-            setSuccess('')
+
 
             const { data, error } = await supabase.rpc('arquivar_formando', {
                 p_formando_id: formando.id,
@@ -347,7 +349,7 @@ export default function AdminFormandos() {
             if (editandoId === formando.id) limparFormulario()
 
             await carregarFormandos()
-            setSuccess('Formando removido da turma. Histórico preservado em Arquivados.')
+            notificar('sucesso', 'Formando removido da turma. Histórico preservado em Arquivados.')
         } catch {
             setError('Não foi possível confirmar a remoção. Atualize a lista antes de tentar novamente.')
         } finally {
@@ -398,7 +400,7 @@ export default function AdminFormandos() {
                             </button>
                             <button type="button" disabled={bloqueado} onClick={() => {
                                 if (showForm) limparFormulario()
-                                else { setShowForm(true); setError(''); setSuccess('') }
+                                else { setShowForm(true); setError('') }
                             }} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#c5a46d] px-4 py-2.5 text-sm font-semibold text-[#111111] transition hover:bg-[#d7ba85] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c5a46d] focus-visible:outline-offset-2">
                                 {showForm ? <X size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
                                 {showForm ? 'Fechar' : 'Novo formando'}
@@ -471,7 +473,6 @@ export default function AdminFormandos() {
                         </form>
                     )}
 
-                    {success && <p role="status" className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 p-3 text-sm text-emerald-400">{success}</p>}
                     {error && <p role="alert" className="rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-400">{error}</p>}
 
                     <section aria-labelledby="titulo-lista" aria-busy={loading} className={painel + ' overflow-hidden'}>

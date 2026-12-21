@@ -1,3 +1,4 @@
+import { useToast } from '../context/ToastContext'
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -49,6 +50,7 @@ function Imagem({foto}:{foto:Foto}) {
 }
 
 function Editorial({admin=false,turma=false}:{admin?:boolean;turma?:boolean}) {
+  const notificar = useToast()
   const [info,setInfo]=useState<{titulo:string;historia:string}|null>(null)
   const [fotos,setFotos]=useState<Foto[]>([])
   const [pagina,paginar]=useState(0)
@@ -83,7 +85,7 @@ function Editorial({admin=false,turma=false}:{admin?:boolean;turma?:boolean}) {
   async function executar(fn:()=>Promise<string>){
     if(ocupado)return
     bloquear(true);avisar('Salvando…')
-    try{avisar(await fn())}
+    try{const mensagem = await fn(); avisar(''); notificar('sucesso', mensagem)}
     catch{avisar('Não foi possível concluir. Confira os dados e atualize a página antes de repetir.')}
     finally{bloquear(false)}
   }

@@ -1,3 +1,4 @@
+import { useToast } from '../context/ToastContext'
 import '../styles/painel-motion.css'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -69,6 +70,7 @@ export default function FormandoPresentes() {
 }
 
 function ListaDoFormando({ formandoId }: { formandoId: string }) {
+  const notificar = useToast()
   const { signOut } = useAuth()
   const navigate = useNavigate()
   const [erroLogout, setErroLogout] = useState('')
@@ -212,15 +214,16 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
         : [data, ...lista])
       setAberto(false)
       setFoto(null)
-      setAviso('Presente salvo.')
 
       if (foto && editando?.imagem_url) {
         try {
           await removerImagem(editando.imagem_url, formandoId)
         } catch {
           setAviso('Presente salvo. A imagem anterior continua no armazenamento.')
+          return
         }
       }
+      notificar('sucesso', 'Presente salvo.')
     } catch {
       setAviso('Não foi possível confirmar a gravação. Atualize a lista antes de tentar novamente.')
     } finally {
@@ -246,12 +249,13 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
       }
 
       setPresentes(lista => lista.filter(item => item.id !== presente.id))
-      setAviso('Presente excluído.')
       try {
         await removerImagem(presente.imagem_url, formandoId)
       } catch {
         setAviso('Presente excluído. A imagem continua no armazenamento.')
+        return
       }
+      notificar('sucesso', 'Presente excluído.')
     } catch {
       setAviso('Não foi possível confirmar a exclusão. Atualize a lista.')
     } finally {

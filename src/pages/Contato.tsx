@@ -1,3 +1,4 @@
+import { useToast } from '../context/ToastContext'
 
 import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -36,6 +37,7 @@ const campoClasse =
   'w-full border border-[#e8e4dc] bg-[#faf9f6] px-4 py-3 text-sm text-[#171614] outline-none transition focus:border-[#c6a66a] disabled:opacity-60'
 
 export default function Contato() {
+  const notificar = useToast()
   const turnstileRef = useRef<TurnstileInstance>(null)
   const envioEmAndamento = useRef(false)
 
@@ -141,8 +143,10 @@ export default function Contato() {
     try {
       await navigator.clipboard.writeText(protocolo)
       setCopiado(true)
+      notificar('sucesso', 'Protocolo copiado.')
     } catch {
       setCopiado(false)
+      notificar('erro', 'Não foi possível copiar o protocolo.')
     }
   }
 
