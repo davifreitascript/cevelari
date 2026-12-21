@@ -21,6 +21,11 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
     "date": "2026-12-20",
     "items": [
       {
+        "category": "Melhorias",
+        "title": "Animações e transições mais consistentes",
+        "description": "Integração das melhorias de movimento nas páginas públicas e nos painéis, com indicadores numéricos animados na primeira carga, estados de carregamento e transições de diálogo. As animações respeitam a preferência de movimento reduzido."
+      },
+      {
         "category": "Correções",
         "title": "Junções dos indicadores de atendimento",
         "description": "A grade de atendimento no celular mantém apenas os cantos externos arredondados, eliminando espaços nas divisórias internas."

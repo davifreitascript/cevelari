@@ -12,7 +12,7 @@ export default function CelevariUniverse() {
   const area = areas[selecionado]
 
   return (
-    <div className="mx-auto w-full max-w-[460px] min-w-0 text-center">
+    <div className="cv-universo mx-auto w-full max-w-[460px] min-w-0 text-center">
       <style>{`
         @keyframes celevari-orbit { to { transform: rotate(360deg); } }
         .celevari-orbit { animation: celevari-orbit var(--orbit-duration) linear infinite; }
@@ -27,7 +27,7 @@ export default function CelevariUniverse() {
             <div aria-hidden="true" className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-colors duration-500 ${selecionado === index ? 'border-[#c6a66a]/50' : 'border-[#c6a66a]/20'}`} style={{ width: `${item.raio * 2}%`, height: `${item.raio * 2}%` }} />
             <div className="celevari-orbit absolute inset-0" style={{ '--orbit-duration': `${item.duracao}s` } as CSSProperties}>
               <button type="button" aria-label={`Selecionar ${item.nome}`} aria-pressed={selecionado === index} onClick={() => setSelecionado(index)} onFocus={() => setSelecionado(index)} className="pointer-events-auto absolute flex cursor-pointer group h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c6a66a]" style={{ left: `${50 + item.raio * Math.cos(item.angulo * Math.PI / 180)}%`, top: `${50 + item.raio * Math.sin(item.angulo * Math.PI / 180)}%` }}>
-                <span className={`rounded-full bg-[#c6a66a] transition-all duration-300 group-hover:scale-125 group-focus-visible:scale-125 motion-reduce:transition-none ${selecionado === index ? 'h-3 w-3 shadow-[0_0_18px_#c6a66a]' : 'h-2 w-2 opacity-85 shadow-[0_0_8px_#c6a66a]'}`} />
+                <span className={`rounded-full bg-[#c6a66a] transition-[scale,box-shadow,opacity] duration-300 motion-safe:group-hover:scale-125 motion-safe:group-focus-visible:scale-125 motion-reduce:transition-none ${selecionado === index ? 'h-3 w-3 shadow-[0_0_18px_#c6a66a]' : 'h-2 w-2 opacity-85 shadow-[0_0_8px_#c6a66a]'}`} />
               </button>
             </div>
           </div>
@@ -39,7 +39,7 @@ export default function CelevariUniverse() {
       </div>
       <div className="mt-3 min-h-[76px]" aria-live="polite">
         <Link to={area.rota} className="font-serif text-2xl text-[#f5f1e9] transition-colors hover:text-[#c6a66a] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#c6a66a]">{area.nome} <span aria-hidden="true" className="text-base text-[#c6a66a]">↗</span></Link>
-        <p className="mt-2 text-sm leading-6 text-white/65">{area.descricao}</p>
+        <p key={area.rota} className="cv-descricao mt-2 text-sm leading-6 text-white/65">{area.descricao}</p>
       </div>
       <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
         {areas.map((item, index) => (

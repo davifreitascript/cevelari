@@ -9,7 +9,7 @@ export default function Skeleton({
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-sm bg-[#ded6c8] motion-reduce:animate-none ${className}`}
+      className={`celevari-motion-skeleton rounded-sm bg-[#ded6c8] ${className}`}
     />
   )
 }

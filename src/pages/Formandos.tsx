@@ -153,7 +153,7 @@ function Formandos() {
               {formandosFiltrados.map((formando) => (
                 <article
                   key={formando.id}
-                  className="group overflow-hidden border border-[#e2dbcf] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#201d19]/5"
+                  className="cv-perfil overflow-hidden border border-[#e2dbcf] bg-white"
                 >
                   <div className="relative aspect-[4/5] overflow-hidden bg-[#ded6c8]">
                     {formando.foto_url ? (
@@ -161,7 +161,7 @@ function Formandos() {
                         src={formando.foto_url}
                         alt={`Foto de ${formando.nome}`}
                         loading="lazy"
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        className="h-full w-full object-cover"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#e8e0d2] to-[#c9bda9]">
@@ -171,7 +171,7 @@ function Formandos() {
                       </div>
                     )}
 
-                    <div className="absolute bottom-0 left-0 h-1 w-full bg-[#c6a66a] transition-all duration-300 group-hover:h-2" />
+                    <div className="absolute bottom-0 left-0 h-1 w-full bg-[#c6a66a]" />
                   </div>
 
                   <div className="p-6">

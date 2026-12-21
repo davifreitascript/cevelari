@@ -17,13 +17,10 @@ function Home() {
         <div className="relative z-10 mx-auto w-full max-w-7xl">
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12 xl:gap-20">
             <div className="min-w-0">
-              <ScrollReveal>
                 <p className="mb-7 text-xs uppercase tracking-[0.35em] text-[#c6a66a]">
                   O valor de cada conquista
                 </p>
-              </ScrollReveal>
 
-              <ScrollReveal delay={100}>
                 <h1 className="font-serif text-4xl leading-[1.12] text-[#f5f1e9] sm:text-6xl lg:text-5xl xl:text-7xl">
                   Há conquistas que merecem
                   <br />
@@ -31,17 +28,14 @@ function Home() {
                     mais que aplausos.
                   </span>
                 </h1>
-              </ScrollReveal>
 
-              <ScrollReveal delay={200}>
                 <p className="mt-8 max-w-xl text-sm leading-7 text-white/65 sm:text-base">
                   Por trás de cada diploma, existem escolhas, renúncias e pessoas que tornaram essa jornada possível.
                   Este é o nosso espaço para celebrar tudo o que nos trouxe até aqui.
                 </p>
-              </ScrollReveal>
             </div>
 
-            <ScrollReveal className="min-w-0 w-full max-w-xl lg:justify-self-end" delay={200}>
+            <ScrollReveal className="min-w-0 w-full max-w-xl lg:justify-self-end">
               <CelevariUniverse />
             </ScrollReveal>
           </div>

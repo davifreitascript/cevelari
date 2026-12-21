@@ -27,6 +27,9 @@ export default function ScrollReveal({
 
     if (!('IntersectionObserver' in window)) return
 
+    const preferencia = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (preferencia.matches) return
+
     const observer = new IntersectionObserver(
       ([entrada]) => {
         if (entrada.isIntersecting) {
@@ -41,30 +44,28 @@ export default function ScrollReveal({
 
     observer.observe(elemento)
 
-    return () => observer.disconnect()
+    function reduzirMovimento(event: MediaQueryListEvent) {
+      if (event.matches) {
+        setVisivel(true)
+        observer.disconnect()
+      }
+    }
+
+    preferencia.addEventListener('change', reduzirMovimento)
+
+    return () => {
+      observer.disconnect()
+      preferencia.removeEventListener('change', reduzirMovimento)
+    }
   }, [])
 
   return (
     <div
       ref={elementoRef}
       onFocusCapture={() => setVisivel(true)}
-      style={{
-        transitionDelay: visivel ? `${delay}ms` : '0ms',
-        transitionTimingFunction:
-          'cubic-bezier(0.22, 1, 0.36, 1)',
-      }}
-      className={`
-        transition-[opacity,transform] duration-[800ms]
-        motion-reduce:transition-none
-        motion-reduce:translate-y-0
-        motion-reduce:opacity-100
-        ${
-          visivel
-            ? 'translate-y-0 opacity-100'
-            : 'translate-y-6 opacity-0'
-        }
-        ${className}
-      `}
+      style={{ transitionDelay: visivel ? `${Math.max(0, delay)}ms` : '0ms' }}
+      className={`celevari-motion-reveal ${className}`}
+      data-visible={visivel}
     >
       {children}
     </div>

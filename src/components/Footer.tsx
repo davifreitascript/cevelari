@@ -24,7 +24,7 @@ const linksInstitucionais = [
 
 function Footer() {
   return (
-    <footer className="border-t border-[#c6a66a]/10 bg-[#171614] text-white/60">
+    <footer className="cv-rodape border-t border-[#c6a66a]/10 bg-[#171614] text-white/60">
       <div className="mx-auto max-w-7xl px-6 pb-6 pt-16 lg:px-10">
 
         {/* Conteúdo principal */}

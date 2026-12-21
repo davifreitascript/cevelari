@@ -265,15 +265,17 @@ function ListaDePresentes({
           {presentes.map(presente => (
             <li
               key={presente.id}
-              className="overflow-hidden border border-[#e2dbcf] bg-white"
+              className="cv-presente overflow-hidden border border-[#e2dbcf] bg-white"
             >
               {presente.imagem_url && (
+                <div className="overflow-hidden">
                 <img
                   src={presente.imagem_url}
                   alt=""
                   loading="lazy"
                   className="aspect-[4/3] w-full object-cover"
                 />
+                </div>
               )}
               <div className="p-5">
                 <h3 className="break-words font-serif text-xl text-[#201d19]">

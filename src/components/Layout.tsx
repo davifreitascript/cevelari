@@ -4,6 +4,7 @@ import Header from './Header'
 import Footer from './Footer'
 import ScrollProgress from './ScrollProgress'
 import AvisoManutencao from './AvisoManutencao'
+import '../styles/publico-motion.css'
 
 function Layout() {
   const { pathname } = useLocation()
@@ -33,7 +34,7 @@ function Layout() {
         <Header />
       </div>
 
-      <div className={`cv-public-content${isHome ? ' cv-public-home' : ''}`}>
+      <div data-cv-publico={isHome ? 'home' : 'interna'} className={`cv-public-content${isHome ? ' cv-public-home' : ''}`}>
         <Outlet />
       </div>
 

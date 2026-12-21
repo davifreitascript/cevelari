@@ -1,3 +1,4 @@
+import '../styles/painel-motion.css'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ShieldCheck, UserRound } from 'lucide-react'
@@ -37,7 +38,7 @@ export default function PainelSeguranca({
         onLogout={handleLogout}
       />
 
-      <main className="flex-1 min-w-0 p-5 sm:p-8 md:p-10">
+      <main className="cv-painel flex-1 min-w-0 p-5 sm:p-8 md:p-10">
 
         <div className="mb-10">
 
@@ -81,6 +82,7 @@ export default function PainelSeguranca({
         <div className="max-w-4xl space-y-6">
 
           <section
+            data-cv-entrada=""
             aria-labelledby="informacoes-conta"
             className="rounded-xl border border-[#c5a46d]/20 bg-[#181818] p-5 sm:p-7"
           >

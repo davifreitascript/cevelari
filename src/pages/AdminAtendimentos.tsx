@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import '../styles/painel-motion.css'
 import { useNavigate } from 'react-router-dom'
 import PainelSidebar from '../components/PainelSidebar'
 import { useAuth } from '../context/AuthContext'
@@ -373,7 +374,7 @@ export default function AdminAtendimentos() {
   return (
     <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
       <PainelSidebar area="admin" onLogout={handleLogout} />
-      <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
+      <main className="cv-painel flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
         <div className="mx-auto max-w-[1600px] space-y-6">
           <header className="flex flex-wrap items-center justify-between gap-4">
             <div>
