@@ -20,6 +20,7 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-21',
     items: [
+      { category: 'Melhorias', title: 'Menu lateral recolhível', description: 'Os painéis administrativo e do formando permitem alternar entre navegação completa e compacta no desktop, com transições suaves e preferência salva no navegador. O menu móvel também ganhou animações de abertura e fechamento.' },
       { category: 'Novidades', title: 'Modelos e agendamento de comunicados', description: 'O painel administrativo permite salvar e reutilizar modelos de e-mail, agendar ou cancelar envios e acompanhar eventos de entrega após a ativação da integração com o Resend.' },
       { category: 'Novidades', title: 'Notificações aos formandos', description: 'O painel administrativo permite selecionar formandos com e-mail confirmado, escrever comunicados, revisar o envio individual e consultar o histórico. O recurso exige verificação em duas etapas e possui limites de envio.' },
       { category: 'Infraestrutura', title: 'E-mail profissional Celevari', description: 'Canal de suporte atualizado para suporte@celevari.com.br em todo o site, incluindo documentos legais e recuperação de acesso. Os e-mails automáticos de autenticação usam notificacoes@celevari.com.br, com domínio verificado no Resend.' },
