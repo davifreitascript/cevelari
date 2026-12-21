@@ -22,6 +22,11 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
     "items": [
       {
         "category": "Melhorias",
+        "title": "Criação de conta com visual unificado",
+        "description": "Cadastro e acompanhamento da aprovação adotam o layout compacto do login, com navegação superior, campos responsivos e suporte aos temas claro e escuro. Confirmação de e-mail, consentimento e verificação de segurança foram preservados."
+      },
+      {
+        "category": "Melhorias",
         "title": "Nova experiência de login",
         "description": "Tela de entrada redesenhada com layout compacto e responsivo, formulário integrado e navegação superior. Evita rolagem vertical desnecessária e mantém acesso ao Google, recuperação de senha e temas claro e escuro."
       },
