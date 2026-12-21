@@ -2,9 +2,6 @@
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-// Ativar somente após validar a recuperação de acesso.
-const MFA_ADMIN_OBRIGATORIO = false
-
 export default function ProtectedRoute() {
   const {
     session,
@@ -62,7 +59,7 @@ export default function ProtectedRoute() {
     return <Navigate to="/verificar-2fa" replace />
   }
 
-  if (MFA_ADMIN_OBRIGATORIO && !mfaConfigurado) {
+  if (!mfaConfigurado) {
     return <Navigate to="/configurar-2fa" replace />
   }
 
