@@ -13,6 +13,7 @@ Deno.serve(async (req: Request) => {
     "Access-Control-Allow-Origin": origensPermitidas.has(origin) ? origin : "",
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Expose-Headers": "Retry-After",
     "Vary": "Origin",
     "Content-Type": "application/json",
     "Cache-Control": "no-store",
@@ -66,6 +67,18 @@ Deno.serve(async (req: Request) => {
     }
 
     const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    // Orçamento global após CAPTCHA e antes de consultar qualquer e-mail.
+    // O banco serializa requisições concorrentes; não confiamos em IP enviado pelo cliente.
+    const { data: espera, error: erroLimite } = await admin.rpc("reservar_limite_cadastro_publico");
+    if (erroLimite || typeof espera !== "number" || !Number.isSafeInteger(espera) || espera < 0 || espera > 86400) {
+      return falha("Cadastro temporariamente indisponível. Tente novamente mais tarde.", 503);
+    }
+    if (espera > 0) {
+      return new Response(JSON.stringify({
+        sucesso: false,
+        mensagem: "Muitas solicitações de cadastro no momento. Aguarde e tente novamente mais tarde.",
+      }), { status: 429, headers: { ...headers, "Retry-After": String(espera) } });
+    }
     const { data: existente, error: consultaErro } = await admin.from("formandos").select("id").eq("email", email).limit(1).maybeSingle();
     if (consultaErro) return falha("Cadastro temporariamente indisponível.", 503);
     if (existente) return responder(respostaGenerica);

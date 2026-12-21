@@ -7,11 +7,17 @@ import { runInNewContext } from 'node:vm'
 const fonte = readFileSync(new URL('../supabase/functions/iniciar-cadastro-publico/index.ts', import.meta.url), 'utf8')
 const codigo = stripTypeScriptTypes(fonte.replace(/^import .*;\n/, ''))
 
-function preparar({ origemCaptcha = 'celevari.com.br', duplicada = false, renovada = true, erroConvite = null } = {}) {
+function preparar({ origemCaptcha = 'celevari.com.br', duplicada = false, renovada = true, erroConvite = null, espera = 0, erroLimite = null } = {}) {
   let handler
-  const chamadas = { convites: [], renovacoes: [], conviteErro: erroConvite }
+  const chamadas = { convites: [], renovacoes: [], consultas: [], limites: 0, conviteErro: erroConvite }
   const cliente = {
+    rpc(nome) {
+      assert.equal(nome, "reservar_limite_cadastro_publico")
+      chamadas.limites++
+      return { data: espera, error: erroLimite }
+    },
     from(tabela) {
+      chamadas.consultas.push(tabela)
       let operacao = ''
       const filtros = []
       const query = {
@@ -89,4 +95,25 @@ test('reserva recente ou vinculada não dispara convite e duplicidade não revel
   assert.equal(resposta.status, 200)
   assert.equal(outraResposta.status, 200)
   assert.deepEqual(await resposta.json(), await outraResposta.json())
+})
+
+test('limite global retorna 429 com prazo e não consulta ou envia convite', async () => {
+  const { enviar, chamadas } = preparar({ espera: 75 })
+  const resposta = await enviar('https://celevari.com.br')
+  assert.equal(resposta.status, 429)
+  assert.equal(resposta.headers.get('Retry-After'), '75')
+  assert.equal(chamadas.limites, 1)
+  assert.equal(chamadas.consultas.length, 0)
+  assert.equal(chamadas.convites.length, 0)
+})
+test('falha do controle de abuso bloqueia envio e CAPTCHA inválido não consome orçamento', async () => {
+  for (const opcoes of [{ erroLimite: { code: '500' } }, { espera: null }, { espera: -1 }]) {
+    const { enviar, chamadas } = preparar(opcoes)
+    assert.equal((await enviar('https://celevari.com.br')).status, 503)
+    assert.equal(chamadas.consultas.length, 0)
+    assert.equal(chamadas.convites.length, 0)
+  }
+  const { enviar, chamadas } = preparar({ origemCaptcha: 'invalid.example' })
+  assert.equal((await enviar('https://celevari.com.br')).status, 400)
+  assert.equal(chamadas.limites, 0)
 })
