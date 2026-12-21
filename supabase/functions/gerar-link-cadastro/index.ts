@@ -1,26 +1,13 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
-
-function resposta(
-  body: Record<string, unknown>,
-  status = 200,
-) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      ...corsHeaders,
-      'Content-Type': 'application/json',
-    },
-  })
-}
+import { cabecalhosJson, origemPermitida } from '../_shared/http-seguro.ts'
 
 Deno.serve(async (req) => {
+  const corsHeaders = cabecalhosJson(req)
+  function resposta(body: Record<string, unknown>, status = 200) {
+    return Response.json(body, { status, headers: corsHeaders })
+  }
+  if (!origemPermitida(req)) return resposta({ erro: 'Origem não permitida.' }, 403)
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
@@ -52,7 +39,7 @@ Deno.serve(async (req) => {
       return resposta({ erro: 'Sessão inválida.' }, 401)
     }
 
-    // Verifica se o usuário é administrador.
+    // Exige administrador com autenticação em duas etapas.
     const supabaseAutenticado = createClient(supabaseUrl, anonKey, {
       global: {
         headers: {
@@ -62,7 +49,7 @@ Deno.serve(async (req) => {
     })
 
     const { data: ehAdmin, error: adminError } =
-      await supabaseAutenticado.rpc('is_admin')
+      await supabaseAutenticado.rpc('is_admin_mfa')
 
     if (adminError || ehAdmin !== true) {
       return resposta({ erro: 'Acesso não autorizado.' }, 403)
@@ -104,7 +91,7 @@ Deno.serve(async (req) => {
       .single()
 
     if (error) {
-      console.error('Erro ao criar link:', error)
+      console.error('Erro ao criar link:', error.code)
       return resposta({ erro: 'Não foi possível gerar o link.' }, 500)
     }
 
@@ -115,8 +102,8 @@ Deno.serve(async (req) => {
       token,
       expira_em: data.expira_em,
     })
-  } catch (error) {
-    console.error('Erro interno:', error)
+  } catch {
+    console.error('Erro interno ao gerar link.')
     return resposta({ erro: 'Erro interno ao gerar o link.' }, 500)
   }
 })

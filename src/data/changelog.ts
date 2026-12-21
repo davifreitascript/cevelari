@@ -20,6 +20,7 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-21',
     items: [
+      { category: 'Segurança', title: 'Proteção reforçada das APIs', description: 'A geração de convites exige autenticação administrativa em duas etapas. As solicitações de validação de convites e notificações têm limites de tamanho e tratamento de dados inválidos no servidor.' },
       { category: 'Segurança', title: 'Proteção contra abuso do cadastro', description: 'Novas verificações no servidor limitam solicitações excessivas de cadastro e preservam a validação de segurança e a privacidade do e-mail.' },
       { category: 'Segurança', title: 'Permissões internas reforçadas', description: 'A execução de funções auxiliares foi restringida sem alterar a consulta pública de formandos e presentes.' },
       { category: 'Segurança', title: 'Verificação em duas etapas administrativa', description: 'A área administrativa exige configuração e verificação do autenticador. Alterações de fotos dos formandos também exigem uma sessão administrativa verificada diretamente no banco.' },
