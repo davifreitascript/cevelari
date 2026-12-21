@@ -1,33 +1,26 @@
-/* A aparência muda, mas o navegador continua gerenciando toda a rolagem. */
+/* Trilho transparente e indicador neutro, integrado às superfícies Celevari. */
 :root {
-  --cv-scroll-thumb: #827d75;
-  --cv-scroll-hover: #79591f;
+  --cv-scroll-thumb: #d0cdc7;
+  --cv-scroll-active: #9b968e;
 }
 
 :root[data-theme="dark"] {
-  --cv-scroll-thumb: #928d86;
-  --cv-scroll-hover: #c5a46d;
+  --cv-scroll-thumb: #4b4945;
+  --cv-scroll-active: #817c75;
 }
 
-/* Preserva a indicação nativa no toque e as preferências de alto contraste. */
-@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-  /* Padrão CSS (Firefox e navegadores sem os pseudoelementos WebKit). */
+/* Mantém a rolagem nativa no toque e nos modos de alto contraste. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-contrast: no-preference) {
   :where(html, body, body *) {
     scrollbar-width: thin;
     scrollbar-color: var(--cv-scroll-thumb) transparent;
   }
 
-  /* Chromium e Safari: faixa transparente, polegar arredondado e realce no mouse.
-     Os valores padrão das propriedades CSS evitam que elas sobreponham os pseudoelementos. */
-  @supports selector(::-webkit-scrollbar) {
-    :where(html, body, body *) {
-      scrollbar-width: auto;
-      scrollbar-color: auto;
-    }
-
+  /* Alternativa para navegadores sem as propriedades padrão. */
+  @supports not (scrollbar-width: thin) {
     :where(html, body, body *)::-webkit-scrollbar {
-      width: 11px;
-      height: 11px;
+      width: 6px;
+      height: 6px;
     }
 
     :where(html, body, body *)::-webkit-scrollbar-track,
@@ -36,17 +29,13 @@
     }
 
     :where(html, body, body *)::-webkit-scrollbar-thumb {
-      min-height: 32px;
-      min-width: 32px;
-      border: 2px solid transparent;
-      border-radius: 999px;
+      border-radius: 3px;
       background: var(--cv-scroll-thumb);
-      background-clip: padding-box;
     }
 
     :where(html, body, body *)::-webkit-scrollbar-thumb:hover,
     :where(html, body, body *)::-webkit-scrollbar-thumb:active {
-      background-color: var(--cv-scroll-hover);
+      background: var(--cv-scroll-active);
     }
   }
 }
