@@ -1,6 +1,7 @@
 import ThemeToggle from './ThemeToggle'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { lerPreferenciaMenu, salvarPreferenciaMenu } from '../lib/preferenciaMenu'
 
 import {
   LayoutDashboard,
@@ -18,6 +19,8 @@ import {
   KeyRound,
   Wrench,
   Mail,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react'
 
 interface PainelSidebarProps {
@@ -37,6 +40,12 @@ export default function PainelSidebar({
     return () => desktop.removeEventListener('change', fechar)
   }, [])
   const [saindo, setSaindo] = useState(false)
+  const [recolhido, setRecolhido] = useState(lerPreferenciaMenu)
+  const alternarMenu = () => {
+    const proximo = !recolhido
+    setRecolhido(proximo)
+    salvarPreferenciaMenu(proximo)
+  }
 
   const admin = area === 'admin'
 
@@ -118,13 +127,13 @@ export default function PainelSidebar({
   const fecharMenu = () => menu.current?.close()
   const tituloArea = admin ? 'Administração' : 'Área do formando'
 
-  const navegacao = (
+  const navegacao = (compacto = false, desktop = false) => (
     <>
       <nav aria-label="Navegação do painel" className="cv-sidebar-nav">
         <div className="cv-sidebar-group">
           <p className="cv-sidebar-label">Gerenciamento</p>
           {itens.map(({ rota, titulo, icone: Icone }) => (
-            <NavLink key={rota} to={rota} end onClick={fecharMenu} className="cv-sidebar-item">
+            <NavLink key={rota} to={rota} end onClick={fecharMenu} className="cv-sidebar-item" aria-label={titulo} title={compacto ? titulo : undefined}>
               <Icone size={19} strokeWidth={1.75} aria-hidden="true" />
               <span>{titulo}</span>
             </NavLink>
@@ -132,21 +141,23 @@ export default function PainelSidebar({
         </div>
         <div className="cv-sidebar-group">
           <p className="cv-sidebar-label">Conta</p>
-          <NavLink to={rotaSeguranca} end onClick={fecharMenu} className="cv-sidebar-item">
+          <NavLink to={rotaSeguranca} end onClick={fecharMenu} className="cv-sidebar-item" aria-label="Segurança" title={compacto ? "Segurança" : undefined}>
             <ShieldCheck size={19} strokeWidth={1.75} aria-hidden="true" />
             <span>Segurança</span>
           </NavLink>
-          <Link to="/" onClick={fecharMenu} className="cv-sidebar-item">
+          <Link to="/" onClick={fecharMenu} className="cv-sidebar-item" aria-label="Ver site" title={compacto ? "Ver site" : undefined}>
             <Globe size={19} strokeWidth={1.75} aria-hidden="true" />
             <span>Ver site</span>
           </Link>
         </div>
       </nav>
       <div className="cv-sidebar-actions">
+        {desktop && <ThemeToggle sidebar />}
         <button type="button"
           onClick={() => { fecharMenu(); void handleLogout() }}
           disabled={saindo}
-          className="cv-sidebar-item cv-sidebar-logout">
+          className="cv-sidebar-item cv-sidebar-logout"
+          aria-label={saindo ? "Saindo..." : "Sair da conta"} title={compacto ? "Sair da conta" : undefined}>
           <LogOut size={19} strokeWidth={1.75} aria-hidden="true" />
           <span>{saindo ? 'Saindo...' : 'Sair da conta'}</span>
         </button>
@@ -155,9 +166,9 @@ export default function PainelSidebar({
   )
 
   return (
-    <aside data-painel={area} className="cv-sidebar w-full md:w-64 md:shrink-0">
+    <aside data-painel={area} data-recolhido={recolhido} className="cv-sidebar w-full md:shrink-0">
       <div className="cv-sidebar-shell">
-        <header className="cv-sidebar-header">
+        <header className="cv-sidebar-header md:hidden">
           <Link to="/" className="cv-sidebar-brand">
             <span className="cv-sidebar-wordmark">CELEVARI</span>
             <span className="cv-sidebar-area">{tituloArea}</span>
@@ -170,8 +181,20 @@ export default function PainelSidebar({
           </button>
         </header>
 
-        <div className="cv-sidebar-desktop hidden md:flex">
-          {navegacao}
+        <header className="cv-sidebar-header cv-sidebar-header-desktop">
+          <Link to="/" className="cv-sidebar-brand" tabIndex={recolhido ? -1 : undefined} aria-hidden={recolhido || undefined}>
+            <span className="cv-sidebar-wordmark">CELEVARI</span>
+            <span className="cv-sidebar-area">{tituloArea}</span>
+          </Link>
+          <button type="button" className="cv-sidebar-collapse"
+            aria-label={recolhido ? "Expandir menu lateral" : "Recolher menu lateral"}
+            title={recolhido ? "Expandir menu lateral" : "Recolher menu lateral"}
+            aria-expanded={!recolhido} aria-controls="painel-navegacao-desktop" onClick={alternarMenu}>
+            {recolhido ? <PanelLeftOpen size={21} strokeWidth={1.65} aria-hidden="true" /> : <PanelLeftClose size={21} strokeWidth={1.65} aria-hidden="true" />}
+          </button>
+        </header>
+        <div id="painel-navegacao-desktop" className="cv-sidebar-desktop hidden md:flex">
+          {navegacao(recolhido, true)}
         </div>
 
         <dialog ref={menu} id="menu-painel" aria-label="Menu do painel"
@@ -184,7 +207,7 @@ export default function PainelSidebar({
                 <X size={20} aria-hidden="true" />
               </button>
             </div>
-            {navegacao}
+            {navegacao()}
           </div>
         </dialog>
       </div>

@@ -424,6 +424,7 @@ html[data-theme="light"] .cv-sidebar {
   --panel-thumb: #d9d5cd;
 }
 .cv-sidebar-shell { display:flex; flex-direction:column; min-width:0; }
+.cv-sidebar-header-desktop { display:none !important; }
 .cv-sidebar-header {
   display:flex; align-items:center; gap:.5rem;
   min-height: 3.75rem; padding: .5rem 1rem;
@@ -480,11 +481,68 @@ html[data-theme="light"] .cv-sidebar {
   border:1px solid var(--panel-line); padding:0;
   overflow-y:auto;
 }
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  .cv-sidebar-dialog {
+    opacity:0; translate:0 100%;
+    transition:translate 300ms var(--celevari-ease-standard, ease-out), opacity 220ms ease,
+      display 300ms allow-discrete, overlay 300ms allow-discrete;
+  }
+  .cv-sidebar-dialog[open] { opacity:1; translate:0 0; }
+  .cv-sidebar-dialog::backdrop {
+    opacity:0; transition:opacity 300ms ease, display 300ms allow-discrete, overlay 300ms allow-discrete;
+  }
+  .cv-sidebar-dialog[open]::backdrop { opacity:1; }
+  @starting-style {
+    .cv-sidebar-dialog[open] { opacity:0; translate:0 100%; }
+    .cv-sidebar-dialog[open]::backdrop { opacity:0; }
+  }
+}
 .cv-sidebar-sheet { display:flex; flex-direction:column; max-height:90dvh; padding-bottom:env(safe-area-inset-bottom); }
 .cv-sidebar-sheet-header { display:flex; align-items:center; justify-content:space-between; flex-shrink:0; padding:.25rem .75rem .25rem 1.125rem; border-bottom:1px solid var(--panel-line); font-size:.875rem; }
 .cv-sidebar-sheet-header button { cursor:pointer; }
 @media (width >= 48rem) {
-  .cv-sidebar { border-bottom:0; border-right:1px solid var(--panel-line); }
+  .cv-sidebar {
+    width:16rem;
+    border-bottom:0; border-right:1px solid var(--panel-line);
+    transition:width 300ms var(--celevari-ease-standard, cubic-bezier(.2,0,0,1));
+  }
+  .cv-sidebar[data-recolhido="true"] { width:4.75rem; }
+  .cv-sidebar-header:not(.cv-sidebar-header-desktop) { display:none; }
+  .cv-sidebar-header-desktop {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) 2.75rem;
+    gap:0; overflow:hidden;
+    padding-inline:.9375rem !important;
+  }
+  .cv-sidebar[data-recolhido="true"] .cv-sidebar-header-desktop { grid-template-columns:minmax(0,1fr) 2.75rem; }
+  .cv-sidebar-header-desktop .cv-sidebar-brand {
+    overflow:hidden; white-space:nowrap;
+    transition:opacity 150ms ease 80ms, transform 250ms ease;
+  }
+  .cv-sidebar[data-recolhido="true"] .cv-sidebar-header-desktop .cv-sidebar-brand {
+    opacity:0; transform:translateX(-7px); pointer-events:none; transition-delay:0ms;
+  }
+  .cv-sidebar-collapse {
+    display:grid; place-items:center; width:2.75rem; height:2.75rem; flex-shrink:0;
+    color:var(--panel-accent); border:1px solid var(--panel-line); border-radius:var(--cv-radius-control);
+    background:var(--panel-hover); cursor:pointer; transition:background-color 150ms ease,color 150ms ease;
+  }
+  .cv-sidebar-collapse:hover { background:var(--panel-selected); }
+  .cv-sidebar-collapse:focus-visible { outline:2px solid var(--panel-accent); outline-offset:-2px; }
+  .cv-sidebar-desktop .cv-sidebar-nav { overflow-x:hidden; }
+  .cv-sidebar-desktop .cv-sidebar-item { white-space:nowrap; overflow:hidden; gap:.6875rem; min-height:2.75rem; padding-inline:1rem; }
+  .cv-sidebar-desktop .cv-sidebar-item > span,
+  .cv-sidebar-desktop .cv-sidebar-label {
+    overflow:hidden; white-space:nowrap;
+    transition:opacity 150ms ease 85ms,transform 250ms ease;
+  }
+  .cv-sidebar[data-recolhido="true"] .cv-sidebar-desktop :is(.cv-sidebar-item > span,.cv-sidebar-label) {
+    opacity:0; transform:translateX(-6px); transition-delay:0ms;
+  }
+  .cv-sidebar-desktop .cv-sidebar-actions { display:grid; gap:2px; }
+  .cv-sidebar-desktop .cv-sidebar-theme { cursor:pointer; color:var(--panel-muted); }
+  .cv-sidebar-desktop .cv-sidebar-theme:hover { color:var(--panel-ink); }
+
   .cv-sidebar-shell { position:sticky; top:0; height:100vh; height:100dvh; }
   .cv-sidebar-header { min-height:5rem; padding:.875rem .875rem .875rem 1.125rem; }
   .cv-sidebar-header .cv-theme { width:2.25rem; height:2.25rem; }
@@ -493,7 +551,10 @@ html[data-theme="light"] .cv-sidebar {
   .cv-sidebar-menu-button { display:none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cv-sidebar-item { transition:none; }
+  .cv-sidebar, .cv-sidebar-item, .cv-sidebar-collapse,
+  .cv-sidebar-header-desktop .cv-sidebar-brand,
+  .cv-sidebar-desktop .cv-sidebar-item > span,
+  .cv-sidebar-desktop .cv-sidebar-label { transition:none !important; }
 }
 
 /* Indicadores compartilhados: a superfície da grade não recebe tintas de tema. */

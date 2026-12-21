@@ -38,7 +38,7 @@ function reveal(button: HTMLButtonElement, update: () => void) {
   })
 }
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ sidebar = false }: { sidebar?: boolean } = {}) {
   const [light, setLight] = useState(root.dataset.theme === 'light')
   useEffect(() => {
     function sync() {
@@ -46,20 +46,27 @@ export default function ThemeToggle() {
       apply(value)
       setLight(value)
     }
+    const syncLocal = () => setLight(root.dataset.theme === 'light')
     window.addEventListener('storage', sync)
-    return () => window.removeEventListener('storage', sync)
+    window.addEventListener('celevari:tema', syncLocal)
+    return () => {
+      window.removeEventListener('storage', sync)
+      window.removeEventListener('celevari:tema', syncLocal)
+    }
   }, [])
   const label = light ? 'Usar tema escuro' : 'Usar tema claro'
   return (
     <button type="button" aria-label={label} title={label}
-      className="cv-theme ml-auto mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-[#c5a46d] transition-colors hover:bg-[#c5a46d]/10 focus-visible:outline-2 focus-visible:outline-[#a1844f]"
+      className={sidebar ? "cv-theme cv-sidebar-item cv-sidebar-theme" : "cv-theme ml-auto mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-[#c5a46d] transition-colors hover:bg-[#c5a46d]/10 focus-visible:outline-2 focus-visible:outline-[#a1844f]"}
       onClick={event => reveal(event.currentTarget, () => {
         apply(!light)
         setLight(!light)
+        window.dispatchEvent(new Event('celevari:tema'))
         try { localStorage.setItem(key, light ? 'dark' : 'light') }
         catch { /* Preferência válida apenas nesta página. */ }
       })}>
       {light ? <Moon size={19} aria-hidden /> : <Sun size={19} aria-hidden />}
+      {sidebar && <span>{light ? "Tema escuro" : "Tema claro"}</span>}
     </button>
   )
 }
