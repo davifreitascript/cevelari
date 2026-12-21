@@ -55,7 +55,8 @@ html[data-theme="light"] .cv-login {
   letter-spacing: .11em;
   line-height: 1;
 }
-.cv-login-brand span { color: var(--login-accent); }
+.cv-login-brand .cv-login-wordmark { color: var(--login-text); }
+.cv-login-brand .cv-login-wordmark > span, .cv-login-monograma { color: var(--login-accent); }
 .cv-login-back {
   display: inline-flex;
   align-items: center;

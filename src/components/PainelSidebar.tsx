@@ -1,3 +1,4 @@
+import MonogramaCelevari from './MonogramaCelevari'
 import ThemeToggle from './ThemeToggle'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
@@ -243,7 +244,7 @@ export default function PainelSidebar({
       <div className="cv-sidebar-shell">
         <header className="cv-sidebar-header md:hidden">
           <Link to="/" className="cv-sidebar-brand">
-            <span className="cv-sidebar-wordmark">CELEVARI</span>
+            <span className="cv-sidebar-wordmark cv-marca"><MonogramaCelevari /><span>CELEVARI</span></span>
             <span className="cv-sidebar-area">{tituloArea}</span>
           </Link>
           <ThemeToggle />
@@ -256,7 +257,7 @@ export default function PainelSidebar({
 
         <header className="cv-sidebar-header cv-sidebar-header-desktop">
           <Link to="/" className="cv-sidebar-brand" tabIndex={compacto ? -1 : undefined} aria-hidden={compacto || undefined}>
-            <span className="cv-sidebar-wordmark">CELEVARI</span>
+            <span className="cv-sidebar-wordmark cv-marca"><MonogramaCelevari /><span>CELEVARI</span></span>
             <span className="cv-sidebar-area">{tituloArea}</span>
           </Link>
           <button type="button" className="cv-sidebar-collapse"

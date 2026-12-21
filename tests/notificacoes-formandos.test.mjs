@@ -19,6 +19,7 @@ test('e-mails individuais, remetente fixo e HTML protegido', () => {
   for (const email of emails) {
     assert.equal(email.from,'Celevari <notificacoes@celevari.com.br>')
     assert.equal(email.reply_to,'suporte@celevari.com.br')
+    assert.ok(email.html.includes('https://celevari.com.br/monograma-claro.png'))
     assert.ok(email.html.includes('&lt;script&gt;'))
     assert.ok(!email.html.includes('<script>'))
     assert.ok(email.text.includes('Olá'))

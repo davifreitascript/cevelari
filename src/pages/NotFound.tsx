@@ -1,3 +1,4 @@
+import MonogramaCelevari from '../components/MonogramaCelevari'
 
 import { useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
@@ -49,7 +50,7 @@ export default function NotFound() {
           to="/"
           className="font-serif text-3xl text-[#201d19]"
         >
-          Celevari<span className="text-[#a1844f]">.</span>
+          <span className="cv-marca"><MonogramaCelevari className="text-[#a1844f]" /><span>Celevari<span className="text-[#a1844f]">.</span></span></span>
         </Link>
 
         <p className="mt-14 text-[10px] font-medium uppercase tracking-[0.35em] text-[#a1844f]">

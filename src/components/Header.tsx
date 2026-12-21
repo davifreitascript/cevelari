@@ -1,3 +1,4 @@
+import MonogramaCelevari from './MonogramaCelevari'
 import ThemeToggle from '../components/ThemeToggle'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -69,7 +70,7 @@ function Header() {
           to="/"
           className="font-serif text-2xl tracking-[0.12em] text-white"
         >
-          Celevari<span className="text-[#c6a66a]">.</span>
+          <span className="cv-marca"><MonogramaCelevari className="text-[#c6a66a]" /><span>Celevari<span className="text-[#c6a66a]">.</span></span></span>
         </Link>
           <ThemeToggle />
 

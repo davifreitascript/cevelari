@@ -1,3 +1,4 @@
+import MonogramaCelevari from '../components/MonogramaCelevari'
 import ThemeToggle from '../components/ThemeToggle'
 import { ArrowLeft } from 'lucide-react'
 import './Login.css'
@@ -129,7 +130,7 @@ export default function Login() {
           <ArrowLeft size={19} strokeWidth={1.8} aria-hidden="true" />
           <span>Voltar ao site</span>
         </Link>
-        <Link to="/" className="cv-login-brand" aria-label="Celevari, início">Celevari<span>.</span></Link>
+        <Link to="/" className="cv-login-brand" aria-label="Celevari, início"><span className="cv-marca"><MonogramaCelevari className="cv-login-monograma" /><span className="cv-login-wordmark">Celevari<span>.</span></span></span></Link>
         <ThemeToggle />
       </header>
 

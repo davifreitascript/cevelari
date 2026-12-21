@@ -1,3 +1,4 @@
+import MonogramaCelevari from '../components/MonogramaCelevari'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -277,6 +278,7 @@ export default function ConfigurarMfa() {
       <div className="w-full max-w-md">
 
         <div className="text-center mb-10">
+          <MonogramaCelevari className="cv-auth-monograma text-[#c5a46d]" />
 
           <p className="text-[#c5a46d] uppercase tracking-[0.35em] text-xs mb-4">
             Segurança
