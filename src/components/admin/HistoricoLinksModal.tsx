@@ -94,7 +94,7 @@ function HistoricoLinksModal({
           </button>
         </div>
 
-        <div className="historico-scrollbar max-h-[65vh] overflow-y-auto p-5">
+        <div className="max-h-[65vh] overflow-y-auto p-5">
           {carregando ? (
             <p className="text-gray-400">Carregando histórico...</p>
           ) : falha ? (

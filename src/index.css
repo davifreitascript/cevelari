@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/motion.css";
+@import "./styles/scrollbar.css";
 
 /* Escala de cantos da Celevari: controles e superfícies. */
 @theme {
@@ -52,32 +53,6 @@ body {
 a {
   text-decoration: none;
 }
-
-/* Scrollbar personalizada do histórico de links */
-.historico-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: #c5a46d var(--cv-track, #181818);
-}
-
-.historico-scrollbar::-webkit-scrollbar {
-  width: 8px;
-}
-
-.historico-scrollbar::-webkit-scrollbar-track {
-  background: var(--cv-track, #181818);
-  border-radius: 10px;
-}
-
-.historico-scrollbar::-webkit-scrollbar-thumb {
-  background: #8f7448;
-  border: 2px solid var(--cv-track, #181818);
-  border-radius: 10px;
-}
-
-.historico-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #c5a46d;
-}
-
 
 /* Hero cinematográfico — revelação por máscara */
 
@@ -221,7 +196,6 @@ html[data-theme="light"] {
   color-scheme: light;
   --cv-surface: #fff;
   --cv-soft: #f7f6f3;
-  --cv-track: #f7f6f3;
   --cv-line: #dedbd4;
   --cv-active: #f6ecd8;
   --cv-muted: #595650;
@@ -406,7 +380,6 @@ html[data-theme="light"] :focus-visible { outline-color: var(--cv-gold); }
   --panel-selected: #c5a46d16;
   --panel-accent: #d7ba85;
   --panel-danger: #fca5a5;
-  --panel-thumb: #ffffff25;
   background: var(--panel-surface);
   color: var(--panel-ink);
   border-bottom: 1px solid var(--panel-line);
@@ -421,7 +394,6 @@ html[data-theme="light"] .cv-sidebar {
   --panel-selected: #f4efe5;
   --panel-accent: #79591f;
   --panel-danger: #ae2632;
-  --panel-thumb: #d9d5cd;
 }
 .cv-sidebar-shell { display:flex; flex-direction:column; min-width:0; }
 .cv-sidebar-header-desktop { display:none !important; }
@@ -447,7 +419,6 @@ html[data-theme="light"] .cv-sidebar {
 .cv-sidebar-nav {
   min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain;
   padding:.375rem .625rem;
-  scrollbar-width:thin; scrollbar-color:var(--panel-thumb) transparent;
 }
 .cv-sidebar-group { display:flex; flex-direction:column; gap:2px; padding:.5rem 0; }
 .cv-sidebar-group + .cv-sidebar-group { border-top:1px solid var(--panel-line); margin-top:.375rem; padding-top:.875rem; }

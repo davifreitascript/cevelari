@@ -24,7 +24,6 @@
   overflow: auto;
   overscroll-behavior: contain;
   font-family: system-ui, sans-serif;
-  scrollbar-width: thin;
 }
 html[data-theme="light"] .cv-pix-dialog {
   --pix-surface: #fff;
