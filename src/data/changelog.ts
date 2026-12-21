@@ -20,6 +20,7 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-21',
     items: [
+      { category: 'Segurança', title: 'Permissões internas reforçadas', description: 'A execução de funções auxiliares foi restringida sem alterar a consulta pública de formandos e presentes.' },
       { category: 'Segurança', title: 'Verificação em duas etapas administrativa', description: 'A área administrativa exige configuração e verificação do autenticador. Alterações de fotos dos formandos também exigem uma sessão administrativa verificada diretamente no banco.' },
       { category: 'Melhorias', title: 'Atalho de conta mais compacto', description: 'O cabeçalho exibe apenas o ícone de usuário em todas as larguras, mantendo as rotas, o rótulo acessível e a identificação ao passar o mouse.' },
       { category: 'Novidades', title: 'Central de notificações', description: 'O sino do cabeçalho e dos painéis reúne novidades, manutenção e avisos da própria conta. Permite filtrar e marcar avisos como lidos neste navegador; o cabeçalho público agrupa tema, sino e conta.' },
