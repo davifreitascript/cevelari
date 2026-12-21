@@ -20,6 +20,7 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-21',
     items: [
+      { category: 'Correções', title: 'Hover e cursor dos controles', description: 'Botões e links interativos recebem cursor consistente; os estados de hover respeitam o tema e os controles desativados. Os estilos dos recebimentos Pix ficam isolados do modal público.' },
       { category: 'Melhorias', title: 'Recebimentos Pix mais organizados', description: 'O painel do formando apresenta ambiente, autorização da chave, valores, identificadores e estados em um histórico compacto e responsivo. A conferência manual é exibida junto ao recebimento, mantendo os valores fixos e as proteções existentes.' },
       { category: 'Melhorias', title: 'Novo monograma da Celevari', description: 'A identidade visual recebe o monograma C no site, nos painéis, nas telas de acesso e no favicon, mantendo as cores e a tipografia da marca.' },
       { category: 'Correções', title: 'Contornos de foco dos formulários', description: 'Campos de pesquisa e formulário exibem um único contorno discreto na borda ao receber foco, sem anéis sobrepostos, preservando a navegação pelo teclado e os indicadores de erro.' },
