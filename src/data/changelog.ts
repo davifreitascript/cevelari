@@ -20,6 +20,7 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-21',
     items: [
+      { category: 'Melhorias', title: 'Atalho de conta mais compacto', description: 'O cabeçalho exibe apenas o ícone de usuário em todas as larguras, mantendo as rotas, o rótulo acessível e a identificação ao passar o mouse.' },
       { category: 'Novidades', title: 'Central de notificações', description: 'O sino do cabeçalho e dos painéis reúne novidades, manutenção e avisos da própria conta. Permite filtrar e marcar avisos como lidos neste navegador; o cabeçalho público agrupa tema, sino e conta.' },
       { category: 'Melhorias', title: 'Notificações flutuantes', description: 'Confirmações de ações nos painéis e de cópia de links aparecem em avisos temporários discretos, com fechamento manual, suporte aos dois temas e movimento reduzido. Alertas críticos permanecem nas respectivas telas.' },
       { category: 'Melhorias', title: 'Menu de perfil nos painéis', description: 'A área administrativa e a do formando mostram nome, avatar ou iniciais e identificação da conta no rodapé do menu lateral. Segurança, acesso ao site e saída ficam agrupados em um menu responsivo, inclusive com a navegação recolhida.' },

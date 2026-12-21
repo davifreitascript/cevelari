@@ -82,7 +82,6 @@ function Header() {
           ) : (
             <Link to={conta.to} className="cv-header-conta" aria-label={conta.label} title={conta.label}>
               <UserRound size={19} strokeWidth={1.8} aria-hidden="true" />
-              <span>{conta.label}</span>
             </Link>
           )}
         </div>
