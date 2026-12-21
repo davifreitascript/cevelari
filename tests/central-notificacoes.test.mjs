@@ -60,3 +60,9 @@ test('central usa diálogo acessível, não marca automaticamente e preserva ace
   assert.match(css,/prefers-reduced-motion:no-preference/)
   assert.match(css,/data-theme="light"/)
 })
+
+test('atalho de conta público usa somente o ícone, preservando rota e rótulo acessível', () => {
+  const header = readFileSync(new URL('../src/components/Header.tsx', import.meta.url), 'utf8')
+  assert.match(header, /<Link to=\{conta.to\} className="cv-header-conta" aria-label=\{conta.label\} title=\{conta.label\}>\s*<UserRound[^>]*\/>\s*<\/Link>/)
+  assert.doesNotMatch(header, /<span>\{conta.label\}<\/span>/)
+})
