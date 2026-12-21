@@ -20,6 +20,7 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-21',
     items: [
+      { category: 'Melhorias', title: 'Barras de rolagem discretas', description: 'A navegação no desktop utiliza barras de rolagem finas, com cores adaptadas aos temas claro e escuro, inclusive nos painéis, listas e modais. Dispositivos de toque e modos de alto contraste mantêm os controles nativos.' },
       { category: 'Segurança', title: 'Confirmação assistida de Pix', description: 'O formando confere o crédito bancário e confirma o registro sem digitar valor ou TXID. O banco protege os dados originais, impede duplicidade do registro e conserva o histórico. Intenções encerram a exibição após 48 horas; a administração pode cancelar registros contestados sem movimentar dinheiro.' },
       { category: 'Melhorias', title: 'Redimensionamento do menu lateral', description: 'Arraste a borda direita do menu nos painéis para ajustar a largura, recolher ou expandir. A largura escolhida é salva no navegador e o controle também funciona pelo teclado.' },
       { category: 'Melhorias', title: 'Menu lateral recolhível', description: 'Os painéis administrativo e do formando permitem alternar entre navegação completa e compacta no desktop, com transições suaves e preferência salva no navegador. O menu móvel também ganhou animações de abertura e fechamento.' },

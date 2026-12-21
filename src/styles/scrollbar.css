@@ -1,0 +1,52 @@
+/* A aparência muda, mas o navegador continua gerenciando toda a rolagem. */
+:root {
+  --cv-scroll-thumb: #827d75;
+  --cv-scroll-hover: #79591f;
+}
+
+:root[data-theme="dark"] {
+  --cv-scroll-thumb: #928d86;
+  --cv-scroll-hover: #c5a46d;
+}
+
+/* Preserva a indicação nativa no toque e as preferências de alto contraste. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  /* Padrão CSS (Firefox e navegadores sem os pseudoelementos WebKit). */
+  :where(html, body, body *) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--cv-scroll-thumb) transparent;
+  }
+
+  /* Chromium e Safari: faixa transparente, polegar arredondado e realce no mouse.
+     Os valores padrão das propriedades CSS evitam que elas sobreponham os pseudoelementos. */
+  @supports selector(::-webkit-scrollbar) {
+    :where(html, body, body *) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+
+    :where(html, body, body *)::-webkit-scrollbar {
+      width: 11px;
+      height: 11px;
+    }
+
+    :where(html, body, body *)::-webkit-scrollbar-track,
+    :where(html, body, body *)::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    :where(html, body, body *)::-webkit-scrollbar-thumb {
+      min-height: 32px;
+      min-width: 32px;
+      border: 2px solid transparent;
+      border-radius: 999px;
+      background: var(--cv-scroll-thumb);
+      background-clip: padding-box;
+    }
+
+    :where(html, body, body *)::-webkit-scrollbar-thumb:hover,
+    :where(html, body, body *)::-webkit-scrollbar-thumb:active {
+      background-color: var(--cv-scroll-hover);
+    }
+  }
+}
