@@ -346,10 +346,10 @@ export default function VerificarMfa() {
                     </p>
 
                     <a
-                      href="mailto:suporte.celevari@gmail.com"
+                      href="mailto:suporte@celevari.com.br"
                       className="text-[#c5a46d] text-xs break-all"
                     >
-                      suporte.celevari@gmail.com
+                      suporte@celevari.com.br
                     </a>
 
                   </div>

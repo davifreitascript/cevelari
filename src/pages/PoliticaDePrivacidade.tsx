@@ -9,7 +9,7 @@ const secoes = [
     paragrafos: [
       IDENTIFICACAO_PUBLICA,
       'O responsável pela plataforma atua como controlador dos dados pessoais tratados no âmbito de suas atividades, conforme a Lei Geral de Proteção de Dados Pessoais (LGPD).',
-      'As solicitações relacionadas à privacidade poderão ser encaminhadas ao e-mail suporte.celevari@gmail.com.',
+      'As solicitações relacionadas à privacidade poderão ser encaminhadas ao e-mail suporte@celevari.com.br.',
     ],
   },
   {
@@ -160,7 +160,7 @@ const secoes = [
   {
     titulo: '18. Contato e privacidade',
     paragrafos: [
-      'Dúvidas, solicitações e comunicações relacionadas ao tratamento de dados pessoais poderão ser encaminhadas pelo formulário de contato da Celevari ou pelo e-mail suporte.celevari@gmail.com.',
+      'Dúvidas, solicitações e comunicações relacionadas ao tratamento de dados pessoais poderão ser encaminhadas pelo formulário de contato da Celevari ou pelo e-mail suporte@celevari.com.br.',
       'As solicitações serão analisadas conforme sua natureza e os prazos previstos na legislação aplicável.',
     ],
   },

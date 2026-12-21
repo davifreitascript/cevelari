@@ -448,10 +448,10 @@ export default function Contato() {
             </p>
 
             <a
-              href="mailto:suporte.celevari@gmail.com"
+              href="mailto:suporte@celevari.com.br"
               className="mt-4 block break-all text-sm text-[#a8874d] transition hover:text-[#171614]"
             >
-              suporte.celevari@gmail.com
+              suporte@celevari.com.br
             </a>
 
           </div>

@@ -370,7 +370,7 @@ export default function RedefinirSenha() {
               }} />
               {erroMfa && <p role="alert" className="text-red-400 text-sm">{erroMfa}</p>}
               <button type="submit" disabled={codigo.length !== 6 || estadoCodigo === 'validando' || estadoCodigo === 'sucesso'} className="w-full bg-[#c5a46d] text-[#111111] py-3 font-semibold disabled:opacity-50">Verificar código</button>
-              <a href="mailto:suporte.celevari@gmail.com" className="block text-center text-[#c5a46d] text-xs">Não tenho acesso ao autenticador</a>
+              <a href="mailto:suporte@celevari.com.br" className="block text-center text-[#c5a46d] text-xs">Não tenho acesso ao autenticador</a>
             </form>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
