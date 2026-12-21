@@ -102,7 +102,7 @@ function Footer() {
 
             <div className="space-y-4">
               <a
-                href="mailto:suporte.celevari@gmail.com"
+                href="mailto:suporte@celevari.com.br"
                 className="flex items-center gap-3 text-sm transition-colors hover:text-[#c6a66a]"
               >
                 <Mail
@@ -112,7 +112,7 @@ function Footer() {
                 />
 
                 <span className="break-all">
-                  suporte.celevari@gmail.com
+                  suporte@celevari.com.br
                 </span>
               </a>
 
