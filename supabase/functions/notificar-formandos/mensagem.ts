@@ -41,3 +41,30 @@ export function criarEmails(destinatarios: Destinatario[], assunto: string, mens
     }
   })
 }
+
+export async function enviarLote(chave: string, id: string, emails: ReturnType<typeof criarEmails>, transporte = fetch) {
+  let estado = 'indeterminado'
+  let ids: string[] = []
+  try {
+    const res = await transporte('https://api.resend.com/emails/batch', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json', 'Idempotency-Key': `formandos/${id}`, 'X-Batch-Validation': 'strict' },
+      body: JSON.stringify(emails),
+      signal: AbortSignal.timeout(15000),
+    })
+    if (res.ok) {
+      const dados = await res.json()
+      if (Array.isArray(dados.data) && dados.data.length === emails.length && dados.data.every((item: { id?: unknown }) => typeof item?.id === 'string' && item.id.length > 0) && new Set(dados.data.map((item: {id: string})=>item.id)).size===emails.length) {
+        ids = dados.data.map((item: { id: string }) => item.id)
+        estado = 'aceito'
+      }
+    } else if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 409) estado = 'rejeitado'
+  } catch { /* Never retry an unknown result automatically. */ }
+  return { estado, ids }
+}
+
+export function validarHorario(valor: unknown, agora = Date.now()) {
+  if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(valor)) return null
+  const t = Date.parse(valor)
+  return Number.isFinite(t) && t >= agora + 120000 && t <= agora + 30*86400000 ? valor : null
+}

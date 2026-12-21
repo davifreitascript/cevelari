@@ -20,6 +20,7 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-21',
     items: [
+      { category: 'Novidades', title: 'Modelos e agendamento de comunicados', description: 'O painel administrativo permite salvar e reutilizar modelos de e-mail, agendar ou cancelar envios e acompanhar eventos de entrega após a ativação da integração com o Resend.' },
       { category: 'Novidades', title: 'Notificações aos formandos', description: 'O painel administrativo permite selecionar formandos com e-mail confirmado, escrever comunicados, revisar o envio individual e consultar o histórico. O recurso exige verificação em duas etapas e possui limites de envio.' },
       { category: 'Infraestrutura', title: 'E-mail profissional Celevari', description: 'Canal de suporte atualizado para suporte@celevari.com.br em todo o site, incluindo documentos legais e recuperação de acesso. Os e-mails automáticos de autenticação usam notificacoes@celevari.com.br, com domínio verificado no Resend.' },
       { category: 'Melhorias', title: 'Colagem do código de segurança', description: 'A autenticação em duas etapas permite colar os seis dígitos de uma vez, com botão dedicado, suporte à colagem nativa e verificação automática já existente.' },

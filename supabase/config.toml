@@ -108,3 +108,13 @@ entrypoint = "./functions/iniciar-cadastro-publico/index.ts"
 enabled = true
 verify_jwt = true
 entrypoint = "./functions/notificar-formandos/index.ts"
+
+[functions.processar-agendamentos-formandos]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/processar-agendamentos-formandos/index.ts"
+
+[functions.resend-entregas-formandos]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/resend-entregas-formandos/index.ts"
