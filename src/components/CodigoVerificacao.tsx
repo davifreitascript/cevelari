@@ -1,5 +1,6 @@
-import { useState, type ClipboardEvent } from 'react'
-import { CheckCircle2 } from 'lucide-react'
+import { useEffect, useRef, useState, type ClipboardEvent } from 'react'
+import { CheckCircle2, ClipboardPaste } from 'lucide-react'
+import { codigoCompletoColado } from '../lib/codigoVerificacao'
 import './CodigoVerificacao.css'
 
 export type EstadoCodigo = 'normal' | 'validando' | 'sucesso' | 'erro'
@@ -21,25 +22,56 @@ export default function CodigoVerificacao({
   estado = 'normal',
   disabled = false,
 }: Props) {
+  const campoRef = useRef<HTMLInputElement>(null)
+  const tentativaColagem = useRef(0)
+  const [mensagemColagem, setMensagemColagem] = useState('')
   const [focado, setFocado] = useState(false)
   const [cursor, setCursor] = useState(0)
   const bloqueado =
     disabled || estado === 'validando' || estado === 'sucesso'
 
+  useEffect(() => () => { tentativaColagem.current++ }, [bloqueado])
+
   function atualizar(texto: string) {
+    tentativaColagem.current++
+    setMensagemColagem('')
     const digitos = texto.replace(/\D/g, '').slice(0, 6)
     onChange(digitos)
     setCursor(digitos.length)
   }
 
-  function colar(event: ClipboardEvent<HTMLInputElement>) {
-    const texto = event.clipboardData.getData('text')
-    const digitos = texto.replace(/\D/g, '')
+  function inserirColagem(texto: string) {
+    const codigo = codigoCompletoColado(texto)
+    if (codigo === null) {
+      setMensagemColagem('Copie o código completo de seis dígitos do autenticador.')
+      return
+    }
 
-    // Um código completo substitui o anterior, mesmo se houver espaços.
-    if (digitos.length === 6) {
-      event.preventDefault()
-      atualizar(digitos)
+    atualizar(codigo)
+  }
+
+  function colar(event: ClipboardEvent<HTMLInputElement>) {
+    event.preventDefault()
+    if (bloqueado) return
+    tentativaColagem.current++
+    inserirColagem(event.clipboardData.getData('text/plain'))
+  }
+
+  async function colarCodigo() {
+    if (bloqueado) return
+    const tentativa = ++tentativaColagem.current
+    setMensagemColagem('')
+    // Foco e seleção também permitem colar pelo teclado ou menu nativo.
+    campoRef.current?.focus()
+    campoRef.current?.select()
+
+    try {
+      const texto = await navigator.clipboard.readText()
+      if (tentativa !== tentativaColagem.current) return
+      inserirColagem(texto)
+    } catch {
+      if (tentativa !== tentativaColagem.current) return
+      setMensagemColagem('Use Ctrl+V, ⌘+V ou toque e segure o campo para colar.')
     }
   }
 
@@ -47,12 +79,14 @@ export default function CodigoVerificacao({
     <div className="celevari-codigo" data-estado={estado}>
       <div className="celevari-codigo-campo">
         <input
+          ref={campoRef}
           id={id}
           name="codigo"
           type="text"
           inputMode="numeric"
           autoComplete="one-time-code"
           aria-label="Código de autenticação de seis dígitos"
+          aria-describedby={`${id}-status`}
           aria-invalid={estado === 'erro'}
           value={valor}
           disabled={bloqueado}
@@ -86,7 +120,18 @@ export default function CodigoVerificacao({
         </div>
       </div>
 
-      <div className="celevari-codigo-status" role="status" aria-live="polite">
+      <button
+        type="button"
+        disabled={bloqueado}
+        className="celevari-codigo-colar"
+        onClick={colarCodigo}
+      >
+        <ClipboardPaste size={16} aria-hidden="true" />
+        Colar código
+      </button>
+
+      <div id={`${id}-status`} className="celevari-codigo-status" role="status" aria-live="polite">
+        {!bloqueado && mensagemColagem && <span>{mensagemColagem}</span>}
         {estado === 'sucesso' && (
           <span className="celevari-codigo-confirmado">
             <CheckCircle2 size={17} aria-hidden="true" />

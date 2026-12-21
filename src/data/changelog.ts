@@ -19,7 +19,9 @@ export interface GrupoChangelog {
 export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-21',
-    items: [{ category: 'Infraestrutura', title: 'Domínio oficial e indexação', description: 'Documentação e links de atendimento atualizados para celevari.com.br, com sitemap público e metadados de indexação por rota.' }]
+    items: [
+      { category: 'Melhorias', title: 'Colagem do código de segurança', description: 'A autenticação em duas etapas permite colar os seis dígitos de uma vez, com botão dedicado, suporte à colagem nativa e verificação automática já existente.' },
+      { category: 'Infraestrutura', title: 'Domínio oficial e indexação', description: 'Documentação e links de atendimento atualizados para celevari.com.br, com sitemap público e metadados de indexação por rota.' }]
   },
   {
     "date": "2026-12-20",

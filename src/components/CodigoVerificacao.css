@@ -40,7 +40,13 @@ html[data-theme="light"] .celevari-codigo {
   width: 100%;
   height: 100%;
   z-index: 1;
-  opacity: 0;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: transparent;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  outline: none;
   font-size: 16px;
   cursor: text;
 }
@@ -101,9 +107,36 @@ html[data-theme="light"] .celevari-codigo {
   border-color: var(--codigo-erro-borda);
 }
 
+.celevari-codigo-colar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  margin: 4px auto 0;
+  padding: 0 12px;
+  color: var(--codigo-foco);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--cv-radius-control, .625rem);
+  cursor: pointer;
+}
+
+.celevari-codigo-colar:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.celevari-codigo-colar:not(:disabled):hover,
+.celevari-codigo-colar:focus-visible {
+  background: var(--codigo-anel);
+}
+
 .celevari-codigo-status {
   min-height: 24px;
-  margin-top: 12px;
+  margin-top: 4px;
+  text-align: center;
+  color: var(--codigo-texto);
   display: flex;
   justify-content: center;
   align-items: center;
