@@ -88,7 +88,7 @@ export default function ConfirmarContribuicao({ presenteId, valorCentavos, ambie
 
       onRegistrada({
         contribuicao_id:id, metodo:'pix_direto', ambiente:data.ambiente, status:'aguardando_pagamento',
-        valor:data.valor, qr_code:data.qr_code, qr_code_base64:null, pix_expira_em:null,
+        valor:data.valor, qr_code:data.qr_code, qr_code_base64:null, pix_expira_em:typeof data.pix_expira_em === 'string' ? data.pix_expira_em : null,
         txid:data.txid, nome_recebedor:data.nome_recebedor,
       })
     } catch {

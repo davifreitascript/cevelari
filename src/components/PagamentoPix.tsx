@@ -92,7 +92,7 @@ function PagamentoPix({
         <div className="cv-pix-amount">
           <p>Valor da contribuição</p>
           <strong>{valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong>
-          {tempoRestante !== null && !expirado && (
+          {metodo !== 'pix_direto' && tempoRestante !== null && !expirado && (
             <p className="cv-pix-timer">Tempo restante: <span role="timer" aria-live="off">{formatarTempo(tempoRestante)}</span></p>
           )}
         </div>
@@ -121,8 +121,8 @@ function PagamentoPix({
             </>
           ) : (
             <div className="cv-pix-error-panel" role="status">
-              <strong>Prazo de pagamento encerrado</strong>
-              <p>Aguarde a verificação da situação do pagamento antes de iniciar outra contribuição.</p>
+              <strong>{metodo === 'pix_direto' ? 'Prazo de exibição encerrado' : 'Prazo de pagamento encerrado'}</strong>
+              <p>{metodo === 'pix_direto' ? 'Se já pagou, aguarde a conferência. Um código copiado pode continuar válido no banco; não pague novamente.' : 'Aguarde a verificação da situação do pagamento antes de iniciar outra contribuição.'}</p>
             </div>
           )}
         </div>
@@ -139,6 +139,7 @@ function PagamentoPix({
               <p className="cv-pix-label">Recebedor informado</p>
               <p className="cv-pix-receiver-name">{nomeRecebedor}</p>
               {txid && <p className="cv-pix-id">Identificador: {txid}</p>}
+              {expiraEm && <p>Exibição até {new Date(expiraEm).toLocaleString('pt-BR')}.</p>}
               <p>{ambiente === 'teste'
                 ? 'QR Code fictício, sem destino bancário real.'
                 : 'Confira o nome do titular e o valor no aplicativo do banco antes de pagar. Não pague novamente o mesmo código.'}</p>

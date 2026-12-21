@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 import PainelSidebar from '../components/PainelSidebar'
 import Skeleton from '../components/Skeleton'
+import AdminRevisoesPix from '../components/AdminRevisoesPix'
 
 type FormandoRecente = {
   id: string
@@ -238,6 +239,8 @@ function Dashboard() {
               </div>
             ))}
           </section>
+
+          <AdminRevisoesPix />
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
             <section aria-labelledby="titulo-evolucao" aria-busy={loading} className={painel}>

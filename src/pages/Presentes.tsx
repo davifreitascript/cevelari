@@ -559,11 +559,20 @@ export default function Presentes() {
             return
           }
           if (data.status === 'recebido_informado') {
-            encerrado = true
             setRegistro(null)
             setAvisoRecuperacao(data.ambiente === 'teste'
               ? 'Simulação de recebimento registrada.'
               : 'O formando informou o recebimento. Obrigado pela contribuição!')
+            return
+          }
+          if (data.status === 'cancelado') {
+            setRegistro(null)
+            setAvisoRecuperacao('O registro foi cancelado pela administração. Isso não representa estorno ou cancelamento bancário. Se já pagou, procure o suporte.')
+            return
+          }
+          if (data.status === 'prazo_encerrado') {
+            setRegistro(null)
+            setAvisoRecuperacao('O prazo de exibição do Pix terminou. Se já pagou, aguarde a conferência do formando. Não pague novamente.')
             return
           }
           if (data.status !== 'aguardando_pagamento' || typeof data.qr_code !== 'string' || !data.qr_code) {
@@ -582,7 +591,7 @@ export default function Presentes() {
             pix: {
               contribuicao_id: id, metodo: 'pix_direto', ambiente: data.ambiente,
               status: 'aguardando_pagamento', valor: data.valor, qr_code: data.qr_code,
-              qr_code_base64: null, pix_expira_em: null, txid: data.txid,
+              qr_code_base64: null, pix_expira_em: typeof data.pix_expira_em === 'string' ? data.pix_expira_em : null, txid: data.txid,
               nome_recebedor: data.nome_recebedor,
             },
           })
