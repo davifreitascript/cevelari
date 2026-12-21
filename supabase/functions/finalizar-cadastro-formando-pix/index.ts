@@ -136,29 +136,33 @@ function criarSupabaseAdmin() {
   );
 }
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://celevari.vercel.app",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
-function resposta(
-  body: Record<string, unknown>,
-  status = 200,
-) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      ...corsHeaders,
-      "Content-Type": "application/json",
-      "Cache-Control": "no-store",
-    },
-  });
-}
+const origensPermitidas = new Set(["https://celevari.com.br", "https://celevari.vercel.app"]);
 
 Deno.serve(async (req) => {
-  if (req.headers.get("origin") !== corsHeaders["Access-Control-Allow-Origin"]) {
+  const origem = req.headers.get("origin") ?? "";
+  const corsHeaders = {
+    "Access-Control-Allow-Origin": origensPermitidas.has(origem) ? origem : "",
+    "Vary": "Origin",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
+
+  function resposta(
+    body: Record<string, unknown>,
+    status = 200,
+  ) {
+    return new Response(JSON.stringify(body), {
+      status,
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
+  if (!origensPermitidas.has(origem)) {
     return resposta({ erro: "Origem não permitida." }, 403);
   }
   if (req.method === "OPTIONS") {
@@ -383,7 +387,7 @@ Deno.serve(async (req) => {
             nome: nome.trim(),
             curso: curso.trim(),
           },
-          redirectTo: "https://celevari.vercel.app/definir-senha",
+          redirectTo: origem + "/definir-senha",
         },
       );
 

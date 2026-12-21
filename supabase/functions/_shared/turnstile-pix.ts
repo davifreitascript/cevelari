@@ -1,7 +1,8 @@
 export async function validarTurnstilePix(token: unknown, origem: string | null): Promise<'ok' | 'invalido' | 'indisponivel'> {
   const secret = Deno.env.get('TURNSTILE_SECRET_KEY')
   if (!secret) return 'indisponivel'
-  const hostname = origem === 'https://celevari.vercel.app' ? 'celevari.vercel.app'
+  const hostname = origem === 'https://celevari.com.br' ? 'celevari.com.br'
+    : origem === 'https://celevari.vercel.app' ? 'celevari.vercel.app'
     : origem === 'http://localhost:5173' ? 'localhost' : null
   if (!hostname || typeof token !== 'string' || !token || token.length > 2048) return 'invalido'
   try {

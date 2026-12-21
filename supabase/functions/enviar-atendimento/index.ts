@@ -7,6 +7,7 @@ declare const EdgeRuntime: {
 };
 
 const origensPermitidas = new Set([
+  "https://celevari.com.br",
   "https://celevari.vercel.app",
   "http://localhost:5173",
 ]);
@@ -206,7 +207,8 @@ Deno.serve(async (req) => {
 
     if (
       resultado.success !== true ||
-      resultado.hostname !== "celevari.vercel.app" ||
+      !["https://celevari.com.br", "https://celevari.vercel.app"].includes(origem) ||
+      resultado.hostname !== new URL(origem).hostname ||
       resultado.action !== "contato"
     ) {
       return responder({

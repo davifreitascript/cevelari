@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
-const origemPermitida = "https://celevari.vercel.app";
+const origensPermitidas = new Set(["https://celevari.com.br", "https://celevari.vercel.app"]);
+const intervaloReservaMs = 15 * 60 * 1000;
 const respostaGenerica = {
   sucesso: true,
   mensagem: "Se o endereço puder ser cadastrado, enviaremos um e-mail para confirmar sua conta. Caso já tenha acesso, entre pelo login.",
@@ -9,7 +10,7 @@ const respostaGenerica = {
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") ?? "";
   const headers = {
-    "Access-Control-Allow-Origin": origin === origemPermitida ? origin : "",
+    "Access-Control-Allow-Origin": origensPermitidas.has(origin) ? origin : "",
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
@@ -19,7 +20,7 @@ Deno.serve(async (req: Request) => {
   const responder = (body: Record<string, unknown>, status = 200) =>
     new Response(JSON.stringify(body), { status, headers });
   const falha = (mensagem: string, status: number) => responder({ sucesso: false, mensagem }, status);
-  if (origin !== origemPermitida) return falha("Origem não permitida.", 403);
+  if (!origensPermitidas.has(origin)) return falha("Origem não permitida.", 403);
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (req.method !== "POST") return falha("Método não permitido.", 405);
   try {
@@ -60,7 +61,7 @@ Deno.serve(async (req: Request) => {
     });
     if (!verif.ok) return falha("Verificação de segurança indisponível. Tente novamente.", 503);
     const check = await verif.json();
-    if (check.success !== true || check.hostname !== "celevari.vercel.app" || check.action !== "cadastro-publico") {
+    if (check.success !== true || check.hostname !== new URL(origin).hostname || check.action !== "cadastro-publico") {
       return falha("Verificação de segurança inválida. Tente novamente.", 400);
     }
 
@@ -70,14 +71,27 @@ Deno.serve(async (req: Request) => {
     if (existente) return responder(respostaGenerica);
 
     // Uma reserva única por e-mail impede solicitações simultâneas e reenvios abusivos.
-    const { data: reserva, error: reservaErro } = await admin.from("solicitacoes_cadastro_formando")
+    const { data: criada, error: reservaErro } = await admin.from("solicitacoes_cadastro_formando")
       .insert({ email }).select("id").single();
+    let reserva = criada;
     if (reservaErro) {
-      if (reservaErro.code === "23505") return responder(respostaGenerica);
-      return falha("Cadastro temporariamente indisponível.", 503);
+      if (reservaErro.code !== "23505") return falha("Cadastro temporariamente indisponível.", 503);
+      // Reutiliza exclusivamente uma reserva incompleta e antiga. O UPDATE condicional
+      // é atômico: somente uma solicitação concorrente consegue renovar o prazo.
+      const agora = new Date();
+      const limite = new Date(agora.getTime() - intervaloReservaMs).toISOString();
+      const { data: renovada, error: renovacaoErro } = await admin.from("solicitacoes_cadastro_formando")
+        .update({ criado_em: agora.toISOString() }).eq("email", email)
+        .eq("status", "aguardando_confirmacao").is("auth_user_id", null)
+        .is("formando_id", null).is("solicitado_em", null).is("aceite_em", null)
+        .lt("criado_em", limite).select("id").maybeSingle();
+      if (renovacaoErro) return falha("Cadastro temporariamente indisponível.", 503);
+      if (!renovada) return responder(respostaGenerica);
+      reserva = renovada;
     }
+    if (!reserva) return falha("Cadastro temporariamente indisponível.", 503);
     const { data: convite, error: conviteErro } = await admin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: origemPermitida + "/definir-senha",
+      redirectTo: origin + "/definir-senha",
     });
     if (conviteErro || !convite.user) {
       // E-mails já existentes conservam a mesma resposta; o titular pode entrar e solicitar acesso.

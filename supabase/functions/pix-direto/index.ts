@@ -3,7 +3,7 @@ import { aceiteValido } from '../_shared/legal.ts'
 import { validarTurnstilePix } from '../_shared/turnstile-pix.ts'
 import { gerarBRCode, formatarCentavos } from '../_shared/brcode-direto.ts'
 
-const origens = new Set(['https://celevari.vercel.app', 'http://localhost:5173'])
+const origens = new Set(['https://celevari.com.br', 'https://celevari.vercel.app', 'http://localhost:5173'])
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
 const hex = /^[a-f0-9]{64}$/
 const mensagens: Record<string, [number, string]> = {
@@ -74,7 +74,7 @@ Deno.serve(async req => {
   if (criando) {
     if (!aceiteValido(b.termos_versao,b.privacidade_versao,b.aceite_legal)) return responder(400,{erro:'Aceite legal obrigatório.'})
     if (b.ambiente === 'producao') {
-      if (origem !== 'https://celevari.vercel.app' || b.valor_centavos < 500 || b.valor_centavos > 500000) {
+      if ((origem !== 'https://celevari.com.br' && origem !== 'https://celevari.vercel.app') || b.valor_centavos < 500 || b.valor_centavos > 500000) {
         return responder(403, { erro: 'Origem inválida ou valor fora da faixa de R$ 5 a R$ 5.000.', sem_registro: true })
       }
     }
