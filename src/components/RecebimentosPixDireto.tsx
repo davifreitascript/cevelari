@@ -8,18 +8,18 @@ type Config = { modo:'desativado'|'teste'|'producao'; autorizado:boolean }
 type Registro = {
   id:string; presente_titulo:string; nome_contribuinte:string; valor_centavos:number;
   ambiente:'teste'|'producao'; txid:string; titular:string; chave_mascarada:string;
-  status:'aguardando_pagamento'|'recebido_informado'; criado_em:string; confirmado_em:string|null
+  status:'aguardando_pagamento'|'recebido_informado'|'prazo_encerrado'|'cancelado'; criado_em:string; confirmado_em:string|null
 }
 
 const botao = 'inline-flex items-center justify-center gap-2 rounded-md border border-[#c5a46d]/40 px-4 py-2.5 text-sm text-[#d7ba85] hover:bg-[#c5a46d]/10 disabled:opacity-40'
-const campo = 'mt-1 w-full rounded-md border border-white/15 bg-[#222] px-3 py-2.5 text-sm text-white focus:border-[#c5a46d] outline-none'
 const moeda = (centavos:number) => (Number(centavos)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const mensagens:Record<string,string> = {
   PIX_CHAVE_INDISPONIVEL:'Cadastre uma chave principal válida em Minhas chaves Pix.',
   PIX_ACEITE_OBRIGATORIO:'Confirme a autorização antes de ativar.',
   PIX_MFA_OBRIGATORIO:'Confirme sua autenticação em dois fatores.',
   PIX_REFERENCIA_DUPLICADA:'Este identificador já foi utilizado em outro recebimento.',
-  PIX_DADOS_INVALIDOS:'Confira o valor, o identificador e a declaração.',
+  PIX_DADOS_INVALIDOS:'Confirme a declaração de conferência do crédito.',
+  PIX_REVISAO_CANCELADA:'Este registro foi cancelado pela administração.',
   PIX_JA_CONFIRMADO:'Este recebimento já foi registrado.',
   PIX_INDISPONIVEL:'Operação indisponível.',
 }
@@ -52,8 +52,6 @@ function Painel() {
   const [aviso,setAviso]=useState('')
   const [aceite,setAceite]=useState(false)
   const [alvo,setAlvo]=useState<Registro|null>(null)
-  const [txid,setTxid]=useState('')
-  const [valor,setValor]=useState('')
   const [declaracao,setDeclaracao]=useState(false)
   const lock=useRef(false)
 
@@ -89,21 +87,16 @@ function Painel() {
   }
 
   function abrir(item:Registro) {
-    setAlvo(item);setTxid('');setValor('');setDeclaracao(false);setErro('');setAviso('')
+    setAlvo(item);setDeclaracao(false);setErro('');setAviso('')
   }
 
   async function confirmar(event:FormEvent<HTMLFormElement>){
     event.preventDefault()
     if(!alvo || lock.current || carregando || !declaracao)return
-    const partes=/^(\d+)[,.]?(\d{0,2})$/.exec(valor.trim())
-    const centavos=partes?Number(partes[1])*100+Number(partes[2].padEnd(2,'0')):NaN
-    if(!Number.isSafeInteger(centavos)||centavos!==Number(alvo.valor_centavos)||txid.trim()!==alvo.txid){
-      setErro('O valor e o identificador devem coincidir com o registro.');return
-    }
     lock.current=true;setOcupado(true);setErro('');setAviso('')
     try{
-      const {data,error}=await supabase.rpc('confirmar_recebimento_pix_direto',{
-        p_id:alvo.id,p_txid:txid.trim(),p_valor_centavos:centavos,p_referencia:null,p_declaracao:declaracao,
+      const {data,error}=await supabase.rpc('confirmar_pix_direto_assistido',{
+        p_id:alvo.id,p_declaracao:declaracao,
       })
       if(error || data!==true) throw error??new Error()
       setAlvo(null);setAviso(alvo.ambiente==='teste'?'Recebimento simulado.':'Recebimento informado e registrado.')
@@ -145,7 +138,7 @@ function Painel() {
               ):null}
             </div>
           )}
-          <p className="text-xs leading-5 text-gray-400">A Celevari não se comunica com o banco neste fluxo. Só registre um recebimento real após conferir o crédito e o identificador no extrato. Não use comprovantes como única prova. Confira se este crédito já foi registrado em outra contribuição.</p>
+          <p className="text-xs leading-5 text-gray-400">A Celevari não se comunica com o banco neste fluxo. O valor e o identificador são registrados na geração do Pix e não podem ser editados. Confira o crédito no extrato, inclusive o valor e o TXID, antes de confirmar. Não contabilize o mesmo crédito duas vezes.</p>
           {lista.length===0 ? <p className="text-sm text-gray-400">Nenhuma contribuição Pix nesta página.</p> : (
             <ul className="space-y-3">
               {lista.map(item=>(
@@ -163,11 +156,14 @@ function Painel() {
                   <p className="mt-3 break-all text-xs text-gray-400">Identificador: {item.txid}</p>
                   <p className="mt-1 text-xs text-gray-400">{item.titular} · {item.chave_mascarada}</p>
                   <p className="mt-1 text-xs text-gray-400">{new Date(item.criado_em).toLocaleString('pt-BR')}</p>
-                  {item.status==='recebido_informado' ?
+                  {item.status==='cancelado' ? <p className="mt-3 text-sm text-gray-400">Registro cancelado pela administração</p> : item.status==='recebido_informado' ?
                     <p className="mt-3 text-sm text-emerald-300">{item.ambiente==='teste'?'Simulação registrada':'Recebimento informado'}</p> :
-                    <button type="button" className={botao+' mt-3'} disabled={bloqueado} onClick={()=>abrir(item)}>
-                      {item.ambiente==='teste'?'Simular recebimento':'Registrar recebimento'}
-                    </button>}
+                    <>
+                      <p className="mt-3 text-sm text-gray-400">{item.status==='prazo_encerrado'?'Prazo de geração encerrado · confirme apenas se houve crédito':'Aguardando conferência'}</p>
+                      <button type="button" className={botao+' mt-2'} disabled={bloqueado} onClick={()=>abrir(item)}>
+                        {item.ambiente==='teste'?'Simular recebimento':'Conferir recebimento'}
+                      </button>
+                    </>}
                 </li>
               ))}
             </ul>
@@ -182,22 +178,22 @@ function Painel() {
       {alvo && (
         <form onSubmit={confirmar} className="rounded-lg border border-[#c5a46d]/40 p-4 space-y-4">
           <h3 className="font-serif text-lg">{alvo.ambiente==='teste'?'Simular recebimento':'Registrar crédito conferido no banco'}</h3>
-          <p className="text-sm text-gray-400">{alvo.presente_titulo} · {moeda(alvo.valor_centavos)}</p>
+          <div className="rounded-lg border border-white/10 p-4 space-y-2">
+            <p className="text-sm text-gray-400">{alvo.presente_titulo} · {alvo.nome_contribuinte}</p>
+            <p className="text-2xl font-semibold text-[#c5a46d]">{moeda(alvo.valor_centavos)}</p>
+            <p className="break-all text-xs text-gray-400">TXID: {alvo.txid}</p>
+            <p className="text-xs text-gray-400">Recebedor: {alvo.titular} · {alvo.chave_mascarada}</p>
+            <p className="text-xs text-gray-400">Valor fixado na geração do Pix, sem possibilidade de edição.</p>
+          </div>
+          {alvo.status==='prazo_encerrado' && <p className="text-sm text-gray-400">O prazo da intenção acabou, mas o código já copiado pode ter sido pago. Confira o crédito real antes de confirmar.</p>}
           <fieldset className="space-y-4" disabled={bloqueado}>
-            <label className="block text-sm text-gray-300">Identificador da transação (txid)
-              <input className={campo} required maxLength={25} value={txid} onChange={e=>setTxid(e.target.value)}/>
-            </label>
-            <label className="block text-sm text-gray-300">Valor recebido (R$)
-              <input className={campo} required inputMode="decimal" placeholder="0,00" value={valor} onChange={e=>setValor(e.target.value)}/>
-            </label>
-
             <label className="flex items-start gap-3 text-sm text-gray-300 leading-6">
               <input type="checkbox" className="mt-1 accent-[#c5a46d]" required checked={declaracao} onChange={e=>setDeclaracao(e.target.checked)}/>
               {alvo.ambiente==='teste'?'Confirmo que esta operação é apenas uma simulação.':'Conferi o crédito efetivamente recebido na minha conta, o valor, o destinatário e o TXID. Declaro que esta transação não foi contabilizada antes.'}
             </label>
             {erro && <p role="alert" className="text-sm text-red-300">{erro}</p>}
             <div className="flex flex-wrap gap-2">
-              <button type="submit" className={botao}>{ocupado?'Registrando...':'Confirmar'}</button>
+              <button type="submit" disabled={!declaracao} className={botao}>{ocupado?'Registrando...':'Confirmar recebimento'}</button>
               <button type="button" className={botao} onClick={()=>setAlvo(null)}>Cancelar</button>
             </div>
           </fieldset>
