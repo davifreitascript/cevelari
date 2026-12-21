@@ -1,7 +1,12 @@
 import ThemeToggle from './ThemeToggle'
 import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { lerPreferenciaMenu, salvarPreferenciaMenu } from '../lib/preferenciaMenu'
+import {
+  ajustarLarguraTeclado, finalizarLargura, lerPreferenciaLargura, lerPreferenciaMenu,
+  limitarLarguraArraste, LARGURA_MAXIMA, LARGURA_MINIMA, LARGURA_RECOLHIDA,
+  salvarPreferenciaLargura, salvarPreferenciaMenu,
+} from '../lib/preferenciaMenu'
 
 import {
   LayoutDashboard,
@@ -33,9 +38,18 @@ export default function PainelSidebar({
   onLogout,
 }: PainelSidebarProps) {
   const menu = useRef<HTMLDialogElement>(null)
+  const arraste = useRef<{ id: number; x: number; largura: number } | null>(null)
+  const [previa, setPrevia] = useState<number | null>(null)
+  const [larguraExpandida, setLarguraExpandida] = useState(lerPreferenciaLargura)
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 48rem)')
-    const fechar = () => { if (desktop.matches) menu.current?.close() }
+    const fechar = () => {
+      if (desktop.matches) menu.current?.close()
+      else {
+        arraste.current = null
+        setPrevia(null)
+      }
+    }
     desktop.addEventListener('change', fechar)
     return () => desktop.removeEventListener('change', fechar)
   }, [])
@@ -45,6 +59,64 @@ export default function PainelSidebar({
     const proximo = !recolhido
     setRecolhido(proximo)
     salvarPreferenciaMenu(proximo)
+  }
+
+  const largura = previa ?? (recolhido ? LARGURA_RECOLHIDA : larguraExpandida)
+  const compacto = largura < LARGURA_MINIMA
+
+  const aplicarLargura = (valor: number) => {
+    const nova = finalizarLargura(valor)
+    const fechar = nova === LARGURA_RECOLHIDA
+    setRecolhido(fechar)
+    salvarPreferenciaMenu(fechar)
+    if (!fechar) {
+      setLarguraExpandida(nova)
+      salvarPreferenciaLargura(nova)
+    }
+  }
+
+  const iniciarArraste = (e: PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0 || arraste.current) return
+    e.preventDefault()
+    e.currentTarget.focus({ preventScroll: true })
+    e.currentTarget.setPointerCapture(e.pointerId)
+    const medida = e.currentTarget.closest('.cv-sidebar')?.getBoundingClientRect().width ?? largura
+    arraste.current = { id: e.pointerId, x: e.clientX, largura: medida }
+    setPrevia(limitarLarguraArraste(medida))
+  }
+
+  const moverArraste = (e: PointerEvent<HTMLDivElement>) => {
+    const inicio = arraste.current
+    if (inicio?.id !== e.pointerId) return
+    setPrevia(limitarLarguraArraste(inicio.largura + e.clientX - inicio.x))
+  }
+
+  const concluirArraste = (e: PointerEvent<HTMLDivElement>) => {
+    const inicio = arraste.current
+    if (inicio?.id !== e.pointerId) return
+    arraste.current = null
+    setPrevia(null)
+    if (Math.abs(e.clientX - inicio.x) >= 2) aplicarLargura(inicio.largura + e.clientX - inicio.x)
+  }
+
+  const cancelarArraste = (e: PointerEvent<HTMLDivElement>) => {
+    if (arraste.current?.id !== e.pointerId) return
+    arraste.current = null
+    setPrevia(null)
+  }
+
+  const redimensionarTeclado = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape' && arraste.current) {
+      const id = arraste.current.id
+      arraste.current = null
+      setPrevia(null)
+      if (e.currentTarget.hasPointerCapture(id)) e.currentTarget.releasePointerCapture(id)
+      e.preventDefault()
+      return
+    }
+    if (arraste.current || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
+    e.preventDefault()
+    aplicarLargura(ajustarLarguraTeclado(largura, e.key))
   }
 
   const admin = area === 'admin'
@@ -166,7 +238,8 @@ export default function PainelSidebar({
   )
 
   return (
-    <aside data-painel={area} data-recolhido={recolhido} className="cv-sidebar w-full md:shrink-0">
+    <aside data-painel={area} data-recolhido={compacto} data-arrastando={previa !== null}
+      style={{ '--cv-sidebar-largura': `${largura}px` } as CSSProperties} className="cv-sidebar w-full md:shrink-0">
       <div className="cv-sidebar-shell">
         <header className="cv-sidebar-header md:hidden">
           <Link to="/" className="cv-sidebar-brand">
@@ -182,7 +255,7 @@ export default function PainelSidebar({
         </header>
 
         <header className="cv-sidebar-header cv-sidebar-header-desktop">
-          <Link to="/" className="cv-sidebar-brand" tabIndex={recolhido ? -1 : undefined} aria-hidden={recolhido || undefined}>
+          <Link to="/" className="cv-sidebar-brand" tabIndex={compacto ? -1 : undefined} aria-hidden={compacto || undefined}>
             <span className="cv-sidebar-wordmark">CELEVARI</span>
             <span className="cv-sidebar-area">{tituloArea}</span>
           </Link>
@@ -194,8 +267,18 @@ export default function PainelSidebar({
           </button>
         </header>
         <div id="painel-navegacao-desktop" className="cv-sidebar-desktop hidden md:flex">
-          {navegacao(recolhido, true)}
+          {navegacao(compacto, true)}
         </div>
+
+        <div className="cv-sidebar-resize" role="separator" tabIndex={0}
+          aria-label="Redimensionar menu lateral" aria-orientation="vertical"
+          aria-controls="painel-navegacao-desktop" aria-valuemin={LARGURA_RECOLHIDA}
+          aria-valuemax={LARGURA_MAXIMA} aria-valuenow={largura}
+          aria-valuetext={largura === LARGURA_RECOLHIDA ? 'Menu recolhido' : `${largura} pixels`}
+          title="Arraste para ajustar o menu lateral"
+          onPointerDown={iniciarArraste} onPointerMove={moverArraste} onPointerUp={concluirArraste}
+          onPointerCancel={cancelarArraste} onLostPointerCapture={cancelarArraste}
+          onKeyDown={redimensionarTeclado} />
 
         <dialog ref={menu} id="menu-painel" aria-label="Menu do painel"
           onClick={e => { if (e.target === e.currentTarget) fecharMenu() }}
