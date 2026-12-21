@@ -1,6 +1,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { criarEmails, validarEnvio, validarHorario, enviarLote, uuid, LIMITE_24H, type Destinatario } from './mensagem.ts'
 
+import { lerJsonLimitado, ErroCorpo } from '../_shared/http-seguro.ts'
+
 const origens = new Set(['https://celevari.com.br', 'https://celevari.vercel.app', 'http://localhost:5173'])
 const camposHistorico = 'id,assunto,quantidade,estado,criado_em'
 
@@ -27,11 +29,9 @@ Deno.serve(async (req) => {
     // Consulta guardada no banco: valida admin + AAL2 + sessão ativa independentemente do front-end.
     const { data: acesso, error: erroAcesso } = await usuario.rpc('listar_destinatarios_notificacao', { p_ids: [] })
     if (erroAcesso || !acesso) return resposta({ erro: 'Acesso restrito a administradores com verificação em duas etapas.' }, 403)
-    const texto = await req.text()
-    if (texto.length > 15000) return resposta({ erro: 'Requisição muito grande.' }, 413)
     let body: Record<string, unknown>
-    try { body = JSON.parse(texto) } catch { return resposta({ erro: 'Dados inválidos.' }, 400) }
-    if (!body || typeof body !== 'object') return resposta({ erro: 'Dados inválidos.' }, 400)
+    try { body = await lerJsonLimitado(req, 60000, 15000) }
+    catch (erro) { return resposta({ erro: 'Solicitação inválida ou muito grande.' }, erro instanceof ErroCorpo ? erro.status : 400) }
     const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
     if (body.acao === 'listar') {
       const destinatarios: Destinatario[] = []
