@@ -76,14 +76,18 @@ html[data-theme="light"] .cv-changelog {
   padding-inline: .9rem .25rem;
   color: var(--ch-muted);
 }
-.cv-changelog__search:focus-within { border-color: var(--ch-gold); }
+.cv-changelog__search:has(input:focus) {
+  border-color: var(--ch-gold);
+  outline: 2px solid var(--ch-gold);
+  outline-offset: -2px;
+}
 .cv-changelog__search > svg { flex: none; }
 .cv-changelog__search input {
   flex: 1;
   min-width: 0;
   height: 46px;
   padding: 0;
-  outline: 0;
+  outline: none;
   background: transparent;
   color: var(--ch-text);
   font-size: 1rem;

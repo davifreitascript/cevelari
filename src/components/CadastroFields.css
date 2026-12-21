@@ -40,8 +40,8 @@ html[data-theme="light"] .cv-pix-fields, .cv-pix-fields-light {
   display:flex; gap:.625rem; align-items:center; padding:.125rem .75rem; min-width:0;
   border:1px solid var(--field-border); border-radius:var(--cv-radius-control); background:var(--field-bg); color:var(--field-muted);
 }
-.cv-pix-input-wrap:focus-within { border-color:var(--field-accent); outline:1px solid var(--field-accent); }
-.cv-pix-input-wrap[data-invalid=true] { border-color:var(--field-error); }
+.cv-pix-input-wrap:focus-within { border-color:var(--field-accent); outline:2px solid var(--field-accent); outline-offset:-2px; }
+.cv-pix-input-wrap[data-invalid=true] { border-color:var(--field-error); outline-color:var(--field-error); }
 .cv-pix-input-wrap input {
   flex:1; min-width:0; width:100%; padding:.75rem 0; background:transparent; color:var(--field-ink);
   font:inherit; font-size:1rem; outline:none !important; border:none; font-variant-numeric:tabular-nums;
