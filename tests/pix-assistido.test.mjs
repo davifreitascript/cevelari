@@ -13,9 +13,8 @@ test('Pix carrega exatamente o valor registrado em centavos e TXID', () => {
   assert.equal(code.slice(-4), crc16(code.slice(0,-4)))
 })
 
-test('confirmação assistida envia apenas id e declaração, sem valor digitado', () => {
+test('painel do formando não confirma pagamento', () => {
   const src = readFileSync(new URL('../src/components/RecebimentosPixDireto.tsx',import.meta.url),'utf8')
-  assert.match(src, /rpc\('confirmar_pix_direto_assistido',\{\s*p_id:alvo\.id,p_declaracao:declaracao,\s*\}/)
-  assert.doesNotMatch(src, /p_valor_centavos:|p_txid:|setValor\(|setTxid\(/)
-  assert.match(src, /disabled=\{!declaracao\}/)
+  assert.doesNotMatch(src, /rpc\(['"]confirmar_(pix_direto_assistido|recebimento_pix_direto)['"]/)
+  assert.match(src, /não pode confirmar ou alterar pagamentos/)
 })
