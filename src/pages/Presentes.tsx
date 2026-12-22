@@ -6,6 +6,7 @@ import { Gift, GraduationCap, QrCode } from 'lucide-react'
 import ConfirmarContribuicao from '../components/ConfirmarContribuicao'
 import ProgressoArrecadacao from '../components/ProgressoArrecadacao'
 import PagamentoPix from '../components/PagamentoPix'
+import EnviarComprovantePix from '../components/EnviarComprovantePix'
 import ModalPix from '../components/ModalPix'
 import '../components/ModalPix.css'
 import type { ContribuicaoPix } from '../types/pagamento'
@@ -562,7 +563,7 @@ export default function Presentes() {
             setRegistro(null)
             setAvisoRecuperacao(data.ambiente === 'teste'
               ? 'Simulação de recebimento registrada.'
-              : 'O formando informou o recebimento. Obrigado pela contribuição!')
+              : 'A administração confirmou o recebimento. Obrigado pela contribuição!')
             return
           }
           if (data.status === 'cancelado') {
@@ -572,11 +573,11 @@ export default function Presentes() {
           }
           if (data.status === 'prazo_encerrado') {
             setRegistro(null)
-            setAvisoRecuperacao('O prazo de exibição do Pix terminou. Se já pagou, aguarde a conferência do formando. Não pague novamente.')
+            setAvisoRecuperacao('O prazo de exibição do Pix terminou. Se já pagou, procure o suporte para análise administrativa. Não pague novamente.')
             return
           }
           if (data.status !== 'aguardando_pagamento' || typeof data.qr_code !== 'string' || !data.qr_code) {
-            setAvisoRecuperacao('Este código não está mais disponível para exibição. Se já efetuou o pagamento, aguarde a conferência pelo formando. Não pague novamente.')
+            setAvisoRecuperacao('Este código não está mais disponível para exibição. Se já efetuou o pagamento, procure o suporte para análise administrativa. Não pague novamente.')
             return
           }
           if (typeof data.valor !== 'string' || !/^\d+\.\d{2}$/.test(data.valor) ||
@@ -728,7 +729,7 @@ export default function Presentes() {
         <header className="mb-10 text-center">
           <h1 className="font-serif text-4xl sm:text-5xl">Nossos presentes</h1>
           <p className="mx-auto mt-4 max-w-lg text-sm leading-6 text-[#686157]">
-            Escolha um formando para conhecer sua lista de presentes. No Pix direto, o saldo é atualizado após o recebimento informado; códigos gerados não reservam valores.
+            Escolha um formando para conhecer sua lista de presentes. No Pix direto, o saldo é atualizado após a aprovação administrativa; códigos gerados não reservam valores.
           </p>
         </header>
 
@@ -844,6 +845,8 @@ export default function Presentes() {
               ambiente={registro.pix.ambiente}
             />
           ) : null}
+
+          {registro?.pix.metodo === 'pix_direto' && !avisoRecuperacao && !recuperandoPix && <EnviarComprovantePix key={registro.pix.contribuicao_id} id={registro.pix.contribuicao_id} />}
 
           {(avisoRecuperacao || (registro && registro.pix.metodo === 'pix_direto')) && (
             <div className="cv-pix-dialog-footer">
