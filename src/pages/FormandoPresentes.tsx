@@ -1,3 +1,4 @@
+import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
 import { useToast } from '../context/ToastContext'
 import '../styles/painel-motion.css'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -173,16 +174,8 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
       let imagemUrl = editando?.imagem_url ?? null
 
       if (foto) {
-        const caminho = `${formandoId}/${crypto.randomUUID()}.${extensoes[foto.type]}`
-        const { error } = await bucket.upload(caminho, foto, {
-          contentType: foto.type,
-          upsert: false,
-        })
-        if (error) {
-          setAviso('Não foi possível enviar a imagem. Tente novamente.')
-          return
-        }
-        imagemUrl = bucket.getPublicUrl(caminho).data.publicUrl
+        const envio = await uploadImagemSeguro('presentes', foto)
+        imagemUrl = envio.publicUrl
       }
 
       const dados = {

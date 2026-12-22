@@ -118,3 +118,8 @@ entrypoint = "./functions/processar-agendamentos-formandos/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/resend-entregas-formandos/index.ts"
+
+[functions.upload-imagem-seguro]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/upload-imagem-seguro/index.ts"

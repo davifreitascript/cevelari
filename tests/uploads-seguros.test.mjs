@@ -1,0 +1,88 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { stripTypeScriptTypes } from 'node:module'
+import vm from 'node:vm'
+
+const source = readFileSync('supabase/functions/upload-imagem-seguro/index.ts', 'utf8')
+const script = stripTypeScriptTypes(source.replace(/^import.*?;\n/, ''), { mode: 'strip' })
+
+function fixture({ user = { id: 'test-user' }, admin = false, formando = null, mfa = false } = {}) {
+  let handler
+  const uploads = []
+  const calls = []
+  const fakeClient = {
+    auth: { getUser: async (token) => {
+      calls.push(['token', token])
+      return { data: { user }, error: null }
+    } },
+    rpc: async (name) => ({ data: ({ meu_formando_id: formando, is_formando_mfa: mfa, is_admin_mfa: admin })[name], error: null }),
+    storage: { from: (bucket) => ({
+      upload: async (path, bytes, options) => { uploads.push({ bucket, path, size: bytes.length, options }); return { error: null } },
+      getPublicUrl: (path) => ({ data: { publicUrl: 'https://project.supabase.co/storage/v1/object/public/' + bucket + '/' + path } }),
+    }) },
+  }
+  vm.runInNewContext(script, {
+    Deno: { serve: (fn) => { handler = fn }, env: { get: () => 'fixture' } },
+    createClient: () => fakeClient, Response, URL, Uint8Array, DataView,
+    crypto: { randomUUID: () => '12345678-1234-4321-8123-123456789abc' },
+  })
+  return { uploads, calls, send: (bucket, body, mime = 'image/png', options = {}) => handler(new Request(
+    'https://project.supabase.co/functions/v1/upload-imagem-seguro?bucket=' + bucket,
+    { method: 'POST', headers: { origin: 'https://celevari.com.br', authorization: 'Bearer test-token', 'content-type': mime, ...options }, body },
+  )) }
+}
+
+// Imagens sintéticas de 8x8 pixels, geradas em JPEG, PNG e WebP.
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAGUExURbGLRf///x6zdoEAAAABYktHRAH/Ai3eAAAAB3RJTUUH6gwWEQ01NXAELwAAAAtJREFUCNdjYEAFAAAQAAGhxSHBAAAAJXRFWHRkYXRlOmNyZWF0ZQAyMDI2LTEyLTIyVDE3OjEzOjUzKzAwOjAwj+8jdQAAACV0RVh0ZGF0ZTptb2RpZnkAMjAyNi0xMi0yMlQxNzoxMzo1MyswMDowMP6ym8kAAAAodEVYdGRhdGU6dGltZXN0YW1wADIwMjYtMTItMjJUMTc6MTM6NTMrMDA6MDCpp7oWAAAAAElFTkSuQmCC', 'base64')
+const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAAIAAgDAREAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAABv/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAH/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AShIhv//Z', 'base64')
+const webp = Buffer.from('UklGRjYAAABXRUJQVlA4ICoAAACQAQCdASoIAAgAAgA0JaACdLoAA5gA/tju/+LQ8FfJTc1+1KIKStgAAAA=', 'base64')
+
+test('envio de formando e álbum exige administração verificada e preserva privacidade do álbum', async () => {
+  const f = fixture({ admin: true })
+  const perfil = await f.send('formandos', png)
+  assert.equal(perfil.status, 201)
+  assert.match((await perfil.json()).publicUrl, /\/formandos\//)
+  const album = await f.send('album-turma', jpeg, 'image/jpeg')
+  assert.equal(album.status, 201)
+  assert.equal((await album.json()).publicUrl, null)
+  assert.equal(f.uploads[1].options.cacheControl, '0')
+  assert.equal(f.uploads[0].options.upsert, false)
+  assert.deepEqual(f.calls[0], ['token', 'test-token'])
+})
+
+test('formando com sessão autorizada usa a própria pasta calculada pelo servidor', async () => {
+  const f = fixture({ formando: 'f123', mfa: true })
+  const r = await f.send('presentes', png)
+  assert.equal(r.status, 201)
+  assert.match((await r.json()).path, /^f123\//)
+  assert.equal((await f.send('formandos', png)).status, 403)
+  assert.equal((await f.send('album-turma', jpeg, 'image/jpeg')).status, 403)
+  assert.equal((await f.send('presentes', webp, 'image/webp')).status, 201)
+  assert.equal(f.uploads.length, 2)
+})
+
+test('sem MFA/permissão, sem usuário, destino desconhecido, origem errada e arquivos falsos são bloqueados', async () => {
+  const bad = fixture({ formando: 'f123', mfa: false })
+  assert.equal((await bad.send('presentes', png)).status, 403)
+  assert.equal((await fixture({ user: null }).send('formandos', png)).status, 401)
+  const f = fixture({ admin: true })
+  assert.equal((await f.send('outro', png)).status, 400)
+  assert.equal((await f.send('formandos', png, 'image/png', { origin: 'https://example.invalid' })).status, 403)
+  assert.equal((await f.send('formandos', Buffer.from('texto'), 'image/png')).status, 400)
+  assert.equal((await f.send('formandos', png, 'text/html')).status, 415)
+  assert.equal((await f.send('album-turma', png)).status, 415)
+  assert.equal((await f.send('formandos', Buffer.alloc(5242881))).status, 413)
+  assert.equal(f.uploads.length, 0)
+})
+
+test('nenhum código do frontend envia diretamente ao Storage', () => {
+  function files(dir) {
+    return readdirSync(dir, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? files(join(dir, entry.name)) : [join(dir, entry.name)])
+  }
+  for (const file of files('src').filter(file => /\.[jt]sx?$/.test(file))) {
+    const code = readFileSync(file, 'utf8')
+    assert.doesNotMatch(code, /\.(upload|uploadToSignedUrl|createSignedUploadUrl)\s*\(/, file)
+  }
+})

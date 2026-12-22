@@ -18,6 +18,12 @@ export interface GrupoChangelog {
 // agrupando por data de publicação e descrevendo apenas alterações entregues.
 export const historicoChangelog: readonly GrupoChangelog[] = [
   {
+    date: '2026-12-22',
+    items: [
+      { category: 'Segurança', title: 'Envio de imagens pelo servidor', description: 'As fotos dos formandos, dos presentes e da galeria são enviadas por uma função autenticada que verifica permissões, tamanho e assinatura do formato. As regras de acesso e exclusão das imagens existentes são preservadas.' },
+    ],
+  },
+  {
     date: '2026-12-21',
     items: [
       { category: 'Segurança', title: 'Proteção reforçada das APIs', description: 'A geração de convites exige autenticação administrativa em duas etapas. As solicitações de validação de convites e notificações têm limites de tamanho e tratamento de dados inválidos no servidor.' },

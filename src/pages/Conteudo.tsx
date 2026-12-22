@@ -1,3 +1,4 @@
+import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
 import { useToast } from '../context/ToastContext'
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
@@ -117,10 +118,8 @@ function Editorial({admin=false,turma=false}:{admin?:boolean;turma?:boolean}) {
           executar(async()=>{
             const legenda=String(d.get('legenda')).trim()
             if(!legenda)return 'Informe a legenda.'
-            const arquivo=crypto.randomUUID()+'.jpg'
             const imagem=await converter(d.get('foto') as File)
-            const {error}=await bucket.upload(arquivo,imagem,{contentType:'image/jpeg',cacheControl:'0'})
-            if(error)throw error
+            const {path:arquivo}=await uploadImagemSeguro('album-turma',imagem)
             const result=await supabase.from('album_site').insert({arquivo,legenda})
             if(result.error){
               if(result.status>=400 && result.status<500)await bucket.remove([arquivo])
