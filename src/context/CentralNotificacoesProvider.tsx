@@ -74,6 +74,15 @@ export function CentralNotificacoesProvider({ children }: { children: ReactNode 
           return cadastroNotificacao(data?.status, data?.decidido_em ?? data?.solicitado_em ?? null, formando)
         }))
       if (admin) {
+        tarefas.push(supabase.rpc('notificacoes_comprovantes_pix_admin').abortSignal(abortar.signal).then(({ data, error }) => {
+          if (error) throw error
+          if (!Array.isArray(data)) throw new Error('Resposta inválida')
+          return data.map((r: {id: string; criado_em: string}): NotificacaoCentral => ({
+            id: 'admin:comprovante:' + r.id, tipo: 'pix', titulo: 'Novo comprovante Pix',
+            descricao: 'Pagamento informado pelo convidado. Aguarda análise administrativa.',
+            data: r.criado_em, destino: '/admin/pagamentos',
+          }))
+        }))
         tarefas.push(supabase.from('solicitacoes_cadastro_formando').select('id', { count: 'exact', head: true })
           .eq('status', 'pendente').abortSignal(abortar.signal).then(({ count, error }) => {
             if (error) throw error
