@@ -181,6 +181,9 @@ export default function PainelSidebar({
         icone: Wrench,
       },
       {
+        titulo: 'Pagamentos', rota: '/admin/pagamentos', icone: Gift,
+      },
+      {
         titulo: 'Comunicados por e-mail',
         rota: '/admin/notificacoes',
         icone: Mail,
