@@ -41,6 +41,11 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     )
 
+    // Limite por token, independente de cabeçalhos de IP manipuláveis.
+    const { data: permitido, error: erroLimite } = await supabaseAdmin.rpc('reservar_validacao_convite', { p_chave: tokenHash })
+    if (erroLimite) return resposta({ erro: 'Não foi possível validar o link.' }, 503)
+    if (!permitido) return Response.json({ erro: 'Muitas tentativas. Tente novamente em um minuto.' }, { status: 429, headers: { ...corsHeaders, 'Retry-After': '60' } })
+
     const { data, error } = await supabaseAdmin
       .from('links_cadastro_formandos')
       .select('id')
