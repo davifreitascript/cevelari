@@ -86,3 +86,11 @@ test('nenhum código do frontend envia diretamente ao Storage', () => {
     assert.doesNotMatch(code, /\.(upload|uploadToSignedUrl|createSignedUploadUrl)\s*\(/, file)
   }
 })
+
+test('a migração bloqueia inserções e atualizações do navegador, preservando leitura e exclusão', () => {
+  const sql = readFileSync('supabase/migrations/20261222171857_bloquear_upload_direto_imagens.sql', 'utf8')
+  assert.match(sql, /AS RESTRICTIVE FOR INSERT TO anon, authenticated/i)
+  assert.match(sql, /AS RESTRICTIVE FOR UPDATE TO anon, authenticated/i)
+  assert.equal((sql.match(/bucket_id NOT IN \('formandos', 'presentes', 'album-turma'\)/g) || []).length, 3)
+  assert.doesNotMatch(sql, /FOR (SELECT|DELETE)/i)
+})

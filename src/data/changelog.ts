@@ -20,6 +20,7 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-22',
     items: [
+      { category: 'Segurança', title: 'Bloqueio de uploads diretos', description: 'Os buckets de formandos, presentes e galeria rejeitam novos uploads e substituições diretas pelo navegador. As imagens devem passar pelas funções do servidor, sem alterar as permissões de leitura e exclusão.' },
       { category: 'Segurança', title: 'Envio de imagens pelo servidor', description: 'As fotos dos formandos, dos presentes e da galeria são enviadas por uma função autenticada que verifica permissões, tamanho e assinatura do formato. As regras de acesso e exclusão das imagens existentes são preservadas.' },
     ],
   },
