@@ -12,7 +12,7 @@ Deno.serve(async req=>{
  if(!authorization?.startsWith("Bearer "))return reply({erro:"Não autorizado"},401);
  const url=Deno.env.get("SUPABASE_URL")!;
  const client=createClient(url,Deno.env.get("SUPABASE_ANON_KEY")!,{global:{headers:{Authorization:authorization}},auth:{persistSession:false,autoRefreshToken:false}});
- const {data:{user},error}=await client.auth.getUser();
+ const {data:{user},error}=await client.auth.getUser(authorization.slice(7));
  if(error||!user)return reply({erro:"Não autorizado"},401);
  const bucket=new URL(req.url).searchParams.get("bucket");
  if(!bucket||!["formandos","presentes","album-turma"].includes(bucket))return reply({erro:"Destino inválido"},400);
@@ -38,7 +38,7 @@ Deno.serve(async req=>{
  if(!valid)return reply({erro:"Conteúdo de imagem inválido"},400);
  const admin=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
  const path=prefix+crypto.randomUUID()+"."+ext[mime];
- const {error:uploadError}=await admin.storage.from(bucket).upload(path,b,{contentType:mime,upsert:false});
+ const {error:uploadError}=await admin.storage.from(bucket).upload(path,b,{contentType:mime,cacheControl:bucket==="album-turma"?"0":"3600",upsert:false});
  if(uploadError)return reply({erro:"Falha no envio"},500);
  return reply({path,publicUrl:bucket==="album-turma"?null:admin.storage.from(bucket).getPublicUrl(path).data.publicUrl},201);
  }catch{return reply({erro:"Falha no processamento"},500);}
