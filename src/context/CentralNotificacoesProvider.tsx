@@ -96,8 +96,8 @@ export function CentralNotificacoesProvider({ children }: { children: ReactNode 
       }
       if (pix) tarefas.push(supabase.rpc('resumo_pix_direto_formando').abortSignal(abortar.signal).then(({ data, error }) => {
         if (error) throw error
-        return avisoQuantidade('pix', 'pix:pendentes', data?.pendentes, 'Intenções Pix aguardando conferência',
-          '{n} contribuição(ões) gerada(s). Confira seu extrato antes de registrar o recebimento.', '/formando/presentes')
+        return avisoQuantidade('pix', 'pix:pendentes', data?.pendentes, 'Contribuições Pix pendentes',
+          '{n} contribuição(ões) aguardando conclusão. A confirmação é responsabilidade da administração.', '/formando/presentes')
       }))
       try {
         const resultados = await Promise.allSettled(tarefas)
