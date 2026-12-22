@@ -1,3 +1,4 @@
+import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
 import { useToast } from '../context/ToastContext'
 import NumeroPainel from '../components/NumeroPainel'
 import '../styles/painel-motion.css'
@@ -199,28 +200,9 @@ export default function AdminFormandos() {
                     return
                 }
 
-                const caminho = `${crypto.randomUUID()}.${extensao}`
-
-                const { error: uploadError } = await supabase.storage
-                    .from('formandos')
-                    .upload(caminho, fotoArquivo, {
-                        contentType: fotoArquivo.type,
-                        upsert: false,
-                    })
-
-                if (uploadError) {
-                    setError('Não foi possível enviar a foto. Tente novamente.')
-                    setSaving(false)
-                    return
-                }
-
-                novoArquivoPath = caminho
-
-                const { data } = supabase.storage
-                    .from('formandos')
-                    .getPublicUrl(caminho)
-
-                fotoUrlFinal = data.publicUrl
+                const envio = await uploadImagemSeguro('formandos', fotoArquivo)
+                novoArquivoPath = envio.path
+                fotoUrlFinal = envio.publicUrl
             }
 
             const dados = {
