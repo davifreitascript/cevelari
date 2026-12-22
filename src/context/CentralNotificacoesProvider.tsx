@@ -74,6 +74,15 @@ export function CentralNotificacoesProvider({ children }: { children: ReactNode 
           return cadastroNotificacao(data?.status, data?.decidido_em ?? data?.solicitado_em ?? null, formando)
         }))
       if (admin) {
+        tarefas.push(supabase.rpc('notificacoes_comprovantes_pix_admin').abortSignal(abortar.signal).then(({ data, error }) => {
+          if (error) throw error
+          if (!Array.isArray(data)) throw new Error('Resposta inválida')
+          return data.map((r: {id: string; criado_em: string}): NotificacaoCentral => ({
+            id: 'admin:comprovante:' + r.id, tipo: 'pix', titulo: 'Novo comprovante Pix',
+            descricao: 'Pagamento informado pelo convidado. Aguarda análise administrativa.',
+            data: r.criado_em, destino: '/admin/pagamentos',
+          }))
+        }))
         tarefas.push(supabase.from('solicitacoes_cadastro_formando').select('id', { count: 'exact', head: true })
           .eq('status', 'pendente').abortSignal(abortar.signal).then(({ count, error }) => {
             if (error) throw error
@@ -87,8 +96,8 @@ export function CentralNotificacoesProvider({ children }: { children: ReactNode 
       }
       if (pix) tarefas.push(supabase.rpc('resumo_pix_direto_formando').abortSignal(abortar.signal).then(({ data, error }) => {
         if (error) throw error
-        return avisoQuantidade('pix', 'pix:pendentes', data?.pendentes, 'Intenções Pix aguardando conferência',
-          '{n} contribuição(ões) gerada(s). Confira seu extrato antes de registrar o recebimento.', '/formando/presentes')
+        return avisoQuantidade('pix', 'pix:pendentes', data?.pendentes, 'Contribuições Pix pendentes',
+          '{n} contribuição(ões) aguardando conclusão. A confirmação é responsabilidade da administração.', '/formando/presentes')
       }))
       try {
         const resultados = await Promise.allSettled(tarefas)

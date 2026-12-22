@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ShieldCheck, Wallet, RefreshCw, CircleCheck, CircleAlert, Clock3, Ban, Settings2, ChevronLeft, ChevronRight, Info, ReceiptText } from 'lucide-react'
 import '../styles/recebimentos-pix.css'
@@ -52,8 +52,6 @@ function Painel() {
   const [erro,setErro]=useState('')
   const [aviso,setAviso]=useState('')
   const [aceite,setAceite]=useState(false)
-  const [alvo,setAlvo]=useState<Registro|null>(null)
-  const [declaracao,setDeclaracao]=useState(false)
   const lock=useRef(false)
 
   useEffect(()=>{
@@ -87,33 +85,14 @@ function Painel() {
     finally{lock.current=false;setOcupado(false)}
   }
 
-  function abrir(item:Registro) {
-    setAlvo(item);setDeclaracao(false);setErro('');setAviso('')
-  }
-
-  async function confirmar(event:FormEvent<HTMLFormElement>){
-    event.preventDefault()
-    if(!alvo || lock.current || carregando || !declaracao)return
-    lock.current=true;setOcupado(true);setErro('');setAviso('')
-    try{
-      const {data,error}=await supabase.rpc('confirmar_pix_direto_assistido',{
-        p_id:alvo.id,p_declaracao:declaracao,
-      })
-      if(error || data!==true) throw error??new Error()
-      setAlvo(null);setAviso(alvo.ambiente==='teste'?'Recebimento simulado.':'Recebimento informado e registrado.')
-      setCarregando(true);setRevisao(n=>n+1)
-    }catch(falha){setErro(mensagem(falha))}
-    finally{lock.current=false;setOcupado(false)}
-  }
-
   const bloqueado=ocupado||carregando
   return (
     <section className="cv-receb-pix-panel" aria-labelledby="cv-receb-pix-heading">
       <header className="cv-receb-pix-heading">
         <h2 id="cv-receb-pix-heading"><Wallet size={21} aria-hidden="true"/> Recebimentos Pix</h2>
-        <button type="button" disabled={bloqueado} onClick={()=>{setAlvo(null);setErro('');setCarregando(true);setRevisao(n=>n+1)}} className={botao}><RefreshCw size={15} aria-hidden="true"/> Atualizar</button>
+        <button type="button" disabled={bloqueado} onClick={()=>{setErro('');setCarregando(true);setRevisao(n=>n+1)}} className={botao}><RefreshCw size={15} aria-hidden="true"/> Atualizar</button>
       </header>
-      {erro && (!alvo || !lista.some(item=>item.id===alvo.id)) && <p role="alert" className="cv-receb-pix-alert text-red-300">{erro}</p>}
+      {erro && <p role="alert" className="cv-receb-pix-alert text-red-300">{erro}</p>}
       {aviso && <p role="status" className="cv-receb-pix-alert text-emerald-300">{aviso}</p>}
       {carregando ? <p role="status" className="cv-receb-pix-empty">Carregando recebimentos...</p> : (
         <>
@@ -157,8 +136,8 @@ function Painel() {
           <aside className="cv-receb-pix-info">
             <Info size={18} aria-hidden="true"/>
             <div>
-              <strong>Conferência manual do Pix</strong>
-              <p>A Celevari não se comunica com o banco neste fluxo. Confira o crédito no extrato, incluindo o valor e o TXID, antes de confirmar. O valor e o identificador são fixos desde a geração. Não contabilize o mesmo crédito duas vezes.</p>
+              <strong>Acompanhamento de pagamentos</strong>
+              <p>A administração é responsável pela análise dos comprovantes. Você pode acompanhar os registros, mas não pode confirmar ou alterar pagamentos. A Celevari não possui confirmação bancária automática.</p>
             </div>
           </aside>
           <div className="cv-receb-pix-history">
@@ -189,44 +168,17 @@ function Painel() {
                       {item.status==='cancelado' ? <span className="cv-receb-pix-badge" data-tone="neutral"><Ban size={14} aria-hidden="true"/> Registro cancelado pela administração</span> : item.status==='recebido_informado' ?
                         <span className="cv-receb-pix-badge" data-tone="green"><CircleCheck size={14} aria-hidden="true"/>{item.ambiente==='teste'?'Simulação registrada':'Recebimento informado'}</span> :
                         <>
-                          <span className="cv-receb-pix-badge" data-tone="amber"><Clock3 size={14} aria-hidden="true"/>{item.status==='prazo_encerrado'?'Prazo encerrado · confirme apenas se houve crédito':'Aguardando conferência'}</span>
-                          <button type="button" className={botao+' cv-receb-pix-button-primary'} disabled={bloqueado} onClick={()=>abrir(item)}>
-                            {item.ambiente==='teste'?'Simular recebimento':'Conferir recebimento'}
-                          </button>
+                          <span className="cv-receb-pix-badge" data-tone="amber"><Clock3 size={14} aria-hidden="true"/>{item.status==='prazo_encerrado'?'Prazo encerrado':'Aguardando análise administrativa'}</span>
                         </>}
                     </div>
-                    {alvo?.id===item.id && (
-                      <form onSubmit={confirmar} className="cv-receb-pix-confirm space-y-4">
-                        <h3 className="font-serif text-lg">{alvo.ambiente==='teste'?'Simular recebimento':'Registrar crédito conferido no banco'}</h3>
-                        <div className="cv-receb-pix-confirm-data space-y-2">
-                          <p className="text-sm text-gray-400">{alvo.presente_titulo} · {alvo.nome_contribuinte}</p>
-                          <p className="text-2xl font-semibold text-[#c5a46d]">{moeda(alvo.valor_centavos)}</p>
-                          <p className="break-all text-xs text-gray-400">TXID: {alvo.txid}</p>
-                          <p className="text-xs text-gray-400">Recebedor: {alvo.titular} · {alvo.chave_mascarada}</p>
-                          <p className="text-xs text-gray-400">Valor fixado na geração do Pix, sem possibilidade de edição.</p>
-                        </div>
-                        {alvo.status==='prazo_encerrado' && <p className="text-sm text-gray-400">O prazo da intenção acabou, mas o código já copiado pode ter sido pago. Confira o crédito real antes de confirmar.</p>}
-                        <fieldset className="space-y-4" disabled={bloqueado}>
-                          <label className="flex items-start gap-3 text-sm text-gray-300 leading-6">
-                            <input type="checkbox" className="mt-1 accent-[#c5a46d]" required checked={declaracao} onChange={e=>setDeclaracao(e.target.checked)}/>
-                            {alvo.ambiente==='teste'?'Confirmo que esta operação é apenas uma simulação.':'Conferi o crédito efetivamente recebido na minha conta, o valor, o destinatário e o TXID. Declaro que esta transação não foi contabilizada antes.'}
-                          </label>
-                          {erro && <p role="alert" className="text-sm text-red-300">{erro}</p>}
-                          <div className="flex flex-wrap gap-2">
-                            <button type="submit" disabled={!declaracao} className={botao+' cv-receb-pix-button-primary'}>{ocupado?'Registrando...':'Confirmar recebimento'}</button>
-                            <button type="button" className={botao} onClick={()=>setAlvo(null)}>Cancelar</button>
-                          </div>
-                        </fieldset>
-                      </form>
-                    )}
                   </li>
                 ))}
               </ul>
             )}
             <nav aria-label="Paginação dos recebimentos Pix" className="cv-receb-pix-pagination">
-              <button type="button" className={botao} disabled={bloqueado||pagina===0} onClick={()=>{setAlvo(null);setCarregando(true);setPagina(n=>n-1)}}><ChevronLeft size={16} aria-hidden="true"/> Anterior</button>
+              <button type="button" className={botao} disabled={bloqueado||pagina===0} onClick={()=>{setCarregando(true);setPagina(n=>n-1)}}><ChevronLeft size={16} aria-hidden="true"/> Anterior</button>
               <span>Página {pagina+1}</span>
-              <button type="button" className={botao} disabled={bloqueado||lista.length<30} onClick={()=>{setAlvo(null);setCarregando(true);setPagina(n=>n+1)}}>Próxima <ChevronRight size={16} aria-hidden="true"/></button>
+              <button type="button" className={botao} disabled={bloqueado||lista.length<30} onClick={()=>{setCarregando(true);setPagina(n=>n+1)}}>Próxima <ChevronRight size={16} aria-hidden="true"/></button>
             </nav>
           </div>
         </>
