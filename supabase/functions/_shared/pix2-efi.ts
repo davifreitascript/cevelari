@@ -109,7 +109,7 @@ export function createEfiSandboxAdapter(load:CredentialLoader,transportFactory:E
     try{
       const token=await json(transport,'/oauth/token',{method:'POST',headers:{Authorization:basic(creds),'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({grant_type:'client_credentials'})})
       if((token.token_type as string)?.toLowerCase()!=='bearer'||typeof token.scope!=='string'||token.scope.trim()!=='pix.read') return fail()
-      const access=regex(token.access_token,/^[A-Za-z0-9._~+\/=-]{1,8192}$/)
+      const access=regex(token.access_token,/^[A-Za-z0-9._~+/=-]{1,8192}$/)
       const headers={Authorization:'Bearer '+access,Accept:'application/json'}
       const detail=await json(transport,'/v2/pix/'+rawId,{method:'GET',headers})
       if(detail.endToEndId!==rawId) return fail()

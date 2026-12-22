@@ -63,7 +63,7 @@ Deno.serve(async req => {
   const b = entrada as Record<string,unknown>
   const id = b.contribuicao_id
   const token = b.recuperacao_token
-  if ((b.acao !== 'criar' && b.acao !== 'consultar') || typeof id !== 'string' || !uuid.test(id) ||
+  if ((b.acao !== 'criar' && b.acao !== 'consultar' && b.acao !== 'informar') || typeof id !== 'string' || !uuid.test(id) ||
     typeof token !== 'string' || !hex.test(token)) return responder(400, { erro: 'Solicitação inválida.' })
   const criando = b.acao === 'criar'
   if (criando && ((b.ambiente !== 'teste' && b.ambiente !== 'producao') || typeof b.presente_id !== 'string' || !uuid.test(b.presente_id) ||
@@ -90,6 +90,11 @@ Deno.serve(async req => {
     if (!url || !key) return responder(503, { erro: 'Pix temporariamente indisponível.' })
     const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
     const hash = await hashToken(token)
+    if (b.acao === 'informar') {
+      const {data,error}=await admin.rpc('pix2_informar_pagamento',{p_id:id,p_token_hash:hash})
+      if (error || !['pendente','aprovado','rejeitado'].includes(data)) return responder(error?.code === '22023' ? 409 : 503,{erro:'Não foi possível registrar a declaração. Não pague novamente.'})
+      return responder(200,{sucesso:true,contribuicao_id:id,declaracao_status:data})
+    }
     const { data, error } = criando
       ? await admin.rpc('pix_direto_criar_com_aceite', { p_id:id, p_presente_id:b.presente_id, p_nome:b.nome, p_valor_centavos:b.valor_centavos, p_token_hash:hash, p_ambiente:b.ambiente, p_termos:b.termos_versao, p_privacidade:b.privacidade_versao, p_aceite:b.aceite_legal })
       : await admin.rpc('pix_direto_consultar_interno', { p_id:id, p_token_hash:hash })
@@ -108,7 +113,7 @@ Deno.serve(async req => {
     // Não devolver snapshot, hash, token, e-mail ou outros campos internos.
     return responder(200, {
       sucesso:true, metodo:'pix_direto', contribuicao_id:id, ambiente:data.ambiente,
-      status:data.status, valor, txid:data.txid, formando_nome:data.formando_nome,
+      status:data.status, declaracao_elegivel:data.declaracao_elegivel === true, declaracao_status:data.declaracao_status ?? null, valor, txid:data.txid, formando_nome:data.formando_nome,
       presente_titulo:data.presente_titulo, nome_recebedor:data.titular,
       qr_code:codigo, pix_copia_cola:codigo, qr_code_base64:null, pix_expira_em:typeof data.pix_expira_em === 'string' ? data.pix_expira_em : null,
     })

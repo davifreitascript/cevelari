@@ -147,7 +147,7 @@ function PagamentoPix({
           )}
           <p className="cv-pix-disclaimer">
             {metodo === 'pix_direto'
-              ? 'A Celevari não consulta o banco neste fluxo. A contribuição será contabilizada após a conferência do formando. Fechar esta janela não cancela o código.'
+              ? 'A Celevari não consulta o banco neste fluxo. A contribuição será contabilizada após a conferência da administração. Fechar esta janela não cancela o código.'
               : 'Sua contribuição será contabilizada somente após a confirmação do pagamento. Mantenha esta aba aberta até a confirmação.'}
           </p>
         </div>

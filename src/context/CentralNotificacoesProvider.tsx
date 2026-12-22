@@ -78,7 +78,7 @@ export function CentralNotificacoesProvider({ children }: { children: ReactNode 
           if (error) throw error
           if (!Array.isArray(data)) throw new Error('Resposta inválida')
           return data.map((r: {id: string; criado_em: string}): NotificacaoCentral => ({
-            id: 'admin:comprovante:' + r.id, tipo: 'pix', titulo: 'Novo comprovante Pix',
+            id: 'admin:comprovante:' + r.id, tipo: 'pix', titulo: 'Pagamento Pix para análise',
             descricao: 'Pagamento informado pelo convidado. Aguarda análise administrativa.',
             data: r.criado_em, destino: '/admin/pagamentos',
           }))

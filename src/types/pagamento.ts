@@ -7,6 +7,8 @@ export interface ContribuicaoPix {
   qr_code: string
   qr_code_base64: string | null
   pix_expira_em: string | null
+  declaracao_elegivel?: boolean
+  declaracao_status?: string | null
   txid?: string
   nome_recebedor?: string
 }

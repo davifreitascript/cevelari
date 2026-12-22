@@ -7,6 +7,7 @@ import ConfirmarContribuicao from '../components/ConfirmarContribuicao'
 import ProgressoArrecadacao from '../components/ProgressoArrecadacao'
 import PagamentoPix from '../components/PagamentoPix'
 import EnviarComprovantePix from '../components/EnviarComprovantePix'
+import InformarPagamentoPix from '../components/InformarPagamentoPix'
 import ModalPix from '../components/ModalPix'
 import '../components/ModalPix.css'
 import type { ContribuicaoPix } from '../types/pagamento'
@@ -499,6 +500,7 @@ export default function Presentes() {
   const [modalAberto, setModalAberto] = useState(Boolean(idEmAcompanhamento))
   const [recuperandoPix, setRecuperandoPix] = useState(Boolean(idEmAcompanhamento))
   const [avisoRecuperacao, setAvisoRecuperacao] = useState('')
+  const [declaracao, setDeclaracao] = useState<{id:string;status:string|null}|null>(null)
   const idAtual = useRef(idEmAcompanhamento)
   const bloqueioLista = contribuicaoBloqueada || Boolean(idEmAcompanhamento)
 
@@ -510,6 +512,7 @@ export default function Presentes() {
     window.history.replaceState(window.history.state, '', url)
     idAtual.current = null
     setIdEmAcompanhamento(null)
+    setDeclaracao(null)
     setMetodo(null)
     setRegistro(null)
     setAvisoRecuperacao('')
@@ -559,6 +562,7 @@ export default function Presentes() {
             setAvisoRecuperacao('Não foi possível confirmar os dados da contribuição.')
             return
           }
+          setDeclaracao(anterior => data.declaracao_elegivel === true ? {id,status:data.declaracao_status ?? (anterior?.id===id?anterior.status:null)} : null)
           if (data.status === 'recebido_informado') {
             setRegistro(null)
             setAvisoRecuperacao(data.ambiente === 'teste'
@@ -573,7 +577,7 @@ export default function Presentes() {
           }
           if (data.status === 'prazo_encerrado') {
             setRegistro(null)
-            setAvisoRecuperacao('O prazo de exibição do Pix terminou. Se já pagou, procure o suporte para análise administrativa. Não pague novamente.')
+            setAvisoRecuperacao(data.declaracao_elegivel===true?'O prazo de exibição do Pix terminou. Se já pagou, informe o pagamento abaixo. Não pague novamente.':'O prazo de exibição do Pix terminou. Se já pagou, procure o suporte para análise administrativa. Não pague novamente.')
             return
           }
           if (data.status !== 'aguardando_pagamento' || typeof data.qr_code !== 'string' || !data.qr_code) {
@@ -802,6 +806,7 @@ export default function Presentes() {
               window.history.replaceState(window.history.state, '', url)
               idAtual.current = pix.contribuicao_id
               setIdEmAcompanhamento(pix.contribuicao_id)
+              setDeclaracao(pix.metodo==='pix_direto'&&pix.declaracao_elegivel===true?{id:pix.contribuicao_id,status:pix.declaracao_status??null}:null)
               setMetodo(pix.metodo ?? null)
               setRegistro({ titulo, formandoNome: selecionado.nome, pix })
               setAvisoRecuperacao('')
@@ -832,7 +837,7 @@ export default function Presentes() {
             <p className="cv-pix-notice" role="status">
               {recuperandoPix ? 'Recuperando seu Pix...' : avisoRecuperacao}
             </p>
-          ) : registro ? (
+          ) : registro && !(declaracao?.id===registro.pix.contribuicao_id && declaracao.status) ? (
             <PagamentoPix
               key={registro.pix.contribuicao_id}
               valor={Number(registro.pix.valor)}
@@ -846,7 +851,8 @@ export default function Presentes() {
             />
           ) : null}
 
-          {registro?.pix.metodo === 'pix_direto' && !avisoRecuperacao && !recuperandoPix && <EnviarComprovantePix key={registro.pix.contribuicao_id} id={registro.pix.contribuicao_id} />}
+          {declaracao && declaracao.id===idEmAcompanhamento && !recuperandoPix && <InformarPagamentoPix key={declaracao.id} id={declaracao.id} status={declaracao.status} aoInformar={status=>setDeclaracao(anterior=>anterior?.id===declaracao.id?{...anterior,status}:anterior)} />}
+          {registro?.pix.metodo === 'pix_direto' && !avisoRecuperacao && !recuperandoPix && <EnviarComprovantePix key={registro.pix.contribuicao_id} id={registro.pix.contribuicao_id} opcional={declaracao?.id===registro.pix.contribuicao_id} />}
 
           {(avisoRecuperacao || (registro && registro.pix.metodo === 'pix_direto')) && (
             <div className="cv-pix-dialog-footer">
