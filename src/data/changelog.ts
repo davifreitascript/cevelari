@@ -17,6 +17,7 @@ export interface GrupoChangelog {
 // Datas no horário de Brasília. Acrescente as novas mudanças no topo,
 // agrupando por data de publicação e descrevendo apenas alterações entregues.
 export const historicoChangelog: readonly GrupoChangelog[] = [
+  { date: '2026-12-22', items: [{ category: 'Segurança', title: 'Limitação de validações de convites', description: 'Consultas excessivas de convites são limitadas no servidor, com controle persistente e limpeza periódica dos contadores.' }] },
   {
     date: '2026-12-21',
     items: [
