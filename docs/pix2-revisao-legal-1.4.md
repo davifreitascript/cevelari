@@ -25,3 +25,6 @@ A Edge Function compartilhada legal.ts e as RPCs implantadas pix091_validar_acei
 - RPCs pix091_validar_aceite, pix091_formando_aceitou, pix_direto_criar_com_aceite, consultar_meu_aceite_legal e registrar_meu_aceite_legal: revisar dependências e literais antes de gerar migração aditiva. Não alterar migrações aplicadas.
 - Sequência: aprovar textos, inventariar referências restantes, preparar migração e testes, suspender novas criações mediante controle existente, sincronizar backend e frontend, verificar aceites novos e recuperação histórica, reabrir somente após autorização.
 - Critérios: 1.4 aceito para novas criações após ativação; versões incorretas rejeitadas; consulta histórica 1.3 preservada; MFA e bloqueios legados mantidos. Inventário inicial não exaustivo; nenhuma ativação realizada.
+
+## Aprovação do responsável
+Em 22/12/2026, o responsável aprovou expressamente as minutas completas dos Termos de Uso (16 seções) e Política de Privacidade (18 seções) apresentadas na conversa, autorizando preparação técnica e testes na branch feat/pix2-integridade, sem publicação em produção. Aprovação editorial não equivale a revisão jurídica profissional nem à entrada em vigor. Preservar aceites históricos e não alterar a data de vigência atual até publicação autorizada.
