@@ -1,7 +1,7 @@
 name: Release checks
 on:
   push:
-    branches: ['release/**']
+    branches: ['release/**', 'feat/pix2-integridade']
   pull_request:
     branches: [main]
   workflow_dispatch:
