@@ -1,6 +1,6 @@
 
 import { Link } from 'react-router-dom'
-import { IDENTIFICACAO_PUBLICA, VERSAO_LEGAL } from '../lib/legal'
+import { IDENTIFICACAO_PUBLICA } from '../lib/legal'
 import PaginaInstitucional from '../components/PaginaInstitucional'
 
 const secoes = [
@@ -14,8 +14,9 @@ const secoes = [
   {
     titulo: '2. Objeto e finalidade',
     paragrafos: [
-      'A Celevari oferece recursos digitais destinados à celebração de formaturas, permitindo a criação de perfis de formandos, listas de presentes e o recebimento de contribuições financeiras.',
+      'A Celevari oferece recursos digitais destinados à celebração de formaturas, permitindo a criação de perfis de formandos, listas de presentes e o registro de contribuições financeiras.',
       'A plataforma não comercializa, fabrica ou entrega os produtos representados nas listas de presentes. Esses itens representam objetivos de contribuição financeira.',
+      'Na modalidade Pix direto, a Celevari atua como fornecedora de recursos tecnológicos para geração de códigos de pagamento, organização de contribuições e acompanhamento de registros, sem realizar a custódia ou a intermediação financeira dos recursos transferidos.',
     ],
   },
   {
@@ -23,7 +24,9 @@ const secoes = [
     paragrafos: [
       'A utilização dos serviços sujeitos à contratação depende da ciência e da aceitação destes Termos de Uso.',
       'O usuário deverá ter acesso às condições aplicáveis antes de concluir seu cadastro ou realizar uma contribuição.',
-      'O aceite registra a versão dos documentos e a data. O aceite anterior não substitui o desta versão. Nunca pague códigos identificados como simulação.',
+      'O aceite registra a versão dos documentos, a data e o vínculo com a respectiva conta ou contribuição.',
+      'A utilização de novas funcionalidades poderá exigir a aceitação dos documentos vigentes, sem invalidar os aceites históricos ou restringir indevidamente o acesso aos registros anteriores.',
+      'Nunca realize pagamentos utilizando códigos identificados como simulação ou teste.',
     ],
   },
   {
@@ -32,6 +35,8 @@ const secoes = [
       'O cadastro como formando e a realização de contribuições são destinados exclusivamente a pessoas com idade igual ou superior a 18 anos.',
       'O formando deverá fornecer informações verdadeiras, completas e atualizadas, manter suas credenciais protegidas e comunicar à Celevari qualquer suspeita de acesso indevido.',
       'As contas são pessoais e intransferíveis.',
+      'A plataforma poderá exigir aprovação administrativa, autenticação multifator e outras verificações de segurança para disponibilizar determinadas funcionalidades.',
+      'O usuário não deverá compartilhar senhas, códigos de autenticação ou tokens de recuperação.',
     ],
   },
   {
@@ -40,6 +45,7 @@ const secoes = [
       'Os formandos poderão cadastrar objetivos de contribuição financeira, representados por presentes, experiências ou outras finalidades lícitas.',
       'As contribuições não constituem uma compra dos produtos apresentados na lista e não geram obrigação de entrega desses produtos ao contribuinte.',
       'O formando é responsável pela veracidade e legalidade das informações e imagens publicadas.',
+      'A Celevari poderá restringir a publicação de conteúdos que violem estes termos ou a legislação aplicável.',
     ],
   },
   {
@@ -47,10 +53,19 @@ const secoes = [
     paragrafos: [
       'No Pix direto, a Celevari gera um código de pagamento com a chave autorizada pelo formando. A transferência ocorre pelo aplicativo bancário do contribuinte, diretamente ao destinatário.',
       'Antes de pagar, confira o nome do beneficiário e o valor no aplicativo bancário. A plataforma não verifica automaticamente a titularidade da chave.',
-      'O formando deve conferir o crédito no extrato, o valor e o TXID da contribuição. Não confirme apenas com um comprovante. Não é necessário informar o EndToEndId. Não utilize o mesmo crédito para confirmar contribuições diferentes. A confirmação exibida pela Celevari é uma declaração do formando, não uma confirmação bancária.',
+      'Cada nova contribuição possui identificadores próprios destinados à organização, recuperação e rastreabilidade dos registros.',
+      'A Celevari utiliza mecanismos de segurança criptográfica, identificação de transações, prevenção de duplicidades e verificação de integridade dos registros. Esses mecanismos não comprovam, por si só, que uma transferência financeira foi efetivamente realizada ou liquidada pela instituição bancária. Os registros anteriores à implantação desses mecanismos poderão permanecer classificados como registros legados.',
+      'Após realizar a transferência, o contribuinte poderá informar à Celevari que efetuou o pagamento. Essa declaração não representa confirmação bancária, não garante a aprovação da contribuição e não aumenta automaticamente o valor arrecadado.',
+      'O envio de comprovante será opcional no novo fluxo de contribuições protegidas pelos mecanismos de integridade da plataforma. Registros legados poderão estar sujeitos a procedimentos específicos de comprovação. O contribuinte não deverá realizar um novo pagamento exclusivamente porque a contribuição permanece pendente de análise.',
+      'A aprovação dos registros de pagamento na Celevari é reservada à administração da plataforma. Os formandos não possuem autorização para confirmar, aprovar ou modificar unilateralmente o estado de suas contribuições financeiras.',
+      'A aprovação administrativa deverá ser fundamentada em informações bancárias confiáveis, obtidas de maneira lícita e autorizada, permitindo verificar o valor, o beneficiário e a referência bancária correspondente. A apresentação de um comprovante ou de uma declaração, isoladamente, não garante a confirmação.',
+      'Quando não houver informações suficientes para verificar a transferência, a contribuição poderá permanecer pendente ou ter sua declaração rejeitada. A confirmação administrativa não equivale a uma confirmação automática emitida pela instituição financeira.',
+      'É proibida a utilização de comprovantes falsificados, referências bancárias pertencentes a outras operações, declarações fraudulentas ou qualquer mecanismo destinado a manipular os registros de arrecadação.',
+      'A Celevari poderá impedir a utilização repetida de uma mesma referência bancária, restringir operações suspeitas e revisar registros diante de indícios fundamentados de irregularidade. A revisão ou o cancelamento de um registro na plataforma não representa o estorno da transferência bancária correspondente.',
       'Cada contribuição real deve ser de R$ 5,00 a R$ 5.000,00 e não pode ultrapassar o saldo da meta na geração. Se faltarem menos de R$ 5,00, não será gerado novo código.',
-      'Gerar um código não reserva saldo. Pagamentos simultâneos ou confirmados com atraso podem superar a meta. Um código estático já entregue pode continuar utilizável mesmo após a desativação. Pague apenas uma vez.',
-      'Para receber, o formando deve aceitar os documentos atuais e autorizar uma chave aleatória principal de sua titularidade. A troca da chave exige nova autorização. A contribuição não exige conta do visitante.',
+      'A geração de um código Pix não reserva valores da meta. Pagamentos simultâneos ou confirmados posteriormente poderão resultar em arrecadação superior ao objetivo inicialmente estabelecido. A Celevari não controla a liquidação das transferências realizadas pelas instituições financeiras.',
+      'Os códigos poderão possuir um prazo de disponibilização na plataforma. O encerramento desse prazo, a desativação de um presente ou a alteração de uma chave Pix não garantem a invalidação bancária de um código estático anteriormente disponibilizado. O contribuinte deverá evitar a utilização de códigos antigos e realizar cada pagamento apenas uma vez.',
+      'Para receber, o formando deve aceitar os documentos atuais e autorizar uma chave aleatória principal de sua titularidade. A troca da chave exige nova autorização. O formando é responsável pela exatidão dos dados bancários fornecidos. A realização de uma contribuição não exige a criação de uma conta pelo visitante.',
     ],
   },
   {
@@ -65,6 +80,7 @@ const secoes = [
     paragrafos: [
       'O Pix direto é transferido ao destinatário. A Celevari não recebe nem mantém os recursos e não pode estornar unilateralmente a transferência.',
       'Em caso de erro ou suspeita de fraude, procure imediatamente sua instituição financeira e comunique a Celevari pelos canais de atendimento. O destinatário poderá realizar devolução pelos mecanismos bancários disponíveis.',
+      'A rejeição, revisão ou cancelamento de um registro administrativo não implica a devolução automática dos recursos.',
       'As solicitações serão tratadas conforme as circunstâncias e a legislação aplicável, sem restringir direitos legalmente assegurados.',
     ],
   },
@@ -74,6 +90,7 @@ const secoes = [
       'Os usuários deverão utilizar a plataforma de maneira lícita, respeitosa e compatível com suas finalidades.',
       'É proibida a utilização da Celevari para fraudes, lavagem de dinheiro, divulgação de informações falsas, violação de direitos de terceiros, tentativas de acesso indevido ou outras atividades ilícitas.',
       'Também é proibida a publicação de conteúdo discriminatório, ofensivo ou que viole direitos de imagem, privacidade ou propriedade intelectual.',
+      'Os formandos deverão colaborar de maneira legítima com procedimentos de verificação de contribuições, quando necessário, sem fornecer senhas ou credenciais bancárias.',
     ],
   },
   {
@@ -81,6 +98,7 @@ const secoes = [
     paragrafos: [
       'A Celevari adotará medidas técnicas e organizacionais razoáveis para promover a segurança, a disponibilidade e o funcionamento adequado de seus serviços.',
       'A plataforma poderá apresentar indisponibilidades temporárias decorrentes de manutenções, falhas técnicas ou serviços de terceiros.',
+      'Os registros apresentados pela plataforma refletem as informações disponíveis e os procedimentos administrativos realizados, não substituindo os registros oficiais das instituições financeiras.',
       'A Celevari responderá por suas próprias obrigações e por eventuais danos nos termos da legislação aplicável, não sendo estas disposições interpretadas como exclusão de responsabilidades legalmente estabelecidas.',
     ],
   },
@@ -98,6 +116,7 @@ const secoes = [
       'A Celevari poderá restringir ou suspender contas diante de indícios fundamentados de fraude, riscos à segurança, atividades ilícitas ou violações destes termos.',
       'Sempre que possível e adequado, o usuário será informado sobre a medida adotada e poderá solicitar sua revisão pelos canais de atendimento.',
       'O encerramento de uma conta não implica a perda automática de valores legitimamente devidos ao usuário.',
+      'Registros financeiros e administrativos poderão ser preservados quando houver fundamento legal para sua conservação.',
     ],
   },
   {
@@ -145,7 +164,7 @@ export default function TermosDeUso() {
           </p>
 
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-            Versão {VERSAO_LEGAL} · Aprovada em 19/12/2026
+            Versão 1.4 · Vigência condicionada à publicação oficial
           </p>
 
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">
