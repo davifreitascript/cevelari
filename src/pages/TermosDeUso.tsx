@@ -1,6 +1,6 @@
 
 import { Link } from 'react-router-dom'
-import { IDENTIFICACAO_PUBLICA } from '../lib/legal'
+import { IDENTIFICACAO_PUBLICA, VERSAO_LEGAL } from '../lib/legal'
 import PaginaInstitucional from '../components/PaginaInstitucional'
 
 const secoes = [
@@ -164,7 +164,7 @@ export default function TermosDeUso() {
           </p>
 
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-            Versão 1.4 · Vigência condicionada à publicação oficial
+            Versão {VERSAO_LEGAL} · Vigência condicionada à publicação oficial
           </p>
 
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">
