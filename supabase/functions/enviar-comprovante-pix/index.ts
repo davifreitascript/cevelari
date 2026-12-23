@@ -15,6 +15,14 @@ if(!uuid.test(id)||!hex.test(token))return reply(400,{erro:"Solicitação invál
 const mime=req.headers.get("content-type")||"";
 const ext=mime==="application/pdf"?"pdf":mime==="image/jpeg"?"jpg":mime==="image/png"?"png":null;
 if(!ext)return reply(415,{erro:"Formato inválido"});
+// Early rejection is complementary to the streaming limit; never trust Content-Length alone.
+const declaredLength=req.headers.get("content-length");
+if(declaredLength!==null){
+  if(!/^[0-9]+$/.test(declaredLength))return reply(400,{erro:"Tamanho inválido"});
+  const length=Number(declaredLength);
+  if(!Number.isSafeInteger(length)||length>5242880)return reply(413,{erro:"Limite de 5 MB"});
+  if(length===0)return reply(400,{erro:"Arquivo ausente"});
+}
 try{
 const admin=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const h=await hash(new TextEncoder().encode(token));
