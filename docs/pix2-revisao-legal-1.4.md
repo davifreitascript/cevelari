@@ -14,3 +14,6 @@ Acrescentar aos dados financeiros: declarações de pagamento, comprovantes quan
 - Atualizar a data de aprovação somente após aprovação efetiva.
 - Validar em staging o novo aceite, o acesso aos documentos, a compatibilidade com contribuições legadas e a rejeição de versões incorretas.
 - Não publicar sem autorização explícita.
+
+## Verificação remota — 22/12/2026
+A Edge Function compartilhada legal.ts e as RPCs implantadas pix091_validar_aceite, pix091_formando_aceitou e pix_direto_criar_com_aceite exigem 1.3. registrar_meu_aceite_legal delega ao validador e preserva aceites por versão. A proposta 1.4 ainda não foi aprovada nem ativada. Bloquear a liberação do fluxo opcional até aprovação dos documentos, inventário completo das referências no frontend/backend e plano coordenado de ativação. Testar recuperação de contribuições 1.3 sem exigir retroativamente aceite 1.4 para consulta; distinguir nova criação de recuperação. Não reescrever aceites históricos. A confirmação administrativa exige evidência bancária independente; sem acesso autorizado a essa evidência, manter pendente. Nenhuma alteração de produção nesta auditoria.
