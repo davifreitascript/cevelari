@@ -34,3 +34,6 @@ Não há confirmação bancária automática, API Pix ou Open Finance ainda. Bas
 3. Reverter frontend para deployment estável somente após conferir compatibilidade com RPCs e Edge Functions instaladas; não presumir que rollback da Vercel reverte o banco.
 4. Corrigir banco por migração compensatória revisada; não apagar declarações, contribuições, assinaturas, comprovantes ou versões de chaves. Não reativar RPCs legadas bloqueadas.
 5. Conferir contagens, estados, integridade, permissões, MFA e compatibilidade antes de reabrir o fluxo. Registrar incidentes e decisões. Nenhuma execução em produção autorizada nesta etapa.
+
+### Pré-validação criptográfica remota (22/12/2026)
+Consultas somente leitura: 8 contribuições existentes, zero hashes nulos e zero grupos duplicados. pgcrypto no schema extensions e supabase_vault no schema vault disponíveis; vault.create_secret presente. Vetor RFC 4231 caso 1 para HMAC-SHA256 aprovado com chave pública de teste. Isso valida a primitiva, não a instalação dos triggers, a geração de segredos ou a rotação integrada. Registros legados não têm assinatura. Nenhuma migração aplicada. A validação de adulteração, rotação e concorrência permanece pendente.
