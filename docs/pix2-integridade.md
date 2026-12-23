@@ -19,3 +19,18 @@
 
 ## Limitações
 Não há confirmação bancária automática, API Pix ou Open Finance ainda. Base de testes e banco de produção devem permanecer separados. O índice e o snapshot exigem bloqueio temporário de escrita; programar janela de manutenção.
+
+## Auditoria de continuidade — 22/12/2026
+
+- Produção: 27/27 tabelas públicas com RLS ativo. Advisors: 21 tabelas com RLS sem políticas (avaliar intenção), 5 funções SECURITY DEFINER acessíveis por anon e 26 por authenticated; revisar autorização individualmente, sem revogação indiscriminada.
+- Histórico remoto: as sete migrações de reforço entre 20261222160050 e 20261222161708 já estão aplicadas. As quatro migrações Pix 2.0 (20261222183106, 20261222184251, 20261222185008, 20261222192129) não constam no histórico remoto consultado.
+- MFA administrativo verifica sessão ativa, AAL2 e expiração. A função is_formando_mfa permite AAL1 quando não há fator verificado; a obrigatoriedade universal exige fluxo de inscrição e testes próprios.
+- A migração de declaração opcional posterior altera o fluxo descrito acima: declaração não equivale a comprovação bancária. O motor de conciliação permanece restrito a teste.
+- Homologação local abandonada por decisão do responsável. Não executar testes de escrita em produção nem contratar infraestrutura. Testes SQL, concorrência, MFA, rotação e integração das quatro migrações permanecem pendentes de revalidação isolada; não considerar resultados anteriores como validação desta revisão.
+
+### Plano de contingência (não executado)
+1. Antes de publicar, registrar SHA da versão estável, deployment Vercel, histórico de migrações e disponibilidade de backup recuperável. Sem backup verificável e testes suficientes, não liberar.
+2. Em incidente, suspender novas solicitações Pix pelo controle existente, após verificar seu comportamento. Preservar consultas e registros históricos sempre que possível.
+3. Reverter frontend para deployment estável somente após conferir compatibilidade com RPCs e Edge Functions instaladas; não presumir que rollback da Vercel reverte o banco.
+4. Corrigir banco por migração compensatória revisada; não apagar declarações, contribuições, assinaturas, comprovantes ou versões de chaves. Não reativar RPCs legadas bloqueadas.
+5. Conferir contagens, estados, integridade, permissões, MFA e compatibilidade antes de reabrir o fluxo. Registrar incidentes e decisões. Nenhuma execução em produção autorizada nesta etapa.
