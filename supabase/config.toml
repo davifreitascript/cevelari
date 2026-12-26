@@ -123,3 +123,8 @@ entrypoint = "./functions/resend-entregas-formandos/index.ts"
 enabled = true
 verify_jwt = true
 entrypoint = "./functions/upload-imagem-seguro/index.ts"
+
+[functions.enviar-comprovante-pix]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/enviar-comprovante-pix/index.ts"

@@ -168,7 +168,7 @@ function Painel() {
                       {item.status==='cancelado' ? <span className="cv-receb-pix-badge" data-tone="neutral"><Ban size={14} aria-hidden="true"/> Registro cancelado pela administração</span> : item.status==='recebido_informado' ?
                         <span className="cv-receb-pix-badge" data-tone="green"><CircleCheck size={14} aria-hidden="true"/>{item.ambiente==='teste'?'Simulação registrada':'Recebimento informado'}</span> :
                         <>
-                          <span className="cv-receb-pix-badge" data-tone="amber"><Clock3 size={14} aria-hidden="true"/>{item.status==='prazo_encerrado'?'Prazo encerrado':'Aguardando análise administrativa'}</span>
+                          <span className="cv-receb-pix-badge" data-tone="amber"><Clock3 size={14} aria-hidden="true"/>{item.status==='prazo_encerrado'?'Prazo encerrado':'Aguardando pagamento ou análise'}</span>
                         </>}
                     </div>
                   </li>

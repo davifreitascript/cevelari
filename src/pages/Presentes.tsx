@@ -9,6 +9,7 @@ import PagamentoPix from '../components/PagamentoPix'
 import EnviarComprovantePix from '../components/EnviarComprovantePix'
 import ModalPix from '../components/ModalPix'
 import '../components/ModalPix.css'
+import { codigoRecuperacaoPix, interpretarRecuperacaoPix } from '../lib/recuperarPix'
 import type { ContribuicaoPix } from '../types/pagamento'
 
 interface Formando {
@@ -496,12 +497,57 @@ export default function Presentes() {
     () => new URLSearchParams(window.location.search).get('contribuicao'),
   )
   const [metodo, setMetodo] = useState(() => new URLSearchParams(window.location.search).get('metodo'))
+  const [ultimaContribuicao, setUltimaContribuicao] = useState(() => {
+    try { return sessionStorage.getItem('pix-direto:ultima') } catch { return null }
+  })
   const [modalAberto, setModalAberto] = useState(Boolean(idEmAcompanhamento))
   const [recuperandoPix, setRecuperandoPix] = useState(Boolean(idEmAcompanhamento))
   const [avisoRecuperacao, setAvisoRecuperacao] = useState('')
+  const [podeEnviarComprovante, setPodeEnviarComprovante] = useState(false)
+  const [bloquearQr, setBloquearQr] = useState(() => {
+    try { return !!idEmAcompanhamento && sessionStorage.getItem('pix-direto:envio:'+idEmAcompanhamento) === '1' } catch { return true }
+  })
+  const [codigoRecuperacao, setCodigoRecuperacao] = useState('')
+  const [erroCodigo, setErroCodigo] = useState('')
+  const [avisoCodigo, setAvisoCodigo] = useState('')
   const idAtual = useRef(idEmAcompanhamento)
   const bloqueioLista = contribuicaoBloqueada || Boolean(idEmAcompanhamento)
 
+  function abrirRecuperacao(id: string, semQr: boolean) {
+    const url = new URL(window.location.href)
+    url.searchParams.set('contribuicao',id)
+    url.searchParams.set('metodo','pix_direto')
+    window.history.replaceState(window.history.state,'',url)
+    idAtual.current=id
+    setIdEmAcompanhamento(id)
+    setMetodo('pix_direto')
+    setRegistro(null)
+    setPodeEnviarComprovante(false)
+    setAvisoRecuperacao('')
+    setRecuperandoPix(true)
+    setBloquearQr(semQr)
+    setModalAberto(true)
+  }
+  function recuperarCodigo() {
+    const dados=interpretarRecuperacaoPix(codigoRecuperacao)
+    if (!dados) { setErroCodigo('Código de recuperação inválido.'); return }
+    try {
+      sessionStorage.setItem('pix-direto:token:'+dados.id,dados.token)
+      sessionStorage.setItem('pix-direto:envio:'+dados.id,'1')
+      sessionStorage.setItem('pix-direto:ultima',dados.id)
+      setUltimaContribuicao(dados.id)
+      setCodigoRecuperacao('');setErroCodigo('')
+      abrirRecuperacao(dados.id,true)
+    } catch { setErroCodigo('Não foi possível guardar a recuperação nesta aba.') }
+  }
+  async function copiarRecuperacao(id: string) {
+    try {
+      const codigo=codigoRecuperacaoPix(id,sessionStorage.getItem('pix-direto:token:'+id)??'')
+      if (!codigo) throw new Error()
+      await navigator.clipboard.writeText(codigo)
+      setAvisoCodigo('Código copiado. Guarde-o em local privado; não compartilhe.')
+    } catch { setAvisoCodigo('Não foi possível copiar o código nesta aba.') }
+  }
   function voltarAosPresentes() {
     // Retirar apenas a referência de acompanhamento; não cancelar o pagamento.
     const url = new URL(window.location.href)
@@ -512,6 +558,9 @@ export default function Presentes() {
     setIdEmAcompanhamento(null)
     setMetodo(null)
     setRegistro(null)
+    setAvisoCodigo('')
+    setPodeEnviarComprovante(false)
+    setBloquearQr(false)
     setAvisoRecuperacao('')
     setRecuperandoPix(false)
     setModalAberto(false)
@@ -548,6 +597,7 @@ export default function Presentes() {
         if (!ativo || idAtual.current !== id) return
 
         if (error || !data || data.contribuicao_id !== id) {
+          setPodeEnviarComprovante(false)
           setAvisoRecuperacao(
             'Não foi possível consultar a contribuição. Atualize a página para tentar novamente.',
           )
@@ -559,11 +609,14 @@ export default function Presentes() {
             setAvisoRecuperacao('Não foi possível confirmar os dados da contribuição.')
             return
           }
+          const comprovante = data.comprovante_status
+          setPodeEnviarComprovante(false)
           if (data.status === 'recebido_informado') {
             setRegistro(null)
             setAvisoRecuperacao(data.ambiente === 'teste'
               ? 'Simulação de recebimento registrada.'
-              : 'A administração confirmou o recebimento. Obrigado pela contribuição!')
+              : comprovante === 'aprovado' ? 'A administração confirmou o recebimento. Obrigado pela contribuição!'
+                : 'Recebimento registrado no histórico. Não pague novamente.')
             return
           }
           if (data.status === 'cancelado') {
@@ -571,13 +624,27 @@ export default function Presentes() {
             setAvisoRecuperacao('O registro foi cancelado pela administração. Isso não representa estorno ou cancelamento bancário. Se já pagou, procure o suporte.')
             return
           }
-          if (data.status === 'prazo_encerrado') {
+          if (!['nenhum','pendente','rejeitado','aprovado'].includes(comprovante)) {
             setRegistro(null)
-            setAvisoRecuperacao('O prazo de exibição do Pix terminou. Se já pagou, procure o suporte para análise administrativa. Não pague novamente.')
+            setAvisoRecuperacao('Não foi possível verificar a situação do comprovante. Não pague novamente.')
             return
           }
-          if (data.status !== 'aguardando_pagamento' || typeof data.qr_code !== 'string' || !data.qr_code) {
-            setAvisoRecuperacao('Este código não está mais disponível para exibição. Se já efetuou o pagamento, procure o suporte para análise administrativa. Não pague novamente.')
+          if (comprovante === 'pendente' || comprovante === 'aprovado') {
+            setRegistro(null)
+            setAvisoRecuperacao('Comprovante recebido. Aguarde a análise administrativa. Não pague novamente.')
+            return
+          }
+          if (!['aguardando_pagamento','prazo_encerrado'].includes(data.status)) {
+            setRegistro(null)
+            setAvisoRecuperacao('Não foi possível confirmar a situação da contribuição.')
+            return
+          }
+          setPodeEnviarComprovante(true)
+          if (comprovante === 'rejeitado' || data.status === 'prazo_encerrado' || typeof data.qr_code !== 'string' || !data.qr_code) {
+            setRegistro(null)
+            setAvisoRecuperacao(comprovante === 'rejeitado'
+              ? 'O comprovante anterior não foi aprovado. Envie outro comprovante válido ou fale com o suporte. Não pague novamente.'
+              : 'O código Pix não está mais disponível. Se já pagou, envie o comprovante abaixo. Não pague novamente.')
             return
           }
           if (typeof data.valor !== 'string' || !/^\d+\.\d{2}$/.test(data.valor) ||
@@ -733,6 +800,16 @@ export default function Presentes() {
           </p>
         </header>
 
+        {!idEmAcompanhamento && !contribuicaoBloqueada && <details className="mx-auto mb-6 max-w-lg text-sm">
+          <summary className="cursor-pointer">Recuperar contribuição Pix</summary>
+          <form className="mt-3 grid gap-2" onSubmit={e=>{e.preventDefault();recuperarCodigo()}}>
+            <label htmlFor="pix-recuperacao">Código de recuperação salvo anteriormente</label>
+            <input id="pix-recuperacao" type="password" autoComplete="off" spellCheck={false} maxLength={101}
+              className="w-full rounded border px-3 py-2" value={codigoRecuperacao} onChange={e=>{setCodigoRecuperacao(e.target.value);setErroCodigo('')}}/>
+            <button type="submit" className="rounded border px-3 py-2" disabled={!codigoRecuperacao.trim()}>Consultar contribuição</button>
+            {erroCodigo&&<p role="alert">{erroCodigo}</p>}
+          </form>
+        </details>}
         {carregando ? (
           <div className="mx-auto max-w-lg" role="status">
             <span className="sr-only">Carregando formandos...</span>
@@ -797,13 +874,19 @@ export default function Presentes() {
             aoGerarPix={(titulo, pix) => {
               const url = new URL(window.location.href)
               url.searchParams.set('contribuicao', pix.contribuicao_id)
-              if (pix.metodo === 'pix_direto') url.searchParams.set('metodo', 'pix_direto')
+              if (pix.metodo === 'pix_direto') {
+                url.searchParams.set('metodo', 'pix_direto')
+                setUltimaContribuicao(pix.contribuicao_id)
+                try { sessionStorage.setItem('pix-direto:ultima',pix.contribuicao_id) } catch { /* consulta atual permanece disponível */ }
+              }
               else url.searchParams.delete('metodo')
               window.history.replaceState(window.history.state, '', url)
               idAtual.current = pix.contribuicao_id
               setIdEmAcompanhamento(pix.contribuicao_id)
               setMetodo(pix.metodo ?? null)
               setRegistro({ titulo, formandoNome: selecionado.nome, pix })
+              setPodeEnviarComprovante(pix.metodo === 'pix_direto')
+              setBloquearQr(false)
               setAvisoRecuperacao('')
               setRecuperandoPix(false)
               setModalAberto(true)
@@ -815,6 +898,13 @@ export default function Presentes() {
         )}
       </div>
 
+      {!idEmAcompanhamento && ultimaContribuicao && (
+        <button type="button" className="cv-pix-reabrir" onClick={() => {
+          let semQr=true
+          try { semQr=sessionStorage.getItem('pix-direto:envio:'+ultimaContribuicao)==='1' } catch { /* bloqueia o QR */ }
+          abrirRecuperacao(ultimaContribuicao,semQr)
+        }}><QrCode size={19} aria-hidden="true"/> Consultar último Pix</button>
+      )}
       {idEmAcompanhamento && !modalAberto && (
         <button type="button" autoFocus className="cv-pix-reabrir" onClick={() => setModalAberto(true)}>
           <QrCode size={19} aria-hidden="true" />
@@ -832,7 +922,7 @@ export default function Presentes() {
             <p className="cv-pix-notice" role="status">
               {recuperandoPix ? 'Recuperando seu Pix...' : avisoRecuperacao}
             </p>
-          ) : registro ? (
+          ) : registro && !bloquearQr ? (
             <PagamentoPix
               key={registro.pix.contribuicao_id}
               valor={Number(registro.pix.valor)}
@@ -846,9 +936,25 @@ export default function Presentes() {
             />
           ) : null}
 
-          {registro?.pix.metodo === 'pix_direto' && !avisoRecuperacao && !recuperandoPix && <EnviarComprovantePix key={registro.pix.contribuicao_id} id={registro.pix.contribuicao_id} />}
+          {metodo === 'pix_direto' && podeEnviarComprovante && !recuperandoPix && (
+            <EnviarComprovantePix key={idEmAcompanhamento} id={idEmAcompanhamento}
+              aoIniciar={() => {
+                setBloquearQr(true)
+                try { sessionStorage.setItem('pix-direto:envio:'+idEmAcompanhamento,'1') } catch { /* mantém bloqueio em memória */ }
+              }}
+              aoEnviar={() => {
+                setPodeEnviarComprovante(false)
+                setRegistro(null)
+                setAvisoRecuperacao('Comprovante recebido. Aguarde a análise administrativa. Não pague novamente.')
+              }} />
+          )}
 
-          {(avisoRecuperacao || (registro && registro.pix.metodo === 'pix_direto')) && (
+          {metodo==='pix_direto' && !recuperandoPix && <div className="mt-3 space-y-1">
+            <button type="button" className="cv-pix-back" onClick={()=>void copiarRecuperacao(idEmAcompanhamento)}>Copiar código privado de recuperação</button>
+            <p className="cv-pix-hint">Guarde o código para consultar sua contribuição em outra aba ou dispositivo. Não o compartilhe.</p>
+            {avisoCodigo&&<p role="status" className="text-sm">{avisoCodigo}</p>}
+          </div>}
+          {(avisoRecuperacao || bloquearQr || (registro && registro.pix.metodo === 'pix_direto')) && (
             <div className="cv-pix-dialog-footer">
               <button type="button" onClick={voltarAosPresentes} className="cv-pix-back">
                 Voltar aos presentes

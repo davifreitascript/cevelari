@@ -103,12 +103,12 @@ Deno.serve(async req => {
     if (data.ambiente !== 'teste' && data.ambiente !== 'producao') throw new Error('Ambiente')
     if (!['aguardando_pagamento','recebido_informado','prazo_encerrado','cancelado'].includes(data.status)) throw new Error('Status')
     const valor = formatarCentavos(Number(data.valor_centavos))
-    const codigo = data.status === 'aguardando_pagamento' && typeof data.chave === 'string'
+    const codigo = data.status === 'aguardando_pagamento' && data.comprovante_status === 'nenhum' && typeof data.chave === 'string'
       ? gerarBRCode({ chave:data.chave, titular:data.titular, cidade:data.cidade, valorCentavos:Number(data.valor_centavos), txid:data.txid }) : null
     // Não devolver snapshot, hash, token, e-mail ou outros campos internos.
     return responder(200, {
       sucesso:true, metodo:'pix_direto', contribuicao_id:id, ambiente:data.ambiente,
-      status:data.status, valor, txid:data.txid, formando_nome:data.formando_nome,
+      status:data.status, comprovante_status:data.comprovante_status, valor, txid:data.txid, formando_nome:data.formando_nome,
       presente_titulo:data.presente_titulo, nome_recebedor:data.titular,
       qr_code:codigo, pix_copia_cola:codigo, qr_code_base64:null, pix_expira_em:typeof data.pix_expira_em === 'string' ? data.pix_expira_em : null,
     })
