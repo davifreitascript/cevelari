@@ -18,6 +18,14 @@ export interface GrupoChangelog {
 // agrupando por data de publicação e descrevendo apenas alterações entregues.
 export const historicoChangelog: readonly GrupoChangelog[] = [
   {
+    date: '2026-12-26',
+    items: [
+      { category: 'Segurança', title: 'Proteção no envio de comprovantes Pix', description: 'Limites de tentativas no servidor, validação estrutural de arquivos, reenvio idempotente e manutenção do acesso privado e da aprovação administrativa.' },
+      { category: 'Correções', title: 'Recuperação de contribuições Pix', description: 'Acompanhamento do comprovante mesmo após o fim da exibição do QR, recuperação por código privado e reenvio após rejeição. O QR não é reexibido quando já há comprovante.' },
+      { category: 'Melhorias', title: 'Conferência administrativa de pagamentos', description: 'A central apresenta o TXID, o recebedor com chave mascarada e a decisão registrada. O formando recebe avisos apenas de seus recebimentos aprovados.' },
+    ],
+  },
+  {
     date: '2026-12-22',
     items: [
       { category: 'Novidades', title: 'Novo fluxo Pix direto', description: 'Envio privado de comprovantes, central administrativa de pagamentos e histórico de consulta para formandos. As antigas funções de confirmação pelo formando foram bloqueadas no banco. A validação funcional completa permanece pendente.' },

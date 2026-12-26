@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PainelSidebar from '../components/PainelSidebar'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 import './AdminNotificacoes.css'
 
-type Registro = { id:string; arquivo:string; decisao:string; formando_nome:string; nome_contribuinte:string; presente_titulo:string; valor_centavos:number; ambiente:string; criado_em:string; decidido_em:string|null; motivo:string|null; status:string; cancelado:boolean; referencia_bancaria:string|null }
+type Registro = { id:string; arquivo:string; decisao:string; formando_nome:string; nome_contribuinte:string; presente_titulo:string; valor_centavos:number; ambiente:string; criado_em:string; decidido_em:string|null; motivo:string|null; status:string; cancelado:boolean; referencia_bancaria:string|null; txid:string; titular:string; chave_mascarada:string; decidido_por:string|null }
 const moeda = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'})
 const estados:Record<string,string> = {pendente:'Pendente',aprovado:'Aprovado',rejeitado:'Rejeitado'}
 function Central(){
@@ -19,6 +19,8 @@ function Central(){
  const [referencia,setReferencia]=useState('')
  const [motivo,setMotivo]=useState('')
  const [ocupado,setOcupado]=useState(false)
+ const [conferido,setConferido]=useState(false)
+ const lock=useRef(false)
  useEffect(()=>{
  let ativo=true
  const timer=window.setTimeout(async()=>{
@@ -33,19 +35,19 @@ function Central(){
  setErro('')
  const {data,error}=await supabase.storage.from('pix-comprovantes').download(r.arquivo)
  if(error||!data){setErro('Não foi possível baixar o comprovante.');return}
- const url=URL.createObjectURL(data)
+ const url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}))
  const a=document.createElement('a');a.href=url;a.download='comprovante-'+r.id+'.'+r.arquivo.split('.').pop();a.click()
  window.setTimeout(()=>URL.revokeObjectURL(url),1000)
  }
  async function decidir(aprovar:boolean){
- if(!selecionado||ocupado)return
+ if(!selecionado||lock.current||(aprovar&&!conferido))return
  if(!window.confirm(aprovar?'Confirma que verificou o crédito bancário, valor e destinatário?':'Rejeitar este comprovante?'))return
- setOcupado(true);setErro('')
+ lock.current=true;setOcupado(true);setErro('')
  try{
  const {error}=await supabase.rpc('decidir_comprovante_pix',{p_comprovante:selecionado.id,p_aprovar:aprovar,p_referencia:referencia.trim()||null,p_motivo:motivo.trim()||null})
  if(error){setErro('Não foi possível registrar a decisão. Confira os dados e atualize a lista.');return}
  setSelecionado(null);setVersao(v=>v+1)
- }finally{setOcupado(false)}
+ }catch{setErro('Falha de conexão. Atualize a lista antes de tentar novamente.')}finally{lock.current=false;setOcupado(false)}
  }
  return <div className="cv-notificacoes space-y-4">
  <h1 className="text-2xl font-semibold">Central de pagamentos</h1>
@@ -56,14 +58,15 @@ function Central(){
  {erro&&<p role="alert">{erro}</p>}
  {carregando?<p role="status">Carregando…</p>:lista.length===0?<p>Nenhum comprovante encontrado.</p>:lista.map(r=><article key={r.id} className="cv-notif-card space-y-2">
  <div className="flex flex-wrap justify-between gap-2"><strong>{r.formando_nome} · {moeda.format(r.valor_centavos/100)}</strong><span>{estados[r.decisao]}{r.cancelado?' · Cancelado':''} · {r.ambiente}</span></div>
- <p>{r.nome_contribuinte} · {r.presente_titulo}</p><small>{new Date(r.criado_em).toLocaleString('pt-BR')}</small>
- {r.motivo&&<p>Motivo: {r.motivo}</p>}{r.referencia_bancaria&&<p>Referência: {r.referencia_bancaria}</p>}
+ <p>{r.nome_contribuinte} · {r.presente_titulo}</p><p>TXID: <code>{r.txid}</code></p><p>Recebedor: {r.titular} · {r.chave_mascarada}</p><small>{new Date(r.criado_em).toLocaleString('pt-BR')}</small>
+ {r.decidido_em&&<p>Decisão em {new Date(r.decidido_em).toLocaleString('pt-BR')} · Administrador: {r.decidido_por}</p>}{r.motivo&&<p>Motivo: {r.motivo}</p>}{r.referencia_bancaria&&<p>Referência: {r.referencia_bancaria}</p>}
  <div className="flex flex-wrap gap-2"><button className="cv-notif-secondary" onClick={()=>void baixar(r)}>Baixar comprovante</button>
- {r.decisao==='pendente'&&!r.cancelado&&r.status==='aguardando_pagamento'&&<button className="cv-notif-primary" disabled={ocupado} onClick={()=>{setSelecionado(r);setReferencia('');setMotivo('')}}>Analisar</button>}</div>
+ {r.decisao==='pendente'&&!r.cancelado&&r.status==='aguardando_pagamento'&&<button className="cv-notif-primary" disabled={ocupado} onClick={()=>{setSelecionado(r);setReferencia('');setMotivo('');setConferido(false)}}>Analisar</button>}</div>
  {selecionado?.id===r.id&&<div className="cv-notif-fields">
- <label>Identificador bancário<input value={referencia} maxLength={46} onChange={e=>setReferencia(e.target.value)}/></label>
+ <label><input type="checkbox" checked={conferido} onChange={e=>setConferido(e.target.checked)} disabled={ocupado}/> Conferi o crédito real na conta do recebedor, o valor e a referência bancária. O comprovante isolado não basta.</label>
+ <label>{r.ambiente==='teste'?'Identificador de simulação':'EndToEndId bancário'}<input value={referencia} maxLength={46} onChange={e=>setReferencia(e.target.value)}/></label>
  <label>Justificativa<textarea value={motivo} maxLength={500} onChange={e=>setMotivo(e.target.value)}/></label>
- <div className="flex flex-wrap gap-2"><button className="cv-notif-primary" disabled={ocupado||!referencia.trim()} onClick={()=>void decidir(true)}>Aprovar</button><button className="cv-notif-secondary" disabled={ocupado||!motivo.trim()} onClick={()=>void decidir(false)}>Rejeitar</button><button className="cv-notif-secondary" disabled={ocupado} onClick={()=>setSelecionado(null)}>Voltar</button></div></div>}
+ <div className="flex flex-wrap gap-2"><button className="cv-notif-primary" disabled={ocupado||!conferido||!(r.ambiente==='teste'?/^TESTE-[A-Za-z0-9]{8,40}$/:/^E[A-Za-z0-9]{31}$/).test(referencia.trim())} onClick={()=>void decidir(true)}>Aprovar</button><button className="cv-notif-secondary" disabled={ocupado||!motivo.trim()} onClick={()=>void decidir(false)}>Rejeitar</button><button className="cv-notif-secondary" disabled={ocupado} onClick={()=>setSelecionado(null)}>Voltar</button></div></div>}
  </article>)}
  <div className="flex gap-3"><button className="cv-notif-secondary" disabled={pagina===0||carregando||ocupado} onClick={()=>{setPagina(p=>p-1);setSelecionado(null)}}>Anterior</button><span>Página {pagina+1}</span><button className="cv-notif-secondary" disabled={lista.length<25||carregando||ocupado} onClick={()=>{setPagina(p=>p+1);setSelecionado(null)}}>Próxima</button></div>
  </div></div>

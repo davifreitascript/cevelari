@@ -1,6 +1,6 @@
 import {useRef,useState} from 'react'
 import {supabase} from '../lib/supabase'
-export default function EnviarComprovantePix({id}:{id:string}){
+export default function EnviarComprovantePix({id,aoIniciar,aoEnviar}:{id:string;aoIniciar:()=>void;aoEnviar:()=>void}){
  const [arquivo,setArquivo]=useState<File|null>(null)
  const [ocupado,setOcupado]=useState(false)
  const [enviado,setEnviado]=useState(false)
@@ -13,9 +13,10 @@ export default function EnviarComprovantePix({id}:{id:string}){
  try{
  const token=sessionStorage.getItem('pix-direto:token:'+id)
  if(!token){setErro('Abra a contribuição na aba original.');return}
+ aoIniciar()
  const {data,error}=await supabase.functions.invoke('enviar-comprovante-pix',{body:arquivo,headers:{'Content-Type':arquivo.type,'x-contribuicao-id':id,'x-recuperacao-token':token}})
  if(error||data?.sucesso!==true){setErro('Não foi possível confirmar o envio. Não pague novamente. Consulte o suporte se necessário.');return}
- setEnviado(true);setArquivo(null)
+ setEnviado(true);setArquivo(null);aoEnviar()
  }catch{setErro('Falha de conexão. Não pague novamente.')}
  finally{lock.current=false;setOcupado(false)}
  }

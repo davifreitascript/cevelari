@@ -94,10 +94,14 @@ export function CentralNotificacoesProvider({ children }: { children: ReactNode 
             return avisoQuantidade('admin', 'admin:atendimentos', count, 'Novos atendimentos', '{n} atendimento(s) aguardando resposta.', '/admin/atendimentos')
           }))
       }
-      if (pix) tarefas.push(supabase.rpc('resumo_pix_direto_formando').abortSignal(abortar.signal).then(({ data, error }) => {
+      if (pix) tarefas.push(supabase.rpc('notificacoes_pix_formando_confirmados').abortSignal(abortar.signal).then(({ data, error }) => {
         if (error) throw error
-        return avisoQuantidade('pix', 'pix:pendentes', data?.pendentes, 'Contribuições Pix pendentes',
-          '{n} contribuição(ões) aguardando conclusão. A confirmação é responsabilidade da administração.', '/formando/presentes')
+        if (!Array.isArray(data)) throw new Error('Resposta inválida')
+        return data.map((r: {id:string; confirmado_em:string; valor_centavos:number}): NotificacaoCentral => ({
+          id:'pix:confirmado:'+r.id, tipo:'pix', titulo:'Recebimento Pix registrado',
+          descricao: new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(r.valor_centavos/100)+' · aprovação administrativa.',
+          data:r.confirmado_em, destino:'/formando/presentes',
+        }))
       }))
       try {
         const resultados = await Promise.allSettled(tarefas)
