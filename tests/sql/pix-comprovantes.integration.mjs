@@ -27,7 +27,7 @@ try{
  await db.exec(fn(reforco,'is_admin')+fn(reforco,'is_admin_mfa')+
   fn(migration('20261222160140_reforcar_sessao_e_formando_ativo.sql'),'pix_direto_meu_formando')+
   fn(original,'pix_direto_status_exibicao')+fn(original,'listar_meus_pix_diretos')+fn(original,'pix_direto_total'))
- for(const name of ['20261222173633_estrutura_privada_comprovantes_pix.sql','20261222173722_rpc_recebimento_comprovantes_pix.sql','20261222173916_criar_bucket_privado_comprovantes_pix.sql','20261222174109_decisao_administrativa_comprovante_pix.sql','20261222174159_listar_comprovantes_central_admin.sql','20261222174332_notificacoes_admin_comprovantes_pix.sql','20261222175315_bloquear_confirmacoes_pix_legadas.sql','20261226170000_recaso_comprovantes_pix.sql'])await db.exec(migration(name))
+ for(const name of ['20261222173633_estrutura_privada_comprovantes_pix.sql','20261222173722_rpc_recebimento_comprovantes_pix.sql','20261222173916_criar_bucket_privado_comprovantes_pix.sql','20261222174109_decisao_administrativa_comprovante_pix.sql','20261222174159_listar_comprovantes_central_admin.sql','20261222174332_notificacoes_admin_comprovantes_pix.sql','20261222175315_bloquear_confirmacoes_pix_legadas.sql','20261226210019_recaso_comprovantes_pix.sql'])await db.exec(migration(name))
  ok('migrações do fluxo executadas no motor PostgreSQL isolado')
  await q('insert into public.formandos values($1,$2,null,true),($3,$4,null,true)',[f1,u1,f2,u2])
  await q('insert into public.presentes values($1,true),($2,true)',[p1,p2])

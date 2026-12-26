@@ -37,8 +37,15 @@ npm run build
 npm install --prefix /tmp/celevari-pgtest --no-save --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.6.4
 PGLITE_MODULE=/tmp/celevari-pgtest/node_modules/@electric-sql/pglite/dist/index.js node tests/sql/pix-comprovantes.integration.mjs
 ```
-## Critérios de publicação — pendentes
-Não aplicar em produção sem validar o fluxo HTTP autenticado integral das novas versões:
+## Homologação autenticada — 26/12/2026
+- Projeto temporário gratuito separado, região São Paulo; somente dados fictícios e esquema do fluxo Pix.
+- Auth real: administrador e dois formandos, login AAL1 e verificação TOTP AAL2; RPCs protegidas recusam AAL1.
+- HTTP real: token incorreto recusado, consulta de valor original, PNG/JPEG/PDF, MIME/conteúdo inválido, repetição idempotente, rejeição/reenvio, QR oculto, decisão exclusiva, download privado, uploads diretos bloqueados e aviso ao admin.
+- Histórico e notificações isolados entre dois formandos; referência bancária repetida bloqueada, aprovação única, RPCs antigas bloqueadas e oito tentativas por contribuição com resposta 429 na nona.
+- Criação sem Turnstile foi recusada; desafio positivo, teste visual autenticado do frontend e concorrência HTTP simultânea não foram exercitados nesta etapa. A fixture SQL cobriu expiração e regras de integridade. Nenhum pagamento real.
+- Produção: migração registrada como 20261226210019; 8 contribuições e 1 comprovante preservados, job de limpeza ativo e ACLs legadas bloqueadas; funções atualizadas para versões 2 e 11.
+## Critérios de publicação e contingência
+Validação e acompanhamento da publicação:
 1. Em ambiente autorizado e isolado, aplicar apenas nova migração, verificar cron, RLS, ACLs e advisors.
 2. Implantar as Edge Functions enviar-comprovante-pix e pix-direto com seus arquivos dependentes.
    Conferir compatibilidade temporária com cliente anterior (consulta continua com o mesmo status base,

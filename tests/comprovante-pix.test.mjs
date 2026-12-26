@@ -79,7 +79,7 @@ test('HTTP retry only reuses exact same object; ambiguous RPC leaves object inta
   assert.equal(calls.length,3)
 })
 test('migration preserves authorization, recovery after QR expiry and legacy blocks',()=>{
-  const sql=readFileSync(new URL('../supabase/migrations/20261226170000_recaso_comprovantes_pix.sql',import.meta.url),'utf8')
+  const sql=readFileSync(new URL('../supabase/migrations/20261226210019_recaso_comprovantes_pix.sql',import.meta.url),'utf8')
   assert.match(sql,/c\.decisao IS NULL AND cfg\.modo/)
   assert.match(sql,/pix_direto_meu_formando\(\)/)
   assert.match(sql,/revoke execute on function public\.confirmar_pix_direto_assistido/)
