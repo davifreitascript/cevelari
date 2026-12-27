@@ -12,7 +12,7 @@ const mensagens: Record<string, string> = {
 export function mensagemErroRecebimentosPix(erro: unknown, autorizacaoProducao = false) {
   if (erro && typeof erro === 'object' && 'message' in erro && typeof erro.message === 'string') {
     if (erro.message === 'PIX_INDISPONIVEL' && autorizacaoProducao) {
-      return 'Não foi possível autorizar. Em produção, a chave principal deve ser aleatória. Se já for, atualize a página e tente novamente.'
+      return 'Não foi possível autorizar a chave principal. Atualize a página e confira a chave e as configurações antes de tentar novamente.'
     }
     if (Object.prototype.hasOwnProperty.call(mensagens, erro.message)) return mensagens[erro.message]
   }

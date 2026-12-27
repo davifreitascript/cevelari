@@ -1,6 +1,15 @@
 import { aceiteValido } from "../_shared/legal.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+async function assinaturaImagemValida(foto: File): Promise<boolean> {
+  const b = new Uint8Array(await foto.arrayBuffer());
+  const match = (offset: number, signature: number[]) => signature.every((v,i) => b[offset+i] === v);
+  if (foto.type === "image/jpeg") return b.length >= 12 && match(0,[255,216,255]) && match(b.length-2,[255,217]);
+  if (foto.type === "image/png") return b.length >= 45 && match(0,[137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]) && match(b.length-12,[0,0,0,0,73,69,78,68,174,66,96,130]);
+  if (foto.type === "image/webp") return b.length >= 20 && match(0,[82,73,70,70]) && match(8,[87,69,66,80]) && new DataView(b.buffer).getUint32(4,true) === b.length-8 && (match(12,[86,80,56,32]) || match(12,[86,80,56,76]) || match(12,[86,80,56,88]));
+  return false;
+}
+
 function validarDocumento(valor: string): boolean {
   if (!/^\d+$/.test(valor)) return false;
   if (/^(\d)\1+$/.test(valor)) return false;
@@ -176,6 +185,10 @@ Deno.serve(async (req) => {
   let caminhoFoto: string | null = null;
   let authUserId: string | null = null;
   let rpcIniciada = false;
+  let reservaHash: string | null = null;
+  const reservaId = crypto.randomUUID();
+  let efeitosIniciados = false;
+  let cadastroConcluido = false;
   let supabaseAdmin: ReturnType<typeof criarSupabaseAdmin> | null = null;
 
   try {
@@ -279,6 +292,10 @@ Deno.serve(async (req) => {
       return resposta({ erro: "A imagem deve ter até 5 MB." }, 400);
     }
 
+    if (!(await assinaturaImagemValida(foto))) {
+      return resposta({ erro: "O conteúdo da fotografia não corresponde a uma imagem permitida." }, 400);
+    }
+
     if (
       typeof pixTipo !== "string" ||
       typeof pixChave !== "string" ||
@@ -347,6 +364,12 @@ Deno.serve(async (req) => {
         erro: "Este link é inválido, expirou ou já foi utilizado.",
       }, 400);
     }
+
+    const { data: reservada, error: erroReserva } = await supabaseAdmin.rpc("reservar_convite_cadastro", { p_hash: tokenHash, p_reserva: reservaId });
+    if (erroReserva) return resposta({ erro: "Não foi possível reservar o convite." }, 503);
+    if (!reservada) return resposta({ erro: "Convite indisponível ou cadastro em andamento. Consulte o suporte se necessário." }, 409);
+    reservaHash = tokenHash;
+    efeitosIniciados = true;
 
     // Define o caminho da fotografia.
     const extensoes: Record<string, string> = {
@@ -482,6 +505,7 @@ Deno.serve(async (req) => {
       }, 500);
     }
 
+    cadastroConcluido = true;
     return resposta({
       sucesso: true,
       mensagem:
@@ -505,5 +529,10 @@ Deno.serve(async (req) => {
     return resposta({
       erro: "Erro interno ao processar o cadastro.",
     }, 500);
+  } finally {
+    // Em falhas ambíguas, mantém a reserva para revisão, sem permitir duplicação.
+    if (supabaseAdmin && reservaHash && (!efeitosIniciados || cadastroConcluido)) {
+      await supabaseAdmin.rpc("liberar_convite_cadastro", { p_hash: reservaHash, p_reserva: reservaId });
+    }
   }
 });
