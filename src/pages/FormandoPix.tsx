@@ -211,6 +211,8 @@ function GestaoPix() {
             )}
           </div>
 
+          <p className="mt-5 text-sm text-gray-400">Para receber Pix em produção, use como principal uma chave aleatória cadastrada na sua conta bancária.</p>
+
           {erro && <p role="alert" className="mt-5 rounded-md border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-300">{erro}</p>}
 
 

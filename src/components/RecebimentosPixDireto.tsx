@@ -4,6 +4,7 @@ import { ShieldCheck, Wallet, RefreshCw, CircleCheck, CircleAlert, Clock3, Ban, 
 import '../styles/recebimentos-pix.css'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { mensagemErroRecebimentosPix } from '../lib/erroRecebimentosPix'
 
 type Config = { modo:'desativado'|'teste'|'producao'; autorizado:boolean }
 type Registro = {
@@ -14,21 +15,6 @@ type Registro = {
 
 const botao = 'cv-receb-pix-button'
 const moeda = (centavos:number) => (Number(centavos)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
-const mensagens:Record<string,string> = {
-  PIX_CHAVE_INDISPONIVEL:'Cadastre uma chave principal válida em Minhas chaves Pix.',
-  PIX_ACEITE_OBRIGATORIO:'Confirme a autorização antes de ativar.',
-  PIX_MFA_OBRIGATORIO:'Confirme sua autenticação em dois fatores.',
-  PIX_REFERENCIA_DUPLICADA:'Este identificador já foi utilizado em outro recebimento.',
-  PIX_DADOS_INVALIDOS:'Confirme a declaração de conferência do crédito.',
-  PIX_REVISAO_CANCELADA:'Este registro foi cancelado pela administração.',
-  PIX_JA_CONFIRMADO:'Este recebimento já foi registrado.',
-  PIX_INDISPONIVEL:'Operação indisponível.',
-}
-function mensagem(erro:unknown) {
-  if (erro && typeof erro==='object' && 'message' in erro && typeof erro.message==='string' &&
-    Object.prototype.hasOwnProperty.call(mensagens,erro.message)) return mensagens[erro.message]
-  return 'Não foi possível confirmar a operação. Atualize a lista antes de tentar novamente.'
-}
 
 export default function RecebimentosPixDireto() {
   const { session,mfaVerificado,mfaConfigurado,mfaLoading,mfaErro } = useAuth()
@@ -65,7 +51,7 @@ function Painel() {
         ])
         if(cfg.error || reg.error || !cfg.data || !Array.isArray(reg.data)) throw cfg.error??reg.error??new Error()
         if(atual){setConfig(cfg.data as Config);setLista(reg.data as Registro[])}
-      }catch(falha){if(atual){setConfig(null);setLista([]);setErro(mensagem(falha))}}
+      }catch(falha){if(atual){setConfig(null);setLista([]);setErro(mensagemErroRecebimentosPix(falha))}}
       finally{if(atual)setCarregando(false)}
     }
     void carregar()
@@ -81,7 +67,7 @@ function Painel() {
       setAceite(false)
       setAviso(ativar?'Chave principal autorizada neste ambiente.':'Novas gerações de Pix direto desativadas.')
       setCarregando(true);setRevisao(n=>n+1)
-    }catch(falha){setErro(mensagem(falha))}
+    }catch(falha){setErro(mensagemErroRecebimentosPix(falha, ativar && config.modo==='producao'))}
     finally{lock.current=false;setOcupado(false)}
   }
 
@@ -128,7 +114,7 @@ function Painel() {
                       : 'Declaro que a chave principal pertence à minha conta e autorizo sua inclusão no código Pix entregue aos visitantes. Entendo que a chave e os dados do titular podem ser lidos a partir do código e que devo conferir os créditos no banco.'}
                   </label>
                   <button type="button" disabled={bloqueado||!aceite} onClick={()=>void alterar(true)} className={botao+' cv-receb-pix-button-primary'}>Autorizar chave principal</button>
-                  <p className="text-xs text-gray-500">Ao alterar ou substituir a chave principal, será necessário autorizar novamente. Prefira uma chave aleatória para preservar sua privacidade.</p>
+                  <p className="text-xs text-gray-500">{config.modo==='producao' ? 'Em produção, é obrigatório usar como principal uma chave aleatória já cadastrada na sua conta bancária. Ao alterar a chave principal, será necessário autorizá-la novamente.' : 'Ao alterar ou substituir a chave principal, será necessário autorizá-la novamente.'}</p>
                 </div>
               )}
             </div>

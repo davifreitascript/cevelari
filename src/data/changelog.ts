@@ -20,6 +20,7 @@ export const historicoChangelog: readonly GrupoChangelog[] = [
   {
     date: '2026-12-27',
     items: [
+      { category: 'Correções', title: 'Orientação para autorização de chave Pix', description: 'A área de recebimentos explica a exigência de chave aleatória para o Pix em produção e orienta como resolver falhas de autorização.' },
       { category: 'Melhorias', title: 'Avisos de manutenção por e-mail', description: 'Ao iniciar uma manutenção, a administração registra avisos para os formandos, acompanha o processamento e pode reenviar rejeições confirmadas.' },
     ],
   },
