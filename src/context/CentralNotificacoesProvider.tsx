@@ -74,6 +74,14 @@ export function CentralNotificacoesProvider({ children }: { children: ReactNode 
           return cadastroNotificacao(data?.status, data?.decidido_em ?? data?.solicitado_em ?? null, formando)
         }))
       if (admin) {
+        tarefas.push(supabase.rpc('resumo_emails_manutencao').abortSignal(abortar.signal).then(({ data, error }) => {
+          if (error) throw error
+          if (!data) return []
+          const falhas = Number(data.rejeitados || 0) + Number(data.indeterminados || 0) + Number(data.inelegiveis || 0)
+          const atrasados = Number(data.pendentes || 0) > 0 && Date.now() - Date.parse(data.ultima_atividade) > 10 * 60 * 1000
+          if (!falhas && !atrasados) return []
+          return [{ id: 'admin:manutencao-email:' + data.id + ':' + falhas + ':' + Number(atrasados), tipo: 'admin', titulo: 'Avisos de manutenção precisam de atenção', descricao: falhas ? `${falhas} envio(s) rejeitado(s), incerto(s) ou com cadastro alterado.` : 'Há avisos aguardando processamento há mais de dez minutos.', data: data.criado_em, destino: '/admin/manutencao' } satisfies NotificacaoCentral]
+        }))
         tarefas.push(supabase.rpc('notificacoes_comprovantes_pix_admin').abortSignal(abortar.signal).then(({ data, error }) => {
           if (error) throw error
           if (!Array.isArray(data)) throw new Error('Resposta inválida')

@@ -23,7 +23,9 @@ function ConfiguracaoManutencao() {
   const [estado, setEstado] = useState<'carregando' | 'pronto' | 'erro'>('carregando')
   const [salvando, setSalvando] = useState(false)
   const [feedback, setFeedback] = useState('')
+  const [emails, setEmails] = useState<{pendentes:number;processando:number;aceitos:number;rejeitados:number;indeterminados:number;inelegiveis:number} | null>(null)
   const [falha, setFalha] = useState(false)
+  const [consultaEmailsFalhou, setConsultaEmailsFalhou] = useState(false)
 
   useEffect(() => {
     let montado = true
@@ -33,6 +35,7 @@ function ConfiguracaoManutencao() {
       setMensagem(resultado.aviso.mensagem)
       setPrevisao(paraDataLocal(resultado.aviso.previsao_fim))
       setEstado('pronto')
+      void supabase.rpc('resumo_emails_manutencao').then(({data, error}) => { if (montado) { setEmails(error ? null : data); setConsultaEmailsFalhou(!!error) } })
     }).catch(() => {
       if (montado) setEstado('erro')
     })
@@ -71,12 +74,17 @@ function ConfiguracaoManutencao() {
         .maybeSingle()
       if (error || !data) {
         setFalha(true)
-        setFeedback(error?.code === '22023'
+        setFeedback(error?.message?.includes('MANUTENCAO_EMAIL_INVALIDO')
+          ? 'Não é possível iniciar: há formandos sem e-mail confirmado, válido ou exclusivo. Verifique os cadastros e tente novamente.'
+          : error?.code === '22023'
           ? 'A previsão deve estar no futuro. Ajuste o horário e tente novamente.'
           : 'Não foi possível salvar. Confira suas permissões e recarregue a configuração antes de tentar novamente.')
         return
       }
       setConsulta({ aviso: data, ajusteRelogio: consulta.ajusteRelogio })
+      const resumo = await supabase.rpc('resumo_emails_manutencao')
+      setEmails(resumo.error ? null : resumo.data)
+      setConsultaEmailsFalhou(!!resumo.error)
       setMensagem(data.mensagem)
       setPrevisao(paraDataLocal(data.previsao_fim))
       notificar('sucesso', ativar ? 'Aviso publicado. O site será atualizado em instantes.' : 'Manutenção encerrada. O aviso será removido em instantes.')
@@ -86,6 +94,23 @@ function ConfiguracaoManutencao() {
     } finally {
       setSalvando(false)
     }
+  }
+
+  async function reenviarRejeitados() {
+    if (salvando || !window.confirm('Reenviar apenas os avisos rejeitados pelo provedor? Avisos com resultado incerto não serão reenviados.')) return
+    setSalvando(true)
+    try {
+      const { data, error } = await supabase.rpc('reagendar_emails_manutencao')
+      if (error) throw error
+      const resumo = await supabase.rpc('resumo_emails_manutencao')
+      setEmails(resumo.error ? null : resumo.data)
+      setConsultaEmailsFalhou(!!resumo.error)
+      setFalha(false)
+      setFeedback(data > 0 ? `${data} aviso(s) rejeitado(s) voltou(voltaram) à fila.` : 'Nenhum aviso elegível para nova tentativa. Verifique o limite de três tentativas.')
+    } catch {
+      setFalha(true)
+      setFeedback('Não foi possível reenfileirar os avisos. Atualize o status antes de tentar novamente.')
+    } finally { setSalvando(false) }
   }
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
@@ -123,10 +148,16 @@ function ConfiguracaoManutencao() {
       </div>}
     </section>
 
+    <section className="rounded-xl border border-white/10 bg-[#191919] p-5 text-sm" aria-live="polite">
+      <h2 className="font-medium">Avisos por e-mail da última manutenção</h2>
+      {emails ? <p className="mt-2 text-white/70">Pendentes: {emails.pendentes} · Em processamento: {emails.processando} · Aceitos pelo provedor: {emails.aceitos} · Rejeitados: {emails.rejeitados} · Resultado incerto: {emails.indeterminados} · Cadastro alterado: {emails.inelegiveis}</p> : <p className="mt-2 text-white/70">{consultaEmailsFalhou ? 'Não foi possível consultar o estado dos envios.' : 'Nenhum envio de manutenção registrado.'}</p>}
+      <p className="mt-2 text-white/60">Aceito significa apenas que o provedor recebeu a solicitação; a entrega não está confirmada. Resultados incertos exigem verificação no provedor antes de qualquer nova tentativa.</p>
+      {emails && emails.rejeitados > 0 && <button type="button" className={`${botao} mt-3`} disabled={salvando} onClick={() => void reenviarRejeitados()}>Reenviar rejeitados</button>}
+    </section>
     <form onSubmit={enviar} className="rounded-xl border border-white/10 bg-[#191919] p-5 sm:p-6 space-y-5">
       <div>
         <h2 className="font-medium text-lg">{ativo ? 'Editar manutenção' : 'Publicar aviso'}</h2>
-        <p className="mt-1 text-sm text-white/60">O aviso será mostrado acima do cabeçalho das páginas públicas, sem bloquear o uso do site.</p>
+        <p className="mt-1 text-sm text-white/60">O aviso será mostrado acima do cabeçalho. Ao iniciar, os formandos elegíveis serão notificados por e-mail.</p>
       </div>
       <fieldset disabled={salvando} className="space-y-5 min-w-0">
         <label className="block text-sm font-medium">

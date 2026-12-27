@@ -18,6 +18,12 @@ export interface GrupoChangelog {
 // agrupando por data de publicação e descrevendo apenas alterações entregues.
 export const historicoChangelog: readonly GrupoChangelog[] = [
   {
+    date: '2026-12-27',
+    items: [
+      { category: 'Melhorias', title: 'Avisos de manutenção por e-mail', description: 'Ao iniciar uma manutenção, a administração registra avisos para os formandos, acompanha o processamento e pode reenviar rejeições confirmadas.' },
+    ],
+  },
+  {
     date: '2026-12-26',
     items: [
       { category: 'Segurança', title: 'Proteção no envio de comprovantes Pix', description: 'Limites de tentativas no servidor, validação estrutural de arquivos, reenvio idempotente e manutenção do acesso privado e da aprovação administrativa.' },
