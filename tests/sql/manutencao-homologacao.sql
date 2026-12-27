@@ -1,0 +1,31 @@
+-- Somente homologação com contas @qa.example.invalid. Tudo é revertido.
+begin;
+do $$ declare a uuid; sid uuid:=gen_random_uuid(); camp uuid; j uuid; t uuid; t2 uuid; k uuid:=gen_random_uuid(); l uuid:=gen_random_uuid(); m uuid:=gen_random_uuid(); n integer; begin
+if exists(select 1 from auth.users where email not like '%@qa.example.invalid') then raise exception 'Projeto não é de homologação'; end if;
+select user_id into a from public.administradores limit 1;
+if a is null then raise exception 'Admin fictício indisponível'; end if;
+insert into auth.sessions(id,user_id,aal) values(sid,a,'aal2');
+perform set_config('request.jwt.claims',json_build_object('sub',a,'session_id',sid,'aal','aal2')::text,true);
+update public.formandos f set email=u.email from auth.users u where f.auth_user_id=u.id;
+update public.aviso_manutencao_site set ativo=false,previsao_fim=null;
+update public.aviso_manutencao_site set ativo=true,mensagem='Teste cota',previsao_fim=now()+interval '1 hour';
+select id into camp from celevari_private.campanhas_manutencao order by criado_em desc limit 1;
+insert into public.notificacoes_formandos(id,criado_por,assunto,destinatarios) values (k,a,'QA',array_fill(gen_random_uuid(),array[20])),(l,a,'QA',array_fill(gen_random_uuid(),array[20])),(m,a,'QA',array_fill(gen_random_uuid(),array[10]));
+select count(*) into n from public.reivindicar_email_manutencao();
+if n<>0 or (select count(*) from celevari_private.fila_manutencao where campanha_id=camp and estado='pendente')<>2 then raise exception 'Limite não preservado'; end if;
+delete from public.notificacoes_formandos where id in (k,l,m);
+select id,tentativa_id into j,t from public.reivindicar_email_manutencao();
+if j is null or not exists(select 1 from public.notificacoes_formandos where id=t and estado='processando') then raise exception 'Histórico não reservado'; end if;
+if not public.finalizar_email_manutencao(j,'aceito','qa-provider') then raise exception 'Falha aceite'; end if;
+if not exists(select 1 from public.notificacoes_formandos where id=t and estado='aceito' and provedor_ids=array['qa-provider']) then raise exception 'Histórico não finalizado'; end if;
+select id,tentativa_id into j,t from public.reivindicar_email_manutencao();
+if not public.finalizar_email_manutencao(j,'rejeitado',null) then raise exception 'Falha rejeição'; end if;
+if public.reagendar_emails_manutencao()<>1 then raise exception 'Reenvio rejeitado'; end if;
+select id,tentativa_id into j,t2 from public.reivindicar_email_manutencao();
+if t=t2 then raise exception 'Idempotência repetida'; end if;
+update celevari_private.fila_manutencao set iniciado_em=now()-interval '6 minutes' where id=j;
+perform public.reivindicar_email_manutencao();
+if not exists(select 1 from public.notificacoes_formandos where id=t2 and estado='indeterminado') then raise exception 'Histórico timeout'; end if;
+if public.reagendar_emails_manutencao()<>0 then raise exception 'Incerto reenviado'; end if;
+end $$;
+rollback;
