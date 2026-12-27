@@ -50,7 +50,7 @@ const secoes = [
       'O formando deve conferir o crédito no extrato, o valor e o TXID da contribuição. Não confirme apenas com um comprovante. Não é necessário informar o EndToEndId. Não utilize o mesmo crédito para confirmar contribuições diferentes. A confirmação exibida pela Celevari é uma declaração do formando, não uma confirmação bancária.',
       'Cada contribuição real deve ser de R$ 5,00 a R$ 5.000,00 e não pode ultrapassar o saldo da meta na geração. Se faltarem menos de R$ 5,00, não será gerado novo código.',
       'Gerar um código não reserva saldo. Pagamentos simultâneos ou confirmados com atraso podem superar a meta. Um código estático já entregue pode continuar utilizável mesmo após a desativação. Pague apenas uma vez.',
-      'Para receber, o formando deve aceitar os documentos atuais e autorizar uma chave aleatória principal de sua titularidade. A troca da chave exige nova autorização. A contribuição não exige conta do visitante.',
+      'Para receber, o formando deve aceitar os documentos atuais e autorizar uma chave Pix principal de sua titularidade. São admitidas chaves CPF, CNPJ, telefone, e-mail e aleatória, conforme disponibilidade e validação da plataforma. A troca da chave exige nova autorização. A contribuição não exige conta do visitante.',
     ],
   },
   {
@@ -145,7 +145,7 @@ export default function TermosDeUso() {
           </p>
 
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-            Versão {VERSAO_LEGAL} · Aprovada em 19/12/2026
+            Versão {VERSAO_LEGAL}
           </p>
 
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">

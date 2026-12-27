@@ -53,7 +53,7 @@ const secoes = [
       'Os perfis dos formandos poderão ser disponibilizados publicamente após a autorização de publicação.',
       'As informações públicas poderão incluir nome, fotografia, curso, mensagem pessoal e lista de presentes.',
       'Por se tratar de conteúdo público, essas informações poderão ser visualizadas por visitantes, compartilhadas por terceiros e eventualmente indexadas por mecanismos de busca.',
-      'A chave Pix não aparece no perfil público. Somente uma chave aleatória autorizada pode receber novas contribuições reais. Quem tiver acesso ao código poderá extrair e compartilhar a chave, o nome e a cidade do recebedor. A chave aleatória não garante anonimato.',
+      'A chave Pix não aparece diretamente no perfil público, mas quem tiver acesso ao código Pix pode extrair e compartilhar a chave, o nome e a cidade do recebedor. Se a chave for CPF, CNPJ, telefone ou e-mail, esse dado poderá ser exposto. A chave aleatória oferece mais privacidade, mas não garante anonimato.',
       'A história da turma, as fotos publicadas pela administração e suas legendas são públicas. Rascunhos ficam restritos à administração. Para solicitar a retirada de uma imagem, informe a página e descreva a foto pelo canal de privacidade.',
       'O formando poderá solicitar a retirada de seu perfil da exibição pública pelos canais de atendimento.',
     ],
@@ -181,7 +181,7 @@ export default function PoliticaDePrivacidade() {
           </p>
 
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-            Versão {VERSAO_LEGAL} · Aprovada em 19/12/2026
+            Versão {VERSAO_LEGAL}
           </p>
 
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">

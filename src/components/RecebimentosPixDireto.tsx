@@ -114,7 +114,7 @@ function Painel() {
                       : 'Declaro que a chave principal pertence à minha conta e autorizo sua inclusão no código Pix entregue aos visitantes. Entendo que a chave e os dados do titular podem ser lidos a partir do código e que devo conferir os créditos no banco.'}
                   </label>
                   <button type="button" disabled={bloqueado||!aceite} onClick={()=>void alterar(true)} className={botao+' cv-receb-pix-button-primary'}>Autorizar chave principal</button>
-                  <p className="text-xs text-gray-500">{config.modo==='producao' ? 'Em produção, é obrigatório usar como principal uma chave aleatória já cadastrada na sua conta bancária. Ao alterar a chave principal, será necessário autorizá-la novamente.' : 'Ao alterar ou substituir a chave principal, será necessário autorizá-la novamente.'}</p>
+                  <p className="text-xs text-gray-500">{config.modo==='producao' ? 'A chave principal deve estar cadastrada na sua conta bancária. Quem receber o código Pix poderá visualizar e compartilhar a chave, inclusive CPF, CNPJ, telefone ou e-mail. A chave aleatória oferece mais privacidade. Ao alterá-la, autorize novamente.' : 'Ao alterar ou substituir a chave principal, será necessário autorizá-la novamente.'}</p>
                 </div>
               )}
             </div>
