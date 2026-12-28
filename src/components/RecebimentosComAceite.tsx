@@ -58,7 +58,7 @@ function PainelAceite() {
         {aceito===null && <button type="button" className="text-sm underline" onClick={()=>{setAceito(null);setErro('');setRevisao(v=>v+1)}}>Atualizar</button>}
       </div>}
     </section>}
-    {/* Mantém consulta e confirmação histórica disponíveis; RPC impede ativação sem aceite. */}
-    <RecebimentosPixDireto key={aceito===true?'legal-atual':'legal-pendente'} />
+    {/* O histórico permanece disponível enquanto o aceite é verificado. */}
+    <RecebimentosPixDireto key={aceito===true?'legal-atual':'legal-pendente'} aceiteLegal={aceito} />
   </>
 }
