@@ -28,7 +28,7 @@ function makeClient(options = {}) {
       getPublicUrl() { return { data: { publicUrl:'https://example.invalid/test.png' } } },
     } } },
     auth: { admin: {
-      async createUser() { events.push('create-user'); return {data:{user:{id:'auth-1'}},error:null} },
+      async createUser() { events.push('create-user'); return options.authFail ? {data:{user:null},error:{}} : {data:{user:{id:'auth-1'}},error:null} },
       async deleteUser() { events.push('delete-user'); return {error:null} },
       async inviteUserByEmail() { events.push('send-invite'); return options.inviteFail ? {data:{user:null},error:{code:'test_error'}} : {data:{user:{id:'auth-1'}},error:null} },
     } },
@@ -84,4 +84,11 @@ test('e-mail duplicado é recusado sem upload ou convite', async () => {
   assert.ok(!r.events.includes('create-user'))
   assert.ok(!r.events.includes('send-invite'))
   assert.ok(r.events.includes('liberar_convite_cadastro'))
+})
+
+test('falha ambígua de criação mantém reserva e não envia convite', async () => {
+  const r = await request(makeClient({authFail:true}))
+  assert.equal(r.status,503)
+  assert.ok(!r.events.includes('send-invite'))
+  assert.ok(!r.events.includes('liberar_convite_cadastro'))
 })
