@@ -38,6 +38,7 @@ function Painel({ aceiteLegal }: { aceiteLegal: boolean | null }) {
   const [ocupado,setOcupado]=useState(false)
   const [erro,setErro]=useState('')
   const [aviso,setAviso]=useState('')
+  const [avisoTipo,setAvisoTipo]=useState<'sucesso'|'atencao'>('sucesso')
   const [aceite,setAceite]=useState(false)
   const lock=useRef(false)
 
@@ -72,8 +73,10 @@ function Painel({ aceiteLegal }: { aceiteLegal: boolean | null }) {
           const resultado = await supabase.rpc('pix_direto_minha_config')
           if (!resultado.error && typeof resultado.data?.autorizado === 'boolean') autorizado = resultado.data.autorizado
         } catch { /* A operação foi registrada, mas seu resultado efetivo precisa ser consultado novamente. */ }
+        setAvisoTipo(autorizado === true ? 'sucesso' : 'atencao')
         setAviso(mensagemAutorizacaoPix(autorizado))
       } else {
+        setAvisoTipo('sucesso')
         setAviso('Novas gerações de Pix direto desativadas.')
       }
       setCarregando(true);setRevisao(n=>n+1)
@@ -89,7 +92,7 @@ function Painel({ aceiteLegal }: { aceiteLegal: boolean | null }) {
         <button type="button" disabled={bloqueado} onClick={()=>{setErro('');setCarregando(true);setRevisao(n=>n+1)}} className={botao}><RefreshCw size={15} aria-hidden="true"/> Atualizar</button>
       </header>
       {erro && <p role="alert" className="cv-receb-pix-alert text-red-300">{erro}</p>}
-      {aviso && <p role="status" className="cv-receb-pix-alert text-emerald-300">{aviso}</p>}
+      {aviso && <p role="status" className={'cv-receb-pix-alert '+(avisoTipo==='sucesso'?'text-emerald-300':'text-amber-300')}>{aviso}</p>}
       {carregando ? <p role="status" className="cv-receb-pix-empty">Carregando recebimentos...</p> : (
         <>
           {config && (
