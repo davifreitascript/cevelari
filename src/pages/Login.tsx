@@ -1,3 +1,4 @@
+import { useGoogleLoginLoading } from '../hooks/useGoogleLoginLoading'
 import MonogramaCelevari from '../components/MonogramaCelevari'
 import ThemeToggle from '../components/ThemeToggle'
 import { ArrowLeft } from 'lucide-react'
@@ -32,7 +33,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [googleLoading, setGoogleLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useGoogleLoginLoading()
 
   const verificando =
     authLoading ||
