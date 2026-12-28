@@ -369,6 +369,25 @@ Deno.serve(async (req) => {
     if (erroReserva) return resposta({ erro: "Não foi possível reservar o convite." }, 503);
     if (!reservada) return resposta({ erro: "Convite indisponível ou cadastro em andamento. Consulte o suporte se necessário." }, 409);
     reservaHash = tokenHash;
+
+    // Compara o endereço inteiro sem interpretar caracteres especiais de ILIKE.
+    const emailLiteral = emailNormalizado.replace(/[\\%_]/g, "\\$&");
+    const { data: formandoExistente, error: erroEmail } = await supabaseAdmin
+      .from("formandos")
+      .select("id")
+      .ilike("email", emailLiteral)
+      .limit(1)
+      .maybeSingle();
+
+    if (erroEmail) {
+      return resposta({ erro: "Não foi possível verificar o e-mail. Tente novamente." }, 503);
+    }
+    if (formandoExistente) {
+      return resposta({
+        erro: "Este e-mail já está vinculado a um formando. Utilize outro e-mail ou entre em contato com o suporte.",
+      }, 409);
+    }
+
     efeitosIniciados = true;
 
     // Define o caminho da fotografia.
