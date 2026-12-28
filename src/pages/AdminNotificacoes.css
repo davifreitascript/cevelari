@@ -7,3 +7,7 @@
 .cv-notif-model-actions{display:flex;flex-wrap:wrap;gap:8px}
 .cv-notif-fields select{width:100%;min-width:0;color:var(--nc-text);border:1px solid var(--nc-border);border-radius:9px;padding:11px;background:var(--nc-input);font-size:.9rem;font-weight:400}
 .cv-notif-delivery{color:var(--nc-accent)!important}
+
+/* Mantém o campo nativo de data dentro do cartão, inclusive no Safari do iPhone. */
+.cv-notif-fields label{min-width:0;grid-template-columns:minmax(0,1fr)}
+.cv-notif-fields input[type="datetime-local"]{min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}
