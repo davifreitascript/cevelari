@@ -1,3 +1,4 @@
+import { useGoogleLoginLoading } from '../hooks/useGoogleLoginLoading'
 import MonogramaCelevari from '../components/MonogramaCelevari'
 import { useEffect, useState, type SyntheticEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -26,7 +27,7 @@ export default function AdminLogin() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [googleLoading, setGoogleLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useGoogleLoginLoading()
 
   const verificando =
     authLoading || adminLoading || mfaLoading
