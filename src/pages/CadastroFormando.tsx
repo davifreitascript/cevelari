@@ -27,6 +27,7 @@ function CadastroFormando() {
   const [linkValido, setLinkValido] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [concluido, setConcluido] = useState(false)
+  const [conviteEnviado, setConviteEnviado] = useState(true)
 
   useEffect(() => {
     let ativo = true
@@ -139,6 +140,7 @@ function CadastroFormando() {
         throw new Error(data?.erro || 'Não foi possível concluir o cadastro.')
       }
 
+      setConviteEnviado(data.convite_enviado !== false)
       setConcluido(true)
       setLinkValido(false)
     } catch (error) {
@@ -195,15 +197,17 @@ function CadastroFormando() {
               Cadastro recebido!
             </h2>
 
-            <p className="mt-5 text-sm leading-7 text-[#686157]">
-              Seus dados foram enviados com sucesso. Enviaremos um convite
-              para o endereço de e-mail informado, onde você poderá definir
-              sua senha de acesso à plataforma.
-            </p>
-
-            <p className="mt-4 text-sm leading-7 text-[#686157]">
-              Caso não encontre o convite, verifique também sua caixa de spam.
-            </p>
+            {conviteEnviado ? <>
+              <p className="mt-5 text-sm leading-7 text-[#686157]">
+                Seus dados foram enviados com sucesso. Confira o convite enviado ao seu e-mail para definir sua senha.
+              </p>
+              <p className="mt-4 text-sm leading-7 text-[#686157]">
+                Caso não encontre o convite, verifique também sua caixa de spam.
+              </p>
+            </> : <p role="alert" className="mt-5 text-sm leading-7 text-[#686157]">
+              Seu cadastro foi recebido, mas não foi possível confirmar o envio do convite.
+              Entre em contato com o suporte para receber acesso. Não refaça o cadastro.
+            </p>}
           </div>
         ) : !linkValido ? (
           <div className="border border-[#e2dbcf] bg-white p-10 text-center shadow-sm">
