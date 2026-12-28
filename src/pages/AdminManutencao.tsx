@@ -148,10 +148,28 @@ function ConfiguracaoManutencao() {
       </div>}
     </section>
 
-    <section className="rounded-xl border border-white/10 bg-[#191919] p-5 text-sm" aria-live="polite">
-      <h2 className="font-medium">Avisos por e-mail da última manutenção</h2>
-      {emails ? <p className="mt-2 text-white/70">Pendentes: {emails.pendentes} · Em processamento: {emails.processando} · Aceitos pelo provedor: {emails.aceitos} · Rejeitados: {emails.rejeitados} · Resultado incerto: {emails.indeterminados} · Cadastro alterado: {emails.inelegiveis}</p> : <p className="mt-2 text-white/70">{consultaEmailsFalhou ? 'Não foi possível consultar o estado dos envios.' : 'Nenhum envio de manutenção registrado.'}</p>}
-      <p className="mt-2 text-white/60">Aceito significa apenas que o provedor recebeu a solicitação; a entrega não está confirmada. Resultados incertos exigem verificação no provedor antes de qualquer nova tentativa.</p>
+    <section className="min-w-0 rounded-xl border border-white/10 bg-[#191919] p-5 text-sm" aria-live="polite">
+      <h2 className="font-medium">Avisos por e-mail</h2>
+      <p className="mt-1 text-xs text-white/60">Resumo da última manutenção</p>
+      {emails ? <>
+        <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {([
+            ['Pendentes', emails.pendentes],
+            ['Em processamento', emails.processando],
+            ['Aceitos pelo provedor', emails.aceitos],
+            ['Rejeitados', emails.rejeitados],
+            ['Resultado incerto', emails.indeterminados],
+            ['Cadastro alterado', emails.inelegiveis],
+          ] as const).map(([rotulo, quantidade]) => (
+            <div key={rotulo} className="min-w-0 rounded-lg bg-white/5 px-3 py-2.5">
+              <dt className="text-xs leading-4 text-white/60">{rotulo}</dt>
+              <dd className="mt-1 text-lg font-semibold leading-6 tabular-nums">{quantidade}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-3 text-xs leading-5 text-white/60">Aceito pelo provedor não confirma a entrega do e-mail.</p>
+        {emails.indeterminados > 0 && <p className="mt-2 text-xs leading-5 text-amber-300">Verifique os resultados incertos no provedor antes de uma nova tentativa.</p>}
+      </> : <p className="mt-3 text-white/70">{consultaEmailsFalhou ? 'Não foi possível consultar o estado dos envios.' : 'Nenhum envio de manutenção registrado.'}</p>}
       {emails && emails.rejeitados > 0 && <button type="button" className={`${botao} mt-3`} disabled={salvando} onClick={() => void reenviarRejeitados()}>Reenviar rejeitados</button>}
     </section>
     <form onSubmit={enviar} className="rounded-xl border border-white/10 bg-[#191919] p-5 sm:p-6 space-y-5">
@@ -167,7 +185,9 @@ function ConfiguracaoManutencao() {
         </label>
         <label className="block text-sm font-medium">
           <span className="flex items-center gap-2"><Clock3 size={16} aria-hidden="true" /> Previsão de término</span>
-          <input type="datetime-local" className={campo} value={previsao} onChange={e => setPrevisao(e.target.value)} required />
+          <span className="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)]">
+            <input type="datetime-local" className={`${campo} !mt-0 min-w-0 max-w-full appearance-none`} value={previsao} onChange={e => setPrevisao(e.target.value)} required />
+          </span>
           <span className="mt-2 block text-xs text-white/60">Fuso horário do dispositivo: {zona}. No site, a previsão será exibida no horário de Brasília.</span>
         </label>
         <div role={falha ? 'alert' : 'status'} className={`text-sm ${falha ? 'text-red-400' : 'text-emerald-400'}`}>{feedback}</div>
@@ -199,3 +219,4 @@ export default function AdminManutencao() {
     </main>
   </div>
 }
+
