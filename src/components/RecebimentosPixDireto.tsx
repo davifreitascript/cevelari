@@ -5,6 +5,7 @@ import '../styles/recebimentos-pix.css'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { mensagemErroRecebimentosPix } from '../lib/erroRecebimentosPix'
+import { mensagemAutorizacaoPix, podeAutorizarPix } from '../lib/autorizacaoPix'
 
 type Config = { modo:'desativado'|'teste'|'producao'; autorizado:boolean }
 type Registro = {
@@ -16,7 +17,7 @@ type Registro = {
 const botao = 'cv-receb-pix-button'
 const moeda = (centavos:number) => (Number(centavos)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 
-export default function RecebimentosPixDireto() {
+export default function RecebimentosPixDireto({ aceiteLegal = null }: { aceiteLegal?: boolean | null }) {
   const { session,mfaVerificado,mfaConfigurado,mfaLoading,mfaErro } = useAuth()
   if (mfaLoading || mfaErro || !mfaConfigurado || !mfaVerificado || !session) return (
     <section className="cv-receb-pix-panel">
@@ -25,10 +26,10 @@ export default function RecebimentosPixDireto() {
       <Link to="/formando/seguranca" className={botao+' mt-4'}>Acessar segurança</Link>
     </section>
   )
-  return <Painel key={session.user.id}/>
+  return <Painel key={session.user.id} aceiteLegal={aceiteLegal}/>
 }
 
-function Painel() {
+function Painel({ aceiteLegal }: { aceiteLegal: boolean | null }) {
   const [config,setConfig]=useState<Config|null>(null)
   const [lista,setLista]=useState<Registro[]>([])
   const [pagina,setPagina]=useState(0)
@@ -59,13 +60,22 @@ function Painel() {
   },[pagina,revisao])
 
   async function alterar(ativar:boolean) {
-    if(lock.current || carregando || !config || (ativar && !aceite)) return
+    if(lock.current || carregando || !config || (ativar && !podeAutorizarPix(aceiteLegal, aceite))) return
     lock.current=true;setOcupado(true);setErro('');setAviso('')
     try {
       const {data,error}=await supabase.rpc('pix_direto_adesao',{p_ativar:ativar,p_aceite:aceite,p_ambiente:config.modo})
       if(error || data!==ativar) throw error??new Error()
       setAceite(false)
-      setAviso(ativar?'Chave principal autorizada neste ambiente.':'Novas gerações de Pix direto desativadas.')
+      if (ativar) {
+        let autorizado: boolean | null = null
+        try {
+          const resultado = await supabase.rpc('pix_direto_minha_config')
+          if (!resultado.error && typeof resultado.data?.autorizado === 'boolean') autorizado = resultado.data.autorizado
+        } catch { /* A operação foi registrada, mas seu resultado efetivo precisa ser consultado novamente. */ }
+        setAviso(mensagemAutorizacaoPix(autorizado))
+      } else {
+        setAviso('Novas gerações de Pix direto desativadas.')
+      }
       setCarregando(true);setRevisao(n=>n+1)
     }catch(falha){setErro(mensagemErroRecebimentosPix(falha, ativar && config.modo==='producao'))}
     finally{lock.current=false;setOcupado(false)}
@@ -96,7 +106,7 @@ function Painel() {
                   <span className="cv-receb-pix-label">Chave principal</span>
                   <span className="cv-receb-pix-key" data-tone={config.autorizado?'green':'neutral'}>
                     {config.autorizado?<CircleCheck size={16} aria-hidden="true"/>:<CircleAlert size={16} aria-hidden="true"/>}
-                    {config.autorizado?'Autorizada neste ambiente':'Não autorizada ou alterada'}
+                    {aceiteLegal===null?'Verificando aceite dos documentos':aceiteLegal===false?'Aceite dos documentos pendente':config.autorizado?'Autorizada neste ambiente':'Não autorizada ou alterada'}
                   </span>
                 </div>
                 <div className="cv-receb-pix-actions">
@@ -104,7 +114,7 @@ function Painel() {
                   {config.autorizado && <button type="button" disabled={bloqueado} onClick={()=>void alterar(false)} className={botao+' cv-receb-pix-button-quiet'}>Desativar novas gerações</button>}
                 </div>
               </div>
-              {!config.autorizado && config.modo!=='desativado' && (
+              {aceiteLegal===true && !config.autorizado && config.modo!=='desativado' && (
                 <div className="cv-receb-pix-authorization">
                   <label className="flex items-start gap-3 text-sm text-gray-400 leading-6">
                     <input type="checkbox" className="mt-1 accent-[#c5a46d]" checked={aceite} disabled={bloqueado}
@@ -113,7 +123,7 @@ function Painel() {
                       ? 'Autorizo o teste do fluxo com uma chave fictícia, sem pagamento real.'
                       : 'Declaro que a chave principal pertence à minha conta e autorizo sua inclusão no código Pix entregue aos visitantes. Entendo que a chave e os dados do titular podem ser lidos a partir do código e que devo conferir os créditos no banco.'}
                   </label>
-                  <button type="button" disabled={bloqueado||!aceite} onClick={()=>void alterar(true)} className={botao+' cv-receb-pix-button-primary'}>Autorizar chave principal</button>
+                  <button type="button" disabled={bloqueado||!podeAutorizarPix(aceiteLegal, aceite)} onClick={()=>void alterar(true)} className={botao+' cv-receb-pix-button-primary'}>Autorizar chave principal</button>
                   <p className="text-xs text-gray-500">{config.modo==='producao' ? 'A chave principal deve estar cadastrada na sua conta bancária. Quem receber o código Pix poderá visualizar e compartilhar a chave, inclusive CPF, CNPJ, telefone ou e-mail. A chave aleatória oferece mais privacidade. Ao alterá-la, autorize novamente.' : 'Ao alterar ou substituir a chave principal, será necessário autorizá-la novamente.'}</p>
                 </div>
               )}
