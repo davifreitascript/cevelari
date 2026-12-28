@@ -5,22 +5,28 @@ import { BrowserRouter } from 'react-router-dom'
 
 import './index.css'
 import App from './App'
+import RecuperarErro from './components/RecuperarErro'
+import { recuperarCarregamentoPainel } from './lib/recuperarCarregamentoPainel'
 import ResetNavigationScroll from './components/ResetNavigationScroll'
 import { AuthProvider } from './context/AuthProvider'
 import { ToastProvider } from './context/ToastProvider'
 import { CentralNotificacoesProvider } from './context/CentralNotificacoesProvider'
 
+window.addEventListener('vite:preloadError', recuperarCarregamentoPainel)
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
-      <ResetNavigationScroll />
-      <AuthProvider>
-        <ToastProvider>
-          <CentralNotificacoesProvider>
-            <App />
-          </CentralNotificacoesProvider>
-        </ToastProvider>
-      </AuthProvider>
-    </BrowserRouter>
+    <RecuperarErro>
+      <BrowserRouter>
+        <ResetNavigationScroll />
+        <AuthProvider>
+          <ToastProvider>
+            <CentralNotificacoesProvider>
+              <App />
+            </CentralNotificacoesProvider>
+          </ToastProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </RecuperarErro>
   </StrictMode>,
 )
