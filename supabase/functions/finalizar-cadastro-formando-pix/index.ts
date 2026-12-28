@@ -420,38 +420,32 @@ Deno.serve(async (req) => {
       .from("formandos")
       .getPublicUrl(caminhoFoto);
 
-    // Cria a conta e envia o convite por e-mail.
-    const { data: convite, error: erroConvite } = await supabaseAdmin.auth.admin
-      .inviteUserByEmail(
-        emailNormalizado,
-        {
-          data: {
-            nome: nome.trim(),
-            curso: curso.trim(),
-          },
-          redirectTo: origem + "/definir-senha",
-        },
-      );
+    // Cria uma conta ainda não confirmada sem enviar e-mail.
+    // A unicidade do Auth impede que solicitações simultâneas criem duas contas.
+    const { data: conta, error: erroConta } = await supabaseAdmin.auth.admin.createUser({
+      email: emailNormalizado,
+      email_confirm: false,
+      user_metadata: { nome: nome.trim(), curso: curso.trim() },
+    });
 
-    if (erroConvite || !convite.user) {
-      console.error(
-        "Erro ao enviar convite:",
-        erroConvite?.code ?? "desconhecido",
-      );
-
-      await supabaseAdmin.storage
-        .from("formandos")
-        .remove([caminhoFoto]);
-
+    if (erroConta || !conta.user) {
+      console.error("Erro ao criar conta:", erroConta?.code ?? "desconhecido");
+      await supabaseAdmin.storage.from("formandos").remove([caminhoFoto]);
       caminhoFoto = null;
-
+      if (erroConta?.code === "email_exists" || erroConta?.code === "user_already_exists") {
+        // A rejeição de duplicidade confirma que nenhuma conta nova foi criada.
+        efeitosIniciados = false;
+        return resposta({
+          erro: "Não foi possível criar a conta. Verifique se este e-mail já está cadastrado.",
+        }, 409);
+      }
+      // Uma falha de comunicação pode ter criado a conta sem retornar seu ID.
       return resposta({
-        erro:
-          "Não foi possível criar a conta. Verifique se este e-mail já está cadastrado.",
-      }, 400);
+        erro: "Não foi possível confirmar a criação da conta. Consulte o suporte antes de repetir o cadastro.",
+      }, 503);
     }
 
-    authUserId = convite.user.id;
+    authUserId = conta.user.id;
 
     // Cadastra o formando e consome o link.
     rpcIniciada = true;
@@ -524,11 +518,27 @@ Deno.serve(async (req) => {
       }, 500);
     }
 
+    // O convite só é enviado após a confirmação da transação de cadastro.
     cadastroConcluido = true;
+    let conviteEnviado = false;
+    try {
+      const { data: convite, error: erroConvite } = await supabaseAdmin.auth.admin
+        .inviteUserByEmail(emailNormalizado, {
+          data: { nome: nome.trim(), curso: curso.trim() },
+          redirectTo: origem + "/definir-senha",
+        });
+      conviteEnviado = !erroConvite && convite.user?.id === authUserId;
+      if (!conviteEnviado) console.error("Convite pendente:", erroConvite?.code ?? "usuario_inconsistente");
+    } catch {
+      console.error("Convite pendente: falha ao comunicar com Auth");
+    }
+
     return resposta({
       sucesso: true,
-      mensagem:
-        "Cadastro realizado! Verifique seu e-mail para criar sua senha.",
+      convite_enviado: conviteEnviado,
+      mensagem: conviteEnviado
+        ? "Cadastro realizado! Verifique seu e-mail para criar sua senha."
+        : "Cadastro realizado, mas não foi possível confirmar o envio do convite. Entre em contato com o suporte.",
       formando_id: data,
     });
   } catch {
