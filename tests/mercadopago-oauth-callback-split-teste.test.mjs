@@ -38,3 +38,13 @@ test('não grava token de produção ou de outro vendedor', async () => {
   assert.equal(await processarCallbackSplitTeste(req(),{...dep,enviar:async()=>Response.json({...token,user_id:124})}),503)
   assert.equal(salvos,0)
 })
+
+test('diagnóstico registra somente a categoria da falha, sem dados do token', async () => {
+  const eventos=[]
+  const dep={projeto,clientId:'12345',clientSecret:'segredo-ficticio',agora:()=>0,
+    consumir:async()=>({verificador:verifier,vendedor_id:'123'}),salvar:async()=>true,
+    enviar:async()=>Response.json({...token,live_mode:true}),diagnosticar:(etapa)=>eventos.push(etapa)}
+  assert.equal(await processarCallbackSplitTeste(req(),dep),503)
+  assert.deepEqual(eventos,['ambiente_nao_confirmado'])
+  assert.doesNotMatch(JSON.stringify(eventos), /ficticio|code-teste/)
+})
