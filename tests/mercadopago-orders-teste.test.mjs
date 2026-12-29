@@ -212,3 +212,19 @@ test('diagnóstico testa a assinatura em minúsculas sem aceitar variante incorr
  assert.equal(await criarVerificadorAssinaturaTeste('ficticio')(sig,'req','ORDTESTE123'),false)
  assert.equal(await criarVerificadorAssinaturaTeste('ficticio',true)(sig,'req','ORDTESTE123'),true)
 })
+
+test('segunda order fictícia usa reserva separada e é idempotente', async () => {
+ const {criarSegundaOrderDeTeste}=await import('../supabase/functions/_shared/mercadopago-orders-criar-2-teste.ts')
+ const id='9f16c92c-4229-4b09-ae8f-477415f1d2f1'
+ let orderId=null, chamadas=0
+ const banco={rpc:async(nome,args)=>{
+   if(nome==='mp_teste_reservar_order_2') return {data:[{referencia:'celevari-teste-orders-2',idempotencia:id,order_id:orderId}],error:null}
+   assert.equal(nome,'mp_teste_salvar_order_2')
+   assert.equal(args.p_idempotencia,id)
+   orderId=args.p_order_id; return {data:true,error:null}
+ }}
+ const enviar=async(_url,opts)=>{chamadas++;assert.equal(opts.headers['X-Idempotency-Key'],id);assert.equal(JSON.parse(opts.body).external_reference,'celevari-teste-orders-2');return Response.json({id:'ORDTESTE222',status:'action_required',status_detail:'waiting_transfer'})}
+ assert.equal((await criarSegundaOrderDeTeste(banco,'token-ficticio',enviar)).resultado,'order_registrada')
+ assert.equal((await criarSegundaOrderDeTeste(banco,'token-ficticio',enviar)).resultado,'order_ja_registrada')
+ assert.equal(chamadas,1)
+})
