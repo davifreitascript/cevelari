@@ -19,3 +19,30 @@ test('somente o status acreditado é considerado aprovado', () => {
   assert.equal(statusOrderPixTeste({status:'processed'}), 'outro')
   assert.equal(statusOrderPixTeste({status:'refunded',status_detail:'accredited'}), 'outro')
 })
+
+test('envia order fictícia apenas pelo transporte fornecido e não expõe token', async () => {
+  const { criarOrderFicticia } = await import('../supabase/functions/_shared/mercadopago-orders-cliente-teste.ts')
+  let chamada
+  const enviar = async (url, opcoes) => {
+    chamada = { url, opcoes }
+    return Response.json({id:'ORDTESTE123',status:'action_required',status_detail:'waiting_transfer'})
+  }
+  const id = '9f16c92c-4229-4b09-ae8f-477415f1d2f1'
+  const result = await criarOrderFicticia('teste_123', id, 'segredo-ficticio', enviar)
+  assert.deepEqual(result, {id:'ORDTESTE123',status:'pendente'})
+  assert.equal(chamada.url, 'https://api.mercadopago.com/v1/orders')
+  assert.equal(chamada.opcoes.headers['X-Idempotency-Key'], id)
+  assert.equal(JSON.parse(chamada.opcoes.body).payer.first_name, 'APRO')
+  assert.doesNotMatch(JSON.stringify(result), /segredo-ficticio/)
+})
+
+test('recusa entradas e respostas inválidas sem divulgar detalhes do provedor', async () => {
+  const { criarOrderFicticia } = await import('../supabase/functions/_shared/mercadopago-orders-cliente-teste.ts')
+  const id = '9f16c92c-4229-4b09-ae8f-477415f1d2f1'
+  let chamadas = 0
+  const negar = async () => { chamadas++; return new Response('segredo', {status:403}) }
+  await assert.rejects(criarOrderFicticia('x','inválido','token',negar))
+  assert.equal(chamadas,0)
+  await assert.rejects(criarOrderFicticia('x',id,'token',negar), /Mercado Pago recusou/)
+  await assert.rejects(criarOrderFicticia('x',id,'token',async()=>Response.json({id:'inválido'})), /Resposta de teste inválida/)
+})
