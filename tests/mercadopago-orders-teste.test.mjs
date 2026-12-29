@@ -131,3 +131,31 @@ test('processa uma notificação simulada usando a verificação real', async ()
   })
   assert.deepEqual(resultado,{status:200,resultado:'aprovado'})
 })
+
+test('webhook só confirma após persistir e rejeita assinatura e order desconhecida', async () => {
+  const { receberWebhookNaFila } = await import('../supabase/functions/_shared/mercadopago-orders-fila-teste.ts')
+  const req = () => new Request('https://teste.invalid/?data.id=ORDTESTE123',{method:'POST',headers:{'x-signature':'ficticia','x-request-id':'request-123'},body:JSON.stringify({type:'order',live_mode:false,data:{id:'ORDTESTE123'}})})
+  let chamadas = 0
+  const banco = {rpc:async(nome,args)=>{chamadas++;assert.equal(nome,'mp_teste_receber_evento');assert.equal(args.p_evento_id,'request-123');return {data:true,error:null}}}
+  assert.equal((await receberWebhookNaFila(req(),banco,async()=>false)).status,401)
+  assert.equal(chamadas,0)
+  assert.deepEqual(await receberWebhookNaFila(req(),banco,async()=>true),{status:200,resultado:'enfileirado'})
+  assert.equal((await receberWebhookNaFila(req(),{rpc:async()=>({data:false,error:null})},async()=>true)).status,503)
+  assert.equal((await receberWebhookNaFila(req(),{rpc:async()=>{throw new Error('db')}},async()=>true)).status,503)
+})
+
+test('processador grava resultado e devolve evento à fila quando a consulta falha', async () => {
+  const { processarFilaTeste } = await import('../supabase/functions/_shared/mercadopago-orders-fila-teste.ts')
+  const evento={evento_id:'request-123',order_id:'ORDTESTE123',referencia:'teste_123',tentativa:'uuid'}
+  const chamadas=[]
+  const banco={rpc:async(nome,args)=>{chamadas.push({nome,args});return {data:nome==='mp_teste_reivindicar_evento'?[evento]:true,error:null}}}
+  const resposta=()=>Response.json({id:'ORDTESTE123',external_reference:'teste_123',total_amount:'50.00',status:'processed',status_detail:'accredited',transactions:{payments:[{amount:'50.00',status:'processed',status_detail:'accredited',payment_method:{id:'pix',type:'bank_transfer'}}]}})
+  assert.deepEqual(await processarFilaTeste(banco,'teste',async()=>resposta()),{status:200,resultado:'aprovado'})
+  assert.equal(chamadas[1].nome,'mp_teste_finalizar_consulta')
+  assert.equal(chamadas[1].args.p_resultado,'aprovado')
+  chamadas.length=0
+  assert.equal((await processarFilaTeste(banco,'teste',async()=>{throw new Error('rede')})).status,503)
+  assert.equal(chamadas[1].nome,'mp_teste_finalizar_evento')
+  assert.equal(chamadas[1].args.p_concluido,false)
+  assert.equal((await processarFilaTeste({rpc:async()=>({data:[],error:null})},'teste',async()=>resposta())).resultado,'fila_vazia')
+})
