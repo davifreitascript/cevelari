@@ -32,10 +32,20 @@ export async function criarPagamentoSplitTeste(req:Request, dep:Dependencias) {
       // Registra apenas códigos fixos conhecidos, nunca mensagens ou corpo da resposta.
       const erro:unknown=await resposta.json().catch(()=>null)
       if (erro && typeof erro==='object') {
-        const codigo=(erro as {error?:unknown}).error
+        const dadosErro=erro as {error?:unknown;message?:unknown;cause?:unknown;code?:unknown}
+        const codigo=dadosErro.error
         const codigos=['internal_server_error','internal_error','bad_request','unauthorized','invalid_credentials','idempotency_key_already_used']
         if (typeof codigo==='string' && codigos.includes(codigo)) dep.diagnosticar?.('provedor_codigo_'+codigo)
-        else dep.diagnosticar?.('provedor_codigo_nao_identificado')
+        else if (typeof codigo==='number' && Number.isSafeInteger(codigo) && codigo>=0 && codigo<=999999) dep.diagnosticar?.('provedor_codigo_numerico_'+codigo)
+        else dep.diagnosticar?.('provedor_codigo_nao_identificado_'+(codigo === undefined ? 'ausente' : typeof codigo))
+        if(typeof dadosErro.code==='number' && Number.isSafeInteger(dadosErro.code) && dadosErro.code>=0 && dadosErro.code<=999999) dep.diagnosticar?.('provedor_code_numerico_'+dadosErro.code)
+        if(typeof dadosErro.message==='string') {
+          const texto=dadosErro.message.toLowerCase()
+          for(const [padrao,categoria] of [['pix','pix'],['payment method','meio_pagamento'],['marketplace','marketplace'],['permission','permissao'],['token','token'],['internal','interno'],['seller','vendedor']]) {
+            if(texto.includes(padrao)) dep.diagnosticar?.('provedor_mensagem_menciona_'+categoria)
+          }
+        }
+        if(Array.isArray(dadosErro.cause)) dep.diagnosticar?.(dadosErro.cause.length ? 'provedor_causa_presente' : 'provedor_causa_vazia')
       } else dep.diagnosticar?.('provedor_sem_json')
       return {status:503,resultado:'criacao_nao_confirmada'}
     }
