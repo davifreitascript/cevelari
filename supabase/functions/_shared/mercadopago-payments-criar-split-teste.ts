@@ -27,7 +27,18 @@ export async function criarPagamentoSplitTeste(req:Request, dep:Dependencias) {
       method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',Authorization:'Bearer '+item.access_token,
         'X-Idempotency-Key':item.idempotencia},body:JSON.stringify(pagamento),signal:AbortSignal.timeout(10000),
     })
-    if (!resposta.ok) { dep.diagnosticar?.(`provedor_http_${resposta.status}`); return {status:503,resultado:'criacao_nao_confirmada'} }
+    if (!resposta.ok) {
+      dep.diagnosticar?.(`provedor_http_${resposta.status}`)
+      // Registra apenas códigos fixos conhecidos, nunca mensagens ou corpo da resposta.
+      const erro:unknown=await resposta.json().catch(()=>null)
+      if (erro && typeof erro==='object') {
+        const codigo=(erro as {error?:unknown}).error
+        const codigos=['internal_server_error','internal_error','bad_request','unauthorized','invalid_credentials','idempotency_key_already_used']
+        if (typeof codigo==='string' && codigos.includes(codigo)) dep.diagnosticar?.('provedor_codigo_'+codigo)
+        else dep.diagnosticar?.('provedor_codigo_nao_identificado')
+      } else dep.diagnosticar?.('provedor_sem_json')
+      return {status:503,resultado:'criacao_nao_confirmada'}
+    }
     const dados:unknown=await resposta.json()
     if (!dados || typeof dados !== 'object') throw new Error()
     const p=dados as Record<string,unknown>
