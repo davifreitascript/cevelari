@@ -12,7 +12,8 @@ Deno.serve(async (req: Request) => {
   if (!await autorizarProcessador(req.headers.get('authorization'), chave)) return Response.json({erro:'Não autorizado'}, {status:401})
   try {
     const banco = createClient(url!, serviceKey, {auth:{persistSession:false,autoRefreshToken:false}})
-    const resultado = await processarFilaTeste(banco, token, fetch)
+    const enviar: typeof fetch = (input, init) => fetch(input, {...init, signal:AbortSignal.timeout(10000)})
+    const resultado = await processarFilaTeste(banco, token, enviar)
     return Response.json({resultado:resultado.resultado},{status:resultado.status})
   } catch { return Response.json({erro:'Processador indisponível'}, {status:503}) }
 })
