@@ -5,7 +5,7 @@ import { processarCallbackSplitTeste } from '../supabase/functions/_shared/merca
 const estado = 'x'.repeat(43), verifier = 'y'.repeat(43)
 const projeto = 'https://lutsejvjiinjvzgrjtrw.supabase.co'
 const req = (extra = '') => new Request(`${projeto}/?state=${estado}&code=code-teste${extra}`)
-const token = {live_mode:false,user_id:123,access_token:'access-ficticio',refresh_token:'refresh-ficticio',expires_in:3600}
+const token = {live_mode:false,user_id:123,access_token:'TEST-ficticio',refresh_token:'refresh-ficticio',expires_in:3600}
 
 test('consome a tentativa antes da troca e usa apenas credenciais de teste', async () => {
   const chamadas=[]
@@ -36,7 +36,19 @@ test('não grava token de produção ou de outro vendedor', async () => {
     enviar:async()=>Response.json({...token,live_mode:true})}
   assert.equal(await processarCallbackSplitTeste(req(),dep),503)
   assert.equal(await processarCallbackSplitTeste(req(),{...dep,enviar:async()=>Response.json({...token,user_id:124})}),503)
+  assert.equal(await processarCallbackSplitTeste(req(),{...dep,enviar:async()=>Response.json({...token,access_token:'APP_USR-ficticio'})}),503)
   assert.equal(salvos,0)
+})
+
+test('aceita token OAuth TEST quando o provedor omite live_mode', async () => {
+  let salvos=0
+  const semFlag = {...token}
+  delete semFlag.live_mode
+  const dep={projeto,clientId:'12345',clientSecret:'ficticio',agora:()=>0,
+    consumir:async()=>({verificador:verifier,vendedor_id:'123'}),salvar:async()=>{salvos++;return true},
+    enviar:async()=>Response.json(semFlag)}
+  assert.equal(await processarCallbackSplitTeste(req(),dep),200)
+  assert.equal(salvos,1)
 })
 
 test('diagnóstico registra somente a categoria da falha, sem dados do token', async () => {
@@ -45,6 +57,6 @@ test('diagnóstico registra somente a categoria da falha, sem dados do token', a
     consumir:async()=>({verificador:verifier,vendedor_id:'123'}),salvar:async()=>true,
     enviar:async()=>Response.json({...token,live_mode:true}),diagnosticar:(etapa)=>eventos.push(etapa)}
   assert.equal(await processarCallbackSplitTeste(req(),dep),503)
-  assert.deepEqual(eventos,['ambiente_flag_producao','token_prefixo_outro','vendedor_corresponde'])
+  assert.deepEqual(eventos,['ambiente_flag_producao','token_prefixo_teste','vendedor_corresponde'])
   assert.doesNotMatch(JSON.stringify(eventos), /ficticio|code-teste/)
 })
