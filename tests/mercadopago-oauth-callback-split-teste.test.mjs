@@ -45,6 +45,6 @@ test('diagnóstico registra somente a categoria da falha, sem dados do token', a
     consumir:async()=>({verificador:verifier,vendedor_id:'123'}),salvar:async()=>true,
     enviar:async()=>Response.json({...token,live_mode:true}),diagnosticar:(etapa)=>eventos.push(etapa)}
   assert.equal(await processarCallbackSplitTeste(req(),dep),503)
-  assert.deepEqual(eventos,['ambiente_nao_confirmado'])
+  assert.deepEqual(eventos,['ambiente_flag_producao','token_prefixo_outro','vendedor_corresponde'])
   assert.doesNotMatch(JSON.stringify(eventos), /ficticio|code-teste/)
 })
