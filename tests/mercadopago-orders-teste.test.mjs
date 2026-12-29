@@ -66,3 +66,37 @@ test('consulta order fictícia e exige referência, valor e confirmação do pag
   await assert.rejects(consultar({...dados,transactions:{payments:[]}}),/incompatível/)
   await assert.rejects(consultar({...dados,transactions:{payments:[{...dados.transactions.payments[0],payment_method:{id:'card',type:'credit_card'}}]}}),/incompatível/)
 })
+
+test('notificação rejeita assinatura inválida antes de consultar dados', async () => {
+  const { processarNotificacaoOrderTeste } = await import('../supabase/functions/_shared/mercadopago-orders-notificacao-teste.ts')
+  let consultas = 0
+  const req = new Request('https://teste.invalid/?data.id=ORDTESTE123', {method:'POST',headers:{'x-signature':'falso','x-request-id':'req'},body:JSON.stringify({type:'order',live_mode:false,data:{id:'ORDTESTE123'}})})
+  const resultado = await processarNotificacaoOrderTeste(req, {
+    verificar: async()=>false, buscarReferencia:async()=>{consultas++;return 'teste'}, tokenDeTeste:'teste',
+    enviar:async()=>{consultas++;return Response.json({})},
+  })
+  assert.equal(resultado.status,401)
+  assert.equal(consultas,0)
+})
+
+test('notificação de produção é recusada e não consulta a order', async () => {
+  const { processarNotificacaoOrderTeste } = await import('../supabase/functions/_shared/mercadopago-orders-notificacao-teste.ts')
+  let consultas=0
+  const req=new Request('https://teste.invalid/?data.id=ORDTESTE123',{method:'POST',headers:{'x-signature':'simulada','x-request-id':'req'},body:JSON.stringify({type:'order',live_mode:true,data:{id:'ORDTESTE123'}})})
+  const resultado=await processarNotificacaoOrderTeste(req,{
+    verificar:async()=>true,buscarReferencia:async()=>{consultas++;return 'teste'},tokenDeTeste:'teste',
+    enviar:async()=>{consultas++;return Response.json({})},
+  })
+  assert.equal(resultado.status,400)
+  assert.equal(consultas,0)
+})
+
+test('notificação válida consulta o provedor usando referência armazenada', async () => {
+  const { processarNotificacaoOrderTeste } = await import('../supabase/functions/_shared/mercadopago-orders-notificacao-teste.ts')
+  const req=new Request('https://teste.invalid/?data.id=ORDTESTE123',{method:'POST',headers:{'x-signature':'simulada','x-request-id':'req'},body:JSON.stringify({type:'order',live_mode:false,data:{id:'ORDTESTE123',external_reference:'nao-confiavel'}})})
+  const resultado=await processarNotificacaoOrderTeste(req,{
+    verificar:async()=>true,buscarReferencia:async()=> 'teste_123',tokenDeTeste:'teste',
+    enviar:async()=>Response.json({id:'ORDTESTE123',external_reference:'teste_123',total_amount:'50.00',status:'processed',status_detail:'accredited',transactions:{payments:[{amount:'50.00',status:'processed',status_detail:'accredited',payment_method:{id:'pix',type:'bank_transfer'}}]}}),
+  })
+  assert.deepEqual(resultado,{status:200,resultado:'aprovado'})
+})
