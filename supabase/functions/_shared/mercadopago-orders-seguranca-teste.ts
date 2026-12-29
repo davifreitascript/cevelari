@@ -6,6 +6,7 @@ export function projetoDeTeste(url: string | undefined) {
 export async function autorizarProcessador(recebido: string | null, esperado: string | undefined) {
   if (!esperado || esperado.length < 32 || !recebido || recebido.length > 1024 || !recebido.startsWith('Bearer ')) return false
   const token = recebido.slice(7)
+  if (token.length < 32) return false
   const encoder = new TextEncoder()
   const dados = encoder.encode('autorizacao-processador-orders-teste')
   const chaveEsperada = await crypto.subtle.importKey('raw', encoder.encode(esperado), {name:'HMAC',hash:'SHA-256'}, false, ['verify'])
