@@ -118,3 +118,16 @@ test('verifica assinatura real e rejeita alterações, campos duplicados e segre
   assert.equal(await criarVerificadorAssinaturaTeste('outro')(`ts=${ts},v1=${hash}`,req,id),false)
   assert.throws(()=>criarVerificadorAssinaturaTeste(''))
 })
+
+test('processa uma notificação simulada usando a verificação real', async () => {
+  const { createHmac } = await import('node:crypto')
+  const { criarVerificadorAssinaturaTeste } = await import('../supabase/functions/_shared/mercadopago-orders-assinatura-teste.ts')
+  const { processarNotificacaoOrderTeste } = await import('../supabase/functions/_shared/mercadopago-orders-notificacao-teste.ts')
+  const hash = createHmac('sha256','chave-ficticia').update('id:ORDTESTE123;request-id:req;ts:1798500000;').digest('hex')
+  const req = new Request('https://teste.invalid/?data.id=ORDTESTE123',{method:'POST',headers:{'x-signature':`ts=1798500000,v1=${hash}`,'x-request-id':'req'},body:JSON.stringify({type:'order',live_mode:false,data:{id:'ORDTESTE123'}})})
+  const resultado = await processarNotificacaoOrderTeste(req,{
+    verificar:criarVerificadorAssinaturaTeste('chave-ficticia'),buscarReferencia:async()=> 'teste_123',tokenDeTeste:'teste',
+    enviar:async()=>Response.json({id:'ORDTESTE123',external_reference:'teste_123',total_amount:'50.00',status:'processed',status_detail:'accredited',transactions:{payments:[{amount:'50.00',status:'processed',status_detail:'accredited',payment_method:{id:'pix',type:'bank_transfer'}}]}}),
+  })
+  assert.deepEqual(resultado,{status:200,resultado:'aprovado'})
+})
