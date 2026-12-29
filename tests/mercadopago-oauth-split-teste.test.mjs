@@ -20,10 +20,13 @@ test('prepara autorização PKCE exclusiva para o projeto isolado', async () => 
 })
 
 test('aceita somente token de teste para o vendedor esperado', () => {
-  const token = {live_mode:false,user_id:123,access_token:'ficticio',refresh_token:'ficticio',expires_in:3600}
+  const token = {live_mode:false,user_id:123,access_token:'TEST-ficticio',refresh_token:'ficticio',expires_in:3600}
   assert.equal(validarTokenVendedorTeste(token,'123'), true)
+  const semFlag = {...token}
+  delete semFlag.live_mode
+  assert.equal(validarTokenVendedorTeste(semFlag,'123'), true)
   for (const diferente of [{live_mode:true}, {live_mode:null}, {user_id:124}, {access_token:''},
-    {refresh_token:''}, {expires_in:0}, {expires_in:3.5}]) {
+    {access_token:'APP_USR-ficticio'}, {access_token:'TEST-'}, {refresh_token:''}, {expires_in:0}, {expires_in:3.5}]) {
     assert.equal(validarTokenVendedorTeste({...token,...diferente},'123'), false)
   }
   assert.equal(validarTokenVendedorTeste(null,'123'), false)
