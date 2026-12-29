@@ -228,3 +228,15 @@ test('segunda order fictícia usa reserva separada e é idempotente', async () =
  assert.equal((await criarSegundaOrderDeTeste(banco,'token-ficticio',enviar)).resultado,'order_ja_registrada')
  assert.equal(chamadas,1)
 })
+
+test('webhook aciona processador automaticamente somente após receber evento', async () => {
+ const {receberEProcessarTeste}=await import('../supabase/functions/_shared/mercadopago-orders-automatico-teste.ts')
+ let execucoes=0
+ const processar=async()=>{execucoes++;return {status:200,resultado:'aprovado'}}
+ assert.equal((await receberEProcessarTeste(async()=>({status:401,resultado:'invalido'}),processar)).status,401)
+ assert.equal(execucoes,0)
+ assert.equal((await receberEProcessarTeste(async()=>({status:200,resultado:'enfileirado'}),processar)).status,200)
+ assert.equal(execucoes,1)
+ assert.equal((await receberEProcessarTeste(async()=>({status:200,resultado:'enfileirado'}),async()=>({status:503,resultado:'erro'}))).status,503)
+ assert.equal((await receberEProcessarTeste(async()=>({status:200,resultado:'enfileirado'}),async()=>{throw new Error('offline')})).status,503)
+})
