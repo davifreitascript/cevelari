@@ -159,3 +159,24 @@ test('processador grava resultado e devolve evento à fila quando a consulta fal
   assert.equal(chamadas[1].args.p_concluido,false)
   assert.equal((await processarFilaTeste({rpc:async()=>({data:[],error:null})},'teste',async()=>resposta())).resultado,'fila_vazia')
 })
+
+test('endpoints aceitam apenas projeto de teste e segredo correto para o processador', async () => {
+ const { projetoDeTeste, autorizarProcessador } = await import('../supabase/functions/_shared/mercadopago-orders-seguranca-teste.ts')
+ assert.equal(projetoDeTeste('https://lutsejvjiinjvzgrjtrw.supabase.co'),true)
+ assert.equal(projetoDeTeste('https://gspxzzwlpbubbzhxhfpi.supabase.co'),false)
+ assert.equal(projetoDeTeste(undefined),false)
+ const segredo='x'.repeat(32)
+ assert.equal(await autorizarProcessador('Bearer '+segredo,segredo),true)
+ assert.equal(await autorizarProcessador('Bearer '+ 'y'.repeat(32),segredo),false)
+ assert.equal(await autorizarProcessador(null,segredo),false)
+ assert.equal(await autorizarProcessador('Bearer pequeno','pequeno'),false)
+})
+test('recusa timestamps ausentes, duplicados ou fora da janela de teste', async () => {
+ const { assinaturaDentroDoPrazo } = await import('../supabase/functions/_shared/mercadopago-orders-seguranca-teste.ts')
+ const agora=1798500000000
+ assert.equal(assinaturaDentroDoPrazo('ts=1798500000,v1=abc',agora),true)
+ assert.equal(assinaturaDentroDoPrazo('ts=1798500000000,v1=abc',agora),true)
+ assert.equal(assinaturaDentroDoPrazo('ts=1798499000,v1=abc',agora),false)
+ assert.equal(assinaturaDentroDoPrazo('ts=1798500000,ts=1798500000',agora),false)
+ assert.equal(assinaturaDentroDoPrazo('v1=abc',agora),false)
+})
