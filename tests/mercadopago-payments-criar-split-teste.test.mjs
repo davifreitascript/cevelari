@@ -39,3 +39,13 @@ test('se já existe pagamento, não envia novamente ao provedor',async()=>{
   const r=await criarPagamentoSplitTeste(req(),{projeto,segredo,banco,enviar:async()=>{enviou++;return Response.json({})}})
   assert.equal(r.resultado,'pagamento_ja_registrado');assert.equal(enviou,0)
 })
+
+test('diagnostica erro do provedor sem divulgar conteúdo arbitrário',async()=>{
+  const eventos=[]
+  const banco={rpc:async()=>({data:[item],error:null})}
+  const r=await criarPagamentoSplitTeste(req(),{projeto,segredo,banco,
+    enviar:async()=>Response.json({error:'internal_error',message:'dado-sensivel'}, {status:500}),diagnosticar:(x)=>eventos.push(x)})
+  assert.equal(r.status,503)
+  assert.deepEqual(eventos,['provedor_http_500','provedor_codigo_internal_error'])
+  assert.doesNotMatch(JSON.stringify(eventos),/dado-sensivel/)
+})
