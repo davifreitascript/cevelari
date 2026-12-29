@@ -1,0 +1,19 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { consultarMetodosSplitTeste } from '../supabase/functions/_shared/mercadopago-metodos-split-teste.ts'
+
+const projeto='https://lutsejvjiinjvzgrjtrw.supabase.co', token='a'.repeat(64)
+const req=(t=token)=>new Request('https://teste.invalid',{method:'POST',headers:{'x-diagnostico-teste':t}})
+
+test('consulta Pix usando somente token de teste e oculta dados da credencial',async()=>{
+ const banco={rpc:async(n)=>n==='mp_split_teste_consumir_diagnostico'?{data:true,error:null}:{data:[{access_token:'TEST-ficticio'}],error:null}}
+ const enviar=async(url,opts)=>{assert.equal(url,'https://api.mercadopago.com/v1/payment_methods');assert.equal(opts.method,'GET');return Response.json([{id:'pix',status:'active',payment_type_id:'bank_transfer'}])}
+ const r=await consultarMetodosSplitTeste(req(),{projeto,banco,enviar})
+ assert.deepEqual(r,{status:200,resultado:'consulta_concluida',pix_encontrado:true,pix_ativo:true,tipo_pix_esperado:true})
+ assert.doesNotMatch(JSON.stringify(r),/ficticio/)
+})
+test('recusa autorizações repetidas e não consulta provedor',async()=>{
+ let buscas=0;const banco={rpc:async()=>({data:false,error:null})},enviar=async()=>{buscas++;return Response.json([])}
+ assert.equal((await consultarMetodosSplitTeste(req(),{projeto,banco,enviar})).status,401)
+ assert.equal(buscas,0)
+})
