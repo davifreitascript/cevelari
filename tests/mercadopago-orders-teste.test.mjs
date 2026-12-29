@@ -46,3 +46,23 @@ test('recusa entradas e respostas inválidas sem divulgar detalhes do provedor',
   await assert.rejects(criarOrderFicticia('x',id,'token',negar), /Mercado Pago recusou/)
   await assert.rejects(criarOrderFicticia('x',id,'token',async()=>Response.json({id:'inválido'})), /Resposta de teste inválida/)
 })
+
+test('consulta order fictícia e exige referência, valor e confirmação do pagamento', async () => {
+  const { consultarOrderFicticia } = await import('../supabase/functions/_shared/mercadopago-orders-cliente-teste.ts')
+  const dados = {
+    id:'ORDTESTE123', external_reference:'teste_123', total_amount:'50.00',
+    status:'processed', status_detail:'accredited',
+    transactions:{payments:[{amount:'50.00',status:'processed',status_detail:'accredited',payment_method:{id:'pix',type:'bank_transfer'}}]},
+  }
+  const consultar = async (body) => consultarOrderFicticia('ORDTESTE123','teste_123','segredo-ficticio',async(url,opts)=>{
+    assert.equal(url,'https://api.mercadopago.com/v1/orders/ORDTESTE123')
+    assert.equal(opts.method,'GET')
+    return Response.json(body)
+  })
+  assert.equal((await consultar(dados)).status, 'aprovado')
+  assert.equal((await consultar({...dados,transactions:{payments:[{...dados.transactions.payments[0],status:'pending'}]}})).status, 'outro')
+  await assert.rejects(consultar({...dados,external_reference:'outra'}),/incompatível/)
+  await assert.rejects(consultar({...dados,total_amount:'5.00'}),/incompatível/)
+  await assert.rejects(consultar({...dados,transactions:{payments:[]}}),/incompatível/)
+  await assert.rejects(consultar({...dados,transactions:{payments:[{...dados.transactions.payments[0],payment_method:{id:'card',type:'credit_card'}}]}}),/incompatível/)
+})
