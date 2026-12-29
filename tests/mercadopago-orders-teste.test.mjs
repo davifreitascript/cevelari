@@ -180,3 +180,26 @@ test('recusa timestamps ausentes, duplicados ou fora da janela de teste', async 
  assert.equal(assinaturaDentroDoPrazo('ts=1798500000,ts=1798500000',agora),false)
  assert.equal(assinaturaDentroDoPrazo('v1=abc',agora),false)
 })
+
+test('criação de teste reutiliza reserva e só confirma após salvar a order', async () => {
+ const { criarUmaOrderDeTeste } = await import('../supabase/functions/_shared/mercadopago-orders-criar-teste.ts')
+ const id='9f16c92c-4229-4b09-ae8f-477415f1d2f1'
+ let orderId=null, chamadas=0, falharSalvar=true
+ const banco={rpc:async(nome,args)=>{
+   if(nome==='mp_teste_reservar_order') return {data:[{referencia:'celevari-teste-orders',idempotencia:id,order_id:orderId}],error:null}
+   assert.equal(nome,'mp_teste_salvar_order')
+   assert.equal(args.p_idempotencia,id)
+   if(falharSalvar) return {data:null,error:'falha'}
+   orderId=args.p_order_id; return {data:true,error:null}
+ }}
+ const enviar=async(_url,opts)=>{
+   chamadas++
+   assert.equal(opts.headers['X-Idempotency-Key'],id)
+   return Response.json({id:'ORDTESTE123',status:'action_required',status_detail:'waiting_transfer'})
+ }
+ assert.equal((await criarUmaOrderDeTeste(banco,'token-ficticio',enviar)).status,503)
+ falharSalvar=false
+ assert.equal((await criarUmaOrderDeTeste(banco,'token-ficticio',enviar)).resultado,'order_registrada')
+ assert.equal((await criarUmaOrderDeTeste(banco,'token-ficticio',enviar)).resultado,'order_ja_registrada')
+ assert.equal(chamadas,2)
+})
