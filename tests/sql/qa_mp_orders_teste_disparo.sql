@@ -2,6 +2,7 @@ create table if not exists mp_orders_teste.autorizacoes_agendadas (
  token_hash bytea primary key,
  expira_em timestamptz not null
 );
+alter table mp_orders_teste.autorizacoes_agendadas enable row level security;
 revoke all on mp_orders_teste.autorizacoes_agendadas from public, anon, authenticated, service_role;
 create or replace function public.mp_teste_consumir_autorizacao_agendada(p_token text)
 returns boolean language plpgsql security definer set search_path='' as $$
