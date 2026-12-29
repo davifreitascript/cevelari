@@ -100,3 +100,21 @@ test('notificação válida consulta o provedor usando referência armazenada', 
   })
   assert.deepEqual(resultado,{status:200,resultado:'aprovado'})
 })
+
+test('verifica assinatura real e rejeita alterações, campos duplicados e segredo incorreto', async () => {
+  const { createHmac } = await import('node:crypto')
+  const { criarVerificadorAssinaturaTeste } = await import('../supabase/functions/_shared/mercadopago-orders-assinatura-teste.ts')
+  const ts = '1798500000'
+  const id = 'ORDTESTE123'
+  const req = 'requisicao-teste'
+  const segredo = 'segredo-ficticio'
+  const hash = createHmac('sha256',segredo).update(`id:${id};request-id:${req};ts:${ts};`).digest('hex')
+  const validar = criarVerificadorAssinaturaTeste(segredo)
+  assert.equal(await validar(`ts=${ts},v1=${hash}`,req,id),true)
+  assert.equal(await validar(`ts=${ts},v1=${hash}`,req,'ORDOUTRA'),false)
+  assert.equal(await validar(`ts=${ts},v1=${hash}`,'outro',id),false)
+  assert.equal(await validar(`ts=${ts},v1=${hash},v1=${hash}`,req,id),false)
+  assert.equal(await validar(`ts=${ts},v1=inválida`,req,id),false)
+  assert.equal(await criarVerificadorAssinaturaTeste('outro')(`ts=${ts},v1=${hash}`,req,id),false)
+  assert.throws(()=>criarVerificadorAssinaturaTeste(''))
+})
