@@ -9,6 +9,7 @@ Deno.serve(async (req: Request) => {
   if (projeto !== 'https://lutsejvjiinjvzgrjtrw.supabase.co' || !key) return new Response('Indisponível',{status:503})
   const banco=createClient(projeto,key,{auth:{persistSession:false,autoRefreshToken:false}})
   const status=await processarCallbackSplitTeste(req,{projeto,clientId,clientSecret,agora:()=>Date.now(),enviar:fetch,
+    diagnosticar:(etapa)=>console.log('mp_split_teste_oauth:',etapa),
     consumir:async(estado)=>{
       const r=await banco.rpc('mp_split_teste_consumir_oauth',{p_estado:estado})
       if (r.error || !Array.isArray(r.data) || r.data.length !== 1) return null
