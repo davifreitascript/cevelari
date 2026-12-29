@@ -39,7 +39,13 @@ export async function processarCallbackSplitTeste(req: Request, dep: Dependencia
       if (!token || typeof token !== 'object') dep.diagnosticar?.('resposta_invalida')
       else {
         const t = token as Record<string,unknown>
-        if (t.live_mode !== false) dep.diagnosticar?.('ambiente_nao_confirmado')
+        if (t.live_mode !== false) {
+          dep.diagnosticar?.(t.live_mode === true ? 'ambiente_flag_producao' : t.live_mode == null ? 'ambiente_flag_ausente' : 'ambiente_flag_invalida')
+          if (typeof t.access_token === 'string') {
+            dep.diagnosticar?.(t.access_token.startsWith('TEST-') ? 'token_prefixo_teste' : t.access_token.startsWith('APP_USR-') ? 'token_prefixo_app_usr' : 'token_prefixo_outro')
+          }
+          dep.diagnosticar?.(typeof t.user_id === 'number' && String(t.user_id) === tentativa.vendedor_id ? 'vendedor_corresponde' : 'vendedor_divergente')
+        }
         else if (typeof t.user_id !== 'number' || String(t.user_id) !== tentativa.vendedor_id) dep.diagnosticar?.('vendedor_incompativel')
         else dep.diagnosticar?.('credencial_incompleta')
       }
