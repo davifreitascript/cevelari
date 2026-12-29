@@ -22,13 +22,14 @@ export async function prepararAutorizacaoSplitTeste(projeto: string, clientId: s
   return { url: url.toString(), estado, verificador }
 }
 
-// Somente uma resposta explicitamente marcada como teste e vinculada ao
-// vendedor pretendido pode ser considerada para armazenamento protegido.
+// No OAuth, o tipo TEST é exclusivo de sandbox. O Mercado Pago pode omitir
+// live_mode; se informado, deve ser false. A identidade deve corresponder.
 export function validarTokenVendedorTeste(resposta: unknown, vendedorEsperado: string) {
   if (!resposta || typeof resposta !== 'object' || !/^[1-9][0-9]{0,14}$/.test(vendedorEsperado)) return false
   const dados = resposta as Record<string, unknown>
-  return dados.live_mode === false && typeof dados.user_id === 'number' && Number.isSafeInteger(dados.user_id) &&
-    String(dados.user_id) === vendedorEsperado && typeof dados.access_token === 'string' && dados.access_token.length > 0 &&
+  return (dados.live_mode === false || !Object.hasOwn(dados,'live_mode')) &&
+    typeof dados.user_id === 'number' && Number.isSafeInteger(dados.user_id) &&
+    String(dados.user_id) === vendedorEsperado && typeof dados.access_token === 'string' && /^TEST-\S+$/.test(dados.access_token) &&
     typeof dados.refresh_token === 'string' && dados.refresh_token.length > 0 &&
     typeof dados.expires_in === 'number' && Number.isSafeInteger(dados.expires_in) && dados.expires_in > 0
 }
