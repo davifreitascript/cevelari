@@ -9,7 +9,7 @@ test('consulta Pix usando somente token de teste e oculta dados da credencial',a
  const banco={rpc:async(n)=>n==='mp_split_teste_consumir_diagnostico'?{data:true,error:null}:{data:[{access_token:'TEST-ficticio'}],error:null}}
  const enviar=async(url,opts)=>{assert.equal(url,'https://api.mercadopago.com/v1/payment_methods');assert.equal(opts.method,'GET');return Response.json([{id:'pix',status:'active',payment_type_id:'bank_transfer'}])}
  const r=await consultarMetodosSplitTeste(req(),{projeto,banco,enviar})
- assert.deepEqual(r,{status:200,resultado:'consulta_concluida',pix_encontrado:true,pix_ativo:true,tipo_pix_esperado:true})
+ assert.deepEqual(r,{status:200,resultado:'consulta_concluida',total_metodos:1,pix_encontrado:true,pix_ativo:true,tipo_pix_esperado:true})
  assert.doesNotMatch(JSON.stringify(r),/ficticio/)
 })
 test('recusa autorizações repetidas e não consulta provedor',async()=>{
