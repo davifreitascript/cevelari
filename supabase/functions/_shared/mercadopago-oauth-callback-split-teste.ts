@@ -12,6 +12,7 @@ type Dependencias = {
   salvar: (vendedorId: string, accessToken: string, refreshToken: string, expiraEm: string) => Promise<boolean>
   enviar: typeof fetch
   agora: () => number
+  diagnosticar?: (etapa: string) => void
 }
 
 // Retorna apenas um resultado genérico; credenciais e códigos não são expostos.
@@ -25,20 +26,30 @@ export async function processarCallbackSplitTeste(req: Request, dep: Dependencia
   try {
     const tentativa = await dep.consumir(estados[0])
     if (!tentativa || !/^[A-Za-z0-9_-]{43}$/.test(tentativa.verificador) ||
-        !/^[1-9][0-9]{0,14}$/.test(tentativa.vendedor_id)) return 400
+        !/^[1-9][0-9]{0,14}$/.test(tentativa.vendedor_id)) { dep.diagnosticar?.('tentativa_indisponivel'); return 400 }
     const resposta = await dep.enviar('https://api.mercadopago.com/oauth/token', {
       method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'},
       body:JSON.stringify({client_id:dep.clientId,client_secret:dep.clientSecret,grant_type:'authorization_code',
         code:codigos[0],code_verifier:tentativa.verificador,redirect_uri:CALLBACK,test_token:'true'}),
       signal:AbortSignal.timeout(10000),
     })
-    if (!resposta.ok) return 503
+    if (!resposta.ok) { dep.diagnosticar?.(`provedor_http_${resposta.status}`); return 503 }
     const token: unknown = await resposta.json()
-    if (!validarTokenVendedorTeste(token,tentativa.vendedor_id)) return 503
+    if (!validarTokenVendedorTeste(token,tentativa.vendedor_id)) {
+      if (!token || typeof token !== 'object') dep.diagnosticar?.('resposta_invalida')
+      else {
+        const t = token as Record<string,unknown>
+        if (t.live_mode !== false) dep.diagnosticar?.('ambiente_nao_confirmado')
+        else if (typeof t.user_id !== 'number' || String(t.user_id) !== tentativa.vendedor_id) dep.diagnosticar?.('vendedor_incompativel')
+        else dep.diagnosticar?.('credencial_incompleta')
+      }
+      return 503
+    }
     const dados = token as {access_token:string;refresh_token:string;expires_in:number}
-    if (dados.expires_in > 366 * 86400) return 503
+    if (dados.expires_in > 366 * 86400) { dep.diagnosticar?.('validade_incompativel'); return 503 }
     const expiraEm = new Date(dep.agora() + dados.expires_in * 1000).toISOString()
-    if (!await dep.salvar(tentativa.vendedor_id,dados.access_token,dados.refresh_token,expiraEm)) return 503
+    if (!await dep.salvar(tentativa.vendedor_id,dados.access_token,dados.refresh_token,expiraEm)) { dep.diagnosticar?.('cofre_indisponivel'); return 503 }
+    dep.diagnosticar?.('conexao_concluida')
     return 200
-  } catch { return 503 }
+  } catch { dep.diagnosticar?.('erro_na_conexao'); return 503 }
 }
