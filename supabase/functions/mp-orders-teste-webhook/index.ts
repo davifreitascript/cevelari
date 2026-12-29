@@ -27,8 +27,16 @@ Deno.serve(async (req: Request) => {
     const copia = new Request(req.url, {method:'POST', headers:req.headers, body:corpo})
     const banco = createClient(url!, serviceKey, {auth:{persistSession:false,autoRefreshToken:false}})
     const verificar = criarVerificadorAssinaturaTeste(segredo)
-    const resultado = await receberWebhookNaFila(copia, banco, async (assinatura,requestId,id) =>
-      assinaturaDentroDoPrazo(assinatura) && await verificar(assinatura,requestId,id))
+    const verificarMinuscula = criarVerificadorAssinaturaTeste(segredo, true)
+    const resultado = await receberWebhookNaFila(copia, banco, async (assinatura,requestId,id) => {
+      const noPrazo = assinaturaDentroDoPrazo(assinatura)
+      const original = await verificar(assinatura,requestId,id)
+      if (!noPrazo || !original) {
+        const minuscula = await verificarMinuscula(assinatura,requestId,id)
+        console.info('Diagnóstico do webhook de teste', {noPrazo, original, minuscula})
+      }
+      return noPrazo && original
+    })
     return Response.json({resultado:resultado.resultado},{status:resultado.status})
   } catch { return Response.json({erro:'Notificação indisponível'}, {status:503}) }
 })
