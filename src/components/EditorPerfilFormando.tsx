@@ -110,7 +110,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
     finally{trava.current=false;setOcupado(false)}
   }
   return <>
-    <CartaoPerfilFormando formando={formando} perfil={salvo} social={<SocialFormando formandoId={formando.id}/>} detalhePrivado={privado.nascimento?<span className="cf-nascimento-proprio"><Cake size={16} aria-hidden="true"/> Nascimento: {dataLocalNascimento(privado.nascimento)}</span>:null} acoes={<button type="button" className="cf-botao cf-botao-principal" aria-haspopup="dialog" onClick={abrir}><Pencil size={16}/> Editar perfil</button>}/>
+    <CartaoPerfilFormando formando={formando} perfil={salvo} social={<SocialFormando formandoId={formando.id}/>} detalhePrivado={privado.nascimento?<span className="cf-nascimento-proprio"><Cake size={16} aria-hidden="true"/> Nascimento: {dataLocalNascimento(privado.nascimento)}</span>:null} acoes={<button type="button" className="cf-botao cf-botao-editar" aria-haspopup="dialog" onClick={abrir}><Pencil size={16}/> Editar perfil</button>}/>
     {createPortal(<dialog ref={dialogo} data-cv-toast-host className="cf-dialog" aria-labelledby="cf-dialog-titulo" onCancel={e=>{e.preventDefault();if(!trava.current){if(recorte)setRecorte(null);else fechar()}}}>
       {aberto && <form onSubmit={salvar} className="cf-dialog-form">
         <header className="cf-dialog-header cf-identidade-header">

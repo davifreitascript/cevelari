@@ -26,11 +26,13 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
       </div>
       {compacto ? <h2 className="cf-nome">{nome}</h2> : <h1 className="cf-nome">{nome}</h1>}
       {(perfil?.username ?? formando.username) && <p className="cf-username">@{perfil?.username ?? formando.username}</p>}
-      <p className="cf-curso"><GraduationCap size={17} aria-hidden="true" /> {formando.curso}</p>
-      {!compacto && entrada && <p className="cf-entrada"><CalendarDays size={16} aria-hidden="true"/> Entrou em {entrada}</p>}
-      {!compacto && detalhePrivado && <div className="cf-detalhe-privado">{detalhePrivado}</div>}
+      {!compacto && (perfil?.bio ?? formando.mensagem)?.trim() && <p className="cf-bio">{perfil?.bio ?? formando.mensagem}</p>}
+      <div className="cf-metadados">
+        <p className="cf-curso"><GraduationCap size={16} aria-hidden="true"/><span>{formando.curso}</span></p>
+        {!compacto && entrada && <p className="cf-entrada"><CalendarDays size={16} aria-hidden="true"/> Desde {entrada}</p>}
+        {!compacto && detalhePrivado && <div className="cf-detalhe-privado">{detalhePrivado}</div>}
+      </div>
       {!compacto && social && <div className="cf-social-slot">{social}</div>}
-      {!compacto && (perfil?.bio ?? formando.mensagem) && <p className="cf-bio">{perfil?.bio ?? formando.mensagem}</p>}
     </div>
   </article>
 }
