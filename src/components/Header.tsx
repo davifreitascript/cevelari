@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { UserRound, LoaderCircle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { contaVerificada } from '../lib/acessoSite'
 
 function Header() {
   const [rolado, setRolado] = useState(() => window.scrollY > 60)
@@ -76,7 +77,7 @@ function Header() {
         </Link>
         <div className="cv-header-actions" aria-label="Ações da conta e do site">
           <ThemeToggle />
-          <CentralNotificacoes />
+          {contaVerificada(session) && <CentralNotificacoes />}
           <span className="cv-header-actions-divider" aria-hidden="true" />
           {verificando ? (
             <div className="cv-header-conta" role="status" aria-label="Verificando conta"><LoaderCircle size={18} className="animate-spin" /></div>
