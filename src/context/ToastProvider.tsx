@@ -59,6 +59,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const fechar = useCallback((id: number) => {
     setEstado(anterior => ({ ...anterior, lista: anterior.lista.filter(t => t.id !== id) }))
   }, [])
+  // O diálogo nativo ocupa a top layer. Renderizar avisos dentro dele garante
+  // visibilidade, foco e leitura por tecnologias assistivas durante a edição.
+  const [destinoToast,setDestinoToast]=useState<HTMLElement|null>(null)
+  useLayoutEffect(()=>{
+    const atualizar=()=>setDestinoToast(document.querySelector<HTMLElement>('dialog[data-cv-toast-host][open]'))
+    atualizar()
+    const observer=new MutationObserver(atualizar)
+    observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']})
+    return ()=>observer.disconnect()
+  },[])
   const ultimo = lista.at(-1)
   return <ToastContext.Provider value={notificar}>
     {children}
@@ -66,6 +76,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div className="sr-only" role="status" aria-atomic="true">{ultimo && ultimo.tipo !== 'erro' && <span key={ultimo.id}>{rotulos[ultimo.tipo]}: {ultimo.mensagem}</span>}</div>
       <div className="sr-only" role="alert" aria-atomic="true">{ultimo?.tipo === 'erro' && <span key={ultimo.id}>Erro: {ultimo.mensagem}</span>}</div>
       {lista.map(toast => <CartaoToast key={toast.id} toast={toast} fechar={fechar} />)}
-    </div>, document.body)}
+    </div>, destinoToast?.isConnected ? destinoToast : document.body)}
   </ToastContext.Provider>
 }

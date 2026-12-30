@@ -1,0 +1,29 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {calcularRecorte,AJUSTE_INICIAL,formatoRecorte} from '../src/lib/recortePerfil.ts'
+const ler=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+test('recorte central, zoom, limites e rotação sem área vazia',()=>{
+  for(const [w,h] of [[4000,3000],[1080,1920],[500,500],[1800,400]])for(const ratio of [1,4])for(const giro of [0,90,180,270,-90])for(const zoom of [1,2,4])for(const xy of [0,50,100]){
+    const c=calcularRecorte(w,h,ratio,{zoom,x:xy,y:100-xy,giro})
+    assert.ok(c.x>=0&&c.y>=0&&c.x+c.w<=c.largura+0.001&&c.y+c.h<=c.altura+0.001)
+    assert.ok(Math.abs(c.w/c.h-ratio)<0.00001)
+  }
+  const c=calcularRecorte(4000,2000,1,AJUSTE_INICIAL)
+  assert.equal(c.x,1000);assert.equal(c.w,2000);assert.equal(c.y,0)
+  assert.equal(formatoRecorte.capa.largura/formatoRecorte.capa.altura,4)
+})
+test('modal nativo, toasts no top-layer, dashboard sem atalhos e Pix direto',()=>{
+  const editor=ler('src/components/EditorPerfilFormando.tsx')
+  assert.match(editor,/showModal\(\)/)
+  assert.match(editor,/data-cv-toast-host/)
+  assert.match(editor,/notificar\('sucesso'/)
+  assert.match(editor,/notificar\('erro'/)
+  assert.match(ler('src/context/ToastProvider.tsx'),/dialog\[data-cv-toast-host\]\[open\]/)
+  const painel=ler('src/pages/FormandoDashboard.tsx')
+  assert.doesNotMatch(painel,/IndicadoresPixDireto|Atalhos do formando|\/formando\/pix|\/formando\/presentes/)
+  assert.match(painel,/MercadoPagoResumo/)
+  const css=ler('src/styles/perfil-formando.css')
+  assert.match(css,/aspect-ratio:4\/1/)
+  assert.match(css,/100dvh/)
+})
