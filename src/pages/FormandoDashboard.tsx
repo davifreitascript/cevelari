@@ -8,7 +8,6 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import PainelSidebar from '../components/PainelSidebar'
 import Skeleton from '../components/Skeleton'
-import MercadoPagoResumo from '../components/MercadoPagoResumo'
 
 interface Formando { id:string; nome:string; curso:string; mensagem:string|null; foto_url:string|null }
 export default function FormandoDashboard() {
@@ -16,7 +15,7 @@ export default function FormandoDashboard() {
   return <PainelIndividual key={formandoId??'sem-formando'} formandoId={formandoId}/>
 }
 function PainelIndividual({formandoId}:{formandoId:string|null}) {
-  const {signOut,mfaVerificado}=useAuth()
+  const {signOut}=useAuth()
   const navigate=useNavigate()
   const notificar=useToast()
   const [formando,setFormando]=useState<Formando|null>(null)
@@ -50,10 +49,8 @@ function PainelIndividual({formandoId}:{formandoId:string|null}) {
     <PainelSidebar area="formando" onLogout={handleLogout}/>
     <main className="cv-painel min-w-0 flex-1 p-4 sm:p-8">
       <div className="mx-auto max-w-5xl">
-        {loading?<div role="status" aria-label="Carregando seu painel"><Skeleton className="h-40 sm:h-56 w-full"/><Skeleton className="mt-4 h-20 w-full"/></div>:
-          formando?<><EditorPerfilFormando key={formando.id} formando={formando} inicial={personalizacao} indisponivel={perfilIndisponivel}/>
-            {mfaVerificado===true&&<div className="mt-5"><MercadoPagoResumo key={formandoId??''}/></div>}
-          </>:<div className="py-12 text-center"><button className="cf-botao" type="button" onClick={()=>{setLoading(true);setTentativa(t=>t+1)}}>Recarregar painel</button></div>}
+        {loading?<div role="status" aria-label="Carregando seu painel"><Skeleton className="h-64 sm:h-80 w-full"/></div>:
+          formando?<EditorPerfilFormando key={formando.id} formando={formando} inicial={personalizacao} indisponivel={perfilIndisponivel}/>:<div className="py-12 text-center"><button className="cf-botao" type="button" onClick={()=>{setLoading(true);setTentativa(t=>t+1)}}>Recarregar painel</button></div>}
       </div>
     </main>
   </div>
