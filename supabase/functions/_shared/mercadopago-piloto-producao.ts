@@ -19,3 +19,17 @@ export function validarCriacaoPiloto(p:Record<string,unknown>,id:string,vendedor
  if(p.live_mode!==true||String(p.collector_id)!==vendedor||p.external_reference!==id||p.currency_id!=='BRL'||p.payment_method_id!=='pix'||p.transaction_amount!==5||p.application_fee!==fee/100||p.status!=='pending'||! /^[1-9][0-9]{0,14}$/.test(String(p.id))||typeof q!=='string'||q.length<1||q.length>2048||typeof exp!=='string'||!Number.isFinite(Date.parse(exp))||Date.parse(exp)<=Date.now())return null
  return {pagamento_id:String(p.id),qr:q,expira:exp}
 }
+
+/** Só códigos numéricos curtos; jamais mensagens, corpos, identificadores ou credenciais. */
+export function codigosFalhaProvedor(payload:unknown):string[]{
+ if(!payload||typeof payload!=='object')return []
+ const causas=(payload as {cause?:unknown}).cause
+ if(!Array.isArray(causas))return []
+ const codigos=causas.slice(0,8).flatMap(c=>{
+  const v=c&&typeof c==='object'?(c as {code?:unknown}).code:null
+  if(typeof v!=='number'&&typeof v!=='string')return []
+  const s=String(v)
+  return /^[0-9]{1,4}$/.test(s)?[s]:[]
+ })
+ return [...new Set(codigos)]
+}
