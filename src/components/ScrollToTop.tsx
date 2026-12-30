@@ -45,7 +45,7 @@ export default function ScrollToTop() {
       type="button"
       onClick={voltarAoTopo}
       aria-label="Voltar ao topo"
-      title="Voltar ao topo"
+      data-tooltip="Voltar ao topo"
       aria-hidden={!visivel}
       disabled={!visivel}
       tabIndex={visivel ? 0 : -1}

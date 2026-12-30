@@ -72,7 +72,7 @@ export default function Changelog() {
               onChange={event => setConsulta(event.target.value)}
             />
             {consulta && (
-              <button type="button" onClick={() => setConsulta('')} aria-label="Limpar pesquisa" title="Limpar pesquisa">
+              <button type="button" onClick={() => setConsulta('')} aria-label="Limpar pesquisa" data-tooltip="Limpar pesquisa">
                 <X size={17} aria-hidden="true" />
               </button>
             )}

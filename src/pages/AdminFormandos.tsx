@@ -407,7 +407,7 @@ export default function AdminFormandos() {
                         <form data-cv-entrada="" onSubmit={salvarFormando} className={painel + ' p-4 sm:p-6'}>
                             <div className="mb-5 flex items-center justify-between gap-3">
                                 <h2 className="text-lg font-semibold">{editandoId ? 'Editar formando' : 'Novo formando'}</h2>
-                                <button type="button" title="Fechar formulário" aria-label="Fechar formulário" disabled={bloqueado} onClick={limparFormulario} className="rounded-lg p-2 text-gray-400 hover:text-white disabled:opacity-50"><X size={20} /></button>
+                                <button type="button" data-tooltip="Fechar formulário" aria-label="Fechar formulário" disabled={bloqueado} onClick={limparFormulario} className="rounded-lg p-2 text-gray-400 hover:text-white disabled:opacity-50"><X size={20} /></button>
                             </div>
                             <fieldset disabled={bloqueado} className="space-y-5 min-w-0">
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -510,13 +510,13 @@ export default function AdminFormandos() {
                                     </span>
                                     <div className="flex flex-wrap items-center gap-1 xl:justify-end">
                                         {f.arquivado_em ? <span className="text-xs text-gray-400">Histórico preservado</span> : <>
-                                        <button type="button" title="Editar" aria-label={'Editar ' + f.nome} disabled={bloqueado} onClick={() => iniciarEdicao(f)} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-gray-400 transition hover:bg-white/5 hover:text-[#c5a46d] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
+                                        <button type="button" data-tooltip="Editar" aria-label={'Editar ' + f.nome} disabled={bloqueado} onClick={() => iniciarEdicao(f)} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-gray-400 transition hover:bg-white/5 hover:text-[#c5a46d] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
                                             <Pencil size={17} strokeWidth={1.8} aria-hidden="true" /><span className="xl:sr-only">Editar</span>
                                         </button>
-                                        <button type="button" title={f.publicado ? 'Ocultar' : 'Publicar'} aria-label={(f.publicado ? 'Ocultar ' : 'Publicar ') + f.nome} disabled={bloqueado} onClick={() => alterarPublicacao(f)} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-gray-400 transition hover:bg-white/5 hover:text-[#c5a46d] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
+                                        <button type="button" data-tooltip={f.publicado ? 'Ocultar' : 'Publicar'} aria-label={(f.publicado ? 'Ocultar ' : 'Publicar ') + f.nome} disabled={bloqueado} onClick={() => alterarPublicacao(f)} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-gray-400 transition hover:bg-white/5 hover:text-[#c5a46d] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
                                             {f.publicado ? <EyeOff size={17} strokeWidth={1.8} aria-hidden="true" /> : <Eye size={17} strokeWidth={1.8} aria-hidden="true" />}<span className="xl:sr-only">{f.publicado ? 'Ocultar' : 'Publicar'}</span>
                                         </button>
-                                        <button type="button" title="Remover da turma" aria-label={'Remover ' + f.nome} disabled={bloqueado} onClick={() => arquivarFormando(f)} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-gray-400 transition hover:bg-white/5 hover:text-red-400 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
+                                        <button type="button" data-tooltip="Remover da turma" aria-label={'Remover ' + f.nome} disabled={bloqueado} onClick={() => arquivarFormando(f)} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-gray-400 transition hover:bg-white/5 hover:text-red-400 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
                                             <Archive size={17} strokeWidth={1.8} aria-hidden="true" /><span className="xl:sr-only">Remover</span>
                                         </button>
                                         </>}

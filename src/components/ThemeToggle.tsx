@@ -56,7 +56,7 @@ export default function ThemeToggle({ sidebar = false }: { sidebar?: boolean } =
   }, [])
   const label = light ? 'Usar tema escuro' : 'Usar tema claro'
   return (
-    <button type="button" aria-label={label} title={label}
+    <button type="button" aria-label={label} data-tooltip={label}
       className={sidebar ? "cv-theme cv-sidebar-item cv-sidebar-theme" : "cv-theme ml-auto mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-[#c5a46d] transition-colors hover:bg-[#c5a46d]/10 focus-visible:outline-2 focus-visible:outline-[#a1844f]"}
       onClick={event => reveal(event.currentTarget, () => {
         apply(!light)

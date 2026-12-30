@@ -82,7 +82,7 @@ function Header() {
           {verificando ? (
             <div className="cv-header-conta" role="status" aria-label="Verificando conta"><LoaderCircle size={18} className="animate-spin" /></div>
           ) : (
-            <Link to={conta.to} className="cv-header-conta" aria-label={conta.label} title={conta.label}>
+            <Link to={conta.to} className="cv-header-conta" aria-label={conta.label} data-tooltip={conta.label}>
               <UserRound size={19} strokeWidth={1.8} aria-hidden="true" />
             </Link>
           )}

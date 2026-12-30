@@ -281,7 +281,7 @@ export default function AdminLinksCadastro() {
             <section data-cv-entrada="" aria-label="Link gerado" className={painel + ' border-[#c5a46d]/30 p-4 sm:p-5'}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="flex items-center gap-2 text-base font-semibold"><Link2 size={19} className="text-[#c5a46d]" aria-hidden="true" /> Link gerado</h2>
-                <button type="button" aria-label="Ocultar link gerado" title="Ocultar link gerado" onClick={() => { setLinkGerado(null); setCopiado(false) }} disabled={ocupado} className="rounded-lg p-2 text-gray-400 hover:text-white disabled:opacity-50"><X size={18} /></button>
+                <button type="button" aria-label="Ocultar link gerado" data-tooltip="Ocultar link gerado" onClick={() => { setLinkGerado(null); setCopiado(false) }} disabled={ocupado} className="rounded-lg p-2 text-gray-400 hover:text-white disabled:opacity-50"><X size={18} /></button>
               </div>
               {linkIndisponivel ? <p className="mt-3 text-sm text-amber-300">Este link não está mais disponível.</p> : <>
                 <p className="mt-2 text-xs text-gray-400">{linkGerado.expiraEm ? 'Válido até ' + formatarData(linkGerado.expiraEm) + ' (Bahia).' : 'Validade de 7 dias.'} Copie e compartilhe apenas com o formando convidado.</p>
@@ -361,7 +361,7 @@ export default function AdminLinksCadastro() {
                     <p className="hidden text-sm text-gray-400 xl:block">{formatarData(link.expira_em)}</p>
                     <p className="hidden text-sm text-gray-400 xl:block">{formatarData(link.usado_em)}</p>
                     <span className={'hidden w-fit rounded-full border px-2.5 py-1 text-xs xl:inline-flex ' + statusClasses[link.status]}>{statusLabels[link.status]}</span>
-                    <button type="button" title="Excluir link" aria-label={'Excluir link gerado em ' + formatarData(link.created_at) + ' (' + link.id + ')'} onClick={() => setConfirmacao([link.id])} disabled={ocupado} className="rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-red-400 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]"><Trash2 size={18} aria-hidden="true" /></button>
+                    <button type="button" data-tooltip="Excluir link" aria-label={'Excluir link gerado em ' + formatarData(link.created_at) + ' (' + link.id + ')'} onClick={() => setConfirmacao([link.id])} disabled={ocupado} className="rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-red-400 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]"><Trash2 size={18} aria-hidden="true" /></button>
                   </li>)}
                 </ul>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 p-4 sm:px-5">

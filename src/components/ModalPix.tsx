@@ -38,7 +38,7 @@ export default function ModalPix({ titulo, subtitulo, onFechar, children }: Prop
           {subtitulo && <p>{subtitulo}</p>}
         </div>
         <button type="button" ref={fechar} className="cv-pix-close" onClick={onFechar}
-          aria-label="Fechar janela do Pix" title="Fechar">
+          aria-label="Fechar janela do Pix" data-tooltip="Fechar">
           <X size={21} strokeWidth={1.8} aria-hidden="true" />
         </button>
       </header>

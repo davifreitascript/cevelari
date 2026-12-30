@@ -8,6 +8,7 @@ import App from './App'
 import RecuperarErro from './components/RecuperarErro'
 import { recuperarCarregamentoPainel } from './lib/recuperarCarregamentoPainel'
 import ResetNavigationScroll from './components/ResetNavigationScroll'
+import TooltipGlobal from './components/TooltipGlobal'
 import { AuthProvider } from './context/AuthProvider'
 import { ToastProvider } from './context/ToastProvider'
 import { CentralNotificacoesProvider } from './context/CentralNotificacoesProvider'
@@ -19,6 +20,7 @@ createRoot(document.getElementById('root')!).render(
     <RecuperarErro>
       <BrowserRouter>
         <ResetNavigationScroll />
+        <TooltipGlobal />
         <AuthProvider>
           <ToastProvider>
             <CentralNotificacoesProvider>

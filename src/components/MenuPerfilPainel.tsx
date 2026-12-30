@@ -65,7 +65,7 @@ export default function MenuPerfilPainel({ perfil, compacto, saindo, fecharMenu,
     }}>
       <button type="button" ref={gatilho} className="cv-perfil-trigger"
         aria-label={`Menu de perfil: ${perfil.nome}`} aria-expanded={aberto} aria-controls={id}
-        title={compacto ? 'Menu de perfil' : undefined} onClick={() => setAberto(v => !v)}>
+        data-tooltip={compacto ? 'Menu de perfil' : undefined} onClick={() => setAberto(v => !v)}>
         <Avatar key={perfil.foto ?? 'sem-foto'} nome={perfil.nome} foto={perfil.foto}/>
         <span className="cv-perfil-resumo">
           <strong>{perfil.nome}<SeloVerificado nivel={selos.proprio}/></strong><small>{cargo}</small>
