@@ -10,5 +10,5 @@ const rotulos:Record<NivelSelo,string>={
 export default function SeloVerificado({nivel}:{nivel?:NivelSelo}){
  if(!nivel)return null
  const Icone=nivel==='equipe'?ShieldCheck:BadgeCheck
- return <span className={'cv-selo cv-selo-'+nivel} role="img" aria-label={rotulos[nivel]} title={rotulos[nivel]}><Icone size="1em" strokeWidth={2.5} aria-hidden="true"/></span>
+ return <span className={'cv-selo cv-selo-'+nivel} role="img" tabIndex={0} aria-label={rotulos[nivel]} data-tooltip={rotulos[nivel]}><Icone size="1em" strokeWidth={2.5} aria-hidden="true"/></span>
 }

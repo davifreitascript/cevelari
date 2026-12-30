@@ -237,7 +237,7 @@ export default function PainelSidebar({
         <div className="cv-sidebar-group">
           <p className="cv-sidebar-label">Gerenciamento</p>
           {itens.map(({ rota, titulo, icone: Icone }) => (
-            <NavLink key={rota} to={rota} end onClick={fecharMenu} className="cv-sidebar-item" aria-label={titulo} title={compacto ? titulo : undefined}>
+            <NavLink key={rota} to={rota} end onClick={fecharMenu} className="cv-sidebar-item" aria-label={titulo} data-tooltip={compacto ? titulo : undefined}>
               <Icone size={19} strokeWidth={1.75} aria-hidden="true" />
               <span>{titulo}</span>
             </NavLink>
@@ -277,7 +277,7 @@ export default function PainelSidebar({
           </Link>
           <button type="button" className="cv-sidebar-collapse"
             aria-label={recolhido ? "Expandir menu lateral" : "Recolher menu lateral"}
-            title={recolhido ? "Expandir menu lateral" : "Recolher menu lateral"}
+            data-tooltip={recolhido ? "Expandir menu lateral" : "Recolher menu lateral"}
             aria-expanded={!recolhido} aria-controls="painel-navegacao-desktop" onClick={alternarMenu}>
             {recolhido ? <PanelLeftOpen size={21} strokeWidth={1.65} aria-hidden="true" /> : <PanelLeftClose size={21} strokeWidth={1.65} aria-hidden="true" />}
           </button>
@@ -291,7 +291,7 @@ export default function PainelSidebar({
           aria-controls="painel-navegacao-desktop" aria-valuemin={LARGURA_RECOLHIDA}
           aria-valuemax={LARGURA_MAXIMA} aria-valuenow={largura}
           aria-valuetext={largura === LARGURA_RECOLHIDA ? 'Menu recolhido' : `${largura} pixels`}
-          title="Arraste para ajustar o menu lateral"
+          data-tooltip="Arraste para ajustar o menu lateral"
           onPointerDown={iniciarArraste} onPointerMove={moverArraste} onPointerUp={concluirArraste}
           onPointerCancel={cancelarArraste} onLostPointerCapture={cancelarArraste}
           onKeyDown={redimensionarTeclado} />

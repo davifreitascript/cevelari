@@ -1,0 +1,19 @@
+.cv-tooltip-global {
+ position:fixed; inset:auto; margin:0; z-index:2147483000;
+ width:max-content; max-width:min(288px,calc(100vw - 20px));
+ padding:8px 12px; border:1px solid #ffffff24; border-radius:9px;
+ background:#292622; color:#faf8f4;
+ box-shadow:0 5px 18px #12100e26,0 1px 4px #0002;
+ font-family:Manrope,system-ui,sans-serif; font-size:12px; font-weight:650; line-height:1.45;
+ text-align:center; white-space:normal; overflow-wrap:anywhere;
+ pointer-events:auto; user-select:none; cursor:default;
+ animation:cv-tooltip-enter .14s ease-out;
+}
+.cv-tooltip-global[hidden]{display:none!important;}
+html[data-theme="dark"] .cv-tooltip-global {
+ background:#eeebe4; color:#24211e; border-color:#fff8;
+ box-shadow:0 6px 22px #0006;
+}
+.cv-tooltip-global::backdrop{background:transparent;pointer-events:none;}
+@keyframes cv-tooltip-enter{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.cv-tooltip-global{animation:none;}}

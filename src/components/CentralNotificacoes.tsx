@@ -62,7 +62,7 @@ export default function CentralNotificacoes({ sidebar = false, compacto = false 
 
   return <>
     <button ref={gatilho} type="button" className={sidebar ? 'cv-central-trigger cv-sidebar-item' : 'cv-central-trigger cv-central-icon'}
-      aria-label={novas.length ? `Notificações, ${novas.length} não lidas` : 'Notificações'} title="Notificações"
+      aria-label={novas.length ? `Notificações, ${novas.length} não lidas` : 'Notificações'} data-tooltip="Notificações"
       aria-haspopup="dialog" aria-controls={id} aria-expanded={aberto} onClick={abrir}>
       <span className="cv-central-bell"><Bell size={19} strokeWidth={1.8} aria-hidden="true" />
         {novas.length > 0 && <i className="cv-central-dot" aria-hidden="true">{sidebar && !compacto ? '' : novas.length > 9 ? '9+' : novas.length}</i>}
@@ -75,19 +75,19 @@ export default function CentralNotificacoes({ sidebar = false, compacto = false 
         <div className="cv-central-heading">
           <div><h2 id={id + '-titulo'}>Notificações</h2>
             <p>{novas.length ? `${novas.length} não lida(s)` : 'Você está em dia'}</p></div>
-          <button type="button" aria-label="Fechar notificações" title="Fechar" onClick={fechar} className="cv-central-icon"><X size={19} /></button>
+          <button type="button" aria-label="Fechar notificações" data-tooltip="Fechar" onClick={fechar} className="cv-central-icon"><X size={19} /></button>
         </div>
         <div className="cv-central-toolbar">
           <div className="cv-central-filtros" aria-label="Filtrar notificações">
             <button type="button" aria-pressed={!somenteNovas} onClick={() => setSomenteNovas(false)}>Todas</button>
             <button type="button" aria-pressed={somenteNovas} onClick={() => setSomenteNovas(true)}>Não lidas</button>
           </div>
-          <button type="button" className="cv-central-icon" aria-label="Marcar todas como lidas" title="Marcar todas como lidas"
+          <button type="button" className="cv-central-icon" aria-label="Marcar todas como lidas" data-tooltip="Marcar todas como lidas"
             disabled={!novas.length} onClick={() => marcar(novas.map(n => n.id))}><CheckCheck size={19} aria-hidden="true" /></button>
         </div>
         <div className="cv-central-lista" aria-busy={carregando}>
           {falha && <div className="cv-central-falha" role="status">Alguns avisos estão indisponíveis.
-            <button type="button" className="cv-central-icon" onClick={atualizar} aria-label="Tentar atualizar" title="Atualizar"><RefreshCw size={16} /></button></div>}
+            <button type="button" className="cv-central-icon" onClick={atualizar} aria-label="Tentar atualizar" data-tooltip="Atualizar"><RefreshCw size={16} /></button></div>}
           {carregando && <p className="cv-central-status" role="status">Atualizando avisos…</p>}
           {visiveis.length ? <ul>
             {visiveis.map(n => {

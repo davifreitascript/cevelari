@@ -106,7 +106,7 @@ function PagamentoPix({
                     <img src={`data:image/png;base64,${qrCodeBase64}`} alt="QR Code para pagamento via Pix" />
                   ) : (
                     <QRCodeSVG value={qrCode} size={216} marginSize={4}
-                      fgColor="#000000" bgColor="#ffffff" title="QR Code para pagamento via Pix" />
+                      fgColor="#000000" bgColor="#ffffff" role="img" aria-label="QR Code para pagamento via Pix" data-tooltip="QR Code para pagamento via Pix" />
                   )}
                 </div>
               )}

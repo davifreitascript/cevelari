@@ -27,7 +27,7 @@ export default function PasswordInput({
         disabled={disabled}
         onClick={() => setVisible((current) => !current)}
         aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'}
-        title={visible ? 'Ocultar senha' : 'Mostrar senha'}
+        data-tooltip={visible ? 'Ocultar senha' : 'Mostrar senha'}
         className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#c5a46d] transition disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {visible ? (
