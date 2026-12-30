@@ -4,6 +4,9 @@ import Skeleton from '../components/Skeleton'
 import EmptyState from '../components/EmptyState'
 import { Gift, GraduationCap, QrCode } from 'lucide-react'
 import ConfirmarContribuicao from '../components/ConfirmarContribuicao'
+import CheckoutMercadoPagoTeste from '../components/CheckoutMercadoPagoTeste'
+import { marketplaceDisponivel } from '../lib/mercadoPagoMarketplace'
+import { marketplaceHomologacao } from '../components/ConexaoMercadoPago'
 import ProgressoArrecadacao from '../components/ProgressoArrecadacao'
 import PagamentoPix from '../components/PagamentoPix'
 import EnviarComprovantePix from '../components/EnviarComprovantePix'
@@ -24,6 +27,7 @@ interface Arrecadacao {
   valor_disponivel: number
   percentual_arrecadado: number
   pix_disponivel: boolean
+  marketplace?: boolean
   ambiente: 'teste' | 'producao' | 'desativado'
 }
 
@@ -68,6 +72,8 @@ function ListaDePresentes({
   const [presenteSelecionadoId, setPresenteSelecionadoId] = useState<string | null>(null)
   const [valor, setValor] = useState('')
   const [valorConfirmado, setValorConfirmado] = useState<number | null>(null)
+  const [usarMarketplace,setUsarMarketplace]=useState(false)
+  const Confirmacao=usarMarketplace?CheckoutMercadoPagoTeste:ConfirmarContribuicao
   const [erroValor, setErroValor] = useState('')
 
   useEffect(() => {
@@ -107,6 +113,7 @@ function ListaDePresentes({
               ambiente: Arrecadacao['ambiente']
             } | null
 
+            const marketplace = await marketplaceDisponivel(presente.id)
             return {
               ...presente,
               arrecadacao: dadosArrecadacao
@@ -115,8 +122,9 @@ function ListaDePresentes({
                   valor_arrecadado: Number(dadosArrecadacao.valor_arrecadado),
                   valor_disponivel: Number(dadosArrecadacao.valor_disponivel),
                   percentual_arrecadado: Number(dadosArrecadacao.percentual_arrecadado),
-                  pix_disponivel: dadosArrecadacao.pix_disponivel === true,
-                  ambiente: dadosArrecadacao.ambiente,
+                  pix_disponivel: marketplace || dadosArrecadacao.pix_disponivel === true,
+                  marketplace,
+                  ambiente: marketplace ? 'teste' as const : dadosArrecadacao.ambiente,
                 }
                 : null,
             }
@@ -164,6 +172,7 @@ function ListaDePresentes({
               ambiente: Arrecadacao['ambiente']
             } | null
 
+            const marketplace = await marketplaceDisponivel(presente.id)
             return {
               id: presente.id,
               arrecadacao: dadosArrecadacao
@@ -172,8 +181,9 @@ function ListaDePresentes({
                   valor_arrecadado: Number(dadosArrecadacao.valor_arrecadado),
                   valor_disponivel: Number(dadosArrecadacao.valor_disponivel),
                   percentual_arrecadado: Number(dadosArrecadacao.percentual_arrecadado),
-                  pix_disponivel: dadosArrecadacao.pix_disponivel === true,
-                  ambiente: dadosArrecadacao.ambiente,
+                  pix_disponivel: marketplace || dadosArrecadacao.pix_disponivel === true,
+                  marketplace,
+                  ambiente: marketplace ? 'teste' as const : dadosArrecadacao.ambiente,
                 }
                 : null,
             }
@@ -329,7 +339,7 @@ function ListaDePresentes({
                           ))}
                         </dl>
 
-                        <ConfirmarContribuicao
+                        <Confirmacao
                           presenteId={presente.id}
                           valorCentavos={valorConfirmado}
                           ambiente={presente.arrecadacao?.pix_disponivel ? presente.arrecadacao.ambiente : 'desativado'}
@@ -389,7 +399,8 @@ function ListaDePresentes({
                           }
 
                           setErroValor('')
-                          setValorConfirmado(centavos)
+                          setUsarMarketplace(presente.arrecadacao.marketplace===true)
+                           setValorConfirmado(centavos)
                         }}
                       >
                         <label htmlFor={`valor-${presente.id}`} className="mb-2 block text-sm">
@@ -590,8 +601,8 @@ export default function Presentes() {
         }
 
         const { data, error } = await supabase.functions.invoke(
-          metodo === 'pix_direto' ? 'pix-direto' : 'consultar-contribuicao',
-          { body: { contribuicao_id: id, recuperacao_token: token, ...(metodo === 'pix_direto' ? { acao: 'consultar' } : {}) } },
+          metodo === 'pix_direto' ? 'pix-direto' : metodo === 'mercado_pago' && marketplaceHomologacao ? 'mp-marketplace-checkout' : 'consultar-contribuicao',
+          { body: { contribuicao_id: id, recuperacao_token: token, ...(metodo === 'pix_direto' || metodo === 'mercado_pago' ? { acao: 'consultar' } : {}) } },
         )
 
         if (!ativo || idAtual.current !== id) return
@@ -666,6 +677,11 @@ export default function Presentes() {
           return
         }
 
+        if (metodo === 'mercado_pago' && (!marketplaceHomologacao || data.metodo!=='mercado_pago' || data.ambiente!=='teste')) {
+          setRegistro(null)
+          setAvisoRecuperacao('Não foi possível confirmar os dados do Mercado Pago.')
+          return
+        }
         if (data.status === 'pago') {
           encerrado = true
           setRegistro(null)
@@ -679,6 +695,12 @@ export default function Presentes() {
               ? 'Esta contribuição foi cancelada.'
               : 'Esta contribuição foi reembolsada.',
           )
+          return
+        }
+
+        if (metodo === 'mercado_pago' && ['em_revisao','em_disputa','reembolso_parcial','em_processamento'].includes(data.status)) {
+          setRegistro(null)
+          setAvisoRecuperacao(({em_revisao:'Pagamento em revisão pelo provedor.',em_disputa:'Pagamento em disputa. Entre em contato com o suporte.',reembolso_parcial:'Pagamento parcialmente reembolsado.',em_processamento:'Aguardando conciliação. Não gere outro Pix.'} as Record<string,string>)[data.status])
           return
         }
 
@@ -717,6 +739,7 @@ export default function Presentes() {
           pix: {
             contribuicao_id: id,
             ambiente: 'teste',
+            metodo: metodo === 'mercado_pago' ? 'mercado_pago' : undefined,
             status: 'aguardando_pagamento',
             valor: valor.toFixed(2),
             qr_code: data.pix_copia_cola,
@@ -879,6 +902,7 @@ export default function Presentes() {
                 setUltimaContribuicao(pix.contribuicao_id)
                 try { sessionStorage.setItem('pix-direto:ultima',pix.contribuicao_id) } catch { /* consulta atual permanece disponível */ }
               }
+              else if(pix.metodo==='mercado_pago') url.searchParams.set('metodo','mercado_pago')
               else url.searchParams.delete('metodo')
               window.history.replaceState(window.history.state, '', url)
               idAtual.current = pix.contribuicao_id
