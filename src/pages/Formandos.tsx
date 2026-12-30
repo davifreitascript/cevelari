@@ -72,7 +72,7 @@ export default function Formandos() {
   return <main className="cv-diretorio min-h-screen">
     <section className="cv-diretorio-conteudo">
       <header className="cv-diretorio-header">
-        <div><h1>Nossos formandos</h1><p aria-live="polite">{loading ? 'Carregando turma…' : erro ? 'Lista indisponível' : filtrados.length === 1 ? '1 formando encontrado' : filtrados.length + ' formandos encontrados'}</p></div>
+        <div><h1>Nossos formandos</h1><p aria-live="polite">{loading ? 'Carregando turma…' : erro ? 'Lista indisponível' : filtrados.length === 1 ? '1 formando encontrado' : filtrados.length + ' formandos encontrados'}</p><Link to="/equipe" className="cv-diretorio-equipe">Equipe Celevari</Link></div>
         <div className="cv-diretorio-pesquisa"><Search size={19} aria-hidden="true"/><input aria-label="Buscar por nome, usuário ou curso" type="search" value={busca} onChange={e=>mudarBusca(e.target.value)} placeholder="Buscar nome, @usuário ou curso"/></div>
       </header>
       <div ref={listaRef} className="cv-diretorio-resultados">

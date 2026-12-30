@@ -66,12 +66,12 @@ export function avisoQuantidade(tipo: 'admin' | 'pix', chave: string, quantidade
   return [{ id: chave + ':' + quantidade, tipo, titulo, descricao: descricao.replace('{n}', String(quantidade)), destino }]
 }
 
-export type NotificacaoSeguidor = {id:string;criado_em:string;perfil_publico_id:string|null;nome:string|null;username:string|null}
+export type NotificacaoSeguidor = {id:string;criado_em:string;perfil_publico_id:string|null;nome:string|null;username:string|null;tipo?:'formando'|'administrador'|null}
 export function notificacaoSeguidor(r:NotificacaoSeguidor):NotificacaoCentral {
  const nome=r.perfil_publico_id && r.nome ? r.nome + (r.username?' (@'+r.username+')':'') : null
  return {
    id:'social:seguidor:'+r.id,tipo:'social',titulo:'Novo seguidor',
    descricao:nome?nome+' começou a seguir seu perfil.':'Uma conta da Celevari começou a seguir seu perfil.',
-   data:r.criado_em,destino:nome && r.perfil_publico_id?'/formandos/'+r.perfil_publico_id:undefined,
+   data:r.criado_em,destino:nome && r.perfil_publico_id?(r.tipo==='administrador'?'/equipe/':'/formandos/')+r.perfil_publico_id:undefined,
  }
 }

@@ -13,7 +13,7 @@ function objeto(src?: string | null) {
     const url = new URL(src)
     const base = new URL(import.meta.env.VITE_SUPABASE_URL)
     if (url.origin !== base.origin) return null
-    const match = url.pathname.match(/^\/storage\/v1\/object\/public\/(formandos|presentes|perfis-formandos)\/(.+)$/)
+    const match = url.pathname.match(/^\/storage\/v1\/object\/public\/(formandos|presentes|perfis-formandos|perfis-administradores)\/(.+)$/)
     if (!match) return null
     return { bucket: match[1], caminho: decodeURIComponent(match[2]) }
   } catch { return null }

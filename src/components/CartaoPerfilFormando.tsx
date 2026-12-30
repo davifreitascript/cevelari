@@ -1,16 +1,17 @@
 import type { ReactNode } from 'react'
-import { GraduationCap, CalendarDays } from 'lucide-react'
+import { GraduationCap, CalendarDays, ShieldCheck } from 'lucide-react'
 import { formatarEntradaCelevari } from '../lib/entradaCelevari'
 import ImagemProtegida from './ImagemProtegida'
-import { imagemPerfil, type FormandoBase, type Personalizacao } from '../lib/perfilFormando'
+import { imagemPerfil, bucketPerfil, bucketPerfilAdmin, type FormandoBase, type Personalizacao } from '../lib/perfilFormando'
 import '../styles/perfil-formando.css'
 
-export default function CartaoPerfilFormando({ formando, perfil, compacto = false, acoes, previaAvatar, previaCapa, ocultarAvatar = false, ocultarCapa = false, detalhePrivado, social }: {
+export default function CartaoPerfilFormando({ formando, perfil, compacto = false, acoes, previaAvatar, previaCapa, ocultarAvatar = false, ocultarCapa = false, detalhePrivado, social, administrador=false }: {
   formando: FormandoBase; perfil?: Personalizacao | null; compacto?: boolean; acoes?: ReactNode;
-  previaAvatar?: string; previaCapa?: string; ocultarAvatar?: boolean; ocultarCapa?: boolean; detalhePrivado?: ReactNode; social?: ReactNode
+  previaAvatar?: string; previaCapa?: string; ocultarAvatar?: boolean; ocultarCapa?: boolean; detalhePrivado?: ReactNode; social?: ReactNode; administrador?:boolean
 }) {
-  const avatar = previaAvatar || (!ocultarAvatar ? imagemPerfil(perfil?.avatar_path, formando.id) : null) || formando.foto_url
-  const capa = previaCapa || (!ocultarCapa ? imagemPerfil(perfil?.capa_path, formando.id) : null)
+  const bucket=administrador?bucketPerfilAdmin:bucketPerfil
+  const avatar = previaAvatar || (!ocultarAvatar ? imagemPerfil(perfil?.avatar_path, formando.id,bucket) : null) || formando.foto_url
+  const capa = previaCapa || (!ocultarCapa ? imagemPerfil(perfil?.capa_path, formando.id,bucket) : null)
   const nome=perfil?.nome_exibicao ?? formando.nome
   const entrada=formatarEntradaCelevari(formando.entrada)
   return <article className={'cf-perfil' + (compacto ? ' cf-compacto' : '')}>
@@ -28,7 +29,7 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
       {(perfil?.username ?? formando.username) && <p className="cf-username">@{perfil?.username ?? formando.username}</p>}
       {!compacto && (perfil?.bio ?? formando.mensagem)?.trim() && <p className="cf-bio">{perfil?.bio ?? formando.mensagem}</p>}
       <div className="cf-metadados">
-        <p className="cf-curso"><GraduationCap size={16} aria-hidden="true"/><span>{formando.curso}</span></p>
+        {administrador?<p className="cf-admin-selo"><ShieldCheck size={16} aria-hidden="true"/> Administrador</p>:<p className="cf-curso"><GraduationCap size={16} aria-hidden="true"/><span>{formando.curso}</span></p>}
         {!compacto && entrada && <p className="cf-entrada"><CalendarDays size={16} aria-hidden="true"/> Desde {entrada}</p>}
         {!compacto && detalhePrivado && <div className="cf-detalhe-privado">{detalhePrivado}</div>}
       </div>

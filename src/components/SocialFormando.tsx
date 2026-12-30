@@ -5,12 +5,12 @@ import { X, UserPlus, UserCheck, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
-import { imagemPerfil } from '../lib/perfilFormando'
+import { imagemPerfil, bucketPerfilAdmin } from '../lib/perfilFormando'
 import ImagemProtegida from './ImagemProtegida'
 import '../styles/perfil-social.css'
 type Tipo='seguidores'|'seguindo'
 type Resumo={seguidores:number;seguindo:number;eu_sigo:boolean;proprio:boolean}
-type Pessoa={id:string;nome:string;curso:string;foto_url:string|null;avatar_path:string|null;username:string|null}
+type Pessoa={id:string;tipo?:'formando'|'administrador';nome:string;curso:string;foto_url:string|null;avatar_path:string|null;username:string|null}
 type Lista={itens:Pessoa[];total:number;visitantes:number}
 
 export default function SocialFormando({formandoId,permitirSeguir=false}:{formandoId:string|null;permitirSeguir?:boolean}){
@@ -85,10 +85,10 @@ function ListaSocial({formandoId,tipoInicial,fechar}:{formandoId:string|null;tip
     <div className="cf-social-conteudo">
       {!resultado?<p role="status">Carregando…</p>:resultado.erro?<button type="button" onClick={()=>setTentativa(n=>n+1)}>Tentar novamente</button>:lista&&<>
         {lista.visitantes>0&&<p className="cf-social-visitantes">{lista.visitantes} {lista.visitantes===1?'seguidor sem perfil público':'seguidores sem perfil público'}. A identidade dessas contas permanece privada.</p>}
-        {lista.itens.length===0&&<p>{tipo==='seguidores'?'Nenhum perfil público nesta lista.':'Nenhum formando seguido.'}</p>}
+        {lista.itens.length===0&&<p>{tipo==='seguidores'?'Nenhum perfil público nesta lista.':'Nenhum perfil seguido.'}</p>}
         <ul className="cf-social-pessoas">{lista.itens.map(p=>{
-          const foto=imagemPerfil(p.avatar_path,p.id)||p.foto_url
-          return <li key={p.id}><Link to={'/formandos/'+p.id} onClick={fechar}><span className="cf-social-avatar">{foto?<ImagemProtegida src={foto} alt="" loading="lazy"/>:p.nome.charAt(0).toUpperCase()}</span><span className="cf-social-identidade"><strong>{p.nome}</strong>{p.username&&<span>@{p.username}</span>}<span>{p.curso}</span></span><span className="cf-social-acessar">Acessar</span></Link></li>
+          const foto=imagemPerfil(p.avatar_path,p.id,p.tipo==='administrador'?bucketPerfilAdmin:undefined)||p.foto_url
+          return <li key={p.id}><Link to={(p.tipo==='administrador'?'/equipe/':'/formandos/')+p.id} onClick={fechar}><span className="cf-social-avatar">{foto?<ImagemProtegida src={foto} alt="" loading="lazy"/>:p.nome.charAt(0).toUpperCase()}</span><span className="cf-social-identidade"><strong>{p.nome}</strong>{p.username&&<span>@{p.username}</span>}<span>{p.curso}</span></span><span className="cf-social-acessar">Acessar</span></Link></li>
         })}</ul>
         {lista.total>20&&<nav className="cf-social-paginas" aria-label="Páginas"><button type="button" aria-label="Anterior" disabled={pagina===0} onClick={()=>setPagina(p=>p-1)}><ChevronLeft size={20}/></button><span>{pagina+1} / {Math.ceil(lista.total/20)}</span><button type="button" aria-label="Próxima" disabled={(pagina+1)*20>=lista.total} onClick={()=>setPagina(p=>p+1)}><ChevronRight size={20}/></button></nav>}
       </>}
