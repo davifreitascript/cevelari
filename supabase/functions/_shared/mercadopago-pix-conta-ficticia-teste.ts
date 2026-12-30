@@ -4,6 +4,30 @@ import { criarPagamentoPixSplitTeste } from './mercadopago-payments-split-teste.
 type Rpc={data:unknown;error:unknown}
 type Banco={rpc:(nome:string,args?:Record<string,unknown>)=>PromiseLike<Rpc>}
 
+// Apenas metadados de erro conhecidos. Nunca registrar mensagens livres, payload,
+// e-mail, CPF, Authorization, QR Code ou corpo bruto retornado pelo provedor.
+export async function diagnosticarErroPixTeste(r:Response) {
+  const conhecidos=['internal_error','internal_server_error','bad_request','invalid_request','invalid_token','unauthorized','forbidden','not_found','conflict','too_many_requests','service_unavailable','gateway_timeout','invalid_payment_method','invalid_payer','invalid_users','invalid_user','invalid_credentials']
+  let erro='nao_identificado', causas:number[]=[]
+  try {
+    const corpo=await r.text()
+    if(corpo.length<=32768) {
+      const d=JSON.parse(corpo)
+      if(d && typeof d==='object') {
+        if(typeof d.error==='string' && conhecidos.includes(d.error)) erro=d.error
+        if(Array.isArray(d.cause)) causas=d.cause.slice(0,10).flatMap((c:unknown)=>{
+          const codigo=c && typeof c==='object' ? (c as {code?:unknown}).code : undefined
+          const numero=typeof codigo==='string' && /^\d{1,5}$/.test(codigo) ? Number(codigo) : codigo
+          return typeof numero==='number' && Number.isInteger(numero) && numero>=0 && numero<=99999 ? [numero] : []
+        })
+      }
+    }
+  } catch { /* Um corpo inválido não altera o resultado incerto. */ }
+  const requestId=r.headers.get('x-request-id')??''
+  return {http_provedor:r.status,erro_provedor:erro,causas_provedor:causas,
+    ...( /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId) ? {request_id:requestId} : {} )}
+}
+
 // Controle sem comissão. A identificação do vendedor é verificada a cada chamada,
 // imediatamente antes do POST; respostas ambíguas sempre interrompem o fluxo.
 export async function criarPixContaFicticiaTeste(req:Request,dep:{projeto:string;banco:Banco;enviar:typeof fetch;compradorEmail:string}) {
@@ -32,7 +56,11 @@ export async function criarPixContaFicticiaTeste(req:Request,dep:{projeto:string
     const r=await dep.enviar('https://api.mercadopago.com/v1/payments',{
       method:'POST',headers:{Authorization:'Bearer '+item.access_token,'Content-Type':'application/json',Accept:'application/json','X-Idempotency-Key':item.idempotencia},
       body:JSON.stringify(payload),signal:AbortSignal.timeout(10000)})
-    if(!r.ok) return {status:502,resultado:'controle_nao_confirmado',http_provedor:r.status}
+    if(!r.ok) {
+      const diagnostico=await diagnosticarErroPixTeste(r)
+      console.warn('mp_split_teste_controle_recusado',JSON.stringify(diagnostico))
+      return {status:502,resultado:'controle_nao_confirmado',...diagnostico}
+    }
     const dados:unknown=await r.json()
     if(!dados || typeof dados!=='object') throw new Error()
     const p=dados as Record<string,unknown>
