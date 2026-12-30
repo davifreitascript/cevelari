@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import MercadoPagoResumo from '../components/MercadoPagoResumo'
+import MercadoPagoPiloto from '../components/MercadoPagoPiloto'
 import PainelSidebar from '../components/PainelSidebar'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
@@ -52,6 +53,7 @@ function Central(){
  }
  return <div className="cv-notificacoes space-y-4">
  <h1 className="text-2xl font-semibold">Central de pagamentos</h1>
+ <MercadoPagoPiloto />
  <MercadoPagoResumo admin />
  <p>Analise comprovantes Pix direto. O arquivo por si só não comprova o crédito bancário.</p>
  <div className="cv-notif-card space-y-3">
