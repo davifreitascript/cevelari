@@ -127,3 +127,9 @@ html[data-theme="dark"] .cf-dialog { --cf-bg:#191817; --cf-text:#f5f1e9; --cf-mu
 
 /* Fundo neutro consistente com a identidade Celevari, inclusive em perfis antigos. */
 .cf-capa,.cf-avatar,.cf-editor-capa,.cf-editor-avatar { background-color:#f3f0ea; }
+
+.cf-username { font-size:.86rem; color:var(--cf-muted); margin-top:4px; overflow-wrap:anywhere; }
+.cf-username-input { position:relative; }
+.cf-username-input > span { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--cf-muted); }
+.cf-username-input input { padding-left:32px; }
+.cf-social-slot { margin-top:14px; }
