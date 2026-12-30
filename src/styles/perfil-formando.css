@@ -4,7 +4,7 @@ html[data-theme="dark"] .cf-perfil { --cf-bg:#191817; --cf-text:#f5f1e9; --cf-mu
 .cf-capa-img { position:absolute; inset:0; width:100%; height:100%; max-width:none; object-fit:cover; display:block; }
 .cf-corpo { padding:0 clamp(16px,4vw,34px) 28px; }
 .cf-topo { display:flex; justify-content:space-between; gap:12px; align-items:flex-end; min-height:50px; flex-wrap:wrap; margin-bottom:18px; }
-.cf-avatar { margin-top:-58px; z-index:1; position:relative; display:grid; place-items:center; width:116px; height:116px; border:5px solid var(--cf-bg); border-radius:50%; color:white; font-size:36px; font-weight:700; flex:none; overflow:hidden; }
+.cf-avatar { margin-top:-58px; z-index:1; position:relative; display:grid; place-items:center; width:116px; height:116px; border:5px solid var(--cf-bg); border-radius:50%; color:#665b4b; font-size:36px; font-weight:700; flex:none; overflow:hidden; }
 .cf-avatar-img { width:100%; height:100%; object-fit:cover; }
 .cf-acoes { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 0 0; }
 .cf-nome { font-size:clamp(1.4rem,3vw,2.35rem); line-height:1.2; font-weight:750; overflow-wrap:anywhere; }
@@ -22,9 +22,8 @@ html[data-theme="dark"] .cf-perfil { --cf-bg:#191817; --cf-text:#f5f1e9; --cf-mu
 .cf-botao { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid #a1844f; padding:10px 14px; font-size:.82rem; font-weight:700; border-radius:10px; color:var(--cf-text,inherit); }
 .cf-botao-principal { color:#fff; background:#71582f; border-color:#71582f; }
 .cf-botao-principal:hover { background:#594321; }
-.cf-cores { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
-.cf-cor { width:34px; height:34px; border:2px solid transparent; border-radius:50%; }
-.cf-cor[aria-pressed=true] { outline:2px solid currentColor; outline-offset:3px; }
+
+
 @media (max-width:480px) { .cf-avatar { width:90px; height:90px; margin-top:-45px; } .cf-topo { gap:8px; } .cf-acoes { padding-top:6px; } .cf-botao { padding:8px 10px; } }
 @media (prefers-reduced-motion:reduce) { .cf-compacto { transition:none; } }
 
@@ -49,7 +48,7 @@ html[data-theme="dark"] .cf-dialog { --cf-bg:#191817; --cf-text:#f5f1e9; --cf-mu
 .cf-editor-visual { position:relative; padding-bottom:34px; }
 .cf-editor-capa { position:relative; width:100%; min-width:0; aspect-ratio:4/1; min-height:82px; border-radius:13px; overflow:hidden; }
 .cf-editor-capa img { width:100%; height:100%; object-fit:cover; display:block; }
-.cf-editor-avatar { position:absolute; left:18px; bottom:0; width:94px; height:94px; display:grid; place-items:center; color:white; font-size:28px; font-weight:750; border:4px solid var(--cf-bg); border-radius:50%; overflow:hidden; }
+.cf-editor-avatar { position:absolute; left:18px; bottom:0; width:94px; height:94px; display:grid; place-items:center; color:#665b4b; font-size:28px; font-weight:750; border:4px solid var(--cf-bg); border-radius:50%; overflow:hidden; }
 .cf-editor-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
 .cf-upload-icon { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:46px; height:46px; display:grid; place-items:center; border:1px solid #fff7; border-radius:50%; background:#201d19bc; color:white; cursor:pointer; }
 .cf-upload-icon:hover,.cf-upload-icon:focus-within { background:#201d19; outline:2px solid white; outline-offset:2px; }
@@ -88,15 +87,15 @@ html[data-theme="dark"] .cf-dialog { --cf-bg:#191817; --cf-text:#f5f1e9; --cf-mu
 .cf-identidade-header { gap:8px; padding:10px 18px; }
 .cf-identidade-header .cf-botao { min-height:40px; padding:8px 16px; white-space:nowrap; }
 .cf-editor-form { gap:0; }
-.cf-editor-visual { padding-bottom:48px; }
+.cf-editor-visual { padding-bottom:34px; }
 .cf-editor-capa { min-height:94px; border-radius:14px; }
 .cf-editor-capa img { position:absolute; inset:0; }
 .cf-capa-acoes { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:10px; pointer-events:none; }
 .cf-media-icon { position:relative; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:1px solid #fff8; background:#201d19bc; color:white; cursor:pointer; pointer-events:auto; }
 .cf-media-icon:hover,.cf-media-icon:focus-visible,.cf-media-icon:focus-within { background:#201d19; outline:2px solid white; outline-offset:2px; }
 .cf-media-icon input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
-.cf-avatar-acoes { position:absolute; left:128px; right:0; bottom:4px; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
-.cf-avatar-acoes .cf-botao { min-height:36px; font-size:.8rem; padding:6px 10px; }
+
+
 .cf-editor-identidade { display:grid; gap:4px; margin-top:12px; padding-bottom:18px; border-bottom:1px solid var(--cf-border); }
 .cf-editor-identidade strong { font-size:1.3rem; font-weight:800; overflow-wrap:anywhere; }
 .cf-editor-identidade span { font-size:.85rem; color:var(--cf-muted); }
@@ -109,20 +108,22 @@ html[data-theme="dark"] .cf-dialog { --cf-bg:#191817; --cf-text:#f5f1e9; --cf-mu
 .cf-field-info { display:flex; justify-content:space-between; gap:8px; color:var(--cf-muted); font-size:.75rem; line-height:1.5; }
 .cf-field-info p { min-width:0; }
 .cf-field-info span { flex-shrink:0; }
-.cf-privado-tag { display:inline-flex; align-items:center; gap:4px; border:1px solid var(--cf-border); background:var(--cf-soft); border-radius:20px; padding:3px 8px; font-size:.7rem; font-weight:650; }
+
 .cf-remover-data { justify-self:start; min-height:36px; font-size:.8rem; color:var(--cf-muted); text-decoration:underline; text-underline-offset:3px; }
 @media(max-width:600px) {
   .cf-identidade-header { padding:max(10px,env(safe-area-inset-top)) 12px 10px; }
   .cf-dialog-body { padding-bottom:max(20px,env(safe-area-inset-bottom)); }
-  .cf-avatar-acoes { left:108px; gap:4px; }
-  .cf-avatar-acoes .cf-botao { font-size:.75rem; padding:6px 8px; }
+
+
   .cf-editor-avatar { left:12px; width:84px; height:84px; }
   .cf-editor-campos { gap:18px; }
 }
 @media(max-width:360px) {
-  .cf-avatar-acoes .cf-botao { padding:4px 6px; }
-  .cf-editor-visual { padding-bottom:64px; }
+
   .cf-capa-acoes { gap:6px; }
 }
 
 .cf-nascimento-proprio { display:flex; flex-wrap:wrap; align-items:center; gap:6px; color:var(--cf-muted,#686157); font-size:.85rem; }
+
+/* Fundo neutro consistente com a identidade Celevari, inclusive em perfis antigos. */
+.cf-capa,.cf-avatar,.cf-editor-capa,.cf-editor-avatar { background-color:#f3f0ea; }

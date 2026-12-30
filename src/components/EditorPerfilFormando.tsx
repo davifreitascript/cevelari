@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Pencil, X, Camera, ImagePlus, Crop, LockKeyhole, CalendarDays, RotateCcw } from 'lucide-react'
+import { Pencil, X, Camera, ImagePlus, Crop, LockKeyhole, Cake } from 'lucide-react'
 import CartaoPerfilFormando from './CartaoPerfilFormando'
 import ImagemProtegida from './ImagemProtegida'
 import RecortarImagemPerfil from './RecortarImagemPerfil'
-import { coresPerfil, perfilPadrao, bucketPerfil, imagemPerfil, corPerfil, proximaMudancaNome, dataLocalNascimento, normalizarNomePerfil, type FormandoBase, type Personalizacao, type PerfilPrivado } from '../lib/perfilFormando'
+import { perfilPadrao, bucketPerfil, imagemPerfil, proximaMudancaNome, dataLocalNascimento, normalizarNomePerfil, type FormandoBase, type Personalizacao, type PerfilPrivado } from '../lib/perfilFormando'
 import type { AjusteImagem, DestinoImagem } from '../lib/recortePerfil'
 import { useFotoPreview } from '../hooks/useFotoPreview'
 import { useToast } from '../context/ToastContext'
@@ -105,7 +105,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
     finally{trava.current=false;setOcupado(false)}
   }
   return <>
-    <CartaoPerfilFormando formando={formando} perfil={salvo} detalhePrivado={privado.nascimento?<span className="cf-nascimento-proprio"><LockKeyhole size={14} aria-hidden="true"/> Nascimento: {dataLocalNascimento(privado.nascimento)} <span className="cf-privado-tag">Só você</span></span>:null} acoes={<button type="button" className="cf-botao cf-botao-principal" aria-haspopup="dialog" onClick={abrir}><Pencil size={16}/> Editar perfil</button>}/>
+    <CartaoPerfilFormando formando={formando} perfil={salvo} detalhePrivado={privado.nascimento?<span className="cf-nascimento-proprio"><Cake size={16} aria-hidden="true"/> Nascimento: {dataLocalNascimento(privado.nascimento)}</span>:null} acoes={<button type="button" className="cf-botao cf-botao-principal" aria-haspopup="dialog" onClick={abrir}><Pencil size={16}/> Editar perfil</button>}/>
     {createPortal(<dialog ref={dialogo} data-cv-toast-host className="cf-dialog" aria-labelledby="cf-dialog-titulo" onCancel={e=>{e.preventDefault();if(!trava.current){if(recorte)setRecorte(null);else fechar()}}}>
       {aberto && <form onSubmit={salvar} className="cf-dialog-form">
         <header className="cf-dialog-header cf-identidade-header">
@@ -116,18 +116,18 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
         <div className="cf-dialog-body">
           {recorte ? <RecortarImagemPerfil arquivo={recorte.arquivo} destino={recorte.destino} ajusteInicial={recorte.ajusteInicial} onAplicar={aplicarRecorte} onCancelar={()=>setRecorte(null)} /> : <fieldset disabled={ocupado} className="cf-editor-form">
             <div className="cf-editor-visual">
-              <div className="cf-editor-capa" style={{background:'linear-gradient(125deg, '+corPerfil(rascunho.cor)+', #40382f)'}}>
+              <div className="cf-editor-capa">
                 {capaAtual && <ImagemProtegida src={capaAtual} alt="Prévia da capa" style={{objectPosition:'center '+rascunho.posicao_capa+'%'}}/>}
                 <div className="cf-capa-acoes">
                   <label className="cf-media-icon" title="Escolher capa"><ImagePlus size={20}/><span className="sr-only">Escolher capa</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher imagem de capa" onChange={ev=>{selecionar(ev.target.files?.[0]??null,'capa');ev.target.value=''}}/></label>
                   {(capa.arquivo||rascunho.capa_path)&&<><button type="button" className="cf-media-icon" title="Ajustar capa" aria-label="Ajustar capa" onClick={()=>void reajustar('capa')}><Crop size={20}/></button><button type="button" className="cf-media-icon" title="Remover capa" aria-label="Remover capa" onClick={()=>{delete originais.current.capa;capa.selecionar(null);setRascunho(p=>({...p,capa_path:null,posicao_capa:50}))}}><X size={20}/></button></>}
                 </div>
               </div>
-              <div className="cf-editor-avatar" style={{backgroundColor:corPerfil(rascunho.cor)}}>
-                {fotoAtual?<ImagemProtegida src={fotoAtual} alt="Prévia da foto de perfil"/>:<span>{nomeAtual.charAt(0)}</span>}
+              <div className="cf-editor-avatar">
+                {fotoAtual?<ImagemProtegida src={fotoAtual} alt="Prévia da foto de perfil"/>:<span aria-hidden="true">{(nome.trim()||nomeAtual).charAt(0).toUpperCase()}</span>}
                 <label className="cf-upload-icon" title="Escolher foto"><Camera size={20}/><span className="sr-only">Escolher foto de perfil</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto de perfil" onChange={ev=>{selecionar(ev.target.files?.[0]??null,'avatar');ev.target.value=''}}/></label>
               </div>
-              <div className="cf-avatar-acoes">{(avatar.arquivo||rascunho.avatar_path)&&<><button type="button" className="cf-botao" title="Ajustar foto de perfil" onClick={()=>void reajustar('avatar')}><Crop size={15}/> Ajustar</button><button type="button" className="cf-botao" title="Restaurar foto original" onClick={()=>{delete originais.current.avatar;avatar.selecionar(null);setRascunho(p=>({...p,avatar_path:null}))}}><RotateCcw size={15}/> Original</button></>}</div>
+
             </div>
             <div className="cf-editor-identidade">
               <strong>{nome.trim()||nomeAtual}</strong><span>{formando.curso}</span>
@@ -135,8 +135,8 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
             <div className="cf-editor-campos">
               <div className="cf-field"><label htmlFor="cf-nome">Nome de exibição {nomeBloqueado&&<LockKeyhole size={15}/>}</label><input id="cf-nome" type="text" autoComplete="name" maxLength={Math.max(50,nomeAtual.length)} required value={nome} readOnly={nomeBloqueado} onChange={ev=>setNome(ev.target.value)} aria-describedby="cf-nome-regra"/><div className="cf-field-info"><p id="cf-nome-regra">{nomeBloqueado&&proximoNome?'Disponível a partir de '+proximoNome.toLocaleString('pt-BR',{timeZone:'America/Bahia',dateStyle:'short',timeStyle:'short'}):'Você pode alterá-lo a cada 14 dias.'}</p><span>{nome.length}/50</span></div></div>
             <div className="cf-bio-field"><label htmlFor="cf-bio">Biografia</label><textarea id="cf-bio" rows={3} maxLength={300} value={rascunho.bio??formando.mensagem?.slice(0,300)??''} onChange={e=>setRascunho(p=>({...p,bio:e.target.value}))} placeholder="Conte um pouco sobre você…" /><p>{(rascunho.bio??formando.mensagem?.slice(0,300)??'').length}/300</p></div>
-            <div className="cf-field"><label htmlFor="cf-nascimento"><CalendarDays size={17} aria-hidden="true"/> Data de nascimento <span className="cf-privado-tag"><LockKeyhole size={12}/> Só você</span></label><input id="cf-nascimento" type="date" autoComplete="bday" min="1900-01-01" max={hoje} value={nascimento} onChange={ev=>setNascimento(ev.target.value)}/><p className="cf-field-info">Opcional. Visível apenas na sua conta.</p>{nascimento&&<button type="button" className="cf-remover-data" onClick={()=>setNascimento('')}>Remover data</button>}</div>
-            <fieldset><legend>Cor de destaque</legend><div className="cf-cores">{coresPerfil.map(c=><button key={c.valor} className="cf-cor" type="button" style={{backgroundColor:c.valor}} aria-label={c.nome} title={c.nome} aria-pressed={rascunho.cor===c.valor} onClick={()=>setRascunho(p=>({...p,cor:c.valor}))}/>)}</div></fieldset>
+            <div className="cf-field"><label htmlFor="cf-nascimento"><Cake size={17} aria-hidden="true"/> Data de nascimento</label><input id="cf-nascimento" type="date" autoComplete="bday" min="1900-01-01" max={hoje} value={nascimento} onChange={ev=>setNascimento(ev.target.value)}/><p className="cf-field-info">Opcional. Visível apenas na sua conta.</p>{nascimento&&<button type="button" className="cf-remover-data" onClick={()=>setNascimento('')}>Remover data</button>}</div>
+
             </div>
           </fieldset>}
         </div>
