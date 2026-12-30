@@ -5,21 +5,24 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}
 const moeda=(c:number)=>(c/100).toFixed(2)
 Deno.serve(async req=>{
  const origem=req.headers.get('origin')??''
- if(!['https://celevari.com.br','https://celevari.vercel.app','http://localhost:5173'].includes(origem))return Response.json({erro:'Origem inválida'},{status:403})
+ if(!['https://celevari.com.br','https://celevari.vercel.app','http://localhost:5173','https://formandos-c5ms6akrq-workoutwave.vercel.app'].includes(origem))return Response.json({erro:'Origem inválida'},{status:403})
  const headers={'Access-Control-Allow-Origin':origem,'Access-Control-Allow-Headers':'authorization, apikey, x-client-info, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store','Vary':'Origin'}
  const resp=(status:number,b:unknown)=>Response.json(b,{status,headers})
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
  if(req.method!=='POST')return resp(405,{erro:'Método inválido'})
- if(Deno.env.get('SUPABASE_URL')!==projeto||Deno.env.get('MP_MARKETPLACE_CHECKOUT_TESTE')!=='true')return resp(503,{erro:'Checkout em preparação',sem_registro:true})
+ if(Deno.env.get('SUPABASE_URL')!==projeto)return resp(503,{erro:'Checkout em preparação',sem_registro:true})
  const email=Deno.env.get('MP_SPLIT_TESTE_COMPRADOR_EMAIL')??''
- if(!/^[a-z0-9._%+-]{1,64}@testuser\.com$/i.test(email))return resp(503,{erro:'Comprador de teste indisponível',sem_registro:true})
+
  try{
   const b=await req.json()
   const db=createClient(projeto,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'',{auth:{persistSession:false,autoRefreshToken:false}})
+  const habilitado=Deno.env.get('MP_MARKETPLACE_CHECKOUT_TESTE')==='true' && /^[a-z0-9._%+-]{1,64}@testuser\.com$/i.test(email)
   if(b?.acao==='disponibilidade'){
+   if(!habilitado)return resp(200,{disponivel:false})
    if(typeof b.presente_id!=='string'||!uuid.test(b.presente_id))return resp(400,{erro:'Presente inválido'})
-   const d=await db.rpc('mp_marketplace_disponibilidade',{p_presente:b.presente_id})
-   return resp(200,{disponivel:!d.error&&d.data===true})
+   const d=await db.rpc('mp_marketplace_taxa',{p_presente:b.presente_id})
+   const taxa=Number(d.data)
+   return resp(200,{disponivel:!d.error&&taxa>=3&&taxa<=7,percentual_comissao:!d.error&&taxa>=3&&taxa<=7?taxa:null})
   }
   if(typeof b?.contribuicao_id!=='string'||!uuid.test(b.contribuicao_id)||typeof b.recuperacao_token!=='string'||! /^[a-f0-9]{64}$/.test(b.recuperacao_token))return resp(400,{erro:'Solicitação inválida'})
   const id=b.contribuicao_id,hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(b.recuperacao_token))),x=>x.toString(16).padStart(2,'0')).join('')
@@ -37,24 +40,16 @@ Deno.serve(async req=>{
    const q=await consulta()
    if(q.error||!q.data)return resp(404,{erro:'Contribuição não localizada'})
    const x=q.data
-   if(x.pagamento_id && ['aguardando_pagamento','pago'].includes(x.status)){
-    if(!await obterPerfil(x.access_token,x.vendedor_id))return resp(503,{erro:'Consulta indisponível'})
-    const r=await fetch('https://api.mercadopago.com/v1/payments/'+encodeURIComponent(x.pagamento_id),{headers:{Authorization:'Bearer '+x.access_token,Accept:'application/json'},signal:AbortSignal.timeout(10000)})
-    if(!r.ok)return resp(503,{erro:'Consulta indisponível'})
-    const p=await r.json()
-    if(!compat(p,x.vendedor_id,x.valor_centavos,x.comissao_centavos)||String(p.id)!==x.pagamento_id)return resp(503,{erro:'Pagamento incompatível'})
-    const estado=p.status==='approved'&&p.status_detail==='accredited'?'pago':p.status==='refunded'?'reembolsado':p.status==='cancelled'?'cancelado':null
-    if(estado){const a=await db.rpc('mp_marketplace_atualizar_status',{p_id:id,p_payment:x.pagamento_id,p_status:estado});if(a.error||a.data!==true)return resp(503,{erro:'Conciliação indisponível'});x.status=estado}
-   }
    return resp(200,exibir(x))
   }
-  if(b.acao!=='criar'||!uuid.test(b.presente_id)||!Number.isSafeInteger(b.valor_centavos)||b.valor_centavos<500||b.valor_centavos>500000||typeof b.nome!=='string'||b.nome.trim().length<1||b.nome.trim().length>120||b.aceite_legal!==true||b.termos_versao!=='1.5'||b.privacidade_versao!=='1.5')return resp(400,{erro:'Dados inválidos'})
+  if(!habilitado)return resp(503,{erro:'Checkout em preparação',sem_registro:true})
+  if(b.acao!=='criar'||!uuid.test(b.presente_id)||!Number.isSafeInteger(b.valor_centavos)||b.valor_centavos<500||b.valor_centavos>500000||typeof b.nome!=='string'||b.nome.trim().length<1||b.nome.trim().length>120||b.aceite_legal!==true||b.termos_versao!=='1.6'||b.privacidade_versao!=='1.6'||typeof b.percentual_comissao!=='number'||!Number.isFinite(b.percentual_comissao)||b.percentual_comissao<3||b.percentual_comissao>7)return resp(400,{erro:'Dados inválidos'})
   const captcha=await validarTurnstilePix(b.turnstile_token,origem)
   if(captcha!=='ok')return resp(403,{erro:'Verificação obrigatória'})
   const anterior=await consulta()
   if(anterior.data)return resp(200,exibir(anterior.data))
   if(anterior.error)return resp(503,{erro:'Consulta indisponível'})
-  const reserva=await db.rpc('mp_marketplace_reservar',{p_id:id,p_presente:b.presente_id,p_hash:hash,p_nome:b.nome,p_valor:b.valor_centavos}).maybeSingle()
+  const reserva=await db.rpc('mp_marketplace_reservar_v16',{p_id:id,p_presente:b.presente_id,p_hash:hash,p_nome:b.nome,p_valor:b.valor_centavos,p_termos:b.termos_versao,p_privacidade:b.privacidade_versao,p_aceite:b.aceite_legal,p_percentual:b.percentual_comissao}).maybeSingle()
   if(reserva.error||!reserva.data)return resp(409,{erro:'Pix indisponível para o formando ou valor não permitido'})
   const x=reserva.data
   if(!await obterPerfil(x.access_token,x.vendedor_id))return resp(503,{erro:'Conta fictícia não confirmada'})

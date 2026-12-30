@@ -21,8 +21,13 @@ Deno.serve(async req=>{
   const b=await req.json()
   if(b?.acao==='status'){
    const r=await banco.rpc('mp_marketplace_status')
-   if(r.error)return responder(403,{erro:'Acesso indisponível'})
-   return responder(200,{...r.data,ambiente:'teste',checkout_disponivel:false})
+   const a=await banco.rpc('mp_marketplace_aceite_status')
+   if(r.error||a.error)return responder(403,{erro:'Acesso indisponível'})
+   return responder(200,{...r.data,aceite_marketplace:a.data===true,ambiente:'teste',checkout_disponivel:false})
+  }
+  if(b?.acao==='aceitar'){
+   const r=await banco.rpc('mp_marketplace_aceitar',{p_termos:b.termos_versao,p_privacidade:b.privacidade_versao,p_aceite:b.aceite_legal})
+   return r.error||r.data!==true?responder(403,{erro:'Aceite não registrado'}):responder(200,{sucesso:true})
   }
   if(b?.acao==='desconectar'){
    const r=await banco.rpc('mp_marketplace_desconectar')

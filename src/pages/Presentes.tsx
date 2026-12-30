@@ -5,7 +5,8 @@ import EmptyState from '../components/EmptyState'
 import { Gift, GraduationCap, QrCode } from 'lucide-react'
 import ConfirmarContribuicao from '../components/ConfirmarContribuicao'
 import CheckoutMercadoPagoTeste from '../components/CheckoutMercadoPagoTeste'
-import { marketplaceDisponivel, checkoutMarketplaceTeste } from '../lib/mercadoPagoMarketplace'
+import { marketplaceDisponivel } from '../lib/mercadoPagoMarketplace'
+import { marketplaceHomologacao } from '../components/ConexaoMercadoPago'
 import ProgressoArrecadacao from '../components/ProgressoArrecadacao'
 import PagamentoPix from '../components/PagamentoPix'
 import EnviarComprovantePix from '../components/EnviarComprovantePix'
@@ -600,7 +601,7 @@ export default function Presentes() {
         }
 
         const { data, error } = await supabase.functions.invoke(
-          metodo === 'pix_direto' ? 'pix-direto' : metodo === 'mercado_pago' && checkoutMarketplaceTeste ? 'mp-marketplace-checkout' : 'consultar-contribuicao',
+          metodo === 'pix_direto' ? 'pix-direto' : metodo === 'mercado_pago' && marketplaceHomologacao ? 'mp-marketplace-checkout' : 'consultar-contribuicao',
           { body: { contribuicao_id: id, recuperacao_token: token, ...(metodo === 'pix_direto' || metodo === 'mercado_pago' ? { acao: 'consultar' } : {}) } },
         )
 
@@ -676,7 +677,7 @@ export default function Presentes() {
           return
         }
 
-        if (metodo === 'mercado_pago' && (!checkoutMarketplaceTeste || data.metodo!=='mercado_pago' || data.ambiente!=='teste')) {
+        if (metodo === 'mercado_pago' && (!marketplaceHomologacao || data.metodo!=='mercado_pago' || data.ambiente!=='teste')) {
           setRegistro(null)
           setAvisoRecuperacao('Não foi possível confirmar os dados do Mercado Pago.')
           return
@@ -694,6 +695,12 @@ export default function Presentes() {
               ? 'Esta contribuição foi cancelada.'
               : 'Esta contribuição foi reembolsada.',
           )
+          return
+        }
+
+        if (metodo === 'mercado_pago' && ['em_revisao','em_disputa','reembolso_parcial','em_processamento'].includes(data.status)) {
+          setRegistro(null)
+          setAvisoRecuperacao(({em_revisao:'Pagamento em revisão pelo provedor.',em_disputa:'Pagamento em disputa. Entre em contato com o suporte.',reembolso_parcial:'Pagamento parcialmente reembolsado.',em_processamento:'Aguardando conciliação. Não gere outro Pix.'} as Record<string,string>)[data.status])
           return
         }
 
