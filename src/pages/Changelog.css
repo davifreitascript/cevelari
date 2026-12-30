@@ -44,7 +44,7 @@ html[data-theme="light"] .cv-changelog {
 .cv-changelog__back:hover { color: var(--ch-gold); }
 .cv-changelog__intro h1 {
   margin: .9rem 0 .8rem;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--cv-font);
   font-weight: 400;
   font-size: clamp(2.5rem, 7vw, 4.5rem);
   line-height: 1.08;

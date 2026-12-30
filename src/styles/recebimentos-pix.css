@@ -28,7 +28,7 @@ html[data-theme="light"] .cv-receb-pix-panel {
   --pix-primary-hover: #b79559;
 }
 .cv-receb-pix-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem; }
-.cv-receb-pix-heading h2 { display: flex; align-items: center; gap: .6rem; font-family: Georgia, serif; font-size: 1.25rem; line-height: 1.25; }
+.cv-receb-pix-heading h2 { display: flex; align-items: center; gap: .6rem; font-family: var(--cv-font); font-size: 1.25rem; line-height: 1.25; }
 .cv-receb-pix-heading h2 svg { color: var(--pix-accent); flex-shrink: 0; }
 .cv-receb-pix-button {
   display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
