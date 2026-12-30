@@ -40,7 +40,7 @@ function PerfilIndividual({id}:{id:string}) {
     <div className="mx-auto max-w-4xl">
       <Link to="/formandos" className="mb-6 inline-flex items-center gap-2 text-sm text-[#686157]"><ArrowLeft size={18}/> Todos os formandos</Link>
       {loading ? <Skeleton className="h-80 w-full"/> : erro || !formando ? <p role="alert" className="py-12 text-center text-[#686157]">{erro}</p> : <CartaoPerfilFormando formando={formando} perfil={perfil} social={<SocialFormando formandoId={id} permitirSeguir/>} acoes={<>
-        {formandoId===id && <Link to="/formando/painel" className="cf-botao"><Pencil size={15}/> Editar perfil</Link>}
+        {formandoId===id && <Link to="/formando/painel" className="cf-botao cf-botao-editar"><Pencil size={15}/> Editar perfil</Link>}
         <Link to={'/presentes?formando='+encodeURIComponent(id)} className="cf-botao cf-botao-principal"><Gift size={16}/> Lista de presentes</Link>
       </>}/>}
     </div>
