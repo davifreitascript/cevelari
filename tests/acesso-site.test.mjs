@@ -29,5 +29,7 @@ test('SQL restringe consultas e mantém operações de pagamento existentes inta
   assert.match(sql,/REVOKE SELECT ON public.album_site, public.turma_site, public.presentes FROM anon/)
   assert.match(sql,/AS RESTRICTIVE FOR SELECT TO anon, authenticated/)
   assert.match(sql,/FROM PUBLIC, anon/)
+  assert.match(sql,/split_part\(p\.imagem_url/)
+  assert.match(sql,/split_part\(f\.foto_url/)
   assert.doesNotMatch(sql,/DELETE FROM|TRUNCATE|DROP TABLE/i)
 })

@@ -34,10 +34,28 @@ CREATE POLICY celevari_conta_verificada_leitura ON public.presentes
 
 -- Existing URLs remain database identifiers. The UI resolves these with
 -- signed URLs, so no data or object paths need rewriting.
-ALTER POLICY "Fotos dos formandos podem ser visualizadas" ON storage.objects TO authenticated;
+ALTER POLICY "Fotos dos formandos podem ser visualizadas" ON storage.objects TO authenticated
+ USING (
+   bucket_id = 'formandos'
+   AND (
+     (SELECT public.is_admin_mfa())
+     OR EXISTS (SELECT 1 FROM public.listar_formandos_publicos() f
+       WHERE split_part(f.foto_url,'/storage/v1/object/public/formandos/',2) = storage.objects.name)
+     OR EXISTS (SELECT 1 FROM public.formandos f
+       WHERE f.id = (SELECT public.meu_formando_id())
+         AND split_part(f.foto_url,'/storage/v1/object/public/formandos/',2) = storage.objects.name)
+   )
+ );
 ALTER POLICY "album_publicado" ON storage.objects TO authenticated;
 CREATE POLICY celevari_presentes_imagens_autenticadas ON storage.objects
- FOR SELECT TO authenticated USING (bucket_id = 'presentes');
+ FOR SELECT TO authenticated USING (
+   bucket_id = 'presentes' AND (
+     (SELECT public.is_admin_mfa())
+     OR EXISTS (SELECT 1 FROM public.presentes p
+       WHERE p.ativo IS TRUE AND public.formando_publicado(p.formando_id)
+         AND split_part(p.imagem_url,'/storage/v1/object/public/presentes/',2) = storage.objects.name)
+   )
+ );
 CREATE POLICY celevari_conteudo_storage_verificado ON storage.objects
  AS RESTRICTIVE FOR SELECT TO anon, authenticated
  USING (bucket_id NOT IN ('formandos','presentes','album-turma') OR (SELECT celevari_access_private.conta_verificada()));
