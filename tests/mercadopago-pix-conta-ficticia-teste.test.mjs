@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { criarPixContaFicticiaTeste } from '../supabase/functions/_shared/mercadopago-pix-conta-ficticia-teste.ts'
+import { criarPixContaFicticiaTeste, diagnosticarErroPixTeste } from '../supabase/functions/_shared/mercadopago-pix-conta-ficticia-teste.ts'
 
 const projeto='https://lutsejvjiinjvzgrjtrw.supabase.co',nonce='a'.repeat(64),id='9f16c92c-4229-4b09-ae8f-477415f1d2f1',compradorEmail='buyer@testuser.com'
 const req=()=>new Request('https://teste.invalid',{method:'POST',headers:{'x-diagnostico-teste':nonce}})
@@ -21,5 +21,25 @@ test('conta real, não reconhecida ou outro usuário nunca dispara pagamento',as
   const enviar=async(_url,opts)=>{if(opts.method==='POST')posts++;return Response.json(perfil)}
   const r=await criarPixContaFicticiaTeste(req(),{projeto,banco:banco(),enviar,compradorEmail})
   assert.equal(r.status,403);assert.equal(posts,0)
+ }
+})
+
+test('erro do provedor expõe apenas metadados seguros, sem repetir POST ou salvar pagamento',async()=>{
+ let posts=0,salvamentos=0
+ const bd=banco(),rpc=bd.rpc
+ bd.rpc=async(n)=>{if(n==='mp_split_teste_salvar_pagamento_ficticio')salvamentos++;return rpc(n)}
+ const enviar=async(_url,opts)=>{
+  if(opts.method==='GET')return Response.json({id:123,site_id:'MLB',tags:['test_user']})
+  posts++
+  return Response.json({error:'internal_error',message:'APP_USR-privado buyer@testuser.com',cause:[{code:'1234',description:'CPF privado'},{code:'APP_USR-privado'}]},{status:500,headers:{'x-request-id':id}})
+ }
+ const r=await criarPixContaFicticiaTeste(req(),{projeto,banco:bd,enviar,compradorEmail})
+ assert.deepEqual(r,{status:502,resultado:'controle_nao_confirmado',http_provedor:500,erro_provedor:'internal_error',causas_provedor:[1234],request_id:id})
+ assert.equal(posts,1);assert.equal(salvamentos,0)
+})
+
+test('corpo inválido ou metadados não reconhecidos não vazam no diagnóstico',async()=>{
+ for(const resposta of [new Response('segredo',{status:500}),Response.json({error:'APP_USR-privado',cause:[{code:'99999999999'}]},{status:500,headers:{'x-request-id':'APP_USR-privado'}})]) {
+  assert.deepEqual(await diagnosticarErroPixTeste(resposta),{http_provedor:500,erro_provedor:'nao_identificado',causas_provedor:[]})
  }
 })
