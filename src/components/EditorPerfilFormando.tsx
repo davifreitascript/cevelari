@@ -1,19 +1,27 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Pencil, X, Camera, ImagePlus } from 'lucide-react'
+import { Pencil, X, Camera, ImagePlus, Crop, LockKeyhole, CalendarDays, RotateCcw } from 'lucide-react'
 import CartaoPerfilFormando from './CartaoPerfilFormando'
 import ImagemProtegida from './ImagemProtegida'
 import RecortarImagemPerfil from './RecortarImagemPerfil'
-import { camposPerfil, coresPerfil, perfilPadrao, bucketPerfil, imagemPerfil, corPerfil, type FormandoBase, type Personalizacao } from '../lib/perfilFormando'
+import { coresPerfil, perfilPadrao, bucketPerfil, imagemPerfil, corPerfil, proximaMudancaNome, dataLocalNascimento, normalizarNomePerfil, type FormandoBase, type Personalizacao, type PerfilPrivado } from '../lib/perfilFormando'
 import type { AjusteImagem, DestinoImagem } from '../lib/recortePerfil'
 import { useFotoPreview } from '../hooks/useFotoPreview'
 import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
 import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
 
-export default function EditorPerfilFormando({ formando, inicial, indisponivel }: { formando: FormandoBase; inicial: Personalizacao | null; indisponivel: boolean }) {
+export default function EditorPerfilFormando({ formando, inicial, privadoInicial, indisponivel }: { formando: FormandoBase; inicial: Personalizacao | null; privadoInicial: PerfilPrivado; indisponivel: boolean }) {
   const [salvo, setSalvo] = useState(inicial ?? perfilPadrao(formando.id))
   const [rascunho, setRascunho] = useState(salvo)
+  const [privado,setPrivado]=useState(privadoInicial)
+  const [nome,setNome]=useState(salvo.nome_exibicao??formando.nome)
+  const [nascimento,setNascimento]=useState(privadoInicial.nascimento??'')
+  const [agora,setAgora]=useState(()=>Date.now())
+  const proximoNome=proximaMudancaNome(privado.nome_alterado_em)
+  const nomeBloqueado=Boolean(proximoNome && proximoNome.getTime()>agora)
+  const nomeAtual=salvo.nome_exibicao??formando.nome
+  const hoje=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Bahia',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(agora))
   const [aberto, setAberto] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const [recorte, setRecorte] = useState<{ arquivo: Blob; destino: DestinoImagem; ajusteInicial?: AjusteImagem } | null>(null)
@@ -30,7 +38,7 @@ export default function EditorPerfilFormando({ formando, inicial, indisponivel }
 
   function abrir() {
     if (indisponivel) { notificar('erro','Personalização indisponível. Recarregue a página para tentar novamente.'); return }
-    originais.current={}; setRascunho(salvo); avatar.selecionar(null); capa.selecionar(null); setRecorte(null); setAberto(true)
+    originais.current={}; setRascunho(salvo);setNome(nomeAtual);setNascimento(privado.nascimento??'');setAgora(Date.now()); avatar.selecionar(null); capa.selecionar(null); setRecorte(null); setAberto(true)
   }
   function fechar() {
     if (trava.current) return
@@ -70,49 +78,68 @@ export default function EditorPerfilFormando({ formando, inicial, indisponivel }
   async function salvar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (trava.current || indisponivel || recorte) return
+    const novoNome=nome===nomeAtual?null:normalizarNomePerfil(nome)
+    if(novoNome!==null && (novoNome.length<2 || novoNome.length>50)){notificar('erro','Informe um nome entre 2 e 50 caracteres.');return}
+    if(novoNome!==null && nomeBloqueado){notificar('erro','O nome só pode ser alterado a cada 14 dias.');return}
+    if(nascimento && (nascimento<'1900-01-01'||nascimento>hoje)){notificar('erro','Informe uma data de nascimento válida.');return}
     trava.current=true;setOcupado(true)
     try{
       const novo={...rascunho,bio:rascunho.bio===null?null:rascunho.bio.trim()}
       if(avatar.arquivo) novo.avatar_path=(await uploadImagemSeguro(bucketPerfil,avatar.arquivo)).path
       if(capa.arquivo) novo.capa_path=(await uploadImagemSeguro(bucketPerfil,capa.arquivo)).path
-      const {data,error}=await supabase.from('perfis_formandos').upsert(novo,{onConflict:'formando_id'}).select(camposPerfil).single()
-      if(error||!data)throw error??new Error('Perfil indisponível')
-      originais.current={};setSalvo(data);setRascunho(data);setAberto(false);setRecorte(null)
+      const {data,error}=await supabase.rpc('salvar_meu_perfil',{
+        p_nome:novoNome,p_nascimento:nascimento||null,p_bio:novo.bio,p_avatar_path:novo.avatar_path,
+        p_capa_path:novo.capa_path,p_cor:novo.cor,p_posicao_capa:novo.posicao_capa
+      })
+      if(error||!data?.perfil||!data?.privado)throw error??new Error('Perfil indisponível')
+      originais.current={};setSalvo(data.perfil);setRascunho(data.perfil);setPrivado(data.privado);setAgora(Date.now());setAberto(false);setRecorte(null)
       avatar.selecionar(null);capa.selecionar(null);dialogo.current?.close()
       notificar('sucesso','Perfil atualizado com sucesso.')
-    }catch{notificar('erro','Não foi possível confirmar a atualização. Confira seu perfil antes de tentar novamente.')}
+    }catch(error){
+      const mensagem=error && typeof error==='object' && 'message' in error?String(error.message):''
+      if(mensagem.includes('PERFIL_NOME_INTERVALO'))notificar('erro','O nome só pode ser alterado a cada 14 dias. Recarregue para consultar o prazo.')
+      else if(mensagem.includes('PERFIL_NOME_INVALIDO'))notificar('erro','Informe um nome válido de 2 a 50 caracteres.')
+      else if(mensagem.includes('PERFIL_NASCIMENTO_INVALIDO'))notificar('erro','Informe uma data de nascimento válida.')
+      else notificar('erro','Não foi possível confirmar a atualização. Confira seu perfil antes de tentar novamente.')
+    }
     finally{trava.current=false;setOcupado(false)}
   }
   return <>
-    <CartaoPerfilFormando formando={formando} perfil={salvo} acoes={<button type="button" className="cf-botao cf-botao-principal" aria-haspopup="dialog" onClick={abrir}><Pencil size={16}/> Editar perfil</button>}/>
+    <CartaoPerfilFormando formando={formando} perfil={salvo} detalhePrivado={privado.nascimento?<span className="cf-nascimento-proprio"><LockKeyhole size={14} aria-hidden="true"/> Nascimento: {dataLocalNascimento(privado.nascimento)} <span className="cf-privado-tag">Só você</span></span>:null} acoes={<button type="button" className="cf-botao cf-botao-principal" aria-haspopup="dialog" onClick={abrir}><Pencil size={16}/> Editar perfil</button>}/>
     {createPortal(<dialog ref={dialogo} data-cv-toast-host className="cf-dialog" aria-labelledby="cf-dialog-titulo" onCancel={e=>{e.preventDefault();if(!trava.current){if(recorte)setRecorte(null);else fechar()}}}>
       {aberto && <form onSubmit={salvar} className="cf-dialog-form">
-        <header className="cf-dialog-header">
-          <h2 id="cf-dialog-titulo">{recorte ? (recorte.destino==='avatar'?'Ajustar foto de perfil':'Ajustar imagem de capa') : 'Editar perfil'}</h2>
+        <header className="cf-dialog-header cf-identidade-header">
           <button type="button" className="cf-icon-button" aria-label={recorte?"Cancelar recorte":"Fechar editor"} disabled={ocupado} onClick={recorte?()=>setRecorte(null):fechar}><X size={22}/></button>
+          <h2 id="cf-dialog-titulo">{recorte ? (recorte.destino==='avatar'?'Ajustar foto':'Ajustar capa') : 'Editar perfil'}</h2>
+          {!recorte&&<button type="submit" className="cf-botao cf-botao-principal" disabled={ocupado}>{ocupado?'Salvando…':'Salvar'}</button>}
         </header>
         <div className="cf-dialog-body">
           {recorte ? <RecortarImagemPerfil arquivo={recorte.arquivo} destino={recorte.destino} ajusteInicial={recorte.ajusteInicial} onAplicar={aplicarRecorte} onCancelar={()=>setRecorte(null)} /> : <fieldset disabled={ocupado} className="cf-editor-form">
             <div className="cf-editor-visual">
               <div className="cf-editor-capa" style={{background:'linear-gradient(125deg, '+corPerfil(rascunho.cor)+', #40382f)'}}>
                 {capaAtual && <ImagemProtegida src={capaAtual} alt="Prévia da capa" style={{objectPosition:'center '+rascunho.posicao_capa+'%'}}/>}
-                <label className="cf-upload-icon" title="Escolher imagem de capa"><ImagePlus size={21}/><span className="sr-only">Escolher imagem de capa</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher imagem de capa" onChange={e=>{selecionar(e.target.files?.[0]??null,'capa');e.target.value=''}}/></label>
+                <div className="cf-capa-acoes">
+                  <label className="cf-media-icon" title="Escolher capa"><ImagePlus size={20}/><span className="sr-only">Escolher capa</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher imagem de capa" onChange={ev=>{selecionar(ev.target.files?.[0]??null,'capa');ev.target.value=''}}/></label>
+                  {(capa.arquivo||rascunho.capa_path)&&<><button type="button" className="cf-media-icon" title="Ajustar capa" aria-label="Ajustar capa" onClick={()=>void reajustar('capa')}><Crop size={20}/></button><button type="button" className="cf-media-icon" title="Remover capa" aria-label="Remover capa" onClick={()=>{delete originais.current.capa;capa.selecionar(null);setRascunho(p=>({...p,capa_path:null,posicao_capa:50}))}}><X size={20}/></button></>}
+                </div>
               </div>
               <div className="cf-editor-avatar" style={{backgroundColor:corPerfil(rascunho.cor)}}>
-                {fotoAtual?<ImagemProtegida src={fotoAtual} alt="Prévia da foto de perfil"/>:<span>{formando.nome.charAt(0)}</span>}
-                <label className="cf-upload-icon" title="Escolher foto de perfil"><Camera size={20}/><span className="sr-only">Escolher foto de perfil</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto de perfil" onChange={e=>{selecionar(e.target.files?.[0]??null,'avatar');e.target.value=''}}/></label>
+                {fotoAtual?<ImagemProtegida src={fotoAtual} alt="Prévia da foto de perfil"/>:<span>{nomeAtual.charAt(0)}</span>}
+                <label className="cf-upload-icon" title="Escolher foto"><Camera size={20}/><span className="sr-only">Escolher foto de perfil</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto de perfil" onChange={ev=>{selecionar(ev.target.files?.[0]??null,'avatar');ev.target.value=''}}/></label>
               </div>
+              <div className="cf-avatar-acoes">{(avatar.arquivo||rascunho.avatar_path)&&<><button type="button" className="cf-botao" title="Ajustar foto de perfil" onClick={()=>void reajustar('avatar')}><Crop size={15}/> Ajustar</button><button type="button" className="cf-botao" title="Restaurar foto original" onClick={()=>{delete originais.current.avatar;avatar.selecionar(null);setRascunho(p=>({...p,avatar_path:null}))}}><RotateCcw size={15}/> Original</button></>}</div>
             </div>
-            <div className="cf-media-actions">
-              <div><strong>Foto de perfil</strong><div>{(avatar.arquivo||rascunho.avatar_path)&&<button type="button" onClick={()=>void reajustar('avatar')}>Ajustar</button>}<button type="button" onClick={()=>{delete originais.current.avatar;avatar.selecionar(null);setRascunho(p=>({...p,avatar_path:null}))}}>Usar original</button></div></div>
-              <div><strong>Imagem de capa</strong><div>{(capa.arquivo||rascunho.capa_path)&&<button type="button" onClick={()=>void reajustar('capa')}>Ajustar</button>}<button type="button" onClick={()=>{delete originais.current.capa;capa.selecionar(null);setRascunho(p=>({...p,capa_path:null,posicao_capa:50}))}}>Remover</button></div></div>
+            <div className="cf-editor-identidade">
+              <strong>{nome.trim()||nomeAtual}</strong><span>{formando.curso}</span>
             </div>
-            <p className="cf-dica">JPG, PNG ou WebP · até 5 MB. Capa recomendada: 1600 × 400.</p>
+            <div className="cf-editor-campos">
+              <div className="cf-field"><label htmlFor="cf-nome">Nome de exibição {nomeBloqueado&&<LockKeyhole size={15}/>}</label><input id="cf-nome" type="text" autoComplete="name" maxLength={Math.max(50,nomeAtual.length)} required value={nome} readOnly={nomeBloqueado} onChange={ev=>setNome(ev.target.value)} aria-describedby="cf-nome-regra"/><div className="cf-field-info"><p id="cf-nome-regra">{nomeBloqueado&&proximoNome?'Disponível a partir de '+proximoNome.toLocaleString('pt-BR',{timeZone:'America/Bahia',dateStyle:'short',timeStyle:'short'}):'Você pode alterá-lo a cada 14 dias.'}</p><span>{nome.length}/50</span></div></div>
             <div className="cf-bio-field"><label htmlFor="cf-bio">Biografia</label><textarea id="cf-bio" rows={3} maxLength={300} value={rascunho.bio??formando.mensagem?.slice(0,300)??''} onChange={e=>setRascunho(p=>({...p,bio:e.target.value}))} placeholder="Conte um pouco sobre você…" /><p>{(rascunho.bio??formando.mensagem?.slice(0,300)??'').length}/300</p></div>
+            <div className="cf-field"><label htmlFor="cf-nascimento"><CalendarDays size={17} aria-hidden="true"/> Data de nascimento <span className="cf-privado-tag"><LockKeyhole size={12}/> Só você</span></label><input id="cf-nascimento" type="date" autoComplete="bday" min="1900-01-01" max={hoje} value={nascimento} onChange={ev=>setNascimento(ev.target.value)}/><p className="cf-field-info">Opcional. Visível apenas na sua conta.</p>{nascimento&&<button type="button" className="cf-remover-data" onClick={()=>setNascimento('')}>Remover data</button>}</div>
             <fieldset><legend>Cor de destaque</legend><div className="cf-cores">{coresPerfil.map(c=><button key={c.valor} className="cf-cor" type="button" style={{backgroundColor:c.valor}} aria-label={c.nome} title={c.nome} aria-pressed={rascunho.cor===c.valor} onClick={()=>setRascunho(p=>({...p,cor:c.valor}))}/>)}</div></fieldset>
+            </div>
           </fieldset>}
         </div>
-        {!recorte && <footer className="cf-dialog-footer"><button type="button" className="cf-botao" disabled={ocupado} onClick={fechar}>Cancelar</button><button type="submit" className="cf-botao cf-botao-principal" disabled={ocupado}>{ocupado?'Salvando…':'Salvar alterações'}</button></footer>}
       </form>}
     </dialog>,document.body)}
   </>

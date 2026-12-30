@@ -6,13 +6,26 @@ export const coresPerfil = [
 ] as const
 export const bucketPerfil = 'perfis-formandos'
 export interface FormandoBase { id: string; nome: string; curso: string; mensagem: string | null; foto_url: string | null }
-export interface Personalizacao { formando_id: string; bio: string | null; avatar_path: string | null; capa_path: string | null; cor: string; posicao_capa: number }
-export const camposPerfil = 'formando_id,bio,avatar_path,capa_path,cor,posicao_capa'
+export interface Personalizacao { formando_id: string; bio: string | null; avatar_path: string | null; capa_path: string | null; cor: string; posicao_capa: number; nome_exibicao: string | null }
+export const camposPerfil = 'formando_id,bio,avatar_path,capa_path,cor,posicao_capa,nome_exibicao'
 export function perfilPadrao(id: string): Personalizacao {
-  return { formando_id: id, bio: null, avatar_path: null, capa_path: null, cor: coresPerfil[0].valor, posicao_capa: 50 }
+  return { formando_id: id, bio: null, avatar_path: null, capa_path: null, cor: coresPerfil[0].valor, posicao_capa: 50, nome_exibicao: null }
 }
 export function imagemPerfil(path: string | null | undefined, id: string) {
   if (!path || !path.startsWith(id + '/') || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(path)) return null
   return supabase.storage.from(bucketPerfil).getPublicUrl(path).data.publicUrl
 }
 export function corPerfil(cor?: string) { return coresPerfil.find(c => c.valor === cor)?.valor ?? coresPerfil[0].valor }
+
+export interface PerfilPrivado { nascimento: string | null; nome_alterado_em: string | null }
+export const perfilPrivadoPadrao: PerfilPrivado = { nascimento:null, nome_alterado_em:null }
+export function proximaMudancaNome(ultima: string | null): Date | null {
+  if (!ultima) return null
+  const data=new Date(new Date(ultima).getTime()+14*24*60*60*1000)
+  return Number.isFinite(data.getTime()) ? data : null
+}
+export function dataLocalNascimento(data:string|null) {
+  if(!data || !/^\d{4}-\d{2}-\d{2}$/.test(data))return ''
+  return data.split('-').reverse().join('/')
+}
+export function normalizarNomePerfil(nome:string) { return nome.trim().replace(/\s+/g,' ') }
