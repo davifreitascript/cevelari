@@ -50,6 +50,12 @@ export async function criarPixContaFicticiaTeste(req:Request,dep:{projeto:string
     const perfil=await dep.enviar('https://api.mercadolibre.com/users/me',{
       method:'GET',headers:{Authorization:'Bearer '+item.access_token,Accept:'application/json'},signal:AbortSignal.timeout(10000)})
     if(!perfil.ok || !usuarioFicticioConfirmado(await perfil.json(),item.vendedor_id)) return {status:403,resultado:'conta_de_teste_nao_confirmada'}
+    const metodos=await dep.enviar('https://api.mercadopago.com/v1/payment_methods',{
+      method:'GET',headers:{Authorization:'Bearer '+item.access_token,Accept:'application/json'},signal:AbortSignal.timeout(10000)})
+    if(!metodos.ok) return {status:502,resultado:'consulta_metodos_indisponivel',...await diagnosticarErroPixTeste(metodos)}
+    const lista:unknown=await metodos.json()
+    if(!Array.isArray(lista)) throw new Error()
+    if(!lista.some(p=>p && typeof p==='object' && p.id==='pix' && p.status==='active' && p.payment_type_id==='bank_transfer')) return {status:409,resultado:'pix_indisponivel_para_vendedor'}
     const original=criarPagamentoPixSplitTeste(5000,500,'celevari-teste-conta-ficticia-1')
     const payload={...Object.fromEntries(Object.entries(original).filter(([chave])=>chave!=='application_fee')),
       payer:{email:item.comprador_email,first_name:'Test',last_name:'User',identification:{type:'CPF',number:'19119119100'}}}
