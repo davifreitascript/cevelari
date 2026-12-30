@@ -1,3 +1,5 @@
+import SeloVerificado from './SeloVerificado'
+import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { createPortal } from 'react-dom'
@@ -14,6 +16,7 @@ import { supabase } from '../lib/supabase'
 import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
 
 export default function EditorPerfilFormando({ formando, inicial, privadoInicial, indisponivel, administrador=false, publicadoInicial=false }: { formando: FormandoBase; inicial: Personalizacao | null; privadoInicial: PerfilPrivado; indisponivel: boolean; administrador?:boolean; publicadoInicial?:boolean }) {
+  const selos=useSelosVerificados([formando.id])
   const bucket=administrador?bucketPerfilAdmin:bucketPerfil
   const [publicacaoSalva,setPublicacaoSalva]=useState(publicadoInicial)
   const [publicar,setPublicar]=useState(publicadoInicial)
@@ -143,7 +146,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
 
             </div>
             <div className="cf-editor-identidade">
-              <strong>{nome.trim()||nomeAtual}</strong>{username&&<span>@{username}</span>}<span>{formando.curso}</span>
+              <strong>{nome.trim()||nomeAtual}<SeloVerificado nivel={selos[formando.id]}/></strong>{username&&<span>@{username}</span>}{!administrador&&<span>{formando.curso}</span>}
             </div>
             <div className="cf-editor-campos">
               <div className="cf-field"><label htmlFor="cf-nome">Nome de exibição {nomeBloqueado&&<LockKeyhole size={15}/>}</label><input id="cf-nome" type="text" autoComplete="name" maxLength={Math.max(50,nomeAtual.length)} required value={nome} readOnly={nomeBloqueado} onChange={ev=>setNome(ev.target.value)} aria-describedby="cf-nome-regra"/><div className="cf-field-info"><p id="cf-nome-regra">{nomeBloqueado&&proximoNome?'Disponível a partir de '+proximoNome.toLocaleString('pt-BR',{timeZone:'America/Bahia',dateStyle:'short',timeStyle:'short'}):'Você pode alterá-lo a cada 14 dias.'}</p><span>{nome.length}/50</span></div></div>

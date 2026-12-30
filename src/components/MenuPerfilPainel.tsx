@@ -1,3 +1,5 @@
+import SeloVerificado from './SeloVerificado'
+import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import ImagemProtegida from './ImagemProtegida'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
@@ -25,6 +27,7 @@ export default function MenuPerfilPainel({ perfil, compacto, saindo, fecharMenu,
   fecharMenu: () => void
   onLogout: () => void
 }) {
+  const selos=useSelosVerificados([],true)
   const id = useId()
   const [aberto, setAberto] = useState(false)
   const raiz = useRef<HTMLDivElement>(null)
@@ -65,13 +68,13 @@ export default function MenuPerfilPainel({ perfil, compacto, saindo, fecharMenu,
         title={compacto ? 'Menu de perfil' : undefined} onClick={() => setAberto(v => !v)}>
         <Avatar key={perfil.foto ?? 'sem-foto'} nome={perfil.nome} foto={perfil.foto}/>
         <span className="cv-perfil-resumo">
-          <strong>{perfil.nome}</strong><small>{cargo}</small>
+          <strong>{perfil.nome}<SeloVerificado nivel={selos.proprio}/></strong><small>{cargo}</small>
         </span>
         <ChevronsUpDown className="cv-perfil-chevron" size={16} aria-hidden="true"/>
       </button>
       <div id={id} className="cv-perfil-popover" hidden={!aberto}>
         <div className="cv-perfil-identidade">
-          <strong>{perfil.nome}</strong>
+          <strong>{perfil.nome}<SeloVerificado nivel={selos.proprio}/></strong>
           {perfil.email && <small>{perfil.email}</small>}
         </div>
         <nav aria-label="Opções da conta" className="cv-perfil-opcoes">

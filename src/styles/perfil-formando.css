@@ -98,7 +98,7 @@ html[data-theme="dark"] .cf-dialog { --cf-bg:#191817; --cf-text:#f5f1e9; --cf-mu
 
 .cf-editor-identidade { display:grid; gap:4px; margin-top:12px; padding-bottom:18px; border-bottom:1px solid var(--cf-border); }
 .cf-editor-identidade strong { font-size:1.3rem; font-weight:800; overflow-wrap:anywhere; }
-.cf-editor-identidade span { font-size:.85rem; color:var(--cf-muted); }
+.cf-editor-identidade > span { font-size:.85rem; color:var(--cf-muted); }
 .cf-editor-campos { display:grid; gap:20px; padding:20px 0 10px; }
 .cf-field { min-width:0; display:grid; gap:7px; }
 .cf-field label { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:.875rem; font-weight:700; }

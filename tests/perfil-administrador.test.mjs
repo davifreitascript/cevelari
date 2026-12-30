@@ -15,7 +15,7 @@ test('perfil independente e privado por padrão',()=>{
  assert.doesNotMatch(publico,/privado|presentes/i)
 })
 test('equipe tem selo e mídia segregada',()=>{
- assert.match(ler('src/components/CartaoPerfilFormando.tsx'),/ShieldCheck/)
+ assert.match(ler('src/components/SeloVerificado.tsx'),/ShieldCheck/)
  assert.match(ler('src/lib/perfilFormando.ts'),/perfis-administradores/)
  assert.match(ler('supabase/functions/upload-imagem-seguro/index.ts'),/meu_perfil_admin_id/)
  assert.match(ler('src/App.tsx'),/path="\/admin\/perfil"/)

@@ -1,3 +1,5 @@
+import SeloVerificado from './SeloVerificado'
+import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
@@ -79,6 +81,7 @@ function ListaSocial({formandoId,tipoInicial,fechar}:{formandoId:string|null;tip
   },[formandoId,tipo,pagina,chave])
   function selecionar(t:Tipo){setTipo(t);setPagina(0)}
   const lista=resultado?.data
+  const selos=useSelosVerificados(lista?.itens.map(p=>p.id)??[])
   return createPortal(<dialog className="cf-social-dialog" ref={dialog} aria-labelledby="cf-social-titulo" onCancel={e=>{e.preventDefault();fechar()}}>
     <header><h2 id="cf-social-titulo">{tipo==='seguidores'?'Seguidores':'Seguindo'}</h2><button type="button" aria-label="Fechar" className="cf-social-fechar" onClick={fechar}><X size={22}/></button></header>
     {formandoId&&<div className="cf-social-abas" aria-label="Relacionamentos"><button type="button" aria-pressed={tipo==='seguidores'} onClick={()=>selecionar('seguidores')}>Seguidores</button><button type="button" aria-pressed={tipo==='seguindo'} onClick={()=>selecionar('seguindo')}>Seguindo</button></div>}
@@ -88,7 +91,7 @@ function ListaSocial({formandoId,tipoInicial,fechar}:{formandoId:string|null;tip
         {lista.itens.length===0&&<p>{tipo==='seguidores'?'Nenhum perfil público nesta lista.':'Nenhum perfil seguido.'}</p>}
         <ul className="cf-social-pessoas">{lista.itens.map(p=>{
           const foto=imagemPerfil(p.avatar_path,p.id,p.tipo==='administrador'?bucketPerfilAdmin:undefined)||p.foto_url
-          return <li key={p.id}><Link to={(p.tipo==='administrador'?'/equipe/':'/formandos/')+p.id} onClick={fechar}><span className="cf-social-avatar">{foto?<ImagemProtegida src={foto} alt="" loading="lazy"/>:p.nome.charAt(0).toUpperCase()}</span><span className="cf-social-identidade"><strong>{p.nome}</strong>{p.username&&<span>@{p.username}</span>}<span>{p.curso}</span></span><span className="cf-social-acessar">Acessar</span></Link></li>
+          return <li key={p.id}><Link to={(p.tipo==='administrador'?'/equipe/':'/formandos/')+p.id} onClick={fechar}><span className="cf-social-avatar">{foto?<ImagemProtegida src={foto} alt="" loading="lazy"/>:p.nome.charAt(0).toUpperCase()}</span><span className="cf-social-identidade"><strong>{p.nome}<SeloVerificado nivel={selos[p.id]}/></strong>{p.username&&<span>@{p.username}</span>}{p.tipo!=='administrador'&&<span>{p.curso}</span>}</span><span className="cf-social-acessar">Acessar</span></Link></li>
         })}</ul>
         {lista.total>20&&<nav className="cf-social-paginas" aria-label="Páginas"><button type="button" aria-label="Anterior" disabled={pagina===0} onClick={()=>setPagina(p=>p-1)}><ChevronLeft size={20}/></button><span>{pagina+1} / {Math.ceil(lista.total/20)}</span><button type="button" aria-label="Próxima" disabled={(pagina+1)*20>=lista.total} onClick={()=>setPagina(p=>p+1)}><ChevronRight size={20}/></button></nav>}
       </>}
