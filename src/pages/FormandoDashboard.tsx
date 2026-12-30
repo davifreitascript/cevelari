@@ -9,7 +9,7 @@ import { useToast } from '../context/ToastContext'
 import PainelSidebar from '../components/PainelSidebar'
 import Skeleton from '../components/Skeleton'
 
-interface Formando { id:string; nome:string; curso:string; mensagem:string|null; foto_url:string|null }
+interface Formando { id:string; nome:string; curso:string; mensagem:string|null; foto_url:string|null; entrada?:string|null }
 export default function FormandoDashboard() {
   const { formandoId }=useAuth()
   return <PainelIndividual key={formandoId??'sem-formando'} formandoId={formandoId}/>
@@ -31,12 +31,13 @@ function PainelIndividual({formandoId}:{formandoId:string|null}) {
         if(!formandoId)throw new Error('Cadastro indisponível')
         const {data,error}=await supabase.from('formandos').select('id,nome,curso,mensagem,foto_url').eq('id',formandoId).maybeSingle()
         if(error||!data)throw error??new Error('Cadastro indisponível')
-        const [perfil,dadosPrivados]=await Promise.all([
+        const [perfil,dadosPrivados,entrada]=await Promise.all([
           supabase.from('perfis_formandos').select(camposPerfil).eq('formando_id',formandoId).maybeSingle(),
-          supabase.from('perfis_formandos_privados').select('nascimento,nome_alterado_em').eq('formando_id',formandoId).maybeSingle()
+          supabase.from('perfis_formandos_privados').select('nascimento,nome_alterado_em').eq('formando_id',formandoId).maybeSingle(),
+          supabase.rpc('perfil_entrada',{p_formando_id:formandoId})
         ])
         if(!ativo)return
-        setPersonalizacao(perfil.data??null);setPrivado(dadosPrivados.data??perfilPrivadoPadrao);setPerfilIndisponivel(Boolean(perfil.error||dadosPrivados.error));setFormando(data)
+        setPersonalizacao(perfil.data??null);setPrivado(dadosPrivados.data??perfilPrivadoPadrao);setPerfilIndisponivel(Boolean(perfil.error||dadosPrivados.error));setFormando({...data,entrada:entrada.error?null:entrada.data})
         if(perfil.error||dadosPrivados.error)notificar('erro','Não foi possível carregar a personalização do perfil.')
       }catch{
         if(ativo){setFormando(null);notificar('erro','Não foi possível carregar seu cadastro.')}
