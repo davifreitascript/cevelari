@@ -124,7 +124,7 @@ function CadastroPublicoFormulario({ auth, formando }: { auth: ReturnType<typeof
         <section className="cv-login-card" aria-labelledby="cadastro-heading">
           <div className="cv-login-intro">
             <h1 id="cadastro-heading">{formando ? (session ? 'Cadastro de formando' : 'Criar conta de formando') : 'Criar conta'}</h1>
-            <p>{formando ? 'O acesso ao painel de formando depende da aprovação da administração.' : 'Confirme seu e-mail para acessar a Celevari, sem aprovação administrativa.'}</p>
+            <p>{formando ? 'O acesso ao painel de formando depende da aprovação da administração.' : 'Confirme seu e-mail e aceite os documentos para acessar a Celevari, sem aprovação administrativa.'}</p>
           </div>
           <div className="cv-login-content">
           {verificando ? <p role="status" className="cv-signup-hint py-5 text-center">Verificando conta…</p>

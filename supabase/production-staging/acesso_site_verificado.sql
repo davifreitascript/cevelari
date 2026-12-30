@@ -1,23 +1,7 @@
 -- Staged only. Apply in coordinated release, not to production ahead of the new frontend.
 BEGIN;
 
--- The schema is not exposed through PostgREST. Only the boolean for the
--- calling identity is returned, never auth.users data.
-CREATE SCHEMA IF NOT EXISTS celevari_access_private;
-REVOKE ALL ON SCHEMA celevari_access_private FROM PUBLIC;
-GRANT USAGE ON SCHEMA celevari_access_private TO authenticated, anon, service_role;
-CREATE OR REPLACE FUNCTION celevari_access_private.conta_verificada()
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM auth.users u
-    WHERE u.id = (SELECT auth.uid())
-      AND u.email_confirmed_at IS NOT NULL
-      AND u.email IS NOT NULL
-      AND NOT COALESCE(u.is_anonymous, false)
-  );
-$$;
-REVOKE ALL ON FUNCTION celevari_access_private.conta_verificada() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION celevari_access_private.conta_verificada() TO authenticated, anon, service_role;
+-- Prerequisite: acesso_site_aceites.sql, including the verified-session and legal acceptance gate.
 
 -- Remove unauthenticated site reads while preserving current row predicates.
 ALTER POLICY "leitura" ON public.album_site TO authenticated;
@@ -26,11 +10,11 @@ ALTER POLICY "Publico pode visualizar presentes ativos" ON public.presentes TO a
 REVOKE SELECT ON public.album_site, public.turma_site, public.presentes FROM anon;
 
 CREATE POLICY celevari_conta_verificada_leitura ON public.album_site
- AS RESTRICTIVE FOR SELECT TO authenticated USING ((SELECT celevari_access_private.conta_verificada()));
+ AS RESTRICTIVE FOR SELECT TO authenticated USING ((SELECT celevari_access_private.acesso_site()));
 CREATE POLICY celevari_conta_verificada_leitura ON public.turma_site
- AS RESTRICTIVE FOR SELECT TO authenticated USING ((SELECT celevari_access_private.conta_verificada()));
+ AS RESTRICTIVE FOR SELECT TO authenticated USING ((SELECT celevari_access_private.acesso_site()));
 CREATE POLICY celevari_conta_verificada_leitura ON public.presentes
- AS RESTRICTIVE FOR SELECT TO authenticated USING ((SELECT celevari_access_private.conta_verificada()));
+ AS RESTRICTIVE FOR SELECT TO authenticated USING ((SELECT celevari_access_private.acesso_site()));
 
 -- Existing URLs remain database identifiers. The UI resolves these with
 -- signed URLs, so no data or object paths need rewriting.
@@ -58,7 +42,7 @@ CREATE POLICY celevari_presentes_imagens_autenticadas ON storage.objects
  );
 CREATE POLICY celevari_conteudo_storage_verificado ON storage.objects
  AS RESTRICTIVE FOR SELECT TO anon, authenticated
- USING (bucket_id NOT IN ('formandos','presentes','album-turma') OR (SELECT celevari_access_private.conta_verificada()));
+ USING (bucket_id NOT IN ('formandos','presentes','album-turma') OR (SELECT celevari_access_private.acesso_site()));
 
 -- Retain server access and existing authenticated permission; no new payment logic.
 REVOKE EXECUTE ON FUNCTION public.listar_formandos_publicos(), public.obter_indicadores_publicos(),
@@ -84,7 +68,7 @@ AS $function$
   FROM public.presentes p JOIN public.formandos f ON f.id=p.formando_id
   CROSS JOIN public.config_pix_direto c
   CROSS JOIN LATERAL (SELECT public.pix_direto_total(p.id,CASE WHEN c.modo='teste' THEN 'teste' ELSE 'producao' END) AS total) t
-  WHERE p.id=p_presente_id AND p.ativo AND f.publicado AND c.id AND p.valor_meta>0 AND (celevari_access_private.conta_verificada() OR (auth.jwt()->>'role') = 'service_role')
+  WHERE p.id=p_presente_id AND p.ativo AND f.publicado AND c.id AND p.valor_meta>0 AND (celevari_access_private.acesso_site() OR (auth.jwt()->>'role') = 'service_role')
 $function$;
 
 CREATE OR REPLACE FUNCTION public.consultar_arrecadacao_publica(p_presente_id uuid)
@@ -111,7 +95,7 @@ AS $function$
 
     WHERE p.id = p_presente_id
       AND p.ativo = true
-      AND f.publicado = true AND (celevari_access_private.conta_verificada() OR (auth.jwt()->>'role') = 'service_role');
+      AND f.publicado = true AND (celevari_access_private.acesso_site() OR (auth.jwt()->>'role') = 'service_role');
 $function$;
 
 CREATE OR REPLACE FUNCTION public.listar_formandos_publicos()
@@ -127,7 +111,7 @@ AS $function$
         f.mensagem::text,
         f.foto_url::text
     FROM public.formandos AS f
-    WHERE f.publicado IS TRUE AND (celevari_access_private.conta_verificada() OR (auth.jwt()->>'role') = 'service_role');
+    WHERE f.publicado IS TRUE AND (celevari_access_private.acesso_site() OR (auth.jwt()->>'role') = 'service_role');
 $function$;
 
 CREATE OR REPLACE FUNCTION public.obter_indicadores_publicos()
@@ -181,7 +165,7 @@ AS $function$
               AND p.valor_meta > 0
               AND c.arrecadado >= p.valor_meta
         )
-    WHERE (celevari_access_private.conta_verificada() OR (auth.jwt()->>'role') = 'service_role');
+    WHERE (celevari_access_private.acesso_site() OR (auth.jwt()->>'role') = 'service_role');
 $function$;
 
 COMMIT;

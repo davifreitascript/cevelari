@@ -33,3 +33,17 @@ test('SQL restringe consultas e mantém operações de pagamento existentes inta
   assert.match(sql,/split_part\(f\.foto_url/)
   assert.doesNotMatch(sql,/DELETE FROM|TRUNCATE|DROP TABLE/i)
 })
+
+test('aceites de visitantes preservam versões e data do servidor e não admitem alteração pelo navegador', () => {
+  const sql = readFileSync('supabase/production-staging/acesso_site_aceites.sql','utf8')
+  assert.match(sql,/PRIMARY KEY \(user_id, termos_versao, privacidade_versao\)/)
+  assert.match(sql,/aceite_em timestamptz NOT NULL DEFAULT now\(\)/)
+  assert.match(sql,/GRANT INSERT \(user_id\) ON public.aceites_legais_visitantes TO authenticated/)
+  assert.match(sql,/ENABLE ROW LEVEL SECURITY/)
+  assert.match(sql,/public.is_admin\(\) OR public.meu_formando_id\(\) IS NOT NULL/)
+  assert.match(sql,/auth.sessions/)
+  assert.doesNotMatch(sql,/GRANT (UPDATE|DELETE)/)
+  const gate = readFileSync('src/components/SiteRoute.tsx','utf8')
+  assert.match(gate,/rpc\('acesso_site_verificado'\)/)
+  assert.match(gate,/insert\(\{ user_id: id \}\)/)
+})
