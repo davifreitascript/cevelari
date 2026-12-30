@@ -8,7 +8,7 @@ Deno.serve(async req=>{
  const headers={'Access-Control-Allow-Origin':origem,'Access-Control-Allow-Headers':'authorization, apikey, x-client-info, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store','Vary':'Origin'}
  const responder=(status:number,body:unknown)=>Response.json(body,{status,headers})
  // O endpoint está restrito ao projeto de homologação e não habilita pagamentos.
- if(!['http://localhost:5173','https://celevari.com.br','https://celevari.vercel.app','https://formandos-c5ms6akrq-workoutwave.vercel.app'].includes(origem)) return Response.json({erro:'Origem inválida'},{status:403})
+ if(!['http://localhost:5173','https://celevari.com.br','https://celevari.vercel.app','https://formandos-c5ms6akrq-workoutwave.vercel.app','https://formandos-git-feat-mercadopago-payments-split-teste-workoutwave.vercel.app'].includes(origem)) return Response.json({erro:'Origem inválida'},{status:403})
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
  if(req.method!=='POST')return responder(405,{erro:'Método inválido'})
  if(Deno.env.get('SUPABASE_URL')!==projeto)return responder(503,{erro:'Integração em preparação'})

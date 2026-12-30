@@ -5,7 +5,7 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}
 const moeda=(c:number)=>(c/100).toFixed(2)
 Deno.serve(async req=>{
  const origem=req.headers.get('origin')??''
- if(!['https://celevari.com.br','https://celevari.vercel.app','http://localhost:5173','https://formandos-c5ms6akrq-workoutwave.vercel.app'].includes(origem))return Response.json({erro:'Origem inválida'},{status:403})
+ if(!['https://celevari.com.br','https://celevari.vercel.app','http://localhost:5173','https://formandos-c5ms6akrq-workoutwave.vercel.app','https://formandos-git-feat-mercadopago-payments-split-teste-workoutwave.vercel.app'].includes(origem))return Response.json({erro:'Origem inválida'},{status:403})
  const headers={'Access-Control-Allow-Origin':origem,'Access-Control-Allow-Headers':'authorization, apikey, x-client-info, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store','Vary':'Origin'}
  const resp=(status:number,b:unknown)=>Response.json(b,{status,headers})
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
