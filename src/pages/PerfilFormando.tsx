@@ -26,7 +26,7 @@ function PerfilIndividual({id}:{id:string}) {
         if (error || !data) throw error ?? new Error('Não encontrado')
         const resultado = await supabase.from('perfis_formandos').select(camposPerfil).eq('formando_id',id).maybeSingle()
         if (!ativo) return
-        setFormando(data); setPerfil(resultado.data ?? null)
+        setFormando(data as FormandoBase); setPerfil(resultado.data ?? null)
       } catch { if(ativo) setErro('Este perfil não está disponível.') }
       finally { if(ativo) setLoading(false) }
     }
