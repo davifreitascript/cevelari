@@ -1,5 +1,5 @@
 
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { IDENTIFICACAO_PUBLICA, VERSAO_LEGAL } from '../lib/legal'
 import PaginaInstitucional from '../components/PaginaInstitucional'
 
@@ -166,7 +166,29 @@ const secoes = [
   },
 ]
 
+const complementosMarketplace: Record<string, string[]> = {
+  "3": [
+    "No Mercado Pago, quando habilitado, são tratados o identificador da conta vendedora, credenciais de autorização OAuth, referências de pagamento, valores, comissão, estados, devoluções e registros técnicos de conciliação. Dados do pagador, como e-mail e documento, serão solicitados apenas quando necessários ao processamento pelo provedor. Em homologação, use apenas contas e dados fictícios; na produção, os dados reais serão utilizados nos limites necessários."
+  ],
+  "4": [
+    "Os dados de pagamento também permitem verificar o destinatário, conciliar transações, evitar duplicidades, registrar comissões e tratar divergências, devoluções e contestações."
+  ],
+  "8": [
+    "No Mercado Pago, o provedor recebe os dados necessários ao pagamento e à divisão da contribuição entre formando e Celevari. A Celevari consulta os estados por API e recebe notificações autenticadas, sem acessar o extrato bancário do formando. Uma confirmação do provedor não representa garantia de disponibilidade imediata dos recursos."
+  ],
+  "10": [
+    "A autorização da conta vendedora e os registros de pagamento são conservados conforme a necessidade de conexão, conciliação e obrigações legais. O encerramento da conexão interrompe novas cobranças; credenciais não necessárias devem ser revogadas ou eliminadas, e registros necessários a operações pendentes podem continuar protegidos."
+  ],
+  "11": [
+    "As credenciais OAuth são mantidas no servidor, em armazenamento protegido e com acesso restrito. Não devem ser compartilhadas por chat ou inseridas em campos públicos; notificações e consultas são validadas antes de atualizar o estado financeiro."
+  ]
+}
+const secoesMarketplace = secoes.map(secao => ({...secao, paragrafos: [...secao.paragrafos.map(p => p.replace('Para receber, o formando','Para receber pelo Pix direto, o formando').replace('Cada contribuição real','Cada contribuição via Pix direto').replace('Gerar um código não reserva saldo','Gerar um código de Pix direto não reserva saldo').replace('Mercado Pago: tratamento relacionado ao histórico de operações anteriores, quando aplicável.','Mercado Pago: processamento, divisão de pagamentos, conciliação, prevenção a fraudes e devoluções, além do histórico de operações, conforme aplicável.')), ...(complementosMarketplace[secao.titulo.split('.')[0]] ?? [])]}))
+
 export default function PoliticaDePrivacidade() {
+  const [params] = useSearchParams()
+  const producao = import.meta.env.VITE_SUPABASE_URL === 'https://gspxzzwlpbubbzhxhfpi.supabase.co'
+  const marketplace = (producao || import.meta.env.VITE_SUPABASE_URL === 'https://lutsejvjiinjvzgrjtrw.supabase.co') && params.get('versao') === '1.6'
   return (
     <PaginaInstitucional
       categoria="Informações legais"
@@ -177,20 +199,21 @@ export default function PoliticaDePrivacidade() {
 
         <div className="mb-10 rounded-xl border border-[#e8e4dc] bg-white p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9b8055]">
-            Pix direto ao formando
+            {marketplace ? (producao ? 'Integração Mercado Pago' : 'Pix direto e Mercado Pago · homologação') : 'Pix direto ao formando'}
           </p>
 
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-            Versão {VERSAO_LEGAL}
+            Versão {marketplace ? (producao ? '1.6 · Mercado Pago' : '1.6 (homologação)') : VERSAO_LEGAL}
           </p>
 
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">
             Saiba quais dados aparecem no site, no código Pix e nos registros de contribuição.
           </p>
+          {producao && (marketplace ? <p className="mt-3 text-sm text-neutral-600">Esta versão rege a conexão de contas Mercado Pago. A realização de pagamentos está condicionada à liberação do serviço. A versão 1.5 permanece aplicável ao Pix direto e seus registros.</p> : <Link to="/politica-de-privacidade?versao=1.6" className="mt-3 inline-block text-sm underline text-[#765d35]">Consultar versão 1.6 — Mercado Pago</Link>)}
         </div>
 
         <div className="divide-y divide-[#e8e4dc]">
-          {secoes.map((secao) => (
+          {(marketplace ? secoesMarketplace : secoes).map((secao) => (
             <section
               key={secao.titulo}
               className="py-8 first:pt-0"
@@ -237,7 +260,7 @@ export default function PoliticaDePrivacidade() {
             </Link>
 
             <Link
-              to="/termos-de-uso"
+              to={marketplace ? '/termos-de-uso?versao=1.6' : '/termos-de-uso'}
               className="inline-flex rounded-lg border border-[#c5a46d]/40 px-7 py-3 text-sm font-medium text-[#c5a46d] transition hover:bg-white/5"
             >
               Termos de Uso

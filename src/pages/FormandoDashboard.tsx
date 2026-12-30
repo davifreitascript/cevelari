@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import PainelSidebar from '../components/PainelSidebar'
 import Skeleton from '../components/Skeleton'
+import MercadoPagoResumo from '../components/MercadoPagoResumo'
 import IndicadoresPixDireto from '../components/IndicadoresPixDireto'
 
 interface Formando {
@@ -134,6 +135,7 @@ export default function FormandoDashboard() {
             ))}
           </nav>
           <IndicadoresPixDireto admin={false} autorizado={mfaVerificado === true} identidade={formandoId ?? ''} />
+          {mfaVerificado === true && <MercadoPagoResumo key={formandoId ?? ''} />}
         </div>
       </main>
     </div>

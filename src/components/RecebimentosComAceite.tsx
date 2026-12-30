@@ -61,6 +61,6 @@ function PainelAceite() {
     </section>}
     {/* O histórico permanece disponível enquanto o aceite é verificado. */}
     <RecebimentosPixDireto key={aceito===true?'legal-atual':'legal-pendente'} aceiteLegal={aceito} />
-    <MercadoPagoProducao />
+    <MercadoPagoProducao aceiteGeral={aceito===true} />
   </>
 }
