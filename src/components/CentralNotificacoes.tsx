@@ -1,13 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Bell, BellOff, CheckCheck, ChevronRight, Clock3, Gift, RefreshCw, Sparkles, UserRound, Wrench, X } from 'lucide-react'
+import { Bell, BellOff, CheckCheck, ChevronRight, Clock3, Gift, RefreshCw, Sparkles, UserRound, UserPlus, Wrench, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useCentralNotificacoes } from '../context/CentralNotificacoesContext'
 import { useAuth } from '../context/AuthContext'
 import type { TipoNotificacao } from '../lib/centralNotificacoes'
 import '../styles/central-notificacoes.css'
 
-const icones = { novidade: Sparkles, manutencao: Wrench, conta: UserRound, pix: Gift, admin: Clock3 }
-const categorias: Record<TipoNotificacao, string> = { novidade: 'Novidades', manutencao: 'Manutenção', conta: 'Conta', pix: 'Pix', admin: 'Administração' }
+const icones = { novidade: Sparkles, manutencao: Wrench, conta: UserRound, pix: Gift, admin: Clock3, social: UserPlus }
+const categorias: Record<TipoNotificacao, string> = { novidade: 'Novidades', manutencao: 'Manutenção', conta: 'Conta', pix: 'Pix', admin: 'Administração', social: 'Seguidores' }
 const formato = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'America/Bahia' })
 function dataLegivel(data?: string) {
   if (!data) return ''

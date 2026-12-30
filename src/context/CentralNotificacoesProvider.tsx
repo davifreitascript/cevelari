@@ -4,7 +4,7 @@ import { useAuth } from './AuthContext'
 import { CentralNotificacoesContext } from './CentralNotificacoesContext'
 import { historicoChangelog } from '../data/changelog'
 import { consultarManutencao, type ConsultaManutencao } from '../lib/consultarManutencao'
-import { avisoAtual, avisoQuantidade, cadastroNotificacao, chaveLeitura, lerIds, marcarIds, novidadesPublicas, type NotificacaoCentral } from '../lib/centralNotificacoes'
+import { avisoAtual, avisoQuantidade, cadastroNotificacao, chaveLeitura, lerIds, marcarIds, novidadesPublicas, notificacaoSeguidor, type NotificacaoSeguidor, type NotificacaoCentral } from '../lib/centralNotificacoes'
 import { supabase } from '../lib/supabase'
 
 const novidades = novidadesPublicas(historicoChangelog)
@@ -24,7 +24,8 @@ export function CentralNotificacoesProvider({ children }: { children: ReactNode 
   // A consulta de Pix exige AAL2; nenhuma mensagem bancária deve aparecer sem a verificação.
   const pix = formando && auth.mfaVerificado
   const conta = !!uid && pronto && !auth.isAdmin && (!auth.mfaConfigurado || auth.mfaVerificado)
-  const escopo = uid && pronto ? [uid, admin, formando, pix, conta].join(':') : ''
+  const social = formando && (!auth.mfaConfigurado || auth.mfaVerificado)
+  const escopo = uid && pronto ? [uid, admin, formando, pix, conta, social].join(':') : ''
   const [privadas, setPrivadas] = useState<Privadas | null>(null)
   const [manutencao, setManutencao] = useState<ConsultaManutencao | null>(null)
   const [falhaManutencao, setFalhaManutencao] = useState(false)
@@ -58,7 +59,7 @@ export function CentralNotificacoesProvider({ children }: { children: ReactNode 
   }, [revisao])
 
   useEffect(() => {
-    if (!uid || !escopo || !(admin || conta || pix)) return
+    if (!uid || !escopo || !(admin || conta || pix || social)) return
     let ativo = true
     let consultando = false
     const abortar = new AbortController()
@@ -67,6 +68,11 @@ export function CentralNotificacoesProvider({ children }: { children: ReactNode 
       consultando = true
       // Apenas campos necessários, escopo do usuário e RLS existentes.
       const tarefas: PromiseLike<NotificacaoCentral[]>[] = []
+      if (social) tarefas.push(supabase.rpc('notificacoes_social_formando').abortSignal(abortar.signal).then(({data,error})=>{
+        if(error) throw error
+        if(!Array.isArray(data))throw new Error('Resposta inválida')
+        return data.map((r:NotificacaoSeguidor)=>notificacaoSeguidor(r))
+      }))
       if (conta) tarefas.push(supabase.from('solicitacoes_cadastro_formando')
         .select('status,solicitado_em,decidido_em').eq('auth_user_id', uid!).abortSignal(abortar.signal).maybeSingle()
         .then(({ data, error }) => {
@@ -126,7 +132,7 @@ export function CentralNotificacoesProvider({ children }: { children: ReactNode 
       window.removeEventListener('focus', consultar)
       document.removeEventListener('visibilitychange', consultar)
     }
-  }, [uid, escopo, admin, conta, pix, formando, pathname, revisao])
+  }, [uid, escopo, admin, conta, pix, social, formando, pathname, revisao])
 
   const chave = chaveLeitura(uid)
   const [leitura, setLeitura] = useState<{ chave: string; ids: string[] }>(() => ({ chave, ids: lerStorage(chave) }))
@@ -147,7 +153,7 @@ export function CentralNotificacoesProvider({ children }: { children: ReactNode 
   const lista = [...avisoAtual(manutencao?.aviso), ...(atual?.lista ?? []), ...novidades]
   return <CentralNotificacoesContext.Provider value={{
     lista, lidas, marcar, atualizar, manutencao,
-    carregando: !manutencao && !falhaManutencao || !!escopo && (admin || conta || pix) && !atual,
+    carregando: !manutencao && !falhaManutencao || !!escopo && (admin || conta || pix || social) && !atual,
     falha: falhaManutencao || !!atual?.falha,
   }}>{children}</CentralNotificacoesContext.Provider>
 }

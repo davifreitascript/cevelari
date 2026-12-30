@@ -5,7 +5,7 @@ export const coresPerfil = [
   { valor: '#a05d65', nome: 'Rosé' }, { valor: '#4d4d50', nome: 'Grafite' },
 ] as const
 export const bucketPerfil = 'perfis-formandos'
-export interface FormandoBase { id: string; nome: string; curso: string; mensagem: string | null; foto_url: string | null; username?: string | null }
+export interface FormandoBase { id: string; nome: string; curso: string; mensagem: string | null; foto_url: string | null; username?: string | null; entrada?: string | null }
 export interface Personalizacao { formando_id: string; bio: string | null; avatar_path: string | null; capa_path: string | null; cor: string; posicao_capa: number; nome_exibicao: string | null; username: string | null }
 export const camposPerfil = 'formando_id,bio,avatar_path,capa_path,cor,posicao_capa,nome_exibicao,username'
 export function perfilPadrao(id: string): Personalizacao {
