@@ -7,6 +7,7 @@ const reais=(n:number)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency
 const estados:Record<string,string>={em_processamento:'Criação não confirmada',aguardando_pagamento:'Aguardando pagamento',pago:'Aprovado',em_revisao:'Em revisão',em_disputa:'Em disputa',cancelado:'Cancelado',expirado:'Expirado',reembolsado:'Reembolsado',reembolso_parcial:'Reembolso parcial'}
 export default function MercadoPagoPiloto(){
  const [estado,setEstado]=useState<Estado|null>(null),[erro,setErro]=useState(''),[versao,setVersao]=useState(0),[ocupado,setOcupado]=useState(false),[bloqueado,setBloqueado]=useState(false),[carregando,setCarregando]=useState(true),[copiado,setCopiado]=useState(false)
+ const [agora,setAgora]=useState(0)
  const [nome,setNome]=useState(''),[sobrenome,setSobrenome]=useState(''),[email,setEmail]=useState(''),[cpf,setCpf]=useState(''),[aceite,setAceite]=useState(false),[kyc,setKyc]=useState(false)
  const lock=useRef(false),producao=import.meta.env.VITE_SUPABASE_URL==='https://gspxzzwlpbubbzhxhfpi.supabase.co'
  useEffect(()=>{
@@ -18,12 +19,16 @@ export default function MercadoPagoPiloto(){
     const r=await supabase.rpc('mp_marketplace_piloto_status')
     if(!ativo)return
     if(r.error||!r.data||typeof r.data.habilitado!=='boolean')throw new Error()
-    setEstado(r.data)
+    setEstado(r.data);setAgora(Date.now())
    }catch{if(ativo)setErro('Não foi possível consultar a validação do split.')}
    finally{if(ativo)setCarregando(false)}
   },0)
   return()=>{ativo=false;window.clearTimeout(timer)}
  },[versao,producao])
+ useEffect(()=>{
+  const timer=window.setInterval(()=>setAgora(Date.now()),1000)
+  return()=>window.clearInterval(timer)
+ },[])
  useEffect(()=>{
   if(!estado?.tentativa||!['em_processamento','aguardando_pagamento','em_revisao'].includes(estado.tentativa.status))return
   const timer=window.setInterval(()=>setVersao(v=>v+1),30000)
@@ -49,7 +54,7 @@ export default function MercadoPagoPiloto(){
   {carregando&&!estado?<p role="status">Consultando…</p>:t?<div className="space-y-3">
    <p><strong>{estados[t.status]??'Em revisão'}</strong> · {reais(t.valor_centavos)} · Comissão nominal {reais(t.comissao_centavos)}</p>
    {t.pagamento_id&&<p className="text-sm break-all">ID no Mercado Pago: {t.pagamento_id}</p>}
-   {t.qr_code&&t.expira_em&&Date.parse(t.expira_em)>Date.now()&&<div className="space-y-2"><label className="cv-notif-fields">Pix copia e cola<textarea readOnly value={t.qr_code} rows={3}/></label><button type="button" className="cv-notif-primary" onClick={()=>void navigator.clipboard.writeText(t.qr_code??'').then(()=>setCopiado(true)).catch(()=>setErro('Copie o código manualmente.'))}>{copiado?'Copiado':'Copiar Pix'}</button><p className="text-sm">Confira beneficiário e valor no banco. Pague no máximo uma vez, utilizando a conta do pagador indicado.</p></div>}
+   {t.qr_code&&t.expira_em&&Date.parse(t.expira_em)>agora&&<div className="space-y-2"><label className="cv-notif-fields">Pix copia e cola<textarea readOnly value={t.qr_code} rows={3}/></label><button type="button" className="cv-notif-primary" onClick={()=>{if(!t.expira_em||Date.parse(t.expira_em)<=Date.now()){setErro('O prazo do código terminou. Não repita a cobrança.');setVersao(v=>v+1);return}void navigator.clipboard.writeText(t.qr_code??'').then(()=>setCopiado(true)).catch(()=>setErro('Copie o código manualmente.'))}}>{copiado?'Copiado':'Copiar Pix'}</button><p className="text-sm">Confira beneficiário e valor no banco. Pague no máximo uma vez, utilizando a conta do pagador indicado.</p></div>}
    {t.motivo_conciliacao&&<p role="status">A conciliação requer verificação. Não repita a cobrança.</p>}
    {t.ultima_conciliacao_em&&<p className="text-sm">Última consulta: {new Date(t.ultima_conciliacao_em).toLocaleString('pt-BR')}</p>}
    {t.status==='pago'&&<p className="text-sm">Pagamento aprovado pelo provedor. Confirme a comissão e o crédito do formando nos extratos de ambas as contas antes de liberar o checkout.</p>}
