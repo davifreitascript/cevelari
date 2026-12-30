@@ -1,0 +1,11 @@
+/* Selo compacto ao lado do nome; a forma também distingue a equipe. */
+.cv-selo{display:inline-flex;align-items:center;justify-content:center;vertical-align:-.08em;margin-inline-start:.28em;font-size:.86em;line-height:1;flex:none;white-space:nowrap;cursor:help;}
+.cv-selo svg{flex:none;display:block;}
+.cv-selo-bronze{color:#a16435;}
+.cv-selo-prata{color:#657687;}
+.cv-selo-ouro{color:#a57b13;}
+.cv-selo-equipe{color:#6450b4;}
+html[data-theme="dark"] .cv-selo-bronze{color:#dba77d;}
+html[data-theme="dark"] .cv-selo-prata{color:#b9c7d4;}
+html[data-theme="dark"] .cv-selo-ouro{color:#e4bd53;}
+html[data-theme="dark"] .cv-selo-equipe{color:#b8a7ff;}

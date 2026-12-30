@@ -1,3 +1,5 @@
+import SeloVerificado from '../components/SeloVerificado'
+import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import SocialFormando from '../components/SocialFormando'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -6,6 +8,7 @@ import { useSolicitacaoCadastro } from '../hooks/useSolicitacaoCadastro'
 
 export default function ContaVisitante() {
   const { session, signOut, isAdmin, isFormando, adminLoading, formandoLoading } = useAuth()
+  const selos=useSelosVerificados([],true)
   const navigate = useNavigate()
   const inscricao = useSolicitacaoCadastro(!isAdmin && !isFormando ? session?.user.id ?? null : null)
   const [saindo, setSaindo] = useState(false)
@@ -16,7 +19,7 @@ export default function ContaVisitante() {
     catch { setErro('Não foi possível sair. Tente novamente.'); setSaindo(false) }
   }
   return <main className="mx-auto max-w-xl px-6 py-16">
-    <h1 className="font-serif text-3xl">Minha conta</h1>
+    <h1 className="font-serif text-3xl">Minha conta<SeloVerificado nivel={selos.proprio}/></h1>
     <section className="mt-6 space-y-4 rounded-xl border border-[#c5a46d]/30 p-6">
       <p className="text-sm opacity-70">E-mail verificado</p>
       <p className="break-all font-medium">{session?.user.email}</p>

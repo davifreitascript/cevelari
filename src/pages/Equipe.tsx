@@ -1,6 +1,7 @@
+import SeloVerificado from '../components/SeloVerificado'
+import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import { useEffect,useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ShieldCheck } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { imagemPerfil,bucketPerfilAdmin } from '../lib/perfilFormando'
 import ImagemProtegida from '../components/ImagemProtegida'
@@ -9,6 +10,7 @@ import '../styles/diretorio-formandos.css'
 type Pessoa={id:string;nome:string;username:string|null;bio:string|null;avatar_path:string|null}
 export default function Equipe(){
   const [pessoas,setPessoas]=useState<Pessoa[]>([])
+  const selos=useSelosVerificados(pessoas.map(p=>p.id))
   const [loading,setLoading]=useState(true)
   const [erro,setErro]=useState(false)
   useEffect(()=>{
@@ -33,7 +35,7 @@ export default function Equipe(){
     <header className="cv-diretorio-header"><div><h1>Equipe Celevari</h1><Link className="cv-diretorio-equipe" to="/formandos">Nossos formandos</Link></div></header>
     {loading?<Skeleton className="h-24 w-full"/>:erro?<p role="alert">Não foi possível carregar a equipe.</p>:!pessoas.length?<p className="py-12 text-center">Nenhum perfil administrativo publicado ainda.</p>:<ul className="cv-diretorio-lista" aria-label="Equipe Celevari">{pessoas.map(p=>{
       const avatar=imagemPerfil(p.avatar_path,p.id,bucketPerfilAdmin)
-      return <li className="cv-diretorio-item" key={p.id}><div className="cv-diretorio-avatar">{avatar?<ImagemProtegida src={avatar} alt="" loading="lazy"/>:<span aria-hidden="true">{p.nome.charAt(0).toUpperCase()}</span>}</div><div className="cv-diretorio-identidade"><h2>{p.nome}</h2>{p.username&&<p className="cv-diretorio-username">@{p.username}</p>}<p className="cv-diretorio-curso"><ShieldCheck size={15} aria-hidden="true"/> Administrador</p>{p.bio&&<p className="cv-diretorio-bio">{p.bio}</p>}</div><Link className="cv-diretorio-acessar" to={'/equipe/'+p.id} aria-label={'Acessar perfil de '+p.nome}>Acessar</Link></li>
+      return <li className="cv-diretorio-item" key={p.id}><div className="cv-diretorio-avatar">{avatar?<ImagemProtegida src={avatar} alt="" loading="lazy"/>:<span aria-hidden="true">{p.nome.charAt(0).toUpperCase()}</span>}</div><div className="cv-diretorio-identidade"><h2>{p.nome}<SeloVerificado nivel={selos[p.id]}/></h2>{p.username&&<p className="cv-diretorio-username">@{p.username}</p>}{p.bio&&<p className="cv-diretorio-bio">{p.bio}</p>}</div><Link className="cv-diretorio-acessar" to={'/equipe/'+p.id} aria-label={'Acessar perfil de '+p.nome}>Acessar</Link></li>
     })}</ul>}
   </section></main>
 }

@@ -1,5 +1,7 @@
+import SeloVerificado from './SeloVerificado'
+import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import type { ReactNode } from 'react'
-import { GraduationCap, CalendarDays, ShieldCheck } from 'lucide-react'
+import { GraduationCap, CalendarDays } from 'lucide-react'
 import { formatarEntradaCelevari } from '../lib/entradaCelevari'
 import ImagemProtegida from './ImagemProtegida'
 import { imagemPerfil, bucketPerfil, bucketPerfilAdmin, type FormandoBase, type Personalizacao } from '../lib/perfilFormando'
@@ -9,6 +11,7 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
   formando: FormandoBase; perfil?: Personalizacao | null; compacto?: boolean; acoes?: ReactNode;
   previaAvatar?: string; previaCapa?: string; ocultarAvatar?: boolean; ocultarCapa?: boolean; detalhePrivado?: ReactNode; social?: ReactNode; administrador?:boolean
 }) {
+  const selos=useSelosVerificados([formando.id])
   const bucket=administrador?bucketPerfilAdmin:bucketPerfil
   const avatar = previaAvatar || (!ocultarAvatar ? imagemPerfil(perfil?.avatar_path, formando.id,bucket) : null) || formando.foto_url
   const capa = previaCapa || (!ocultarCapa ? imagemPerfil(perfil?.capa_path, formando.id,bucket) : null)
@@ -25,11 +28,11 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
         </div>
         {acoes && <div className="cf-acoes">{acoes}</div>}
       </div>
-      {compacto ? <h2 className="cf-nome">{nome}</h2> : <h1 className="cf-nome">{nome}</h1>}
+      {compacto ? <h2 className="cf-nome">{nome}<SeloVerificado nivel={selos[formando.id]}/></h2> : <h1 className="cf-nome">{nome}<SeloVerificado nivel={selos[formando.id]}/></h1>}
       {(perfil?.username ?? formando.username) && <p className="cf-username">@{perfil?.username ?? formando.username}</p>}
       {!compacto && (perfil?.bio ?? formando.mensagem)?.trim() && <p className="cf-bio">{perfil?.bio ?? formando.mensagem}</p>}
       <div className="cf-metadados">
-        {administrador?<p className="cf-admin-selo"><ShieldCheck size={16} aria-hidden="true"/> Administrador</p>:<p className="cf-curso"><GraduationCap size={16} aria-hidden="true"/><span>{formando.curso}</span></p>}
+        {!administrador&&<p className="cf-curso"><GraduationCap size={16} aria-hidden="true"/><span>{formando.curso}</span></p>}
         {!compacto && entrada && <p className="cf-entrada"><CalendarDays size={16} aria-hidden="true"/> Desde {entrada}</p>}
         {!compacto && detalhePrivado && <div className="cf-detalhe-privado">{detalhePrivado}</div>}
       </div>

@@ -1,3 +1,5 @@
+import SeloVerificado from '../components/SeloVerificado'
+import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, GraduationCap, SearchX, Search } from 'lucide-react'
@@ -48,6 +50,7 @@ export default function Formandos() {
   const filtrados = useMemo(() => filtrarFormandos(formandos,busca), [formandos,busca])
   const { itens: visiveis, atual, totalPaginas, inicio, fim } = useMemo(() => recortarPagina(filtrados,pagina),[filtrados,pagina])
   const ids = useMemo(() => visiveis.map(f=>f.id),[visiveis])
+  const selos=useSelosVerificados(ids)
   const chave = ids.join(',')
   useEffect(() => {
     if (!ids.length) return
@@ -88,7 +91,7 @@ export default function Formandos() {
               return <li className="cv-diretorio-item" key={f.id}>
                 <div className="cv-diretorio-avatar">{avatar?<ImagemProtegida src={avatar} alt="" loading="lazy" decoding="async"/>:<span aria-hidden="true">{f.nome.trim().charAt(0).toUpperCase()}</span>}</div>
                 <div className="cv-diretorio-identidade">
-                  <h2>{f.nome}</h2>{f.username&&<p className="cv-diretorio-username">@{f.username}</p>}
+                  <h2>{f.nome}<SeloVerificado nivel={selos[f.id]}/></h2>{f.username&&<p className="cv-diretorio-username">@{f.username}</p>}
                   <p className="cv-diretorio-curso"><GraduationCap size={15} aria-hidden="true"/><span>{f.curso}</span></p>
                   {bio?.trim()&&<p className="cv-diretorio-bio">{bio}</p>}
                 </div>
