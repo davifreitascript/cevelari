@@ -32,7 +32,7 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
         {!compacto && entrada && <p className="cf-entrada"><CalendarDays size={16} aria-hidden="true"/> Desde {entrada}</p>}
         {!compacto && detalhePrivado && <div className="cf-detalhe-privado">{detalhePrivado}</div>}
       </div>
-      {!compacto && social && <div className="cf-social-slot">{social}</div>
+      {!compacto && social && <div className="cf-social-slot">{social}</div>}
     </div>
   </article>
 }
