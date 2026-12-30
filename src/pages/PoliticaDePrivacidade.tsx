@@ -212,6 +212,11 @@ export default function PoliticaDePrivacidade() {
           {producao && (marketplace ? <p className="mt-3 text-sm text-neutral-600">Esta versão rege a conexão de contas Mercado Pago. A realização de pagamentos está condicionada à liberação do serviço. A versão 1.5 permanece aplicável ao Pix direto e seus registros.</p> : <Link to="/politica-de-privacidade?versao=1.6" className="mt-3 inline-block text-sm underline text-[#765d35]">Consultar versão 1.6 — Mercado Pago</Link>)}
         </div>
 
+        <section className="mb-10 rounded-xl border border-[#c6a66a]/40 bg-white p-6" aria-labelledby="aviso-acesso">
+          <h2 id="aviso-acesso" className="font-serif text-xl text-neutral-900">Aviso de acesso vigente · 30/12/2026</h2>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-600">Desde 30/12/2026, o acesso às páginas do site é reservado a contas verificadas. Para o cadastro de visitante, tratamos o e-mail, o identificador da conta, os registros técnicos de autenticação e a versão e data do aceite dos documentos. Esses registros ficam separados dos cadastros de formandos e das contribuições. Os documentos legais e os canais de autenticação continuam acessíveis antes do cadastro.</p>
+          <p className="mt-2 text-sm text-neutral-600">Este aviso operacional não altera as versões anteriores dos documentos nem as condições de pagamento.</p>
+        </section>
         <div className="divide-y divide-[#e8e4dc]">
           {(marketplace ? secoesMarketplace : secoes).map((secao) => (
             <section

@@ -176,6 +176,11 @@ export default function TermosDeUso() {
           {producao && (marketplace ? <p className="mt-3 text-sm text-neutral-600">Esta versão rege a conexão de contas Mercado Pago. A realização de pagamentos está condicionada à liberação do serviço. A versão 1.5 permanece aplicável ao Pix direto e seus registros.</p> : <Link to="/termos-de-uso?versao=1.6" className="mt-3 inline-block text-sm underline text-[#765d35]">Consultar versão 1.6 — Mercado Pago</Link>)}
         </div>
 
+        <section className="mb-10 rounded-xl border border-[#c6a66a]/40 bg-white p-6" aria-labelledby="aviso-acesso">
+          <h2 id="aviso-acesso" className="font-serif text-xl text-neutral-900">Aviso de acesso vigente · 30/12/2026</h2>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-600">Desde 30/12/2026, a navegação na Celevari e o início de novas contribuições pela interface do site exigem uma conta com e-mail verificado. Visitantes não precisam de aprovação administrativa; o acesso ao painel de formando continua sujeito à aprovação. A referência a contribuições sem conta na seção de pagamentos diz respeito ao fluxo anterior. Códigos Pix já emitidos e condições financeiras anteriores permanecem sujeitos às regras aplicáveis à respectiva operação.</p>
+          <p className="mt-2 text-sm text-neutral-600">Este aviso operacional não altera as versões anteriores dos documentos nem as condições de pagamento.</p>
+        </section>
         <div className="divide-y divide-[#e8e4dc]">
           {(marketplace ? secoesMarketplace : secoes).map((secao) => (
             <section
