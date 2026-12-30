@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { VERSAO_LEGAL } from '../lib/legal'
 import AceiteLegal from './AceiteLegal'
 import RecebimentosPixDireto from './RecebimentosPixDireto'
+import MercadoPagoProducao from './MercadoPagoProducao'
 
 export default function RecebimentosComAceite() {
   const {session,mfaLoading,mfaErro,mfaConfigurado,mfaVerificado} = useAuth()
@@ -60,5 +61,6 @@ function PainelAceite() {
     </section>}
     {/* O histórico permanece disponível enquanto o aceite é verificado. */}
     <RecebimentosPixDireto key={aceito===true?'legal-atual':'legal-pendente'} aceiteLegal={aceito} />
+    <MercadoPagoProducao />
   </>
 }
