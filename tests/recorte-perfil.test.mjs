@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {calcularRecorte,AJUSTE_INICIAL,formatoRecorte} from '../src/lib/recortePerfil.ts'
+import {calcularRecorte,AJUSTE_INICIAL,formatoRecorte,janelaRecorte,deslocarRecorte} from '../src/lib/recortePerfil.ts'
 const ler=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
 test('recorte central, zoom, limites e rotação sem área vazia',()=>{
   for(const [w,h] of [[4000,3000],[1080,1920],[500,500],[1800,400]])for(const ratio of [1,4])for(const giro of [0,90,180,270,-90])for(const zoom of [1,2,4])for(const xy of [0,50,100]){
@@ -31,4 +31,30 @@ test('modal nativo, toasts no top-layer, dashboard sem atalhos e Pix direto',()=
   assert.match(css,/100dvh/)
   assert.match(css,/\.cf-capa\s*\{[^}]*width:100%[^}]*max-height:240px/)
   assert.match(css,/\.cf-capa-img\s*\{[^}]*position:absolute[^}]*inset:0[^}]*width:100%[^}]*height:100%[^}]*object-fit:cover/)
+})
+
+test('janela central e arraste: tamanho correto, limites e reversão imediata',()=>{
+  for(const [w,h] of [[900,600],[320,200],[500,800]])for(const ratio of [1,4]){
+    const j=janelaRecorte(w,h,ratio)
+    assert.ok(j.x>=0&&j.y>=0&&j.x+j.w<=w&&j.y+j.h<=h)
+    assert.ok(Math.abs(j.w/j.h-ratio)<.00001)
+    assert.ok(Math.abs(j.x+j.w/2-w/2)<.00001)
+  }
+  const a={...AJUSTE_INICIAL,zoom:2}
+  const esquerda=deslocarRecorte(1600,1000,4,a,100000,0,300,75)
+  assert.equal(esquerda.x,0)
+  assert.ok(deslocarRecorte(1600,1000,4,esquerda,-10,0,300,75).x>0)
+  const baixo=deslocarRecorte(1600,1000,4,a,0,-100000,300,75)
+  assert.equal(baixo.y,100)
+})
+test('editor com uma única barra e movimento por ponteiro e teclado',()=>{
+  const recorte=ler('src/components/RecortarImagemPerfil.tsx')
+  assert.equal((recorte.match(/type="range"/g)??[]).length,1)
+  assert.match(recorte,/onPointerMove=\{mover\}/)
+  assert.match(recorte,/onKeyDown=\{teclado\}/)
+  assert.match(recorte,/desenharPrevia/)
+  assert.doesNotMatch(recorte,/Posição horizontal|Posição vertical|Girar 90|Redefinir/)
+  const editor=ler('src/components/EditorPerfilFormando.tsx')
+  assert.doesNotMatch(editor,/Ver perfil|ExternalLink/)
+  assert.match(editor,/originais\.current\[recorte\.destino\]/)
 })

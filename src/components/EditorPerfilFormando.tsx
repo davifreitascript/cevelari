@@ -1,12 +1,11 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router-dom'
-import { Pencil, ExternalLink, X, Camera, ImagePlus, ArrowLeft } from 'lucide-react'
+import { Pencil, X, Camera, ImagePlus } from 'lucide-react'
 import CartaoPerfilFormando from './CartaoPerfilFormando'
 import ImagemProtegida from './ImagemProtegida'
 import RecortarImagemPerfil from './RecortarImagemPerfil'
 import { camposPerfil, coresPerfil, perfilPadrao, bucketPerfil, imagemPerfil, corPerfil, type FormandoBase, type Personalizacao } from '../lib/perfilFormando'
-import type { DestinoImagem } from '../lib/recortePerfil'
+import type { AjusteImagem, DestinoImagem } from '../lib/recortePerfil'
 import { useFotoPreview } from '../hooks/useFotoPreview'
 import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
@@ -17,7 +16,8 @@ export default function EditorPerfilFormando({ formando, inicial, indisponivel }
   const [rascunho, setRascunho] = useState(salvo)
   const [aberto, setAberto] = useState(false)
   const [ocupado, setOcupado] = useState(false)
-  const [recorte, setRecorte] = useState<{ arquivo: Blob; destino: DestinoImagem } | null>(null)
+  const [recorte, setRecorte] = useState<{ arquivo: Blob; destino: DestinoImagem; ajusteInicial?: AjusteImagem } | null>(null)
+  const originais=useRef<Partial<Record<DestinoImagem,{arquivo:Blob;ajuste:AjusteImagem}>>>({})
   const avatar = useFotoPreview()
   const capa = useFotoPreview()
   const dialogo = useRef<HTMLDialogElement>(null)
@@ -30,11 +30,11 @@ export default function EditorPerfilFormando({ formando, inicial, indisponivel }
 
   function abrir() {
     if (indisponivel) { notificar('erro','Personalização indisponível. Recarregue a página para tentar novamente.'); return }
-    setRascunho(salvo); avatar.selecionar(null); capa.selecionar(null); setRecorte(null); setAberto(true)
+    originais.current={}; setRascunho(salvo); avatar.selecionar(null); capa.selecionar(null); setRecorte(null); setAberto(true)
   }
   function fechar() {
     if (trava.current) return
-    setAberto(false); setRecorte(null); avatar.selecionar(null); capa.selecionar(null)
+    originais.current={}; setAberto(false); setRecorte(null); avatar.selecionar(null); capa.selecionar(null)
     dialogo.current?.close()
   }
   function selecionar(arquivo: File | null, destino: DestinoImagem) {
@@ -46,6 +46,8 @@ export default function EditorPerfilFormando({ formando, inicial, indisponivel }
   }
   async function reajustar(destino: DestinoImagem) {
     if (trava.current) return
+    const original=originais.current[destino]
+    if(original){setRecorte({arquivo:original.arquivo,destino,ajusteInicial:original.ajuste});return}
     const local=destino==='avatar'?avatar.arquivo:capa.arquivo
     const path=destino==='avatar'?rascunho.avatar_path:rascunho.capa_path
     if(local){setRecorte({arquivo:local,destino});return}
@@ -58,7 +60,9 @@ export default function EditorPerfilFormando({ formando, inicial, indisponivel }
     }catch{notificar('erro','Não foi possível abrir a imagem atual. Selecione um novo arquivo.')}
     finally{trava.current=false;setOcupado(false)}
   }
-  function aplicarRecorte(arquivo:File) {
+  function aplicarRecorte(arquivo:File, ajuste:AjusteImagem) {
+    if(!recorte)return
+    originais.current[recorte.destino]={arquivo:recorte.arquivo,ajuste}
     if(recorte?.destino==='avatar') avatar.selecionar(arquivo)
     else if(recorte?.destino==='capa'){capa.selecionar(arquivo);setRascunho(p=>({...p,posicao_capa:50}))}
     setRecorte(null)
@@ -73,26 +77,22 @@ export default function EditorPerfilFormando({ formando, inicial, indisponivel }
       if(capa.arquivo) novo.capa_path=(await uploadImagemSeguro(bucketPerfil,capa.arquivo)).path
       const {data,error}=await supabase.from('perfis_formandos').upsert(novo,{onConflict:'formando_id'}).select(camposPerfil).single()
       if(error||!data)throw error??new Error('Perfil indisponível')
-      setSalvo(data);setRascunho(data);setAberto(false);setRecorte(null)
+      originais.current={};setSalvo(data);setRascunho(data);setAberto(false);setRecorte(null)
       avatar.selecionar(null);capa.selecionar(null);dialogo.current?.close()
       notificar('sucesso','Perfil atualizado com sucesso.')
     }catch{notificar('erro','Não foi possível confirmar a atualização. Confira seu perfil antes de tentar novamente.')}
     finally{trava.current=false;setOcupado(false)}
   }
   return <>
-    <CartaoPerfilFormando formando={formando} perfil={salvo} acoes={<>
-      <Link className="cf-botao" to={'/formandos/'+formando.id}><ExternalLink size={16}/> Ver perfil</Link>
-      <button type="button" className="cf-botao cf-botao-principal" aria-haspopup="dialog" onClick={abrir}><Pencil size={16}/> Editar perfil</button>
-    </>}/>
+    <CartaoPerfilFormando formando={formando} perfil={salvo} acoes={<button type="button" className="cf-botao cf-botao-principal" aria-haspopup="dialog" onClick={abrir}><Pencil size={16}/> Editar perfil</button>}/>
     {createPortal(<dialog ref={dialogo} data-cv-toast-host className="cf-dialog" aria-labelledby="cf-dialog-titulo" onCancel={e=>{e.preventDefault();if(!trava.current){if(recorte)setRecorte(null);else fechar()}}}>
       {aberto && <form onSubmit={salvar} className="cf-dialog-form">
         <header className="cf-dialog-header">
-          {recorte && <button type="button" className="cf-icon-button" aria-label="Voltar à edição" onClick={()=>setRecorte(null)}><ArrowLeft size={22}/></button>}
           <h2 id="cf-dialog-titulo">{recorte ? (recorte.destino==='avatar'?'Ajustar foto de perfil':'Ajustar imagem de capa') : 'Editar perfil'}</h2>
-          <button type="button" className="cf-icon-button" aria-label="Fechar editor" disabled={ocupado} onClick={fechar}><X size={22}/></button>
+          <button type="button" className="cf-icon-button" aria-label={recorte?"Cancelar recorte":"Fechar editor"} disabled={ocupado} onClick={recorte?()=>setRecorte(null):fechar}><X size={22}/></button>
         </header>
         <div className="cf-dialog-body">
-          {recorte ? <RecortarImagemPerfil arquivo={recorte.arquivo} destino={recorte.destino} onAplicar={aplicarRecorte} onCancelar={()=>setRecorte(null)} /> : <fieldset disabled={ocupado} className="cf-editor-form">
+          {recorte ? <RecortarImagemPerfil arquivo={recorte.arquivo} destino={recorte.destino} ajusteInicial={recorte.ajusteInicial} onAplicar={aplicarRecorte} onCancelar={()=>setRecorte(null)} /> : <fieldset disabled={ocupado} className="cf-editor-form">
             <div className="cf-editor-visual">
               <div className="cf-editor-capa" style={{background:'linear-gradient(125deg, '+corPerfil(rascunho.cor)+', #40382f)'}}>
                 {capaAtual && <ImagemProtegida src={capaAtual} alt="Prévia da capa" style={{objectPosition:'center '+rascunho.posicao_capa+'%'}}/>}
@@ -104,8 +104,8 @@ export default function EditorPerfilFormando({ formando, inicial, indisponivel }
               </div>
             </div>
             <div className="cf-media-actions">
-              <div><strong>Foto de perfil</strong><div>{(avatar.arquivo||rascunho.avatar_path)&&<button type="button" onClick={()=>void reajustar('avatar')}>Ajustar</button>}<button type="button" onClick={()=>{avatar.selecionar(null);setRascunho(p=>({...p,avatar_path:null}))}}>Usar original</button></div></div>
-              <div><strong>Imagem de capa</strong><div>{(capa.arquivo||rascunho.capa_path)&&<button type="button" onClick={()=>void reajustar('capa')}>Ajustar</button>}<button type="button" onClick={()=>{capa.selecionar(null);setRascunho(p=>({...p,capa_path:null,posicao_capa:50}))}}>Remover</button></div></div>
+              <div><strong>Foto de perfil</strong><div>{(avatar.arquivo||rascunho.avatar_path)&&<button type="button" onClick={()=>void reajustar('avatar')}>Ajustar</button>}<button type="button" onClick={()=>{delete originais.current.avatar;avatar.selecionar(null);setRascunho(p=>({...p,avatar_path:null}))}}>Usar original</button></div></div>
+              <div><strong>Imagem de capa</strong><div>{(capa.arquivo||rascunho.capa_path)&&<button type="button" onClick={()=>void reajustar('capa')}>Ajustar</button>}<button type="button" onClick={()=>{delete originais.current.capa;capa.selecionar(null);setRascunho(p=>({...p,capa_path:null,posicao_capa:50}))}}>Remover</button></div></div>
             </div>
             <p className="cf-dica">JPG, PNG ou WebP · até 5 MB. Capa recomendada: 1600 × 400.</p>
             <div className="cf-bio-field"><label htmlFor="cf-bio">Biografia</label><textarea id="cf-bio" rows={3} maxLength={300} value={rascunho.bio??formando.mensagem?.slice(0,300)??''} onChange={e=>setRascunho(p=>({...p,bio:e.target.value}))} placeholder="Conte um pouco sobre você…" /><p>{(rascunho.bio??formando.mensagem?.slice(0,300)??'').length}/300</p></div>
