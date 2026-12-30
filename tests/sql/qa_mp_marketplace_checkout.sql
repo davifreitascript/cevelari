@@ -1,5 +1,12 @@
 -- Aplicar somente após qa_mp_marketplace_onboarding.sql no projeto isolado.
 begin;
+create table mp_marketplace.config (
+ id boolean primary key default true check(id),
+ percentual_comissao numeric(5,2) not null default 5 check(percentual_comissao between 3 and 7)
+);
+insert into mp_marketplace.config(id) values(true);
+alter table mp_marketplace.config enable row level security;
+revoke all on mp_marketplace.config from public,anon,authenticated;
 create table mp_marketplace.pagamentos (
   id uuid primary key,
   presente_id uuid not null references public.presentes(id),
@@ -35,7 +42,7 @@ begin
  select coalesce(sum(x.valor_centavos),0) into v_total from mp_marketplace.pagamentos x
    where x.presente_id=p_presente and x.status in ('em_processamento','aguardando_pagamento','pago');
  if v_total+p_valor>p.valor_meta*100 then return; end if;
- select round(p_valor*percentual_comissao/100)::integer into v_fee from public.configuracoes_financeiras where id=1 and percentual_comissao between 3 and 7;
+ select round(p_valor*percentual_comissao/100)::integer into v_fee from mp_marketplace.config where id and percentual_comissao between 3 and 7;
  if v_fee is null or v_fee<1 then return; end if;
  insert into mp_marketplace.pagamentos(id,presente_id,formando_id,vendedor_id,segredo_id,token_hash,valor_centavos,comissao_centavos,nome)
  values(p_id,p_presente,p.formando_id,c.vendedor_id,c.segredo_id,p_hash,p_valor,v_fee,trim(p_nome));
