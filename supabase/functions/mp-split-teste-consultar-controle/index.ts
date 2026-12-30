@@ -14,11 +14,20 @@ Deno.serve(async (req:Request)=>{
  const perfil=await fetch('https://api.mercadolibre.com/users/me',{headers,signal:AbortSignal.timeout(10000)})
  const u=await perfil.json()
  if(!perfil.ok||String(u.id)!==item.vendedor_id||u.site_id!=='MLB'||!Array.isArray(u.tags)||!u.tags.includes('test_user'))return Response.json({resultado:'conta_invalida'},{status:403})
+ const metodos=await fetch('https://api.mercadopago.com/v1/payment_methods',{headers,signal:AbortSignal.timeout(10000)})
+ let pix={http:metodos.status,encontrado:false,ativo:false,tipo_esperado:false}
+ if(metodos.ok){
+   const dados:unknown=await metodos.json()
+   if(Array.isArray(dados)){
+     const p=dados.find(x=>x && typeof x==='object' && x.id==='pix')
+     pix={http:metodos.status,encontrado:Boolean(p),ativo:p?.status==='active',tipo_esperado:p?.payment_type_id==='bank_transfer'}
+   }
+ }
  const r=await fetch('https://api.mercadopago.com/v1/payments/search?sort=date_created&criteria=desc&external_reference=celevari-teste-conta-ficticia-1',{headers,signal:AbortSignal.timeout(10000)})
- if(!r.ok)return Response.json({resultado:'consulta_indisponivel',http_provedor:r.status},{status:502})
+ if(!r.ok)return Response.json({resultado:'consulta_indisponivel',http_provedor:r.status,pix},{status:502})
  const d=await r.json()
  if(!Array.isArray(d.results)||!d.paging||!Number.isInteger(d.paging.total))throw new Error()
  const validos=d.results.filter((p:Record<string,unknown>)=>p.external_reference==='celevari-teste-conta-ficticia-1'&&String(p.collector_id)===item.vendedor_id&&p.live_mode===false)
- return Response.json({resultado:'consulta_concluida',total:d.paging.total,correspondentes:validos.length,status:validos.map((p:Record<string,unknown>)=>p.status)},{headers:{'Cache-Control':'no-store'}})
+ return Response.json({resultado:'consulta_concluida',total:d.paging.total,correspondentes:validos.length,status:validos.map((p:Record<string,unknown>)=>p.status),pix},{headers:{'Cache-Control':'no-store'}})
  }catch{return Response.json({resultado:'consulta_indisponivel'},{status:503})}
 })
