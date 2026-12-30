@@ -7,6 +7,7 @@ import { ArrowLeft, CheckCircle2, CircleAlert, Clock3, Mail } from 'lucide-react
 import ThemeToggle from '../components/ThemeToggle'
 import './Login.css'
 import AceiteLegal from '../components/AceiteLegal'
+import { contaVerificada } from '../lib/acessoSite'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 import { VERSAO_LEGAL } from '../lib/legal'
@@ -16,17 +17,17 @@ const campo = 'cv-login-input disabled:opacity-50'
 const botao = 'cv-login-submit w-full'
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
 
-export default function CadastroPublico() {
+export default function CadastroPublico({ formando = false }: { formando?: boolean }) {
   const auth = useAuth()
   // Uma nova identidade recebe uma instância própria do formulário, sem
   // reutilizar dados, resultado ou requisições pendentes de outra conta.
-  return <CadastroPublicoFormulario key={auth.session?.user.id ?? 'anonimo'} auth={auth} />
+  return <CadastroPublicoFormulario key={auth.session?.user.id ?? 'anonimo'} auth={auth} formando={formando} />
 }
 
-function CadastroPublicoFormulario({ auth }: { auth: ReturnType<typeof useAuth> }) {
+function CadastroPublicoFormulario({ auth, formando }: { auth: ReturnType<typeof useAuth>; formando: boolean }) {
   const { session, loading, isAdmin, isFormando, adminLoading, formandoLoading } = auth
   const usuarioId = session?.user.id ?? null
-  const { status, carregando, erro: erroStatus } = useSolicitacaoCadastro(usuarioId)
+  const { status, carregando, erro: erroStatus } = useSolicitacaoCadastro(formando ? usuarioId : null)
   const [email, setEmail] = useState('')
   const [nome, setNome] = useState('')
   const [curso, setCurso] = useState('')
@@ -103,6 +104,7 @@ function CadastroPublicoFormulario({ auth }: { auth: ReturnType<typeof useAuth> 
   if (!loading && !adminLoading && !formandoLoading && (isAdmin || isFormando)) {
     return <Navigate to="/login" replace />
   }
+  if (!loading && !formando && contaVerificada(session)) return <Navigate to="/" replace />
   const atual = resultado ?? status
   const finalizado = atual === 'pendente' || atual === 'recusado' || atual === 'aprovado'
   const verificando = loading || (!!session && (adminLoading || formandoLoading || carregando))
@@ -121,17 +123,18 @@ function CadastroPublicoFormulario({ auth }: { auth: ReturnType<typeof useAuth> 
       <div className="cv-login-stage">
         <section className="cv-login-card" aria-labelledby="cadastro-heading">
           <div className="cv-login-intro">
-            <h1 id="cadastro-heading">{session ? 'Complete seu cadastro' : 'Criar conta'}</h1>
-            <p>O acesso ao painel depende da aprovação da administração.</p>
+            <h1 id="cadastro-heading">{formando ? (session ? 'Cadastro de formando' : 'Criar conta de formando') : 'Criar conta'}</h1>
+            <p>{formando ? 'O acesso ao painel de formando depende da aprovação da administração.' : 'Confirme seu e-mail e aceite os documentos para acessar a Celevari, sem aprovação administrativa.'}</p>
           </div>
           <div className="cv-login-content">
           {verificando ? <p role="status" className="cv-signup-hint py-5 text-center">Verificando conta…</p>
+            : session && !contaVerificada(session) ? <p role="alert" className="cv-login-error">Confirme o e-mail antes de continuar. <Link to="/login" className="underline">Voltar ao login</Link></p>
             : session && erroStatus ? <p role="alert" className="cv-login-error">Não foi possível verificar sua inscrição. <button type="button" className="underline" onClick={() => window.location.reload()}>Tentar novamente</button>.</p>
             : session && finalizado ? <div className="space-y-3 text-center">
                 {atual === 'pendente' ? <Clock3 className="cv-signup-icon" size={30} aria-hidden /> : atual === 'recusado' ? <CircleAlert className="cv-signup-icon cv-signup-icon-error" size={30} aria-hidden /> : <CheckCircle2 className="cv-signup-icon" size={30} aria-hidden />}
                 <h2 className="cv-signup-status-title">{atual === 'pendente' ? 'Aguardando aprovação' : atual === 'recusado' ? 'Solicitação recusada' : 'Solicitação aprovada'}</h2>
                 <p className="cv-signup-status-copy">{atual === 'pendente' ? 'Seus dados foram enviados à administração. Consulte o status pelo login quando quiser.' : atual === 'recusado' ? 'Entre em contato com a administração se precisar de ajuda.' : 'Volte ao login para verificar o acesso à sua área.'}</p>
-                <Link to="/login" className="cv-login-link mt-4 inline-block text-sm underline">Voltar ao login</Link>
+                <Link to="/conta" className="cv-login-link mt-4 inline-block text-sm underline">Voltar à minha conta</Link>
               </div>
             : session ? <form onSubmit={solicitar} className="cv-login-form">
                 <p className="cv-signup-hint break-all">{session.user.email}</p>
@@ -148,7 +151,7 @@ function CadastroPublicoFormulario({ auth }: { auth: ReturnType<typeof useAuth> 
             : enviado ? <div className="space-y-4 text-center">
                 <Mail className="cv-signup-icon" size={30} aria-hidden />
                 <h2 className="cv-signup-status-title">Confira seu e-mail</h2>
-                <p className="cv-signup-status-copy">Se o endereço puder ser cadastrado, você receberá um link para confirmar o e-mail e definir sua senha. Depois, entre para completar o cadastro.</p>
+                <p className="cv-signup-status-copy">Se o endereço puder ser cadastrado, você receberá um link para confirmar o e-mail e definir sua senha. Depois, entre na sua conta.</p>
                 <p className="cv-signup-hint">Verifique também a caixa de spam. Se já tiver conta, entre ou recupere sua senha.</p>
                 <Link to="/login" className="cv-login-link inline-block text-sm underline">Ir para o login</Link>
               </div>
@@ -170,7 +173,8 @@ function CadastroPublicoFormulario({ auth }: { auth: ReturnType<typeof useAuth> 
               </form>}
             {!verificando && !session && !enviado && (
               <p className="cv-login-register">
-                Já tem conta? <Link to="/login" className="cv-login-link font-semibold">Entrar</Link>
+                Já tem conta? <Link to={formando ? "/login?retorno=%2Fcadastro-formando" : "/login"} className="cv-login-link font-semibold">Entrar</Link>
+                {!formando && <><span> · </span><Link to="/cadastro-formando" className="cv-login-link font-semibold">Sou formando</Link></>}
               </p>
             )}
           </div>

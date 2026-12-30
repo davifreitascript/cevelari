@@ -1,3 +1,4 @@
+import ImagemProtegida from '../components/ImagemProtegida'
 import { useEffect, useState } from 'react'
 import NumeroPainel from '../components/NumeroPainel'
 import '../styles/painel-motion.css'
@@ -117,7 +118,7 @@ async function buscarIndicadores(signal: AbortSignal): Promise<Indicadores> {
 function FotoFormando({ formando }: { formando: FormandoRecente }) {
   const [falhou, setFalhou] = useState(false)
   return formando.foto_url && !falhou ? (
-    <img src={formando.foto_url} alt="" width={44} height={44}
+    <ImagemProtegida src={formando.foto_url} alt="" width={44} height={44}
       loading="lazy" decoding="async" referrerPolicy="no-referrer"
       onError={() => setFalhou(true)}
       className="h-11 w-11 shrink-0 rounded-full border border-white/10 object-cover" />

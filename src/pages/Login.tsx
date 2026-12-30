@@ -1,14 +1,13 @@
 import { useGoogleLoginLoading } from '../hooks/useGoogleLoginLoading'
 import MonogramaCelevari from '../components/MonogramaCelevari'
 import ThemeToggle from '../components/ThemeToggle'
-import { ArrowLeft } from 'lucide-react'
 import './Login.css'
 import { useEffect, useState, type SyntheticEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import GoogleLoginButton from '../components/GoogleLoginButton'
 import PasswordInput from '../components/PasswordInput'
-import { useSolicitacaoCadastro } from '../hooks/useSolicitacaoCadastro'
+import { contaVerificada, retornoSeguro, CHAVE_RETORNO } from '../lib/acessoSite'
 
 export default function Login() {
   const {
@@ -28,6 +27,8 @@ export default function Login() {
   } = useAuth()
 
   const navigate = useNavigate()
+  const location = useLocation()
+  const retorno = retornoSeguro(new URLSearchParams(location.search).get('retorno'))
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -45,14 +46,22 @@ export default function Login() {
     loading || googleLoading || verificando
 
   const acessoNegado =
-    !verificando && !!session && !isAdmin && !isFormando
-
-  const inscricao = useSolicitacaoCadastro(acessoNegado ? session?.user.id ?? null : null)
+    !verificando && !!session && !contaVerificada(session)
 
   useEffect(() => {
     if (verificando || !session) return
 
-    if (!isAdmin && !isFormando) return
+    if (!contaVerificada(session)) return
+
+    let destino = retorno
+    try {
+      destino ??= retornoSeguro(sessionStorage.getItem(CHAVE_RETORNO))
+      sessionStorage.removeItem(CHAVE_RETORNO)
+    } catch { /* armazenamento indisponível */ }
+    if (!isAdmin && !isFormando) {
+      navigate(destino ?? '/', { replace: true })
+      return
+    }
 
     if (mfaErro || (mfaConfigurado && !mfaVerificado)) {
       navigate('/verificar-2fa', { replace: true })
@@ -76,6 +85,7 @@ export default function Login() {
     mfaConfigurado,
     mfaVerificado,
     navigate,
+    retorno,
   ])
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
@@ -102,6 +112,7 @@ export default function Login() {
     setGoogleLoading(true)
 
     try {
+      if (retorno) { try { sessionStorage.setItem(CHAVE_RETORNO, retorno) } catch { /* opcional */ } }
       await signInWithGoogle()
     } catch {
       setError('Não foi possível entrar com o Google.')
@@ -113,6 +124,9 @@ export default function Login() {
     setError('')
     setLoading(true)
 
+    try {
+      sessionStorage.removeItem(CHAVE_RETORNO)
+    } catch { /* opcional */ }
     try {
       await signOut()
       setPassword('')
@@ -127,10 +141,7 @@ export default function Login() {
   return (
     <main className="cv-login">
       <header className="cv-login-header">
-        <Link to="/" className="cv-login-back" aria-label="Voltar ao site">
-          <ArrowLeft size={19} strokeWidth={1.8} aria-hidden="true" />
-          <span>Voltar ao site</span>
-        </Link>
+        <span aria-hidden="true" />
         <Link to="/" className="cv-login-brand" aria-label="Celevari, início"><span className="cv-marca"><MonogramaCelevari className="cv-login-monograma" /><span className="cv-login-wordmark">Celevari<span>.</span></span></span></Link>
         <ThemeToggle />
       </header>
@@ -139,27 +150,17 @@ export default function Login() {
         <section className="cv-login-card" aria-labelledby="login-heading">
           <div className="cv-login-intro">
             <h1 id="login-heading">Acesse sua conta</h1>
-            <p>Entre para acessar sua área exclusiva.</p>
+            <p>Entre para acessar a Celevari.</p>
           </div>
           <div className="cv-login-content">
-          {verificando || (session && (isAdmin || isFormando)) ? (
+          {verificando || (session && contaVerificada(session)) ? (
             <p role="status" className="text-gray-400 text-sm text-center py-6">
               Verificando acesso...
             </p>
           ) : acessoNegado ? (
             <div className="space-y-4 text-center">
 
-              <p className="text-sm text-gray-300" role="status">
-                {inscricao.carregando ? 'Verificando sua inscrição…' : inscricao.erro ? 'Não foi possível consultar seu cadastro.' :
-                  inscricao.status === 'pendente' ? 'Sua solicitação está aguardando aprovação. O painel será liberado após a análise da administração.' :
-                  inscricao.status === 'recusado' ? 'Sua solicitação de cadastro foi recusada. Entre em contato com a administração.' :
-                  inscricao.status === 'aprovado' ? 'A conta foi aprovada anteriormente. Atualize o acesso; se continuar bloqueado, contate a administração.' :
-                  'Complete seu cadastro para solicitar acesso como formando.'}
-              </p>
-              {!inscricao.carregando && !inscricao.erro && (!inscricao.status || inscricao.status === 'aguardando_confirmacao') &&
-                <Link to="/criar-conta" className="block rounded-lg bg-[#c5a46d] px-4 py-3 text-sm font-semibold text-[#111111]">Completar cadastro</Link>}
-              {(inscricao.erro || inscricao.status === 'pendente' || inscricao.status === 'aprovado') &&
-                <button type="button" className="text-sm text-[#c5a46d] underline" onClick={() => window.location.reload()}>Atualizar acesso</button>}
+              <p className="text-sm text-gray-300" role="status">Confirme o e-mail da sua conta antes de acessar a Celevari.</p>
 
               <p className="text-gray-400 text-sm break-all">
                 {session?.user.email}
@@ -248,8 +249,9 @@ export default function Login() {
                 disabled={bloqueado}
               /></div>
               <p className="cv-login-register">
-                Ainda não tem conta? <Link to="/criar-conta" className="cv-login-link font-semibold">Criar conta</Link>
+                Ainda não tem conta? <Link to="/criar-conta" onClick={() => { if (retorno) { try { sessionStorage.setItem(CHAVE_RETORNO, retorno) } catch { /* opcional */ } } }} className="cv-login-link font-semibold">Criar conta</Link>
               </p>
+              <p className="cv-signup-hint text-center"><Link to="/termos-de-uso" className="underline">Termos de Uso</Link> · <Link to="/politica-de-privacidade" className="underline">Política de Privacidade</Link></p>
             </>
           )}
 

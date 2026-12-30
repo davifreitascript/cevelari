@@ -1,3 +1,4 @@
+import ImagemProtegida from '../components/ImagemProtegida'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import Skeleton from '../components/Skeleton'
@@ -271,7 +272,7 @@ function ListaDePresentes({
             >
               {presente.imagem_url && (
                 <div className="overflow-hidden">
-                <img
+                <ImagemProtegida
                   src={presente.imagem_url}
                   alt=""
                   loading="lazy"

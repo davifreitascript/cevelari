@@ -85,8 +85,7 @@ function DefinirSenha() {
 
           {!concluido && !verificando && sessaoValida && (
             <p className="mt-4 text-sm leading-7 text-[#686157]">
-              Crie uma senha para acessar sua área pessoal e gerenciar sua lista
-              de presentes.
+              Crie uma senha para acessar a Celevari com segurança.
             </p>
           )}
         </div>
@@ -98,10 +97,10 @@ function DefinirSenha() {
         ) : concluido ? (
           <div className="text-center">
             <p role="status" className="mt-4 text-sm leading-7 text-[#686157]">
-              Entre na sua conta para continuar. Se você se cadastrou diretamente,
-              complete a inscrição para solicitar aprovação.
+              Entre na sua conta para continuar. A aprovação é necessária somente para acessar o painel de formando.
             </p>
             <Link to="/login" className="mt-6 inline-block rounded-lg bg-[#201d19] px-6 py-3 text-sm text-white">Continuar para o login</Link>
+            <Link to="/cadastro-formando" className="mt-4 block text-sm underline">Solicitar acesso como formando</Link>
           </div>
         ) : !sessaoValida ? (
           <div className="text-center">
