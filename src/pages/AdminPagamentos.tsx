@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import MercadoPagoResumo from '../components/MercadoPagoResumo'
 import PainelSidebar from '../components/PainelSidebar'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
@@ -51,7 +52,8 @@ function Central(){
  }
  return <div className="cv-notificacoes space-y-4">
  <h1 className="text-2xl font-semibold">Central de pagamentos</h1>
- <p>Analise comprovantes Pix. O arquivo por si só não comprova o crédito bancário.</p>
+ <MercadoPagoResumo admin />
+ <p>Analise comprovantes Pix direto. O arquivo por si só não comprova o crédito bancário.</p>
  <div className="cv-notif-card space-y-3">
  <label className="cv-notif-fields">Situação<select disabled={ocupado} value={filtro} onChange={e=>{setFiltro(e.target.value);setPagina(0);setSelecionado(null)}}><option value="pendente">Pendentes</option><option value="aprovado">Aprovados</option><option value="rejeitado">Rejeitados</option><option value="todos">Todos</option></select></label>
  <button className="cv-notif-secondary" disabled={ocupado||carregando} onClick={()=>setVersao(v=>v+1)}>Atualizar</button>

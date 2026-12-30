@@ -1,5 +1,5 @@
 
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { IDENTIFICACAO_PUBLICA, VERSAO_LEGAL } from '../lib/legal'
 import PaginaInstitucional from '../components/PaginaInstitucional'
 
@@ -130,7 +130,29 @@ const secoes = [
   },
 ]
 
+const complementosMarketplace: Record<string, string[]> = {
+  "6": [
+    "No Mercado Pago, quando habilitado, o formando autoriza a conexão de sua própria conta elegível por OAuth e deverá cumprir os requisitos de identificação e recebimento do provedor. O pagamento é processado pelo Mercado Pago, sem custódia pela Celevari.",
+    "A confirmação automática depende da consulta autenticada ao provedor e da correspondência entre referência, valor, destinatário e comissão. Pagamento aprovado não significa necessariamente saldo disponível para saque. Tentativas pendentes ou divergentes podem exigir revisão; não repita uma tentativa cuja criação não esteja confirmada.",
+    "Na produção, a habilitação de pagamentos depende da validação da integração. Em homologação, as contas e pagamentos são fictícios; não realize transferências reais."
+  ],
+  "7": [
+    "Nas contribuições pelo Mercado Pago, a comissão da Celevari é de 5% por padrão, configurável entre 3% e 7%. A porcentagem e o valor aplicáveis são informados antes da geração do pagamento e registrados na contribuição. A comissão é definida em relação ao valor bruto da contribuição e será deduzida pelo split 1:1, observadas as tarifas, a ordem de deduções e as condições do Mercado Pago. Exemplo: em R$ 100,00 com taxa de 5%, R$ 5,00 correspondem à comissão, antes de considerar tarifas do provedor.",
+    "Nenhuma alteração de comissão se aplica retroativamente."
+  ],
+  "8": [
+    "No Mercado Pago, devoluções, cancelamentos e contestações seguem os mecanismos do provedor, as condições do vendedor e a legislação aplicável. A Celevari acompanhará os estados registrados e auxiliará pelo canal de suporte; a possibilidade e o valor da devolução dependem da operação, sem prejuízo dos direitos legais."
+  ],
+  "12": [
+    "A desconexão ou suspensão impede novas operações pela integração, sem extinguir os deveres relacionados aos pagamentos anteriores, conciliação, devoluções ou disputas."
+  ]
+}
+const secoesMarketplace = secoes.map(secao => ({...secao, paragrafos: [...secao.paragrafos.map(p => p.replace('Para receber, o formando','Para receber pelo Pix direto, o formando').replace('Cada contribuição real','Cada contribuição via Pix direto').replace('Gerar um código não reserva saldo','Gerar um código de Pix direto não reserva saldo').replace('Mercado Pago: tratamento relacionado ao histórico de operações anteriores, quando aplicável.','Mercado Pago: processamento, divisão de pagamentos, conciliação, prevenção a fraudes e devoluções, além do histórico de operações, conforme aplicável.')), ...(complementosMarketplace[secao.titulo.split('.')[0]] ?? [])]}))
+
 export default function TermosDeUso() {
+  const [params] = useSearchParams()
+  const producao = import.meta.env.VITE_SUPABASE_URL === 'https://gspxzzwlpbubbzhxhfpi.supabase.co'
+  const marketplace = (producao || import.meta.env.VITE_SUPABASE_URL === 'https://lutsejvjiinjvzgrjtrw.supabase.co') && params.get('versao') === '1.6'
   return (
     <PaginaInstitucional
       categoria="Informações legais"
@@ -141,20 +163,21 @@ export default function TermosDeUso() {
 
         <div className="mb-10 rounded-xl border border-[#e8e4dc] bg-white p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9b8055]">
-            Pix direto ao formando
+            {marketplace ? (producao ? 'Integração Mercado Pago' : 'Pix direto e Mercado Pago · homologação') : 'Pix direto ao formando'}
           </p>
 
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-            Versão {VERSAO_LEGAL}
+            Versão {marketplace ? (producao ? '1.6 · Mercado Pago' : '1.6 (homologação)') : VERSAO_LEGAL}
           </p>
 
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">
             Confira as regras para participar da turma, publicar uma lista e contribuir por Pix.
           </p>
+          {producao && (marketplace ? <p className="mt-3 text-sm text-neutral-600">Esta versão rege a conexão de contas Mercado Pago. A realização de pagamentos está condicionada à liberação do serviço. A versão 1.5 permanece aplicável ao Pix direto e seus registros.</p> : <Link to="/termos-de-uso?versao=1.6" className="mt-3 inline-block text-sm underline text-[#765d35]">Consultar versão 1.6 — Mercado Pago</Link>)}
         </div>
 
         <div className="divide-y divide-[#e8e4dc]">
-          {secoes.map((secao) => (
+          {(marketplace ? secoesMarketplace : secoes).map((secao) => (
             <section
               key={secao.titulo}
               className="py-8 first:pt-0"
@@ -176,7 +199,7 @@ export default function TermosDeUso() {
 
               {secao.titulo.startsWith('13.') && (
                 <Link
-                  to="/politica-de-privacidade"
+                  to={marketplace ? '/politica-de-privacidade?versao=1.6' : '/politica-de-privacidade'}
                   className="mt-5 inline-block text-sm font-medium text-[#9b8055] underline underline-offset-4"
                 >
                   Consultar Política de Privacidade
