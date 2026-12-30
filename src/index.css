@@ -2,6 +2,15 @@
 @import "./styles/motion.css";
 @import "./styles/scrollbar.css";
 
+/* Manrope variável, hospedada no próprio domínio (SIL Open Font License). */
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope-variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 /* Hover de utilitários somente em controles disponíveis e dispositivos com mouse. */
 @custom-variant hover {
   @media (hover: hover) {
@@ -13,6 +22,8 @@
 
 /* Escala de cantos da Celevari: controles e superfícies. */
 @theme {
+  --font-sans: "Manrope", Arial, Helvetica, sans-serif;
+  --font-serif: "Manrope", Arial, Helvetica, sans-serif;
   --radius-sm: .625rem;
   --radius-md: .625rem;
   --radius-lg: .625rem;
@@ -21,6 +32,9 @@
 }
 
 @layer base {
+  h1, h2, h3 { font-weight: 600; letter-spacing: -.025em; }
+  /* Manrope não possui itálico nativo; preservar a ênfase editorial. */
+  em, i, .italic { font-synthesis: style; }
   button, input:not(:where([type=checkbox],[type=radio],[type=range],[type=hidden],[type=file])), textarea, select, a:where([class~="border"],[class*="bg-"]) {
     border-radius: var(--cv-radius-control);
   }
@@ -37,10 +51,12 @@
 
 
 :root {
+  --cv-font: "Manrope", Arial, Helvetica, sans-serif;
+  --cv-font-marca: Georgia, 'Times New Roman', serif;
   --cv-field-focus: #c5a46d;
   --cv-radius-control: .625rem;
   --cv-radius-card: 1rem;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--cv-font);
   color: #201d19;
   background: #f5f1e9;
   font-synthesis: none;
@@ -118,7 +134,7 @@ input[type="file"]:disabled::file-selector-button {
   #menu-painel :is(a,button) { min-height: 44px; }
   [data-painel] + main {
     padding: 1.125rem clamp(.875rem,4vw,1.5rem) max(2rem,env(safe-area-inset-bottom));
-    font-family: system-ui, sans-serif;
+    font-family: var(--cv-font);
     overflow-wrap: anywhere;
   }
   [data-painel] + main > .max-w-5xl:has(> fieldset) { padding: 0; }
@@ -433,7 +449,7 @@ html[data-theme="light"] :is(input, textarea, select)[aria-invalid="true"]:focus
   background: var(--panel-surface);
   color: var(--panel-ink);
   border-bottom: 1px solid var(--panel-line);
-  font-family: system-ui, sans-serif;
+  font-family: var(--cv-font);
 }
 html[data-theme="light"] .cv-sidebar {
   --panel-surface: #fff;
@@ -455,7 +471,7 @@ html[data-theme="light"] .cv-sidebar {
   flex-shrink:0;
 }
 .cv-sidebar-brand { display:flex; flex:1; flex-direction:column; min-width:0; color:var(--panel-accent); }
-.cv-sidebar-wordmark { font-family: Georgia, 'Times New Roman', serif; font-size:1.25rem; letter-spacing:.1em; line-height:1.15; }
+.cv-sidebar-wordmark { font-family: var(--cv-font-marca); font-size:1.25rem; letter-spacing:.1em; line-height:1.15; }
 .cv-sidebar-area { color:var(--panel-muted); font-size:.6875rem; line-height:1.3; margin-top:.25rem; }
 .cv-sidebar-header .cv-theme { margin:0; color:var(--panel-accent); }
 .cv-sidebar-menu-button {
@@ -649,7 +665,7 @@ html[data-theme="light"] .cv-sidebar {
 }
 
 /* Monograma C — a marca conserva a tipografia e o dourado de cada superfície. */
-.cv-marca { display:inline-flex; align-items:center; gap:.28em; white-space:nowrap; vertical-align:middle; }
+.cv-marca { font-family: var(--cv-font-marca); display:inline-flex; align-items:center; gap:.28em; white-space:nowrap; vertical-align:middle; }
 .cv-monograma { display:inline-block; width:1.15em; height:1.15em; flex:none; vertical-align:middle; }
 .cv-auth-monograma { display:block; width:2rem; height:2rem; margin:0 auto .65rem; }
 .cv-loading-monograma { width:3rem; height:3rem; }

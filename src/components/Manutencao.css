@@ -3,7 +3,7 @@
   background: #392d1c;
   color: #f8e4bf;
   border-bottom: 1px solid #987a48;
-  font-family: system-ui, sans-serif;
+  font-family: var(--cv-font);
 }
 html[data-theme="light"] .cv-maintenance-banner {
   background: #f7ecd6;
