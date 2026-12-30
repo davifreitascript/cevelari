@@ -1,4 +1,5 @@
-import ImagemProtegida from '../components/ImagemProtegida'
+import EditorPerfilFormando from '../components/EditorPerfilFormando'
+import { camposPerfil, type Personalizacao } from '../lib/perfilFormando'
 import '../styles/painel-motion.css'
 import { useEffect, useState } from 'react'
 import { Gift, KeyRound, ChevronRight } from 'lucide-react'
@@ -15,7 +16,7 @@ interface Formando {
   nome: string
   curso: string
   mensagem: string | null
-  foto_url: string
+  foto_url: string | null
 }
 
 export default function FormandoDashboard() {
@@ -23,6 +24,8 @@ export default function FormandoDashboard() {
   const navigate = useNavigate()
 
   const [formando, setFormando] = useState<Formando | null>(null)
+  const [personalizacao, setPersonalizacao] = useState<Personalizacao | null>(null)
+  const [perfilIndisponivel, setPerfilIndisponivel] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -43,6 +46,9 @@ export default function FormandoDashboard() {
       if (error || !data) {
         setError('Não foi possível carregar seus dados.')
       } else {
+        const perfil = await supabase.from('perfis_formandos').select(camposPerfil).eq('formando_id', formandoId).maybeSingle()
+        setPersonalizacao(perfil.data ?? null)
+        setPerfilIndisponivel(Boolean(perfil.error))
         setFormando(data)
       }
 
@@ -115,17 +121,7 @@ export default function FormandoDashboard() {
 
       <main className="cv-painel min-w-0 flex-1 p-4 sm:p-8">
         <div className="mx-auto max-w-5xl">
-          <header className="flex items-center gap-3 py-2">
-            <ImagemProtegida src={formando.foto_url} alt="" className="size-12 sm:size-16 rounded-full object-cover ring-1 ring-[#c5a46d]/40"/>
-            <div className="min-w-0 break-words">
-              <h1 className="font-serif text-2xl sm:text-3xl">{formando.nome}</h1>
-              <p className="text-sm text-stone-400">{formando.curso}</p>
-            </div>
-          </header>
-          {formando.mensagem && <details className="text-sm text-stone-400">
-            <summary className="cursor-pointer py-3 text-[#d7ba85]">Minha mensagem</summary>
-            <p className="whitespace-pre-line break-words pb-3">{formando.mensagem}</p>
-          </details>}
+          <EditorPerfilFormando key={formando.id} formando={formando} inicial={personalizacao} indisponivel={perfilIndisponivel} />
           {error && <p role="alert" className="my-4 text-red-400">{error}</p>}
           <nav aria-label="Atalhos do formando" className="mt-3 divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#181818]">
             {[{to:'/formando/presentes',label:'Presentes e recebimentos',Icon:Gift},{to:'/formando/pix',label:'Minhas chaves Pix',Icon:KeyRound}].map(({to,label,Icon})=>(

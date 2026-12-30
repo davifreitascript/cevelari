@@ -482,7 +482,7 @@ function ListaDePresentes({
 
 export default function Presentes() {
   const [formandos, setFormandos] = useState<Formando[]>([])
-  const [selecionadoId, setSelecionadoId] = useState('')
+  const [selecionadoId, setSelecionadoId] = useState(() => new URLSearchParams(window.location.search).get('formando') ?? '')
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(false)
   const [tentativa, setTentativa] = useState(0)
