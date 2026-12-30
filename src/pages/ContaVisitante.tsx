@@ -1,3 +1,4 @@
+import SocialFormando from '../components/SocialFormando'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -23,6 +24,7 @@ export default function ContaVisitante() {
         <Link className="block underline" to={isAdmin ? '/admin' : '/formando/painel'}>Acessar meu painel</Link>
       ) : <>
         <p>Você tem acesso à Celevari como visitante.</p>
+        <SocialFormando formandoId={null}/>
         <Link className="block underline" to="/cadastro-formando">{inscricao.status === 'pendente' ? 'Acompanhar solicitação de formando' : 'Solicitação de acesso como formando'}</Link>
       </>}
       <Link className="block underline" to="/">Voltar ao site</Link>

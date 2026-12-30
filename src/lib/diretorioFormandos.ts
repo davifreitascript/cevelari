@@ -2,10 +2,10 @@ export const ITENS_POR_PAGINA=15
 function normalizar(texto:string) {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')
 }
-export function filtrarFormandos<T extends {nome:string;curso:string}>(formandos:T[],busca:string):T[] {
-  const termos=normalizar(busca.trim()).split(/\s+/).filter(Boolean)
+export function filtrarFormandos<T extends {nome:string;curso:string;username?:string|null}>(formandos:T[],busca:string):T[] {
+  const termos=normalizar(busca.trim().replace(/@/g,'')).split(/\s+/).filter(Boolean)
   return formandos.filter(f=>{
-    const texto=normalizar(f.nome+' '+f.curso)
+    const texto=normalizar(f.nome+' '+f.curso+' '+(f.username??''))
     return termos.every(termo=>texto.includes(termo))
   })
 }

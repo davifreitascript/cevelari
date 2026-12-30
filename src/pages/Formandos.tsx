@@ -28,7 +28,7 @@ export default function Formandos() {
         // Busca o diretório inteiro em lotes, sem depender do limite padrão da API.
         const todos: FormandoBase[] = []
         for (let inicio=0; ativo; inicio+=LOTE_DIRETORIO) {
-          const { data, error } = await supabase.rpc('listar_formandos_publicos')
+          const { data, error } = await supabase.rpc('listar_formandos_diretorio')
             .order('nome', { ascending:true }).order('id', { ascending:true })
             .range(inicio, inicio+LOTE_DIRETORIO-1)
           if (error) throw error
@@ -73,7 +73,7 @@ export default function Formandos() {
     <section className="cv-diretorio-conteudo">
       <header className="cv-diretorio-header">
         <div><h1>Nossos formandos</h1><p aria-live="polite">{loading ? 'Carregando turma…' : erro ? 'Lista indisponível' : filtrados.length === 1 ? '1 formando encontrado' : filtrados.length + ' formandos encontrados'}</p></div>
-        <div className="cv-diretorio-pesquisa"><Search size={19} aria-hidden="true"/><input aria-label="Buscar por nome ou curso" type="search" value={busca} onChange={e=>mudarBusca(e.target.value)} placeholder="Buscar nome ou curso"/></div>
+        <div className="cv-diretorio-pesquisa"><Search size={19} aria-hidden="true"/><input aria-label="Buscar por nome, usuário ou curso" type="search" value={busca} onChange={e=>mudarBusca(e.target.value)} placeholder="Buscar nome, @usuário ou curso"/></div>
       </header>
       <div ref={listaRef} className="cv-diretorio-resultados">
         {loading || (!erro && visiveis.length>0 && !resumos) ? <div role="status" aria-label="Carregando formandos" className="cv-diretorio-lista">{Array.from({length:loading?6:visiveis.length},(_,i)=><Skeleton key={i} className="h-[82px] w-full"/>)}</div> : erro ? <p role="alert" className="py-12 text-center text-red-800">{erro}</p> : filtrados.length===0 ? (
@@ -88,7 +88,7 @@ export default function Formandos() {
               return <li className="cv-diretorio-item" key={f.id}>
                 <div className="cv-diretorio-avatar">{avatar?<ImagemProtegida src={avatar} alt="" loading="lazy" decoding="async"/>:<span aria-hidden="true">{f.nome.trim().charAt(0).toUpperCase()}</span>}</div>
                 <div className="cv-diretorio-identidade">
-                  <h2>{f.nome}</h2>
+                  <h2>{f.nome}</h2>{f.username&&<p className="cv-diretorio-username">@{f.username}</p>}
                   <p className="cv-diretorio-curso"><GraduationCap size={15} aria-hidden="true"/><span>{f.curso}</span></p>
                   {bio?.trim()&&<p className="cv-diretorio-bio">{bio}</p>}
                 </div>

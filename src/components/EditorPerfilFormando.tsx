@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Pencil, X, Camera, ImagePlus, Crop, LockKeyhole, Cake } from 'lucide-react'
+import SocialFormando from './SocialFormando'
 import CartaoPerfilFormando from './CartaoPerfilFormando'
 import ImagemProtegida from './ImagemProtegida'
 import RecortarImagemPerfil from './RecortarImagemPerfil'
@@ -16,6 +17,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
   const [rascunho, setRascunho] = useState(salvo)
   const [privado,setPrivado]=useState(privadoInicial)
   const [nome,setNome]=useState(salvo.nome_exibicao??formando.nome)
+  const [username,setUsername]=useState(salvo.username??'')
   const [nascimento,setNascimento]=useState(privadoInicial.nascimento??'')
   const [agora,setAgora]=useState(()=>Date.now())
   const proximoNome=proximaMudancaNome(privado.nome_alterado_em)
@@ -38,7 +40,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
 
   function abrir() {
     if (indisponivel) { notificar('erro','Personalização indisponível. Recarregue a página para tentar novamente.'); return }
-    originais.current={}; setRascunho(salvo);setNome(nomeAtual);setNascimento(privado.nascimento??'');setAgora(Date.now()); avatar.selecionar(null); capa.selecionar(null); setRecorte(null); setAberto(true)
+    originais.current={}; setRascunho(salvo);setNome(nomeAtual);setUsername(salvo.username??'');setNascimento(privado.nascimento??'');setAgora(Date.now()); avatar.selecionar(null); capa.selecionar(null); setRecorte(null); setAberto(true)
   }
   function fechar() {
     if (trava.current) return
@@ -81,14 +83,15 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
     const novoNome=nome===nomeAtual?null:normalizarNomePerfil(nome)
     if(novoNome!==null && (novoNome.length<2 || novoNome.length>50)){notificar('erro','Informe um nome entre 2 e 50 caracteres.');return}
     if(novoNome!==null && nomeBloqueado){notificar('erro','O nome só pode ser alterado a cada 14 dias.');return}
+    if(username && !/^[a-z0-9_]{3,24}$/.test(username)){notificar('erro','Use de 3 a 24 caracteres: letras, números e sublinhado.');return}
     if(nascimento && (nascimento<'1900-01-01'||nascimento>hoje)){notificar('erro','Informe uma data de nascimento válida.');return}
     trava.current=true;setOcupado(true)
     try{
       const novo={...rascunho,bio:rascunho.bio===null?null:rascunho.bio.trim()}
       if(avatar.arquivo) novo.avatar_path=(await uploadImagemSeguro(bucketPerfil,avatar.arquivo)).path
       if(capa.arquivo) novo.capa_path=(await uploadImagemSeguro(bucketPerfil,capa.arquivo)).path
-      const {data,error}=await supabase.rpc('salvar_meu_perfil',{
-        p_nome:novoNome,p_nascimento:nascimento||null,p_bio:novo.bio,p_avatar_path:novo.avatar_path,
+      const {data,error}=await supabase.rpc('salvar_perfil_social',{
+        p_nome:novoNome,p_username:username||null,p_nascimento:nascimento||null,p_bio:novo.bio,p_avatar_path:novo.avatar_path,
         p_capa_path:novo.capa_path,p_cor:novo.cor,p_posicao_capa:novo.posicao_capa
       })
       if(error||!data?.perfil||!data?.privado)throw error??new Error('Perfil indisponível')
@@ -97,7 +100,9 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
       notificar('sucesso','Perfil atualizado com sucesso.')
     }catch(error){
       const mensagem=error && typeof error==='object' && 'message' in error?String(error.message):''
-      if(mensagem.includes('PERFIL_NOME_INTERVALO'))notificar('erro','O nome só pode ser alterado a cada 14 dias. Recarregue para consultar o prazo.')
+      if(mensagem.includes('USERNAME_INDISPONIVEL'))notificar('erro','Este nome de usuário já está em uso.')
+      else if(mensagem.includes('USERNAME_INVALIDO'))notificar('erro','Escolha um nome de usuário válido e não reservado.')
+      else if(mensagem.includes('PERFIL_NOME_INTERVALO'))notificar('erro','O nome só pode ser alterado a cada 14 dias. Recarregue para consultar o prazo.')
       else if(mensagem.includes('PERFIL_NOME_INVALIDO'))notificar('erro','Informe um nome válido de 2 a 50 caracteres.')
       else if(mensagem.includes('PERFIL_NASCIMENTO_INVALIDO'))notificar('erro','Informe uma data de nascimento válida.')
       else notificar('erro','Não foi possível confirmar a atualização. Confira seu perfil antes de tentar novamente.')
@@ -105,7 +110,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
     finally{trava.current=false;setOcupado(false)}
   }
   return <>
-    <CartaoPerfilFormando formando={formando} perfil={salvo} detalhePrivado={privado.nascimento?<span className="cf-nascimento-proprio"><Cake size={16} aria-hidden="true"/> Nascimento: {dataLocalNascimento(privado.nascimento)}</span>:null} acoes={<button type="button" className="cf-botao cf-botao-principal" aria-haspopup="dialog" onClick={abrir}><Pencil size={16}/> Editar perfil</button>}/>
+    <CartaoPerfilFormando formando={formando} perfil={salvo} social={<SocialFormando formandoId={formando.id}/>} detalhePrivado={privado.nascimento?<span className="cf-nascimento-proprio"><Cake size={16} aria-hidden="true"/> Nascimento: {dataLocalNascimento(privado.nascimento)}</span>:null} acoes={<button type="button" className="cf-botao cf-botao-principal" aria-haspopup="dialog" onClick={abrir}><Pencil size={16}/> Editar perfil</button>}/>
     {createPortal(<dialog ref={dialogo} data-cv-toast-host className="cf-dialog" aria-labelledby="cf-dialog-titulo" onCancel={e=>{e.preventDefault();if(!trava.current){if(recorte)setRecorte(null);else fechar()}}}>
       {aberto && <form onSubmit={salvar} className="cf-dialog-form">
         <header className="cf-dialog-header cf-identidade-header">
@@ -130,10 +135,11 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
 
             </div>
             <div className="cf-editor-identidade">
-              <strong>{nome.trim()||nomeAtual}</strong><span>{formando.curso}</span>
+              <strong>{nome.trim()||nomeAtual}</strong>{username&&<span>@{username}</span>}<span>{formando.curso}</span>
             </div>
             <div className="cf-editor-campos">
               <div className="cf-field"><label htmlFor="cf-nome">Nome de exibição {nomeBloqueado&&<LockKeyhole size={15}/>}</label><input id="cf-nome" type="text" autoComplete="name" maxLength={Math.max(50,nomeAtual.length)} required value={nome} readOnly={nomeBloqueado} onChange={ev=>setNome(ev.target.value)} aria-describedby="cf-nome-regra"/><div className="cf-field-info"><p id="cf-nome-regra">{nomeBloqueado&&proximoNome?'Disponível a partir de '+proximoNome.toLocaleString('pt-BR',{timeZone:'America/Bahia',dateStyle:'short',timeStyle:'short'}):'Você pode alterá-lo a cada 14 dias.'}</p><span>{nome.length}/50</span></div></div>
+            <div className="cf-field"><label htmlFor="cf-username">Nome de usuário</label><div className="cf-username-input"><span aria-hidden="true">@</span><input id="cf-username" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={24} value={username} onChange={ev=>setUsername(ev.target.value.toLowerCase().replace(/^@/,''))} placeholder="seu_usuario" aria-describedby="cf-username-info"/></div><p id="cf-username-info" className="cf-field-info">3 a 24 caracteres: letras, números e sublinhado. Deve ser único.</p></div>
             <div className="cf-bio-field"><label htmlFor="cf-bio">Biografia</label><textarea id="cf-bio" rows={3} maxLength={300} value={rascunho.bio??formando.mensagem?.slice(0,300)??''} onChange={e=>setRascunho(p=>({...p,bio:e.target.value}))} placeholder="Conte um pouco sobre você…" /><p>{(rascunho.bio??formando.mensagem?.slice(0,300)??'').length}/300</p></div>
             <div className="cf-field"><label htmlFor="cf-nascimento"><Cake size={17} aria-hidden="true"/> Data de nascimento</label><input id="cf-nascimento" type="date" autoComplete="bday" min="1900-01-01" max={hoje} value={nascimento} onChange={ev=>setNascimento(ev.target.value)}/><p className="cf-field-info">Opcional. Visível apenas na sua conta.</p>{nascimento&&<button type="button" className="cf-remover-data" onClick={()=>setNascimento('')}>Remover data</button>}</div>
 
