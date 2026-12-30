@@ -1,0 +1,44 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, Gift, Pencil } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
+import { supabase } from '../lib/supabase'
+import CartaoPerfilFormando from '../components/CartaoPerfilFormando'
+import Skeleton from '../components/Skeleton'
+import { camposPerfil, type FormandoBase, type Personalizacao } from '../lib/perfilFormando'
+
+export default function PerfilFormando() {
+  const { id } = useParams()
+  return <PerfilIndividual key={id ?? ''} id={id ?? ''}/>
+}
+function PerfilIndividual({id}:{id:string}) {
+  const { formandoId } = useAuth()
+  const [formando,setFormando] = useState<FormandoBase|null>(null)
+  const [perfil,setPerfil] = useState<Personalizacao|null>(null)
+  const [loading,setLoading] = useState(true)
+  const [erro,setErro] = useState('')
+  useEffect(()=>{
+    let ativo=true
+    async function carregar(){
+      try {
+        if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error('ID inválido')
+        const { data,error } = await supabase.rpc('listar_formandos_publicos').eq('id',id).maybeSingle()
+        if (error || !data) throw error ?? new Error('Não encontrado')
+        const resultado = await supabase.from('perfis_formandos').select(camposPerfil).eq('formando_id',id).maybeSingle()
+        if (!ativo) return
+        setFormando(data as FormandoBase); setPerfil(resultado.data ?? null)
+      } catch { if(ativo) setErro('Este perfil não está disponível.') }
+      finally { if(ativo) setLoading(false) }
+    }
+    void carregar(); return ()=>{ativo=false}
+  },[id])
+  return <main className="min-h-screen bg-[#f5f1e9] px-4 py-8 sm:px-8 sm:py-12">
+    <div className="mx-auto max-w-4xl">
+      <Link to="/formandos" className="mb-6 inline-flex items-center gap-2 text-sm text-[#686157]"><ArrowLeft size={18}/> Todos os formandos</Link>
+      {loading ? <Skeleton className="h-80 w-full"/> : erro || !formando ? <p role="alert" className="py-12 text-center text-[#686157]">{erro}</p> : <CartaoPerfilFormando formando={formando} perfil={perfil} acoes={<>
+        {formandoId===id && <Link to="/formando/painel" className="cf-botao"><Pencil size={15}/> Editar perfil</Link>}
+        <Link to={'/presentes?formando='+encodeURIComponent(id)} className="cf-botao cf-botao-principal"><Gift size={16}/> Lista de presentes</Link>
+      </>}/>}
+    </div>
+  </main>
+}
