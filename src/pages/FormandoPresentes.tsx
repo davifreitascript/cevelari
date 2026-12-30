@@ -1,3 +1,4 @@
+import ImagemProtegida from '../components/ImagemProtegida'
 import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
 import { useToast } from '../context/ToastContext'
 import '../styles/painel-motion.css'
@@ -348,7 +349,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
               </label>
 
               {imagemExibida && (
-                <img src={imagemExibida} alt="Prévia do presente"
+                <ImagemProtegida src={imagemExibida} alt="Prévia do presente"
                   className="h-28 w-28 rounded-lg object-cover" />
               )}
 
@@ -407,7 +408,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
             {presentes.map(item => (
               <li key={item.id} className="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 bg-[#181818] p-4">
                 {item.imagem_url && (
-                  <img src={item.imagem_url} alt="" className="h-16 w-16 rounded-lg object-cover" />
+                  <ImagemProtegida src={item.imagem_url} alt="" className="h-16 w-16 rounded-lg object-cover" />
                 )}
                 <div className="min-w-0 flex-1">
                   <h2 className="break-words font-serif text-xl">{item.titulo}</h2>

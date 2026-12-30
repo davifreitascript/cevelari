@@ -1,3 +1,4 @@
+import ImagemProtegida from '../components/ImagemProtegida'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import Skeleton from '../components/Skeleton'
@@ -157,7 +158,7 @@ function Formandos() {
                 >
                   <div className="relative aspect-[4/5] overflow-hidden bg-[#ded6c8]">
                     {formando.foto_url ? (
-                      <img
+                      <ImagemProtegida
                         src={formando.foto_url}
                         alt={`Foto de ${formando.nome}`}
                         loading="lazy"

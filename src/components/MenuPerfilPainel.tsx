@@ -1,3 +1,4 @@
+import ImagemProtegida from './ImagemProtegida'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { ChevronsUpDown, Globe, LogOut, ShieldCheck } from 'lucide-react'
@@ -13,7 +14,7 @@ export interface IdentidadePerfil {
 function Avatar({ nome, foto }: Pick<IdentidadePerfil, 'nome' | 'foto'>) {
   const [falhou, setFalhou] = useState(false)
   return <span className="cv-perfil-avatar" aria-hidden="true">
-    {foto && !falhou ? <img src={foto} alt="" width={36} height={36} referrerPolicy="no-referrer" onError={() => setFalhou(true)}/> : iniciaisPerfil(nome)}
+    {foto && !falhou ? <ImagemProtegida src={foto} alt="" width={36} height={36} referrerPolicy="no-referrer" onError={() => setFalhou(true)}/> : iniciaisPerfil(nome)}
   </span>
 }
 

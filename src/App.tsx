@@ -4,6 +4,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
+import SiteRoute from './components/SiteRoute'
 import FormandoRoute from './components/FormandoRoute'
 
 const ConfigurarMfa = lazy(() => import('./pages/ConfigurarMfa'))
@@ -33,13 +34,14 @@ const FormandoDashboard = lazy(() => import('./pages/FormandoDashboard'))
 const FormandoPresentes = lazy(() => import('./pages/FormandoPresentes'))
 const FormandoPix = lazy(() => import('./pages/FormandoPix'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+const ContaVisitante = lazy(() => import('./pages/ContaVisitante'))
 const Login = lazy(() => import('./pages/Login'))
 const AdminLinksCadastro = lazy(() => import('./pages/AdminLinksCadastro'))
 const AdminManutencao = lazy(() => import('./pages/AdminManutencao'))
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
 const AdminFormandos = lazy(() => import('./pages/AdminFormandos'))
 
-const publicPaths = new Set(['/', '/turma', '/formandos', '/galeria', '/presentes', '/sobre', '/changelog', '/como-funciona', '/contato', '/termos-de-uso', '/politica-de-privacidade'])
+const publicPaths = new Set(['/termos-de-uso', '/politica-de-privacidade'])
 
 function App() {
   const { pathname } = useLocation()
@@ -61,18 +63,26 @@ function App() {
     <Suspense fallback={<div role="status" className="flex min-h-screen flex-col gap-3 items-center justify-center bg-[#171614] text-sm text-[#c6a66a]"><MonogramaCelevari className="cv-loading-monograma" />Carregando…</div>}>
       <Routes>
 
-        {/* Páginas públicas */}
+        {/* Conteúdo exclusivo de contas verificadas */}
+        <Route element={<SiteRoute />}>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/turma" element={<Turma />} />
           <Route path="/formandos" element={<Formandos />} />
           <Route path="/galeria" element={<Galeria />} />
           <Route path="/presentes" element={<Presentes />} />
-          <Route path="/cadastro-formando/:token" element={<CadastroFormando />} />
           <Route path="/sobre" element={<Sobre />} />
           <Route path="/changelog" element={<Changelog />} />
           <Route path="/como-funciona" element={<ComoFunciona />} />
           <Route path="/contato" element={<Contato />} />
+          <Route path="/conta" element={<ContaVisitante />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+        </Route>
+
+        {/* Documentos legais e convite: acessíveis antes do cadastro */}
+        <Route element={<Layout />}>
+          <Route path="/cadastro-formando/:token" element={<CadastroFormando />} />
           <Route path="/termos-de-uso" element={<TermosDeUso />} />
           <Route path="/politica-de-privacidade" element={<PoliticaDePrivacidade />} />
         </Route>
@@ -103,7 +113,7 @@ function App() {
         {/* Login unificado */}
         <Route path="/login" element={<Login />} />
         <Route path="/criar-conta" element={<CadastroPublico />} />
-        <Route path="/cadastro-formando" element={<Navigate to="/criar-conta" replace />} />
+        <Route path="/cadastro-formando" element={<CadastroPublico formando />} />
 
         {/* Compatibilidade com as rotas antigas */}
         <Route
@@ -144,8 +154,6 @@ function App() {
           />
         </Route>
 
-        {/* Página não encontrada */}
-        <Route path="*" element={<NotFound />} />
 
       </Routes>
     </Suspense>

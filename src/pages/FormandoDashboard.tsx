@@ -1,3 +1,4 @@
+import ImagemProtegida from '../components/ImagemProtegida'
 import '../styles/painel-motion.css'
 import { useEffect, useState } from 'react'
 import { Gift, KeyRound, ChevronRight } from 'lucide-react'
@@ -115,7 +116,7 @@ export default function FormandoDashboard() {
       <main className="cv-painel min-w-0 flex-1 p-4 sm:p-8">
         <div className="mx-auto max-w-5xl">
           <header className="flex items-center gap-3 py-2">
-            <img src={formando.foto_url} alt="" className="size-12 sm:size-16 rounded-full object-cover ring-1 ring-[#c5a46d]/40"/>
+            <ImagemProtegida src={formando.foto_url} alt="" className="size-12 sm:size-16 rounded-full object-cover ring-1 ring-[#c5a46d]/40"/>
             <div className="min-w-0 break-words">
               <h1 className="font-serif text-2xl sm:text-3xl">{formando.nome}</h1>
               <p className="text-sm text-stone-400">{formando.curso}</p>

@@ -1,3 +1,4 @@
+import ImagemProtegida from '../components/ImagemProtegida'
 import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
 import { useToast } from '../context/ToastContext'
 import NumeroPainel from '../components/NumeroPainel'
@@ -53,7 +54,7 @@ function normalizar(valor: string) {
 function FotoFormando({ formando }: { formando: Formando }) {
     const [falhou, setFalhou] = useState(false)
     return formando.foto_url && !falhou
-        ? <img src={formando.foto_url} onError={() => setFalhou(true)} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-full object-cover" />
+        ? <ImagemProtegida src={formando.foto_url} onError={() => setFalhou(true)} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-full object-cover" />
         : <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-[#c5a46d]"><UserRound size={20} /></span>
 }
 
@@ -422,7 +423,7 @@ export default function AdminFormandos() {
                                     <span className="mt-1 block text-right text-xs text-gray-400">{mensagem.length}/500 caracteres</span>
                                 </label>
                                 <div className="flex flex-col gap-4 rounded-xl border border-white/10 p-4 sm:flex-row sm:items-center">
-                                    {(fotoPreview || fotoUrl) ? <img src={fotoPreview || fotoUrl} alt="Pré-visualização da foto" className="h-24 w-24 shrink-0 rounded-lg object-cover" /> :
+                                    {(fotoPreview || fotoUrl) ? <ImagemProtegida src={fotoPreview || fotoUrl} alt="Pré-visualização da foto" className="h-24 w-24 shrink-0 rounded-lg object-cover" /> :
                                         <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg border border-white/10 text-gray-400"><UserRound size={30} aria-hidden="true" /></div>}
                                     <div className="min-w-0 flex-1">
                                         <label htmlFor="foto-formando" className="block text-sm text-gray-300">Foto do formando</label>

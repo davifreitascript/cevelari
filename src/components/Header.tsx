@@ -47,6 +47,7 @@ function Header() {
         label: 'Minha conta',
         to: '/formando/painel',
       }
+      : session ? { label: 'Minha conta', to: '/conta' }
       : {
         label: 'Entrar',
         to: '/login',
