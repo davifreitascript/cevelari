@@ -33,3 +33,10 @@ export function codigosFalhaProvedor(payload:unknown):string[]{
  })
  return [...new Set(codigos)]
 }
+
+/** A segunda tentativa exige uma busca recente e inequivocamente vazia. */
+export function buscaPilotoAnteriorVazia(payload:unknown):boolean{
+ if(!payload||typeof payload!=='object')return false
+ const p=payload as {paging?:{total?:unknown};results?:unknown}
+ return p.paging?.total===0&&Array.isArray(p.results)&&p.results.length===0
+}
