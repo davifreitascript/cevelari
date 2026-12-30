@@ -26,3 +26,12 @@ test('lista leve: apenas fotos e bios da página, link para perfil, sem banner n
  assert.match(pagina,/>Acessar<\/Link>/)
  assert.doesNotMatch(pagina,/CartaoPerfilFormando|capa_path|nascimento|>Seguir</)
 })
+
+test('botão Acessar centralizado verticalmente em cada linha, com altura uniforme',()=>{
+ const css=readFileSync(new URL('../src/styles/diretorio-formandos.css',import.meta.url),'utf8')
+ const regra=css.match(/\.cv-diretorio-acessar\s*\{([^}]+)\}/)?.[1]??''
+ assert.match(regra,/align-self:center/)
+ assert.match(regra,/height:40px; min-height:40px/)
+ assert.match(regra,/margin:0/)
+ assert.doesNotMatch(css,/\.cv-diretorio-acessar\s*\{[^}]*margin-top:/)
+})
