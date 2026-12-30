@@ -5,15 +5,17 @@ export const coresPerfil = [
   { valor: '#a05d65', nome: 'Rosé' }, { valor: '#4d4d50', nome: 'Grafite' },
 ] as const
 export const bucketPerfil = 'perfis-formandos'
+export const bucketPerfilAdmin = 'perfis-administradores'
+export type BucketPerfil = typeof bucketPerfil | typeof bucketPerfilAdmin
 export interface FormandoBase { id: string; nome: string; curso: string; mensagem: string | null; foto_url: string | null; username?: string | null; entrada?: string | null }
 export interface Personalizacao { formando_id: string; bio: string | null; avatar_path: string | null; capa_path: string | null; cor: string; posicao_capa: number; nome_exibicao: string | null; username: string | null }
 export const camposPerfil = 'formando_id,bio,avatar_path,capa_path,cor,posicao_capa,nome_exibicao,username'
 export function perfilPadrao(id: string): Personalizacao {
   return { formando_id: id, bio: null, avatar_path: null, capa_path: null, cor: coresPerfil[0].valor, posicao_capa: 50, nome_exibicao: null, username: null }
 }
-export function imagemPerfil(path: string | null | undefined, id: string) {
+export function imagemPerfil(path: string | null | undefined, id: string, bucket:BucketPerfil=bucketPerfil) {
   if (!path || !path.startsWith(id + '/') || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(path)) return null
-  return supabase.storage.from(bucketPerfil).getPublicUrl(path).data.publicUrl
+  return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl
 }
 export function corPerfil(cor?: string) { return coresPerfil.find(c => c.valor === cor)?.valor ?? coresPerfil[0].valor }
 

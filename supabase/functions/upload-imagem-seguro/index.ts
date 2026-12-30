@@ -15,11 +15,16 @@ Deno.serve(async req=>{
  const {data:{user},error}=await client.auth.getUser(authorization.slice(7));
  if(error||!user)return reply({erro:"Não autorizado"},401);
  const bucket=new URL(req.url).searchParams.get("bucket");
- if(!bucket||!["formandos","presentes","album-turma","perfis-formandos"].includes(bucket))return reply({erro:"Destino inválido"},400);
+ if(!bucket||!["formandos","presentes","album-turma","perfis-formandos","perfis-administradores"].includes(bucket))return reply({erro:"Destino inválido"},400);
  let prefix="";
  if(bucket==="presentes"||bucket==="perfis-formandos"){
  const {data:id,error:e}=await client.rpc("meu_formando_id");
  const {data:ok,error:m}=await client.rpc("is_formando_mfa");
+ if(e||m||!id||ok!==true)return reply({erro:"Acesso negado"},403);
+ prefix=id+"/";
+ }else if(bucket==="perfis-administradores"){
+ const {data:id,error:e}=await client.rpc("meu_perfil_admin_id");
+ const {data:ok,error:m}=await client.rpc("is_admin_mfa");
  if(e||m||!id||ok!==true)return reply({erro:"Acesso negado"},403);
  prefix=id+"/";
  }else{

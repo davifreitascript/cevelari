@@ -21,6 +21,9 @@ const TermosDeUso = lazy(() => import('./pages/TermosDeUso'))
 const PoliticaDePrivacidade = lazy(() => import('./pages/PoliticaDePrivacidade'))
 const Conteudo = lazy(() => import('./pages/Conteudo'))
 const Turma = lazy(() => import('./pages/Turma'))
+const PerfilAdmin = lazy(() => import('./pages/PerfilAdmin'))
+const Equipe = lazy(() => import('./pages/Equipe'))
+const AdminPerfil = lazy(() => import('./pages/AdminPerfil'))
 const PerfilFormando = lazy(() => import('./pages/PerfilFormando'))
 const Formandos = lazy(() => import('./pages/Formandos'))
 const Galeria = lazy(() => import('./pages/Galeria'))
@@ -71,6 +74,8 @@ function App() {
           <Route path="/turma" element={<Turma />} />
           <Route path="/formandos" element={<Formandos />} />
           <Route path="/formandos/:id" element={<PerfilFormando />} />
+          <Route path="/equipe" element={<Equipe />} />
+          <Route path="/equipe/:id" element={<PerfilAdmin />} />
           <Route path="/galeria" element={<Galeria />} />
           <Route path="/presentes" element={<Presentes />} />
           <Route path="/sobre" element={<Sobre />} />
@@ -133,6 +138,7 @@ function App() {
           <Route path="/admin/conteudo" element={<Conteudo />} />
           <Route path="/admin/manutencao" element={<AdminManutencao />} />
           <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/perfil" element={<AdminPerfil />} />
           <Route path="/admin/links-cadastro" element={<AdminLinksCadastro />} />
           <Route path="/admin/formandos" element={<AdminFormandos />} />
           <Route path="/admin/solicitacoes-cadastro" element={<AdminSolicitacoesCadastro />} />

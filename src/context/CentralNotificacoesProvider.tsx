@@ -68,7 +68,12 @@ export function CentralNotificacoesProvider({ children }: { children: ReactNode 
       consultando = true
       // Apenas campos necessários, escopo do usuário e RLS existentes.
       const tarefas: PromiseLike<NotificacaoCentral[]>[] = []
-      if (social) tarefas.push(supabase.rpc('notificacoes_social_formando').abortSignal(abortar.signal).then(({data,error})=>{
+      if (social) tarefas.push(supabase.rpc('notificacoes_social_unificadas',{p_admin:false}).abortSignal(abortar.signal).then(({data,error})=>{
+        if(error) throw error
+        if(!Array.isArray(data))throw new Error('Resposta inválida')
+        return data.map((r:NotificacaoSeguidor)=>notificacaoSeguidor(r))
+      }))
+      if(admin) tarefas.push(supabase.rpc('notificacoes_social_unificadas',{p_admin:true}).abortSignal(abortar.signal).then(({data,error})=>{
         if(error) throw error
         if(!Array.isArray(data))throw new Error('Resposta inválida')
         return data.map((r:NotificacaoSeguidor)=>notificacaoSeguidor(r))

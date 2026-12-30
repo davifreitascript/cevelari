@@ -47,3 +47,5 @@ html[data-theme="dark"] .cv-diretorio { --dir-bg:#181715; --dir-card:#201e1b; --
 @media(prefers-reduced-motion:reduce) { .cv-diretorio-acessar { transition:none; } }
 
 .cv-diretorio-username { font-size:.8rem; color:var(--dir-muted); overflow-wrap:anywhere; }
+
+.cv-diretorio-equipe {display:inline-block;margin-top:8px;font-size:.85rem;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;}
