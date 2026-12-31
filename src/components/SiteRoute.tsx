@@ -5,6 +5,7 @@ import { contaVerificada } from '../lib/acessoSite'
 import { supabase } from '../lib/supabase'
 import { VERSAO_LEGAL } from '../lib/legal'
 import MonogramaCelevari from './MonogramaCelevari'
+import AcessoPublico from './AcessoPublico'
 import '../pages/Login.css'
 
 type Verificacao = { id: string; acesso: boolean | null; erro: boolean }
@@ -33,6 +34,7 @@ export default function SiteRoute() {
   }, [id, revisao])
 
   if (loading) return <div role="status" className="min-h-screen grid place-items-center">Verificando acesso…</div>
+  if (!session && pathname === '/') return <AcessoPublico retorno={pathname + search + hash} />
   if (!id) return <Navigate to={'/login?retorno=' + encodeURIComponent(pathname + search + hash)} replace />
   if (!atual) return <div role="status" className="min-h-screen grid place-items-center">Verificando cadastro…</div>
   if (atual.erro) return <div className="min-h-screen grid place-items-center p-6 text-center">

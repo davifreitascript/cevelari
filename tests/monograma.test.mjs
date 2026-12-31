@@ -15,7 +15,7 @@ test('monograma mantém a geometria aprovada em todos os SVGs e no componente', 
 })
 
 test('imagens PNG para favicon e e-mails estão presentes e têm dimensões válidas', () => {
-  for (const [arquivo, largura, altura] of [['favicon.png',64,64],['monograma-claro.png',120,128],['monograma-escuro.png',120,128]]) {
+  for (const [arquivo, largura, altura] of [['favicon.png',96,96],['apple-touch-icon.png',180,180],['monograma-claro.png',120,128],['monograma-escuro.png',120,128]]) {
     const imagem = ler('public/' + arquivo)
     assert.equal(imagem.subarray(0,8).toString('hex'), '89504e470d0a1a0a')
     assert.equal(imagem.readUInt32BE(16), largura)
