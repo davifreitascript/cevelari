@@ -23,9 +23,11 @@ test('lista responsiva usa uma única representação dos registros e ações ac
   assert.match(page,/f\.arquivado_em \? <span className="cv-af-archived">Histórico preservado/)
   assert.match(css,/container: formandos \/ inline-size/)
   assert.match(css,/@container formandos \(min-width: 40rem\)/)
-  assert.match(css,/grid-template-areas:"identity status" "date date" "actions actions"/)
+  assert.match(css,/\.cv-af-record-main,\.cv-af-record-meta \{ display:flex/)
   assert.match(css,/\.cv-admin-formandos \.cv-af-action \{[^}]*min-height:44px/)
   assert.match(css,/html\[data-theme="light"\] \.cv-admin-formandos/)
+  assert.match(css,/\.cv-admin-formandos \.cv-af-action \{[^}]*min-width:44px/)
+  assert.doesNotMatch(page,/<span>(Editar|Remover)<\/span>/)
 })
 
 test('modernização mantém operações e salvaguardas da gestão', () => {
@@ -37,4 +39,12 @@ test('modernização mantém operações e salvaguardas da gestão', () => {
   assert.match(page,/supabase\.rpc\('arquivar_formando'/)
   assert.match(page,/uploadImagemSeguro\('formandos', fotoArquivo\)/)
   assert.match(page,/\.is\('arquivado_em', null\)/)
+})
+
+test('cadastro manual removido desta página e edição continua vinculada a um registro ativo', () => {
+  assert.doesNotMatch(page, /Novo formando|Cadastrar formando|\.insert\(dados\)|setShowForm/)
+  assert.match(page, /if \(!editandoId \|\| loading \|\| saving \|\| acaoId !== null \|\| falhaLista\) return/)
+  assert.match(page, /\.update\(dados\)\s*\.eq\('id', editandoId\)\s*\.is\('arquivado_em', null\)/)
+  assert.match(page, /aria-label="Atualizar formandos"/)
+  assert.match(page, /totalPaginas > 1 && <div className="cv-af-pagination"/)
 })
