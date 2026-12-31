@@ -1,8 +1,7 @@
 import SeloVerificado from './SeloVerificado'
 import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { ChevronsUpDown, Globe, LogOut, ShieldCheck, UserRound } from 'lucide-react'
+import { ChevronsUpDown, LogOut, UserRound } from 'lucide-react'
 
 export interface IdentidadePerfil {
   nome: string
@@ -33,7 +32,6 @@ export default function MenuPerfilPainel({ perfil, compacto, saindo, fecharMenu,
   const raiz = useRef<HTMLDivElement>(null)
   const gatilho = useRef<HTMLButtonElement>(null)
   const cargo = perfil.area === 'admin' ? 'Administrador' : perfil.area === 'moderador' ? 'Moderador' : 'Formando'
-  const rotaSeguranca = perfil.area === 'moderador' ? '/conta' : perfil.area === 'admin' ? '/admin/seguranca' : '/formando/seguranca'
 
   useEffect(() => {
     if (!aberto) return
@@ -78,12 +76,6 @@ export default function MenuPerfilPainel({ perfil, compacto, saindo, fecharMenu,
           {perfil.email && <small>{perfil.email}</small>}
         </div>
         <nav aria-label="Opções da conta" className="cv-perfil-opcoes">
-          <NavLink end to={rotaSeguranca} onClick={navegar} className="cv-perfil-opcao">
-            <ShieldCheck size={17} aria-hidden="true"/> {perfil.area === 'moderador' ? 'Minha conta' : 'Segurança'}
-          </NavLink>
-          <Link to="/" onClick={navegar} className="cv-perfil-opcao">
-            <Globe size={17} aria-hidden="true"/> Ver site
-          </Link>
           <button type="button" className="cv-perfil-opcao cv-perfil-sair" disabled={saindo} onClick={() => { navegar(); onLogout() }}>
             <LogOut size={17} aria-hidden="true"/> {saindo ? 'Saindo...' : 'Sair da conta'}
           </button>

@@ -34,6 +34,7 @@ import {
   Mail,
   PanelLeftClose,
   PanelLeftOpen,
+  Globe,
 } from 'lucide-react'
 
 interface PainelSidebarProps {
@@ -206,7 +207,6 @@ export default function PainelSidebar({
     : moderador ? [
       { titulo: 'Moderação', rota: '/moderador', icone: ShieldCheck },
       { titulo: 'Meu perfil', rota: '/moderador/perfil', icone: UserRound },
-      { titulo: 'Minha conta', rota: '/conta', icone: KeyRound },
       ...(isFormando ? [{ titulo: 'Área do formando', rota: '/formando/painel', icone: GraduationCap }] : []),
     ] : [
       {
@@ -225,6 +225,12 @@ export default function PainelSidebar({
         icone: KeyRound,
       },
     ]
+
+  const rotaSeguranca = area === 'moderador' ? '/conta' : area === 'admin' ? '/admin/seguranca' : '/formando/seguranca'
+  const itensConta = [
+    { titulo: 'Segurança', rota: rotaSeguranca, icone: KeyRound },
+    { titulo: 'Ver site', rota: '/', icone: Globe },
+  ]
 
   async function handleLogout() {
     if (saindo) return
@@ -277,6 +283,13 @@ export default function PainelSidebar({
             <NavLink key={rota} to={rota} end onClick={fecharMenu} className="cv-sidebar-item" aria-label={titulo} data-tooltip={compacto ? titulo : undefined}>
               <Icone size={19} strokeWidth={1.75} aria-hidden="true" />
               <span>{titulo}</span>
+            </NavLink>
+          ))}
+        </div>
+        <div className="cv-sidebar-group cv-sidebar-account-links">
+          {itensConta.map(({rota,titulo,icone:Icone})=>(
+            <NavLink key={rota} to={rota} end onClick={fecharMenu} className="cv-sidebar-item" aria-label={titulo} data-tooltip={compacto?titulo:undefined}>
+              <Icone size={19} strokeWidth={1.75} aria-hidden="true"/><span>{titulo}</span>
             </NavLink>
           ))}
         </div>

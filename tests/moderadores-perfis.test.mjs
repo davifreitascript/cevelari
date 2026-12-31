@@ -1,0 +1,37 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const ler=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+const sql=ler('supabase/production-staging/moderadores_perfis_lista.sql')
+test('atalhos de segurança e site estão na navegação compartilhada, não no popover',()=>{
+ const sidebar=ler('src/components/PainelSidebar.tsx')
+ const perfil=ler('src/components/MenuPerfilPainel.tsx')
+ assert.match(sidebar,/titulo: 'Segurança', rota: rotaSeguranca/)
+ assert.match(sidebar,/titulo: 'Ver site', rota: '\/'/)
+ assert.match(sidebar,/cv-sidebar-account-links/)
+ assert.match(sidebar,/itensConta\.map/)
+ assert.doesNotMatch(perfil,/Segurança|Ver site|NavLink/)
+ assert.match(perfil,/Sair da conta/)
+})
+test('lista usa perfil Celevari com avatar protegido, selo e acesso ao perfil publicado',()=>{
+ const page=ler('src/pages/AdminModeradores.tsx')
+ assert.match(page,/rpc\('moderadores_perfis_listar'\)/)
+ assert.match(page,/avatarOficial\(m.avatar_path,m.perfil_id,null,bucketPerfilAdmin\)/)
+ assert.match(page,/ImagemProtegida/)
+ assert.match(page,/SeloVerificado nivel="moderador"/)
+ assert.match(page,/m\.ativo&&m\.publicado&&m\.perfil_id/)
+ assert.match(page,/Perfil ainda não configurado/)
+ assert.match(page,/rpc\('moderadores_alterar'/)
+ assert.match(page,/window\.confirm/)
+ assert.match(page,/data-tooltip/)
+ assert.match(ler('src/styles/admin-moderadores.css'),/@container management \(max-width:33rem\)/)
+})
+test('RPC privada limita a listagem a administrador com MFA e dados do perfil ativo',()=>{
+ assert.match(sql,/auth\.uid\(\) is null or not coalesce\(public\.is_admin_mfa\(\),false\)/)
+ assert.match(sql,/left join celevari_access_private\.perfis_admin p on p\.user_id=m\.user_id and m\.ativo/)
+ assert.match(sql,/and celevari_access_private\.moderador_ativo\(m\.user_id\)/)
+ assert.match(sql,/security invoker/)
+ assert.match(sql,/revoke all on function[\s\S]*from public,anon,authenticated/)
+ assert.match(sql,/public\.is_admin_mfa\(\) and celevari_access_private\.moderador_ativo\(p\.user_id\) and p\.avatar_path=p_path/)
+ assert.doesNotMatch(sql,/drop |alter policy|update public\./i)
+})

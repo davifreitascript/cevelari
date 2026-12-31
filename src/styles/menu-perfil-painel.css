@@ -56,3 +56,5 @@
   @keyframes cv-perfil-entrada { from { opacity:0; translate:0 4px; } to { opacity:1; translate:0 0; } }
 }
 @media (prefers-reduced-motion:reduce) { .cv-perfil-trigger,.cv-perfil-opcao { transition:none; } }
+
+.cv-sidebar-account-links { border-top:1px solid var(--panel-line); margin-top:.45rem; padding-top:.45rem; }
