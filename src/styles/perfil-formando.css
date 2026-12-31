@@ -142,7 +142,9 @@ html[data-theme="dark"] .cf-dialog { --cf-bg:#191817; --cf-text:#f5f1e9; --cf-mu
 .cf-perfil:not(.cf-compacto) .cf-topo { min-height:44px; margin-bottom:12px; gap:10px; align-items:flex-end; }
 .cf-perfil:not(.cf-compacto) .cf-avatar { width:104px; height:104px; margin-top:-52px; border-width:4px; font-size:32px; }
 .cf-perfil:not(.cf-compacto) .cf-acoes { padding:0; gap:8px; min-width:0; }
-.cf-perfil:not(.cf-compacto) .cf-botao-editar { min-height:40px; border-radius:999px; padding:8px 14px; border-color:#a1844f; font-weight:650; color:var(--cf-text); background:transparent; }
+.cf-perfil:not(.cf-compacto) .cf-acoes:has(.cf-botao-editar) { align-self:flex-start; padding-top:10px; }
+.cf-perfil:not(.cf-compacto) .cf-botao-editar { min-height:36px; border-radius:999px; padding:6px 12px; gap:5px; font-size:.78rem; line-height:1.2; white-space:nowrap; border-color:#a1844f; font-weight:650; color:var(--cf-text); background:transparent; }
+.cf-perfil:not(.cf-compacto) .cf-botao-editar svg { width:14px; height:14px; flex:none; }
 .cf-perfil:not(.cf-compacto) .cf-botao-editar:hover { background:#9b794b14; }
 .cf-perfil:not(.cf-compacto) .cf-nome { font-size:clamp(1.35rem,2.7vw,2rem); line-height:1.18; font-weight:730; letter-spacing:-.027em; }
 .cf-perfil:not(.cf-compacto) .cf-username { margin-top:3px; font-size:.88rem; line-height:1.35; }
@@ -160,7 +162,8 @@ html[data-theme="dark"] .cf-dialog { --cf-bg:#191817; --cf-text:#f5f1e9; --cf-mu
   .cf-perfil:not(.cf-compacto) .cf-corpo { padding:0 16px 18px; }
   .cf-perfil:not(.cf-compacto) .cf-avatar { width:84px; height:84px; margin-top:-42px; font-size:29px; }
   .cf-perfil:not(.cf-compacto) .cf-topo { min-height:42px; margin-bottom:10px; gap:8px; }
-  .cf-perfil:not(.cf-compacto) .cf-botao-editar { padding:8px 11px; }
+  /* Mantém o formato de cápsula mesmo com os estilos globais dos controles do painel. */
+  .cf-perfil:not(.cf-compacto) .cf-acoes .cf-botao-editar { min-height:36px; border-radius:999px; padding:6px 11px; }
   .cf-metadados { gap:5px 12px; }
   .cf-perfil:not(.cf-compacto) .cf-social-linha { gap:4px 12px; }
 }
