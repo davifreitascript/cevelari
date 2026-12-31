@@ -8,18 +8,19 @@ import vm from 'node:vm'
 const source = readFileSync('supabase/functions/upload-imagem-seguro/index.ts', 'utf8')
 const script = stripTypeScriptTypes(source.replace(/^import.*?;\n/, ''), { mode: 'strip' })
 
-function fixture({ user = { id: 'test-user' }, admin = false, formando = null, mfa = false, registro = 'registro-teste', revisao = null, copiaFalha = false, existente = null, decisao = true, moderador = false, alvoPermitido = true } = {}) {
+function fixture({ user = { id: 'test-user' }, admin = false, formando = null, mfa = false, registro = 'registro-teste', revisao = null, copiaFalha = false, existente = null, decisao = true, moderador = false, alvoPermitido = true, inicial = null, imagemGoogle = null, falhaGoogle = false } = {}) {
   let handler
   const uploads = []
   const calls = []
   const removals = []
   const downloads = []
+  const externas = []
   const fakeClient = {
     auth: { getUser: async (token) => {
       calls.push(['token', token])
       return { data: { user }, error: null }
     } },
-    rpc: (name, args) => { calls.push([name, args]); if(name==='moderacao_dados_midia')return {maybeSingle:async()=>({data:revisao,error:null})}; return Promise.resolve({ data: ({ meu_formando_id: formando, is_formando_mfa: mfa, is_admin_mfa: admin, equipe_mfa: admin || moderador, moderacao_revisor_midia: alvoPermitido, moderacao_registrar_midia: registro, moderacao_decidir_midia: decisao })[name], error: null }) },
+    rpc: (name, args) => { calls.push([name, args]); if(name==='moderacao_dados_midia')return {maybeSingle:async()=>({data:revisao,error:null})}; return Promise.resolve({ data: ({ meu_formando_id: formando, is_formando_mfa: mfa, is_admin_mfa: admin, equipe_mfa: admin || moderador, moderacao_revisor_midia: alvoPermitido, moderacao_registrar_midia: registro, moderacao_decidir_midia: decisao, avatar_google_reservar: inicial, avatar_google_registrar: registro })[name], error: null }) },
     storage: { from: (bucket) => ({
       upload: async (path, bytes, options) => { uploads.push({ bucket, path, size: bytes.length ?? bytes.size, options }); return { error: copiaFalha ? {message:'conflito'} : null } },
       download:async (path)=>{downloads.push({bucket,path});const data=bucket==='moderacao-perfis'?new Blob([png],{type:'image/png'}):existente;return {data,error:data?null:{message:'ausente'}}},
@@ -29,10 +30,11 @@ function fixture({ user = { id: 'test-user' }, admin = false, formando = null, m
   }
   vm.runInNewContext(script, {
     Deno: { serve: (fn) => { handler = fn }, env: { get: () => 'fixture' } },
-    createClient: () => fakeClient, Response, URL, Uint8Array, DataView, TextDecoder,
+    createClient: () => fakeClient, Response, URL, Uint8Array, DataView, TextDecoder, AbortSignal,
+    fetch: async (url,options)=>{externas.push({url:url.href,options});if(falhaGoogle)throw new Error("redirect");return imagemGoogle??new Response(png,{headers:{"content-type":"image/png"}})},
     crypto: { randomUUID: () => '12345678-1234-4321-8123-123456789abc', subtle: crypto.subtle },
   })
-  return { uploads, calls, removals, downloads, send: (bucket, body, mime = 'image/png', options = {}) => handler(new Request(
+  return { uploads, calls, removals, downloads, externas, send: (bucket, body, mime = 'image/png', options = {}) => handler(new Request(
     'https://project.supabase.co/functions/v1/upload-imagem-seguro?bucket=' + bucket,
     { method: 'POST', headers: { origin: 'https://celevari.com.br', authorization: 'Bearer test-token', 'content-type': mime, ...options }, body },
   )) }
@@ -162,4 +164,44 @@ test('moderador autorizado revisa apenas alvos permitidos; não herda uploads ad
  assert.equal((await decidir(bloqueado,true)).status,403)
  assert.equal(bloqueado.downloads.length,0)
  assert.equal(bloqueado.calls.some(c=>c[0]==='moderacao_dados_midia'),false)
+})
+
+const importar=(f,bucket='perfis-formandos')=>f.send(bucket+'&destino=avatar&acao=importar-avatar-inicial&url=https://evil.example/a',new Uint8Array(),'application/octet-stream')
+test('importação Google inicial entra apenas na quarentena e ignora URL enviada pelo cliente',async()=>{
+ const f=fixture({formando:'f123',mfa:true,inicial:'https://lh3.googleusercontent.com/a/foto'})
+ const r=await importar(f)
+ assert.equal(r.status,202)
+ assert.equal((await r.json()).publicUrl,null)
+ assert.equal(f.externas[0].url,'https://lh3.googleusercontent.com/a/foto')
+ assert.equal(f.externas[0].options.redirect,'error')
+ assert.equal(f.uploads[0].bucket,'moderacao-perfis')
+ assert.equal(f.calls.find(c=>c[0]==='avatar_google_registrar')[1].p_perfil,'f123')
+ assert.equal(f.calls.some(c=>c[0]==='moderacao_registrar_midia'),false)
+})
+test('importação bloqueia conta sem MFA, tentativa já consumida, host inválido e redirect',async()=>{
+ const sem=fixture({formando:'f123',mfa:false,inicial:'https://lh3.googleusercontent.com/a'})
+ assert.equal((await importar(sem)).status,403)
+ assert.equal(sem.externas.length,0)
+ const consumida=fixture({formando:'f123',mfa:true})
+ assert.equal((await (await importar(consumida)).json()).importado,false)
+ assert.equal(consumida.externas.length,0)
+ for(const inicial of ['https://lh3.googleusercontent.com.evil.test/a','https://lh3.googleusercontent.com:444/a','https://x@lh3.googleusercontent.com/a','http://lh3.googleusercontent.com/a']){
+  const f=fixture({formando:'f123',mfa:true,inicial})
+  assert.equal((await (await importar(f)).json()).importado,false)
+  assert.equal(f.externas.length,0)
+ }
+ const f=fixture({formando:'f123',mfa:true,inicial:'https://lh3.googleusercontent.com/a',falhaGoogle:true})
+ assert.equal((await importar(f)).status,500)
+ assert.equal(f.uploads.length,0)
+})
+test('importação mantém validação de MIME, tamanho, assinatura e limpeza em erro',async()=>{
+ const inicial='https://lh3.googleusercontent.com/a/foto'
+ for(const [imagemGoogle,status] of [[new Response('html',{headers:{'content-type':'text/html'}}),415],[new Response('falso',{headers:{'content-type':'image/png'}}),400],[new Response(new Uint8Array(5242881),{headers:{'content-type':'image/png'}}),413]]){
+  const f=fixture({formando:'f123',mfa:true,inicial,imagemGoogle})
+  assert.equal((await importar(f)).status,status)
+  assert.equal(f.uploads.length,0)
+ }
+ const falha=fixture({formando:'f123',mfa:true,inicial,registro:null})
+ assert.equal((await importar(falha)).status,409)
+ assert.equal(falha.removals.length,1)
 })

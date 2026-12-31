@@ -1,4 +1,5 @@
 import '../styles/admin-management.css'
+import { avatarOficial } from '../lib/perfilFormando'
 import ImagemProtegida from '../components/ImagemProtegida'
 import { useEffect, useState } from 'react'
 import NumeroPainel from '../components/NumeroPainel'
@@ -16,6 +17,7 @@ type FormandoRecente = {
   nome: string
   curso: string
   foto_url: string | null
+  perfis_formandos?: { avatar_path: string | null } | null
   publicado: boolean
   created_at: string
 }
@@ -81,13 +83,13 @@ async function buscarRecentes(signal: AbortSignal): Promise<FormandoRecente[] | 
   try {
     const { data, error } = await supabase
       .from('formandos')
-      .select('id, nome, curso, foto_url, publicado, created_at')
+      .select('id, nome, curso, foto_url, publicado, created_at, perfis_formandos(avatar_path)')
       .is('arquivado_em', null)
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
       .limit(5)
       .abortSignal(signal)
-    return error || !data ? null : data
+    return error || !data ? null : data.map(f=>({...f,perfis_formandos:Array.isArray(f.perfis_formandos)?f.perfis_formandos[0]??null:f.perfis_formandos}))
   } catch {
     return null
   }
@@ -117,8 +119,9 @@ async function buscarIndicadores(signal: AbortSignal): Promise<Indicadores> {
 
 function FotoFormando({ formando }: { formando: FormandoRecente }) {
   const [falhou, setFalhou] = useState(false)
-  return formando.foto_url && !falhou ? (
-    <ImagemProtegida src={formando.foto_url} alt="" width={44} height={44}
+  const foto=avatarOficial(formando.perfis_formandos?.avatar_path,formando.id,formando.foto_url)
+  return foto && !falhou ? (
+    <ImagemProtegida src={foto} alt="" width={44} height={44}
       loading="lazy" decoding="async" referrerPolicy="no-referrer"
       onError={() => setFalhou(true)}
       className="h-11 w-11 shrink-0 rounded-full border border-white/10 object-cover" />
@@ -311,7 +314,7 @@ function Dashboard() {
               : <ul className="mt-4 divide-y divide-white/10">
                   {dados.recentes.map(formando => (
                     <li key={formando.id} className="flex min-w-0 items-center gap-3 py-3 sm:gap-4">
-                      <FotoFormando key={formando.foto_url ?? 'sem-foto'} formando={formando} />
+                      <FotoFormando key={formando.perfis_formandos?.avatar_path ?? formando.foto_url ?? 'sem-foto'} formando={formando} />
                       <div className="min-w-0 flex-1">
                         <p className="break-words text-sm font-medium">{formando.nome}</p>
                         <p className="mt-1 break-words text-xs text-gray-400">{formando.curso}</p>

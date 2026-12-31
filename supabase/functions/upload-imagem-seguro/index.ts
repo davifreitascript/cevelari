@@ -68,10 +68,24 @@ Deno.serve(async req=>{
  const {data:ok,error:e}=await client.rpc("is_admin_mfa");
  if(e||ok!==true)return reply({erro:"Acesso negado"},403);
  }
- const mime=req.headers.get("content-type")??"";
+ const importar=params.get("acao")==="importar-avatar-inicial";
+ let arquivo:Request|Response=req;
+ if(importar){
+  if(!["perfis-formandos","perfis-administradores"].includes(bucket)||params.get("destino")!=="avatar")return reply({erro:"Destino inválido"},400);
+  // A reserva consome apenas a foto capturada no INSERT original de auth.users.
+  const {data:inicial,error:reserva}=await admin.rpc("avatar_google_reservar",{p_usuario:user.id,p_perfil:prefix.slice(0,-1),p_bucket:bucket});
+  if(reserva)return reply({erro:"Importação indisponível"},409);
+  if(typeof inicial!=="string"||!inicial)return reply({importado:false});
+  let externo:URL;try{externo=new URL(inicial);}catch{return reply({importado:false});}
+  if(externo.protocol!=="https:"||!/^lh[0-9]+\.googleusercontent\.com$/.test(externo.hostname)||externo.port||externo.username||externo.password)return reply({importado:false});
+  // Sem redirects, credenciais, cookies ou host escolhido pelo cliente.
+  arquivo=await fetch(externo,{redirect:"error",signal:AbortSignal.timeout(8000),headers:{Accept:"image/jpeg,image/png,image/webp"}});
+  if(!arquivo.ok)return reply({importado:false});
+ }
+ const mime=importar?(arquivo.headers.get("content-type")??"").split(";")[0].trim():req.headers.get("content-type")??"";
  const ext:Record<string,string>={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
  if(!ext[mime]||(bucket==="album-turma"&&mime!=="image/jpeg"))return reply({erro:"Formato inválido"},415);
- const reader=req.body?.getReader();if(!reader)return reply({erro:"Arquivo ausente"},400);
+ const reader=arquivo.body?.getReader();if(!reader)return reply({erro:"Arquivo ausente"},400);
  const parts:Uint8Array[]=[];let size=0;
  while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>5242880){await reader.cancel();return reply({erro:"Arquivo excede 5 MB"},413);}parts.push(value);}
  const b=new Uint8Array(size);let pos=0;for(const part of parts){b.set(part,pos);pos+=part.length;}
@@ -85,7 +99,8 @@ Deno.serve(async req=>{
   const quarentena=bucket+"/"+path;
   const {error:pendente}=await admin.storage.from("moderacao-perfis").upload(quarentena,b,{contentType:mime,cacheControl:"0",upsert:false});
   if(pendente)return reply({erro:"Falha no envio"},500);
-  const {data:registro,error:falha}=await admin.rpc("moderacao_registrar_midia",{p_usuario:user.id,p_perfil:prefix.slice(0,-1),p_bucket:bucket,p_caminho:path,p_destino:destino});
+  const dados={p_usuario:user.id,p_perfil:prefix.slice(0,-1),p_bucket:bucket,p_caminho:path};
+  const {data:registro,error:falha}=importar?await admin.rpc("avatar_google_registrar",dados):await admin.rpc("moderacao_registrar_midia",{...dados,p_destino:destino});
   if(falha||!registro){await admin.storage.from("moderacao-perfis").remove([quarentena]);return reply({erro:"Não foi possível colocar a imagem em análise"},409);}
   return reply({id:registro,path,publicUrl:null,pendente:true},202);
  }

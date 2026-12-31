@@ -3,8 +3,9 @@ import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import type { ReactNode } from 'react'
 import { GraduationCap, CalendarDays } from 'lucide-react'
 import { formatarEntradaCelevari } from '../lib/entradaCelevari'
+import { useAvatarConta } from '../context/AvatarContaContext'
 import ImagemProtegida from './ImagemProtegida'
-import { imagemPerfil, bucketPerfil, bucketPerfilAdmin, type FormandoBase, type Personalizacao } from '../lib/perfilFormando'
+import { avatarOficial, imagemPerfil, bucketPerfil, bucketPerfilAdmin, type FormandoBase, type Personalizacao } from '../lib/perfilFormando'
 import '../styles/perfil-formando.css'
 
 export default function CartaoPerfilFormando({ formando, perfil, compacto = false, acoes, previaAvatar, previaCapa, ocultarAvatar = false, ocultarCapa = false, detalhePrivado, social, administrador=false }: {
@@ -13,7 +14,8 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
 }) {
   const selos=useSelosVerificados([formando.id])
   const bucket=administrador?bucketPerfilAdmin:bucketPerfil
-  const avatar = previaAvatar || (!ocultarAvatar ? imagemPerfil(perfil?.avatar_path, formando.id,bucket) : null) || formando.foto_url
+  const conta=useAvatarConta()
+  const avatar = previaAvatar || (!ocultarAvatar ? (conta.perfilId===formando.id ? conta.foto : avatarOficial(perfil?.avatar_path, formando.id, formando.foto_url,bucket)) : null)
   const capa = previaCapa || (!ocultarCapa ? imagemPerfil(perfil?.capa_path, formando.id,bucket) : null)
   const nome=perfil?.nome_exibicao ?? formando.nome
   const entrada=formatarEntradaCelevari(formando.entrada)

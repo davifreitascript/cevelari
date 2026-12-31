@@ -1,3 +1,4 @@
+import { useAvatarConta } from '../context/AvatarContaContext'
 import SeloVerificado from './SeloVerificado'
 import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -7,7 +8,7 @@ import { X, UserPlus, UserCheck, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
-import { imagemPerfil, bucketPerfilAdmin } from '../lib/perfilFormando'
+import { avatarOficial, bucketPerfilAdmin } from '../lib/perfilFormando'
 import ImagemProtegida from './ImagemProtegida'
 import '../styles/perfil-social.css'
 type Tipo='seguidores'|'seguindo'
@@ -59,6 +60,7 @@ export default function SocialFormando({formandoId,permitirSeguir=false}:{forman
   </div>
 }
 function ListaSocial({formandoId,tipoInicial,fechar}:{formandoId:string|null;tipoInicial:Tipo;fechar:()=>void}){
+  const conta=useAvatarConta()
   const dialog=useRef<HTMLDialogElement>(null)
   const [tipo,setTipo]=useState<Tipo>(tipoInicial)
   const [pagina,setPagina]=useState(0)
@@ -90,7 +92,7 @@ function ListaSocial({formandoId,tipoInicial,fechar}:{formandoId:string|null;tip
         {lista.visitantes>0&&<p className="cf-social-visitantes">{lista.visitantes} {lista.visitantes===1?'seguidor sem perfil público':'seguidores sem perfil público'}. A identidade dessas contas permanece privada.</p>}
         {lista.itens.length===0&&<p>{tipo==='seguidores'?'Nenhum perfil público nesta lista.':'Nenhum perfil seguido.'}</p>}
         <ul className="cf-social-pessoas">{lista.itens.map(p=>{
-          const foto=imagemPerfil(p.avatar_path,p.id,p.tipo==='administrador'?bucketPerfilAdmin:undefined)||p.foto_url
+          const foto=conta.perfilId===p.id?conta.foto:avatarOficial(p.avatar_path,p.id,p.foto_url,p.tipo==='administrador'?bucketPerfilAdmin:undefined)
           return <li key={p.id}><Link to={(p.tipo==='administrador'?'/equipe/':'/formandos/')+p.id} onClick={fechar}><span className="cf-social-avatar">{foto?<ImagemProtegida src={foto} alt="" loading="lazy"/>:p.nome.charAt(0).toUpperCase()}</span><span className="cf-social-identidade"><strong>{p.nome}<SeloVerificado nivel={selos[p.id]}/></strong>{p.username&&<span>@{p.username}</span>}{p.tipo!=='administrador'&&<span>{p.curso}</span>}</span><span className="cf-social-acessar">Acessar</span></Link></li>
         })}</ul>
         {lista.total>20&&<nav className="cf-social-paginas" aria-label="Páginas"><button type="button" aria-label="Anterior" disabled={pagina===0} onClick={()=>setPagina(p=>p-1)}><ChevronLeft size={20}/></button><span>{pagina+1} / {Math.ceil(lista.total/20)}</span><button type="button" aria-label="Próxima" disabled={(pagina+1)*20>=lista.total} onClick={()=>setPagina(p=>p+1)}><ChevronRight size={20}/></button></nav>}

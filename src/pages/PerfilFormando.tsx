@@ -17,6 +17,7 @@ function PerfilIndividual({id}:{id:string}) {
   const { formandoId } = useAuth()
   const [formando,setFormando] = useState<FormandoBase|null>(null)
   const [perfil,setPerfil] = useState<Personalizacao|null>(null)
+  const [falhaPerfil,setFalhaPerfil] = useState(false)
   const [loading,setLoading] = useState(true)
   const [erro,setErro] = useState('')
   useEffect(()=>{
@@ -31,7 +32,7 @@ function PerfilIndividual({id}:{id:string}) {
           supabase.rpc('perfil_entrada',{p_formando_id:id})
         ])
         if (!ativo) return
-        setFormando({...data as FormandoBase,entrada:entrada.error?null:entrada.data}); setPerfil(resultado.data ?? null)
+        setFormando({...data as FormandoBase,entrada:entrada.error?null:entrada.data}); setPerfil(resultado.data ?? null);setFalhaPerfil(Boolean(resultado.error))
       } catch { if(ativo) setErro('Este perfil não está disponível.') }
       finally { if(ativo) setLoading(false) }
     }
@@ -40,7 +41,7 @@ function PerfilIndividual({id}:{id:string}) {
   return <main className="min-h-screen bg-[#f5f1e9] px-4 py-8 sm:px-8 sm:py-12">
     <div className="mx-auto max-w-4xl">
       <Link to="/formandos" className="mb-6 inline-flex items-center gap-2 text-sm text-[#686157]"><ArrowLeft size={18}/> Todos os formandos</Link>
-      {loading ? <Skeleton className="h-80 w-full"/> : erro || !formando ? <p role="alert" className="py-12 text-center text-[#686157]">{erro}</p> : <><CartaoPerfilFormando formando={formando} perfil={perfil} social={<SocialFormando formandoId={id} permitirSeguir/>} acoes={<>
+      {loading ? <Skeleton className="h-80 w-full"/> : erro || !formando ? <p role="alert" className="py-12 text-center text-[#686157]">{erro}</p> : <><CartaoPerfilFormando formando={formando} perfil={perfil} ocultarAvatar={falhaPerfil} social={<SocialFormando formandoId={id} permitirSeguir/>} acoes={<>
         {formandoId===id && <Link to="/formando/painel" className="cf-botao cf-botao-editar"><Pencil size={15}/> Editar perfil</Link>}
         <Link to={'/presentes?formando='+encodeURIComponent(id)} className="cf-botao cf-botao-principal"><Gift size={16}/> Lista de presentes</Link>
       </>}/>{formandoId!==id&&<DenunciarPerfil perfil={id}/>}</>}

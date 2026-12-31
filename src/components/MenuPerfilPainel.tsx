@@ -1,10 +1,8 @@
 import SeloVerificado from './SeloVerificado'
 import { useSelosVerificados } from '../hooks/useSelosVerificados'
-import ImagemProtegida from './ImagemProtegida'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { ChevronsUpDown, Globe, LogOut, ShieldCheck } from 'lucide-react'
-import { iniciaisPerfil } from '../lib/perfilPainel'
+import { ChevronsUpDown, Globe, LogOut, ShieldCheck, UserRound } from 'lucide-react'
 
 export interface IdentidadePerfil {
   nome: string
@@ -13,10 +11,12 @@ export interface IdentidadePerfil {
   area: 'admin' | 'formando' | 'moderador'
 }
 
-function Avatar({ nome, foto }: Pick<IdentidadePerfil, 'nome' | 'foto'>) {
+function Avatar({ foto }: Pick<IdentidadePerfil, 'foto'>) {
   const [falhou, setFalhou] = useState(false)
+  const [carregada,setCarregada]=useState(false)
   return <span className="cv-perfil-avatar" aria-hidden="true">
-    {foto && !falhou ? <ImagemProtegida src={foto} alt="" width={36} height={36} referrerPolicy="no-referrer" onError={() => setFalhou(true)}/> : iniciaisPerfil(nome)}
+    {!carregada && <UserRound size={19}/>}
+    {foto && !falhou && <img src={foto} alt="" width={36} height={36} referrerPolicy="no-referrer" style={{display:carregada?undefined:'none'}} onLoad={()=>setCarregada(true)} onError={()=>{setFalhou(true);setCarregada(false)}}/>}
   </span>
 }
 
@@ -66,7 +66,7 @@ export default function MenuPerfilPainel({ perfil, compacto, saindo, fecharMenu,
       <button type="button" ref={gatilho} className="cv-perfil-trigger"
         aria-label={`Menu de perfil: ${perfil.nome}`} aria-expanded={aberto} aria-controls={id}
         data-tooltip={compacto ? 'Menu de perfil' : undefined} onClick={() => setAberto(v => !v)}>
-        <Avatar key={perfil.foto ?? 'sem-foto'} nome={perfil.nome} foto={perfil.foto}/>
+        <Avatar key={perfil.foto ?? 'sem-foto'} foto={perfil.foto}/>
         <span className="cv-perfil-resumo">
           <strong>{perfil.nome}<SeloVerificado nivel={selos.proprio}/></strong><small>{cargo}</small>
         </span>
