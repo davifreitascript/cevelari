@@ -3,6 +3,7 @@ import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
 import { useToast } from '../context/ToastContext'
 import NumeroPainel from '../components/NumeroPainel'
 import '../styles/painel-motion.css'
+import '../styles/admin-formandos.css'
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { ChevronLeft, ChevronRight, Eye, EyeOff, GraduationCap, Pencil, Plus, RefreshCw, Search, Archive, UserCheck, UserRound, Users, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -54,8 +55,8 @@ function normalizar(valor: string) {
 function FotoFormando({ formando }: { formando: Formando }) {
     const [falhou, setFalhou] = useState(false)
     return formando.foto_url && !falhou
-        ? <ImagemProtegida src={formando.foto_url} onError={() => setFalhou(true)} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-full object-cover" />
-        : <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-[#c5a46d]"><UserRound size={20} /></span>
+        ? <ImagemProtegida src={formando.foto_url} onError={() => setFalhou(true)} alt="" loading="lazy" className="cv-af-avatar object-cover" />
+        : <span aria-hidden="true" className="cv-af-avatar cv-af-avatar-fallback"><UserRound size={20} /></span>
 }
 
 export default function AdminFormandos() {
@@ -355,9 +356,15 @@ export default function AdminFormandos() {
     const paginaAtual = Math.min(pagina, totalPaginas)
     const visiveis = filtrados.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina)
     const indicadores = [
-        { titulo: 'Formandos', valor: ativos.length, Icon: Users, cor: 'text-[#c5a46d]' },
-        { titulo: 'Publicados', valor: publicados, Icon: UserCheck, cor: 'text-[#c5a46d]' },
-        { titulo: 'Ocultos', valor: ativos.length - publicados, Icon: EyeOff, cor: 'text-gray-400' },
+        { titulo: 'Formandos', valor: ativos.length, Icon: Users, tom: 'total' },
+        { titulo: 'Publicados', valor: publicados, Icon: UserCheck, tom: 'publicados' },
+        { titulo: 'Ocultos', valor: ativos.length - publicados, Icon: EyeOff, tom: 'ocultos' },
+    ]
+    const filtros: { valor: typeof filtro; titulo: string }[] = [
+        { valor: 'todos', titulo: 'Ativos' },
+        { valor: 'publicados', titulo: 'Publicados' },
+        { valor: 'ocultos', titulo: 'Ocultos' },
+        { valor: 'arquivados', titulo: 'Arquivados' },
     ]
 
     function limparFiltros() {
@@ -370,41 +377,43 @@ export default function AdminFormandos() {
     return (
         <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
             <PainelSidebar area="admin" onLogout={handleLogout} />
-            <main className="cv-painel flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
-                <div className="mx-auto max-w-[1600px] space-y-6">
-                    <header className="flex flex-wrap items-center justify-between gap-4">
+            <main className="cv-painel cv-admin-formandos flex-1 min-w-0">
+                <div className="cv-af-content">
+                    <header className="cv-af-header">
                         <div>
-                            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Formandos</h1>
-                            <p className="mt-2 text-sm text-gray-400">Gerencie os perfis e a publicação dos integrantes da turma.</p>
+                            <h1>Formandos</h1>
+                            <p>Gerencie os perfis e a publicação dos integrantes da turma.</p>
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                            <button type="button" aria-label="Atualizar" data-refresh="" className={botao} onClick={carregarFormandos} disabled={bloqueado}>
-                                <RefreshCw size={16} aria-hidden="true" className={loading ? 'motion-safe:animate-spin' : ''} /> Atualizar
+                        <div className="cv-af-header-actions">
+                            <button type="button" aria-label="Atualizar" data-tooltip="Atualizar" data-refresh="" className="cv-af-button cv-af-icon-button" onClick={carregarFormandos} disabled={bloqueado}>
+                                <RefreshCw size={18} aria-hidden="true" className={loading ? 'motion-safe:animate-spin' : ''} />
                             </button>
                             <button type="button" disabled={bloqueado} onClick={() => {
                                 if (showForm) limparFormulario()
                                 else { setShowForm(true); setError('') }
-                            }} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#c5a46d] px-4 py-2.5 text-sm font-semibold text-[#111111] transition hover:bg-[#d7ba85] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c5a46d] focus-visible:outline-offset-2">
-                                {showForm ? <X size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
+                            }} className="cv-af-button cv-af-primary">
+                                {showForm ? <X size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
                                 {showForm ? 'Fechar' : 'Novo formando'}
                             </button>
                         </div>
                     </header>
 
-                    {erroLogout && <p role="alert" className="rounded-lg border border-red-400/20 p-3 text-sm text-red-400">{erroLogout}</p>}
-                    <section aria-label="Indicadores de formandos" aria-busy={loading} className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-                        {indicadores.map(({ titulo, valor, Icon, cor }) => (
-                            <div key={titulo} className={painel + ' p-4 sm:p-5'}>
-                                <Icon size={22} strokeWidth={1.7} className={cor} aria-hidden="true" />
-                                <p className="mt-4 text-sm text-gray-400">{titulo}</p>
-                                {loading ? <div aria-label="Carregando" className="mt-2 h-8 w-16 rounded-md bg-white/10 celevari-motion-skeleton" /> :
-                                    <p className="mt-1 text-3xl font-semibold tabular-nums">{falhaLista ? '—' : <NumeroPainel valor={valor} animar={primeiraCarga} />}</p>}
+                    {erroLogout && <p role="alert" className="cv-af-alert">{erroLogout}</p>}
+                    <section aria-label="Indicadores de formandos" aria-busy={loading} className="cv-metric-grid cv-af-metrics">
+                        {indicadores.map(({ titulo, valor, Icon, tom }) => (
+                            <div key={titulo} className="cv-metric-cell cv-af-metric" data-tone={tom}>
+                                <div className="cv-af-metric-top">
+                                    <span>{titulo}</span>
+                                    <span className="cv-af-metric-icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span>
+                                </div>
+                                {loading ? <div aria-label="Carregando" className="cv-af-metric-skeleton celevari-motion-skeleton" /> :
+                                    <p className="cv-af-metric-value">{falhaLista ? '—' : <NumeroPainel valor={valor} animar={primeiraCarga} />}</p>}
                             </div>
                         ))}
                     </section>
 
                     {showForm && (
-                        <form data-cv-entrada="" onSubmit={salvarFormando} className={painel + ' p-4 sm:p-6'}>
+                        <form data-cv-entrada="" onSubmit={salvarFormando} className={painel + ' cv-af-form p-4 sm:p-6'}>
                             <div className="mb-5 flex items-center justify-between gap-3">
                                 <h2 className="text-lg font-semibold">{editandoId ? 'Editar formando' : 'Novo formando'}</h2>
                                 <button type="button" data-tooltip="Fechar formulário" aria-label="Fechar formulário" disabled={bloqueado} onClick={limparFormulario} className="rounded-lg p-2 text-gray-400 hover:text-white disabled:opacity-50"><X size={20} /></button>
@@ -456,79 +465,87 @@ export default function AdminFormandos() {
                         </form>
                     )}
 
-                    {error && <p role="alert" className="rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-400">{error}</p>}
+                    {error && <p role="alert" className="cv-af-alert">{error}</p>}
 
-                    <section aria-labelledby="titulo-lista" aria-busy={loading} className={painel + ' overflow-hidden'}>
-                        <div className="p-4 sm:p-5">
-                            <h2 id="titulo-lista" className="text-lg font-semibold">Lista de formandos</h2>
-                            <div className="mt-4 flex flex-col gap-3 lg:flex-row">
-                                <div className="relative min-w-0 flex-1">
-                                    <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
-                                    <input aria-label="Buscar por nome ou curso" placeholder="Buscar por nome ou curso" value={busca} onChange={e => { setBusca(e.target.value); setPagina(1) }} className={campo + ' pl-10 pr-10'} />
-                                    {busca && <button type="button" aria-label="Limpar pesquisa" onClick={() => { setBusca(''); setPagina(1) }} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"><X size={16} /></button>}
+                    <section aria-labelledby="titulo-lista" aria-busy={loading} className="cv-af-list">
+                        <div className="cv-af-list-toolbar">
+                            <div className="cv-af-list-heading">
+                                <h2 id="titulo-lista">Lista de formandos</h2>
+                                {!loading && !falhaLista && <span className="cv-af-result-count" aria-live="polite">{filtrados.length} {filtrados.length === 1 ? 'registro' : 'registros'}</span>}
+                            </div>
+                            <div className="cv-af-filter-tabs" role="group" aria-label="Filtrar por status">
+                                {filtros.map(item => (
+                                    <button key={item.valor} type="button" aria-pressed={filtro === item.valor}
+                                        onClick={() => { setFiltro(item.valor); setPagina(1) }}>
+                                        {item.titulo}
+                                    </button>
+                                ))}
+                            </div>
+                            <div className="cv-af-searchbar">
+                                <div className="cv-af-search">
+                                    <Search size={18} aria-hidden="true" />
+                                    <input aria-label="Buscar por nome ou curso" placeholder="Buscar por nome ou curso" value={busca} onChange={e => { setBusca(e.target.value); setPagina(1) }} />
+                                    {busca && <button type="button" aria-label="Limpar pesquisa" onClick={() => { setBusca(''); setPagina(1) }}><X size={17} aria-hidden="true" /></button>}
                                 </div>
-                                <select aria-label="Filtrar por status" value={filtro} onChange={e => { setFiltro(e.target.value as typeof filtro); setPagina(1) }} className={campo + ' lg:w-auto'}>
-                                    <option value="todos">Formandos ativos</option>
-                                    <option value="publicados">Publicados</option>
-                                    <option value="ocultos">Ocultos</option>
-                                    <option value="arquivados">Arquivados</option>
-                                </select>
-                                <select aria-label="Ordenar formandos" value={ordem} onChange={e => { setOrdem(e.target.value as typeof ordem); setPagina(1) }} className={campo + ' lg:w-auto'}>
-                                    <option value="nome">Nome (A–Z)</option>
-                                    <option value="recentes">Mais recentes</option>
-                                </select>
+                                <label className="cv-af-sort">
+                                    <span>Ordenar por</span>
+                                    <select aria-label="Ordenar formandos" value={ordem} onChange={e => { setOrdem(e.target.value as typeof ordem); setPagina(1) }}>
+                                        <option value="nome">Nome (A–Z)</option>
+                                        <option value="recentes">Mais recentes</option>
+                                    </select>
+                                </label>
                             </div>
                         </div>
-                        {loading ? <div role="status" className="space-y-4 border-t border-white/10 p-5">
+                        {loading ? <div role="status" className="cv-af-loading">
                             <span className="sr-only">Carregando formandos</span>
-                            {[0, 1, 2, 3].map(i => <div key={i} className="flex items-center gap-4 celevari-motion-skeleton">
-                                <div className="h-11 w-11 shrink-0 rounded-full bg-white/10" /><div className="flex-1"><div className="h-4 w-1/2 rounded bg-white/10" /><div className="mt-2 h-3 w-1/3 rounded bg-white/10" /></div><div className="h-6 w-20 rounded bg-white/10" />
+                            {[0, 1, 2, 3].map(i => <div key={i} className="cv-af-loading-row celevari-motion-skeleton">
+                                <div /><div><span /><span /></div><div />
                             </div>)}
-                        </div> : falhaLista ? <div className="border-t border-white/10 px-4 py-12 text-center text-sm text-gray-400">
-                            Não foi possível carregar a lista. Use Atualizar para tentar novamente.
-                        </div> : visiveis.length === 0 ? <div className="flex flex-col items-center gap-3 border-t border-white/10 p-8 text-center">
-                            <GraduationCap size={32} strokeWidth={1.5} className="text-[#c5a46d]" aria-hidden="true" />
-                            <p className="font-medium">{formandos.length === 0 ? 'Nenhum formando cadastrado' : 'Nenhum resultado encontrado'}</p>
-                            {formandos.length > 0 && <button type="button" onClick={limparFiltros} className={botao}>Limpar filtros</button>}
+                        </div> : falhaLista ? <div className="cv-af-empty">
+                            <p>Não foi possível carregar a lista.</p>
+                            <button type="button" className="cv-af-button" onClick={carregarFormandos}>Tentar novamente</button>
+                        </div> : visiveis.length === 0 ? <div className="cv-af-empty">
+                            <span className="cv-af-empty-icon"><GraduationCap size={28} strokeWidth={1.65} aria-hidden="true" /></span>
+                            <p>{formandos.length === 0 ? 'Nenhum formando cadastrado' : 'Nenhum resultado encontrado'}</p>
+                            {formandos.length > 0 && <button type="button" onClick={limparFiltros} className="cv-af-button">Limpar filtros</button>}
                         </div> : <>
-                            <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_112px_120px_132px] gap-3 border-y border-white/10 bg-white/[0.025] px-5 py-3 text-xs font-medium text-gray-400 xl:grid">
-                                <span>Formando</span><span>Curso</span><span>Cadastro</span><span>Status</span><span className="text-right">Ações</span>
+                            <div className="cv-af-table-head" aria-hidden="true">
+                                <span>Formando</span><span>Cadastro</span><span>Status</span><span>Ações</span>
                             </div>
-                            <ul className="divide-y divide-white/10 border-t border-white/10 xl:border-t-0">
-                                {visiveis.map(f => <li data-cv-linha="" key={f.id} className="grid min-w-0 grid-cols-1 gap-3 px-4 py-4 transition hover:bg-white/[0.02] sm:px-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_112px_120px_132px] xl:items-center">
-                                    <div className="flex min-w-0 items-center gap-3">
+                            <ul className="cv-af-records">
+                                {visiveis.map(f => <li data-cv-linha="" key={f.id} className="cv-af-record">
+                                    <div className="cv-af-identity">
                                         <FotoFormando key={f.foto_url ?? 'sem-foto'} formando={f} />
-                                        <div className="min-w-0">
-                                            <p className="break-words text-sm font-medium">{f.nome}</p>
-                                            <p className="mt-1 break-words text-xs text-gray-400 xl:hidden">{f.curso}</p>
+                                        <div className="cv-af-identity-text">
+                                            <p>{f.nome}</p>
+                                            <span>{f.curso}</span>
                                         </div>
                                     </div>
-                                    <p className="hidden break-words text-sm text-gray-400 xl:block">{f.curso}</p>
-                                    <time dateTime={f.created_at} className="text-xs text-gray-400"><span className="xl:hidden">Cadastro: </span>{Number.isFinite(new Date(f.created_at).getTime()) ? formatoData.format(new Date(f.created_at)) : '—'}</time>
-                                    <span className={'inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ' + (f.publicado ? 'border-emerald-400/20 bg-emerald-400/5 text-emerald-400/80' : 'border-white/10 text-gray-400')}>
-                                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />{f.arquivado_em ? 'Arquivado' : f.publicado ? 'Publicado' : 'Oculto'}
+                                    <time dateTime={f.created_at} className="cv-af-date"><span>Cadastro: </span>{Number.isFinite(new Date(f.created_at).getTime()) ? formatoData.format(new Date(f.created_at)) : '—'}</time>
+                                    <span className="cv-af-status" data-status={f.arquivado_em ? 'arquivado' : f.publicado ? 'publicado' : 'oculto'}>
+                                        <span aria-hidden="true" />{f.arquivado_em ? 'Arquivado' : f.publicado ? 'Publicado' : 'Oculto'}
                                     </span>
-                                    <div className="flex flex-wrap items-center gap-1 xl:justify-end">
-                                        {f.arquivado_em ? <span className="text-xs text-gray-400">Histórico preservado</span> : <>
-                                        <button type="button" data-tooltip="Editar" aria-label={'Editar ' + f.nome} disabled={bloqueado} onClick={() => iniciarEdicao(f)} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-gray-400 transition hover:bg-white/5 hover:text-[#c5a46d] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
-                                            <Pencil size={17} strokeWidth={1.8} aria-hidden="true" /><span className="xl:sr-only">Editar</span>
+                                    <div className="cv-af-record-actions">
+                                        {f.arquivado_em ? <span className="cv-af-archived">Histórico preservado</span> : <>
+                                        <button type="button" data-tooltip="Editar" aria-label={'Editar ' + f.nome} disabled={bloqueado} onClick={() => iniciarEdicao(f)} className="cv-af-action">
+                                            <Pencil size={17} strokeWidth={1.8} aria-hidden="true" /><span>Editar</span>
                                         </button>
-                                        <button type="button" data-tooltip={f.publicado ? 'Ocultar' : 'Publicar'} aria-label={(f.publicado ? 'Ocultar ' : 'Publicar ') + f.nome} disabled={bloqueado} onClick={() => alterarPublicacao(f)} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-gray-400 transition hover:bg-white/5 hover:text-[#c5a46d] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
-                                            {f.publicado ? <EyeOff size={17} strokeWidth={1.8} aria-hidden="true" /> : <Eye size={17} strokeWidth={1.8} aria-hidden="true" />}<span className="xl:sr-only">{f.publicado ? 'Ocultar' : 'Publicar'}</span>
+                                        <button type="button" data-tooltip={f.publicado ? 'Ocultar' : 'Publicar'} aria-label={(f.publicado ? 'Ocultar ' : 'Publicar ') + f.nome} disabled={bloqueado} onClick={() => alterarPublicacao(f)} className="cv-af-action">
+                                            {f.publicado ? <EyeOff size={17} strokeWidth={1.8} aria-hidden="true" /> : <Eye size={17} strokeWidth={1.8} aria-hidden="true" />}<span>{f.publicado ? 'Ocultar' : 'Publicar'}</span>
                                         </button>
-                                        <button type="button" data-tooltip="Remover da turma" aria-label={'Remover ' + f.nome} disabled={bloqueado} onClick={() => arquivarFormando(f)} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-gray-400 transition hover:bg-white/5 hover:text-red-400 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]">
-                                            <Archive size={17} strokeWidth={1.8} aria-hidden="true" /><span className="xl:sr-only">Remover</span>
+                                        <button type="button" data-tooltip="Remover da turma" aria-label={'Remover ' + f.nome} disabled={bloqueado} onClick={() => arquivarFormando(f)} className="cv-af-action cv-af-danger">
+                                            <Archive size={17} strokeWidth={1.8} aria-hidden="true" /><span>Remover</span>
                                         </button>
                                         </>}
                                     </div>
                                 </li>)}
                             </ul>
-                            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 p-4 sm:px-5">
-                                <p className="text-xs text-gray-400" aria-live="polite">{(paginaAtual - 1) * porPagina + 1}–{Math.min(paginaAtual * porPagina, filtrados.length)} de {filtrados.length} registros</p>
-                                <div className="flex items-center gap-2">
-                                    <button type="button" aria-label="Página anterior" disabled={paginaAtual <= 1 || bloqueado} onClick={() => setPagina(paginaAtual - 1)} className={botao + ' !p-2'}><ChevronLeft size={18} /></button>
-                                    <span className="text-xs text-gray-400 tabular-nums">{paginaAtual} / {totalPaginas}</span>
-                                    <button type="button" aria-label="Próxima página" disabled={paginaAtual >= totalPaginas || bloqueado} onClick={() => setPagina(paginaAtual + 1)} className={botao + ' !p-2'}><ChevronRight size={18} /></button>
+                            <div className="cv-af-pagination">
+                                <p aria-live="polite">{(paginaAtual - 1) * porPagina + 1}–{Math.min(paginaAtual * porPagina, filtrados.length)} de {filtrados.length} registros</p>
+                                <div>
+                                    <button type="button" aria-label="Página anterior" disabled={paginaAtual <= 1 || bloqueado} onClick={() => setPagina(paginaAtual - 1)} className="cv-af-button cv-af-icon-button"><ChevronLeft size={19} aria-hidden="true" /></button>
+                                    <span>{paginaAtual} / {totalPaginas}</span>
+                                    <button type="button" aria-label="Próxima página" disabled={paginaAtual >= totalPaginas || bloqueado} onClick={() => setPagina(paginaAtual + 1)} className="cv-af-button cv-af-icon-button"><ChevronRight size={19} aria-hidden="true" /></button>
                                 </div>
                             </div>
                         </>}

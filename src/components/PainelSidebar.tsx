@@ -273,15 +273,20 @@ export default function PainelSidebar({
                 <span>Moderação</span>
                 {!compacto && <ChevronDown size={16} strokeWidth={1.75} className="cv-sidebar-subgroup-chevron" aria-hidden="true" />}
               </button>
-              <div id={idModeracao + (desktop ? '-desktop' : '-mobile')} className="cv-sidebar-subgroup-items" hidden={compacto || !moderacaoAberta}>
-                <NavLink to="/admin/moderacao" end onClick={fecharMenu} className="cv-sidebar-item">
-                  <ShieldCheck size={17} strokeWidth={1.75} aria-hidden="true" />
-                  <span>Central de moderação</span>
-                </NavLink>
-                <NavLink to="/admin/moderadores" end onClick={fecharMenu} className="cv-sidebar-item">
-                  <UsersRound size={17} strokeWidth={1.75} aria-hidden="true" />
-                  <span>Moderadores</span>
-                </NavLink>
+              <div id={idModeracao + (desktop ? '-desktop' : '-mobile')} className="cv-sidebar-subgroup-panel"
+                data-open={!compacto && moderacaoAberta} inert={compacto || !moderacaoAberta}>
+                <div className="cv-sidebar-subgroup-clip">
+                  <div className="cv-sidebar-subgroup-items">
+                    <NavLink to="/admin/moderacao" end onClick={fecharMenu} className="cv-sidebar-item">
+                      <ShieldCheck size={17} strokeWidth={1.75} aria-hidden="true" />
+                      <span>Central de moderação</span>
+                    </NavLink>
+                    <NavLink to="/admin/moderadores" end onClick={fecharMenu} className="cv-sidebar-item">
+                      <UsersRound size={17} strokeWidth={1.75} aria-hidden="true" />
+                      <span>Moderadores</span>
+                    </NavLink>
+                  </div>
+                </div>
               </div>
             </div>
           ) : (
