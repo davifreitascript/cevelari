@@ -33,7 +33,7 @@ export default function MenuPerfilPainel({ perfil, compacto, saindo, fecharMenu,
   const raiz = useRef<HTMLDivElement>(null)
   const gatilho = useRef<HTMLButtonElement>(null)
   const cargo = perfil.area === 'admin' ? 'Administrador' : perfil.area === 'moderador' ? 'Moderador' : 'Formando'
-  const rotaSeguranca = perfil.area === 'admin' ? '/admin/seguranca' : perfil.area === 'moderador' ? '/conta' : '/formando/seguranca'
+  const rotaSeguranca = perfil.area === 'moderador' ? '/conta' : perfil.area === 'admin' ? '/admin/seguranca' : '/formando/seguranca'
 
   useEffect(() => {
     if (!aberto) return
