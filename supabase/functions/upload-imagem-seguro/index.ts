@@ -68,6 +68,14 @@ Deno.serve(async req=>{
  const {data:ok,error:e}=await client.rpc("is_admin_mfa");
  if(e||ok!==true)return reply({erro:"Acesso negado"},403);
  }
+ const direto=params.get("acao")==="salvar-midia-admin";
+ if(direto){
+  // A ação explícita é exclusiva do administrador real, com perfil próprio e MFA.
+  // O bucket compartilhado pela equipe não é prova de cargo administrativo.
+  if(bucket!=="perfis-administradores")return reply({erro:"Destino inválido"},403);
+  const {data:ok,error:e}=await client.rpc("is_admin_mfa");
+  if(e||ok!==true)return reply({erro:"Acesso negado"},403);
+ }
  const importar=params.get("acao")==="importar-avatar-inicial";
  let arquivo:Request|Response=req;
  if(importar){
@@ -102,6 +110,18 @@ Deno.serve(async req=>{
   const dados={p_usuario:user.id,p_perfil:prefix.slice(0,-1),p_bucket:bucket,p_caminho:path};
   const {data:registro,error:falha}=importar?await admin.rpc("avatar_google_registrar",dados):await admin.rpc("moderacao_registrar_midia",{...dados,p_destino:destino});
   if(falha||!registro){await admin.storage.from("moderacao-perfis").remove([quarentena]);return reply({erro:"Não foi possível colocar a imagem em análise"},409);}
+  if(direto){
+   // Preserva a trilha de auditoria e a regra do banco: só vincular mídia aprovada.
+   // A autorização é automática pelo próprio administrador autenticado, sem fila manual.
+   const {data:permitido,error:semPermissao}=await client.rpc("moderacao_revisor_midia",{p_id:registro});
+   const {data:aindaAdmin,error:semAdmin}=await client.rpc("is_admin_mfa");
+   if(semPermissao||permitido!==true||semAdmin||aindaAdmin!==true)return reply({erro:"Acesso negado"},403);
+   const {error:copia}=await admin.storage.from(bucket).upload(path,b,{contentType:mime,cacheControl:"3600",upsert:false});
+   if(copia)return reply({erro:"Falha ao salvar imagem"},500);
+   const {data:decidida,error:decisao}=await admin.rpc("moderacao_decidir_midia",{p_id:registro,p_aprovar:true,p_revisor:user.id});
+   if(decisao||decidida!==true)return reply({erro:"Imagem não confirmada"},409);
+   return reply({id:registro,path,publicUrl:null,pendente:false},201);
+  }
   return reply({id:registro,path,publicUrl:null,pendente:true},202);
  }
  const {error:uploadError}=await admin.storage.from(bucket).upload(path,b,{contentType:mime,cacheControl:bucket==="album-turma"?"0":"3600",upsert:false});

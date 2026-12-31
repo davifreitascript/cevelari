@@ -8,7 +8,7 @@ import vm from 'node:vm'
 const source = readFileSync('supabase/functions/upload-imagem-seguro/index.ts', 'utf8')
 const script = stripTypeScriptTypes(source.replace(/^import.*?;\n/, ''), { mode: 'strip' })
 
-function fixture({ user = { id: 'test-user' }, admin = false, formando = null, mfa = false, registro = 'registro-teste', revisao = null, copiaFalha = false, existente = null, decisao = true, moderador = false, alvoPermitido = true, inicial = null, imagemGoogle = null, falhaGoogle = false } = {}) {
+function fixture({ user = { id: 'test-user' }, admin = false, formando = null, mfa = false, registro = 'registro-teste', revisao = null, copiaFalha = false, existente = null, decisao = true, moderador = false, perfilEquipe = '99100000-0000-4000-8000-000000000001', alvoPermitido = true, inicial = null, imagemGoogle = null, falhaGoogle = false } = {}) {
   let handler
   const uploads = []
   const calls = []
@@ -20,7 +20,7 @@ function fixture({ user = { id: 'test-user' }, admin = false, formando = null, m
       calls.push(['token', token])
       return { data: { user }, error: null }
     } },
-    rpc: (name, args) => { calls.push([name, args]); if(name==='moderacao_dados_midia')return {maybeSingle:async()=>({data:revisao,error:null})}; return Promise.resolve({ data: ({ meu_formando_id: formando, is_formando_mfa: mfa, is_admin_mfa: admin, equipe_mfa: admin || moderador, moderacao_revisor_midia: alvoPermitido, moderacao_registrar_midia: registro, moderacao_decidir_midia: decisao, avatar_google_reservar: inicial, avatar_google_registrar: registro })[name], error: null }) },
+    rpc: (name, args) => { calls.push([name, args]); if(name==='moderacao_dados_midia')return {maybeSingle:async()=>({data:revisao,error:null})}; return Promise.resolve({ data: ({ meu_formando_id: formando, meu_perfil_admin_id: perfilEquipe, is_formando_mfa: mfa, is_admin_mfa: admin, equipe_mfa: admin || moderador, moderacao_revisor_midia: alvoPermitido, moderacao_registrar_midia: registro, moderacao_decidir_midia: decisao, avatar_google_reservar: inicial, avatar_google_registrar: registro })[name], error: null }) },
     storage: { from: (bucket) => ({
       upload: async (path, bytes, options) => { uploads.push({ bucket, path, size: bytes.length ?? bytes.size, options }); return { error: copiaFalha ? {message:'conflito'} : null } },
       download:async (path)=>{downloads.push({bucket,path});const data=bucket==='moderacao-perfis'?new Blob([png],{type:'image/png'}):existente;return {data,error:data?null:{message:'ausente'}}},
@@ -204,4 +204,49 @@ test('importação mantém validação de MIME, tamanho, assinatura e limpeza em
  const falha=fixture({formando:'f123',mfa:true,inicial,registro:null})
  assert.equal((await importar(falha)).status,409)
  assert.equal(falha.removals.length,1)
+})
+
+const salvarAdmin=(f,destino='avatar',bucket='perfis-administradores',body=png)=>f.send(bucket+'&destino='+destino+'&acao=salvar-midia-admin&perfil=outro',body)
+test('admin com MFA salva foto e capa próprias sem revisão manual, com registro e auditoria',async()=>{
+ for(const destino of ['avatar','capa']){
+  const f=fixture({admin:true})
+  const r=await salvarAdmin(f,destino)
+  assert.equal(r.status,201)
+  const data=await r.json()
+  assert.equal(data.pendente,false)
+  assert.equal(data.publicUrl,null)
+  assert.match(data.path,/^99100000-0000-4000-8000-000000000001\//)
+  assert.equal(f.uploads[0].bucket,'moderacao-perfis')
+  assert.equal(f.uploads[1].bucket,'perfis-administradores')
+  assert.equal(f.calls.find(c=>c[0]==='moderacao_registrar_midia')[1].p_destino,destino)
+  assert.equal(f.calls.find(c=>c[0]==='moderacao_decidir_midia')[1].p_revisor,'test-user')
+  assert.equal(f.calls.find(c=>c[0]==='moderacao_decidir_midia')[1].p_aprovar,true)
+ }
+})
+test('moderador jamais herda envio direto e continua na fila; formando não pode forjar ação',async()=>{
+ const mod=fixture({moderador:true})
+ assert.equal((await salvarAdmin(mod)).status,403)
+ assert.equal(mod.uploads.length,0)
+ const normal=await mod.send('perfis-administradores&destino=avatar',png)
+ assert.equal(normal.status,202)
+ assert.equal((await normal.json()).pendente,true)
+ assert.equal(mod.calls.some(c=>c[0]==='moderacao_decidir_midia'),false)
+ const membro=fixture({formando:'f123',mfa:true})
+ assert.equal((await salvarAdmin(membro,'avatar','perfis-formandos')).status,403)
+ assert.equal(membro.uploads.length,0)
+ const sem=fixture()
+ assert.equal((await salvarAdmin(sem)).status,403)
+ const semPerfil=fixture({admin:true,perfilEquipe:null})
+ assert.equal((await salvarAdmin(semPerfil)).status,403)
+})
+test('salvamento direto preserva validação de arquivo e falha sem aprovar se autorização não for confirmada',async()=>{
+ const inv=fixture({admin:true})
+ assert.equal((await salvarAdmin(inv,'avatar','perfis-administradores',Buffer.from('texto'))).status,400)
+ assert.equal(inv.uploads.length,0)
+ const sem=fixture({admin:true,alvoPermitido:false})
+ assert.equal((await salvarAdmin(sem)).status,403)
+ assert.equal(sem.uploads.length,1)
+ assert.equal(sem.calls.some(c=>c[0]==='moderacao_decidir_midia'),false)
+ const falha=fixture({admin:true,decisao:false})
+ assert.equal((await salvarAdmin(falha)).status,409)
 })
