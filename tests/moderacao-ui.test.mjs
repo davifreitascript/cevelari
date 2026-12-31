@@ -10,7 +10,7 @@ test('moderador reutiliza a navegação responsiva sem rotas administrativas', (
  assert.match(itens, /isFormando/)
  assert.doesNotMatch(itens, /\/admin\//)
  assert.match(sidebar, /showModal\(\)/)
- assert.match(ler('src/components/MenuPerfilPainel.tsx'), /perfil\.area === 'moderador' \? '\/conta'/)
+ assert.match(sidebar, /area === 'moderador' \? '\/conta'/)
 })
 test('moderação tem estilos próprios, estado ativo e adaptação mobile', () => {
  for (const p of ['AdminModeracao.tsx','AdminModeradores.tsx']) {
