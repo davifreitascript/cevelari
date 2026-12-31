@@ -22,7 +22,6 @@ export default function CelevariUniverse() {
         @media (prefers-reduced-motion: reduce) { .celevari-orbit { animation: none; } }
       `}</style>
       <div className="celevari-universe relative mx-auto aspect-square w-full max-w-[420px]">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(198,166,106,0.08),transparent_65%)]" />
         {areas.map((item, index) => (
           <div key={item.rota} className="pointer-events-none absolute inset-0">
             <div aria-hidden="true" className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-colors duration-500 ${selecionado === index ? 'border-[#c6a66a]/50' : 'border-[#c6a66a]/20'}`} style={{ width: `${item.raio * 2}%`, height: `${item.raio * 2}%` }} />
@@ -34,17 +33,17 @@ export default function CelevariUniverse() {
           </div>
         ))}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-serif text-3xl text-[#f5f1e9] sm:text-4xl"><span className="cv-marca"><MonogramaCelevari className="text-[#c6a66a]" /><span>Celevari<span className="text-[#c6a66a]">.</span></span></span></span>
-          <span className="mt-2 text-[8px] uppercase tracking-[0.2em] text-[#c6a66a]">Celebre conquistas</span>
+          <span className="font-serif text-3xl cv-home-ink sm:text-4xl"><span className="cv-marca"><MonogramaCelevari className="cv-home-accent" /><span>Celevari<span className="cv-home-accent">.</span></span></span></span>
+          <span className="mt-2 text-[8px] uppercase tracking-[0.2em] cv-home-accent">Celebre conquistas</span>
         </div>
       </div>
       <div className="mt-3 min-h-[76px]" aria-live="polite">
-        <Link to={area.rota} className="font-serif text-2xl text-[#f5f1e9] transition-colors hover:text-[#c6a66a] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#c6a66a]">{area.nome} <span aria-hidden="true" className="text-base text-[#c6a66a]">↗</span></Link>
-        <p key={area.rota} className="cv-descricao mt-2 text-sm leading-6 text-white/65">{area.descricao}</p>
+        <Link to={area.rota} className="font-serif text-2xl cv-home-ink transition-colors hover:text-[#c6a66a] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#c6a66a]">{area.nome} <span aria-hidden="true" className="text-base cv-home-accent">↗</span></Link>
+        <p key={area.rota} className="cv-descricao mt-2 text-sm leading-6 cv-home-muted">{area.descricao}</p>
       </div>
       <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
         {areas.map((item, index) => (
-          <button key={item.rota} type="button" aria-pressed={selecionado === index} onClick={() => setSelecionado(index)} className={`min-h-11 cursor-pointer border-b px-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#c6a66a] ${selecionado === index ? 'border-[#c6a66a] text-[#c6a66a]' : 'border-transparent text-white/75 hover:text-[#c6a66a]'}`}>{item.nome}</button>
+          <button key={item.rota} type="button" aria-pressed={selecionado === index} onClick={() => setSelecionado(index)} className={`min-h-11 cursor-pointer border-b px-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#c6a66a] ${selecionado === index ? 'border-[#c6a66a] cv-home-accent' : 'border-transparent cv-home-muted hover:text-[#c6a66a]'}`}>{item.nome}</button>
         ))}
       </div>
     </div>

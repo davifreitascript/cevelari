@@ -260,7 +260,6 @@ export default function PainelSidebar({
     <>
       <nav aria-label="Navegação do painel" className="cv-sidebar-nav">
         <div className="cv-sidebar-group">
-          <p className="cv-sidebar-label">Gerenciamento</p>
           {itens.map(({ rota, titulo, icone: Icone }) => admin && rota === '/admin/moderacao' ? (
             <div key={rota} className="cv-sidebar-subgroup">
               <button type="button" className="cv-sidebar-item cv-sidebar-subgroup-trigger"

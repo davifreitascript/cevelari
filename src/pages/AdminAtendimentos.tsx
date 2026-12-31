@@ -402,7 +402,7 @@ export default function AdminAtendimentos() {
               {(Object.keys(notificacaoLabels) as SituacaoNotificacao[]).map(situacao => (
                 <button key={situacao} type="button" aria-pressed={filtroNotificacao === situacao} disabled={carregando || !!erro}
                   onClick={() => { setFiltroNotificacao(filtroNotificacao === situacao ? 'todos' : situacao); setPagina(1); setListaAberta(true) }}
-                  className="transition-colors">
+                  className="cv-metric-cell transition-colors">
                   <p className={'flex flex-wrap items-center gap-1.5 text-xs ' + notificacaoClasses[situacao].split(' ')[0]}>
                     <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />{notificacaoLabels[situacao]}
                   </p>

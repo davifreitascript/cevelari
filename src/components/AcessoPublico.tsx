@@ -3,9 +3,10 @@ import MonogramaCelevari from './MonogramaCelevari'
 import ThemeToggle from './ThemeToggle'
 import { HOME_DESCRIPTION } from '../lib/seo'
 import '../pages/Login.css'
+import '../styles/home-theme.css'
 
 export default function AcessoPublico({ retorno }: { retorno: string }) {
-  return <main className="cv-login">
+  return <main className="cv-login cv-home-access">
     <header className="cv-login-header">
       <span aria-hidden="true" />
       <span className="cv-login-brand"><span className="cv-marca"><MonogramaCelevari className="cv-login-monograma" /><span className="cv-login-wordmark">Celevari<span>.</span></span></span></span>

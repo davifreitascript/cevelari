@@ -51,7 +51,7 @@ html[data-theme="light"] .cv-admin-management {
 .cv-am-disclosure[open] > summary { border-bottom:1px solid var(--am-line); }
 .cv-am-disclosure[open] > summary svg { transform:rotate(180deg); }
 .cv-am-notification-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid var(--am-line); background:var(--am-line); gap:1px; border-radius:var(--cv-radius-control); overflow:hidden; }
-.cv-admin-management .cv-am-notification-grid > button { min-width:0; padding:.75rem; background:var(--am-surface); text-align:left; border:0; border-radius:0; overflow-wrap:anywhere; }
+.cv-admin-management .cv-am-notification-grid > button { min-width:0; padding:clamp(.875rem,2cqi,1rem); background:var(--am-surface); text-align:left; border:0; border-radius:0; overflow-wrap:anywhere; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:.4rem; }
 .cv-admin-management .cv-am-notification-grid > button[aria-pressed="true"] { background:var(--am-active); box-shadow:inset 0 0 0 1px var(--am-gold); }
 .cv-admin-management .cv-am-notification-grid > button:focus-visible { outline-offset:-3px; }
 .cv-am-progress { padding:.875rem 1.125rem; }
@@ -93,3 +93,10 @@ html[data-theme="light"] .cv-admin-management {
 
 .cv-am-summary { overflow:hidden; }
 .cv-admin-management .cv-am-summary > .cv-am-metrics { border:0; border-bottom:1px solid var(--am-line); border-radius:0; }
+
+.cv-admin-management .cv-am-notification-grid > button.cv-metric-cell { border-radius:0; }
+.cv-am-notification-grid > button > p { margin:0; line-height:1.35; }
+.cv-admin-management .cv-am-header-actions > .cv-am-generate { height:44px; min-height:44px; padding:0 .75rem; gap:.4rem; font-size:.8125rem; line-height:1.15; }
+@container management (max-width:23rem) {
+  .cv-admin-management .cv-am-header-actions > .cv-am-generate { padding-inline:.6rem; font-size:.75rem; gap:.3rem; }
+}

@@ -1,0 +1,44 @@
+/* Somente a página inicial (incluindo a tela pública de acesso).
+   Superfícies contínuas, letras e ícones com contraste em ambos os temas. */
+.cv-home-layout,
+.cv-home-access {
+  --home-bg: #171614;
+  --home-ink: #f5f1e9;
+  --home-muted: #c1bbb1;
+  --home-accent: #d7ba85;
+  --home-line: #3d3933;
+  background:var(--home-bg);
+  color:var(--home-ink);
+}
+html[data-theme="light"] :is(.cv-home-layout,.cv-home-access) {
+  --home-bg:#fff;
+  --home-ink:#241f19;
+  --home-muted:#595650;
+  --home-accent:#79591f;
+  --home-line:#dedbd4;
+}
+html[data-theme="light"]:has(.cv-home-layout,.cv-home-access) { background:#fff; }
+html[data-theme="dark"]:has(.cv-home-layout,.cv-home-access) { background:#171614; color-scheme:dark; }
+.cv-home-layout .cv-home,
+.cv-home-layout .cv-rodape,
+.cv-home-layout .cv-header-actions {
+  background:var(--home-bg);
+}
+.cv-home-layout .cv-public-header > header:not(.bg-transparent) { background:var(--home-bg); }
+.cv-home-layout .cv-home { color:var(--home-ink); }
+.cv-home-layout .cv-home-ink { color:var(--home-ink); }
+.cv-home-layout .cv-home-muted { color:var(--home-muted); }
+.cv-home-layout .cv-home-accent { color:var(--home-accent); }
+.cv-home-layout .cv-header-actions { color:var(--home-accent); border-color:var(--home-line); }
+.cv-home-layout .cv-home-cta { border-color:var(--home-accent); color:var(--home-accent); }
+.cv-home-layout .cv-home-cta:hover { background:var(--home-accent); color:var(--home-bg); }
+.cv-home-layout .cv-universo :is(a,button):hover { color:var(--home-accent); }
+.cv-home-layout .cv-universo .celevari-orbit > button > span { background:var(--home-accent); }
+.cv-home-access.cv-login, html[data-theme="light"] .cv-home-access.cv-login { --login-bg:var(--home-bg); --login-card:var(--home-bg); --login-intro:var(--home-bg); background:var(--home-bg); }
+.cv-home-access .cv-login-intro { background:var(--home-bg); }
+.cv-home-access .cv-login-card { box-shadow:none; }
+
+.cv-home-layout .cv-rodape { color:var(--home-muted); }
+.cv-home-layout .cv-rodape :is(p,span)[class~="text-white/50"] { color:var(--home-muted); }
+.cv-home-layout .cv-rodape :is(a, h2, p, svg)[class~="text-[#c6a66a]"] { color:var(--home-accent); }
+.cv-home-layout .cv-rodape a:hover { color:var(--home-accent); }
