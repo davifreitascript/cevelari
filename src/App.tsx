@@ -5,6 +5,7 @@ import Home from './pages/Home'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import SiteRoute from './components/SiteRoute'
+import ModeradorRoute from './components/ModeradorRoute'
 import FormandoRoute from './components/FormandoRoute'
 
 const ConfigurarMfa = lazy(() => import('./pages/ConfigurarMfa'))
@@ -23,6 +24,7 @@ const Conteudo = lazy(() => import('./pages/Conteudo'))
 const Turma = lazy(() => import('./pages/Turma'))
 const PerfilAdmin = lazy(() => import('./pages/PerfilAdmin'))
 const Equipe = lazy(() => import('./pages/Equipe'))
+const AdminModeradores = lazy(() => import('./pages/AdminModeradores'))
 const AdminModeracao = lazy(() => import('./pages/AdminModeracao'))
 const AdminPerfil = lazy(() => import('./pages/AdminPerfil'))
 const PerfilFormando = lazy(() => import('./pages/PerfilFormando'))
@@ -141,6 +143,7 @@ function App() {
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/perfil" element={<AdminPerfil />} />
           <Route path="/admin/moderacao" element={<AdminModeracao />} />
+          <Route path="/admin/moderadores" element={<AdminModeradores />} />
           <Route path="/admin/links-cadastro" element={<AdminLinksCadastro />} />
           <Route path="/admin/formandos" element={<AdminFormandos />} />
           <Route path="/admin/solicitacoes-cadastro" element={<AdminSolicitacoesCadastro />} />
@@ -153,6 +156,10 @@ function App() {
           />
         </Route>
 
+        <Route element={<ModeradorRoute/>}>
+          <Route path="/moderador" element={<AdminModeracao moderador/>}/>
+          <Route path="/moderador/perfil" element={<AdminPerfil moderador/>}/>
+        </Route>
         {/* Área individual protegida */}
         <Route element={<FormandoRoute />}>
           <Route path="/formando/painel" element={<FormandoDashboard />} />

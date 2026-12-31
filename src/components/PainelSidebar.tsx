@@ -165,6 +165,7 @@ export default function PainelSidebar({
       {
         titulo: 'Moderação', rota: '/admin/moderacao', icone: ShieldCheck,
       },
+      {titulo:'Moderadores', rota:'/admin/moderadores', icone: ShieldCheck},
       {
         titulo: 'Formandos',
         rota: '/admin/formandos',

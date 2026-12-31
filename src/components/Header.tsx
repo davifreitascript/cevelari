@@ -29,6 +29,8 @@ function Header() {
     session,
     loading,
     isAdmin,
+    isModerador,
+    moderadorLoading,
     adminLoading,
     isFormando,
     formandoLoading,
@@ -36,13 +38,14 @@ function Header() {
 
   const verificando =
     loading ||
-    (!!session && (adminLoading || formandoLoading))
+    (!!session && (adminLoading || moderadorLoading || formandoLoading))
 
   const conta = session && isAdmin
     ? {
       label: 'Painel administrativo',
       to: '/admin',
     }
+    : session && isModerador ? {label:'Painel de moderação',to:'/moderador'}
     : session && isFormando
       ? {
         label: 'Minha conta',

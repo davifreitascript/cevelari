@@ -8,7 +8,7 @@ import vm from 'node:vm'
 const source = readFileSync('supabase/functions/upload-imagem-seguro/index.ts', 'utf8')
 const script = stripTypeScriptTypes(source.replace(/^import.*?;\n/, ''), { mode: 'strip' })
 
-function fixture({ user = { id: 'test-user' }, admin = false, formando = null, mfa = false, registro = 'registro-teste', revisao = null, copiaFalha = false, existente = null, decisao = true } = {}) {
+function fixture({ user = { id: 'test-user' }, admin = false, formando = null, mfa = false, registro = 'registro-teste', revisao = null, copiaFalha = false, existente = null, decisao = true, moderador = false, alvoPermitido = true } = {}) {
   let handler
   const uploads = []
   const calls = []
@@ -19,7 +19,7 @@ function fixture({ user = { id: 'test-user' }, admin = false, formando = null, m
       calls.push(['token', token])
       return { data: { user }, error: null }
     } },
-    rpc: (name, args) => { calls.push([name, args]); if(name==='moderacao_dados_midia')return {maybeSingle:async()=>({data:revisao,error:null})}; return Promise.resolve({ data: ({ meu_formando_id: formando, is_formando_mfa: mfa, is_admin_mfa: admin, moderacao_registrar_midia: registro, moderacao_decidir_midia: decisao })[name], error: null }) },
+    rpc: (name, args) => { calls.push([name, args]); if(name==='moderacao_dados_midia')return {maybeSingle:async()=>({data:revisao,error:null})}; return Promise.resolve({ data: ({ meu_formando_id: formando, is_formando_mfa: mfa, is_admin_mfa: admin, equipe_mfa: admin || moderador, moderacao_revisor_midia: alvoPermitido, moderacao_registrar_midia: registro, moderacao_decidir_midia: decisao })[name], error: null }) },
     storage: { from: (bucket) => ({
       upload: async (path, bytes, options) => { uploads.push({ bucket, path, size: bytes.length ?? bytes.size, options }); return { error: copiaFalha ? {message:'conflito'} : null } },
       download:async (path)=>{downloads.push({bucket,path});const data=bucket==='moderacao-perfis'?new Blob([png],{type:'image/png'}):existente;return {data,error:data?null:{message:'ausente'}}},
@@ -152,4 +152,14 @@ test('repetição de cópia só aceita bytes idênticos e não confirma conflito
  assert.equal(diferente.calls.some(c=>c[0]==='moderacao_decidir_midia'),false)
  const falha=fixture({admin:true,revisao:itemRevisao,decisao:false})
  assert.equal((await decidir(falha,true)).status,409)
+})
+
+test('moderador autorizado revisa apenas alvos permitidos; não herda uploads admin',async()=>{
+ const permitido=fixture({moderador:true,revisao:itemRevisao})
+ assert.equal((await decidir(permitido,false)).status,200)
+ assert.equal((await permitido.send('formandos',png)).status,403)
+ const bloqueado=fixture({moderador:true,alvoPermitido:false,revisao:itemRevisao})
+ assert.equal((await decidir(bloqueado,true)).status,403)
+ assert.equal(bloqueado.downloads.length,0)
+ assert.equal(bloqueado.calls.some(c=>c[0]==='moderacao_dados_midia'),false)
 })

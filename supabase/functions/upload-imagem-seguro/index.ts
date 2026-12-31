@@ -18,7 +18,7 @@ Deno.serve(async req=>{
  const bucket=params.get("bucket");
  const admin=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
  if(params.get("acao")==="decidir-moderacao"){
-  const {data:ok,error:e}=await client.rpc("is_admin_mfa");
+  const {data:ok,error:e}=await client.rpc("equipe_mfa");
   if(e||ok!==true)return reply({erro:"Acesso negado"},403);
   if(req.headers.get("content-type")!=="application/json")return reply({erro:"Formato inválido"},415);
   const reader=req.body?.getReader();if(!reader)return reply({erro:"Pedido inválido"},400);
@@ -27,6 +27,8 @@ Deno.serve(async req=>{
   const bytes=new Uint8Array(tamanho);let offset=0;for(const parte of partes){bytes.set(parte,offset);offset+=parte.length;}
   let body;try{body=JSON.parse(new TextDecoder().decode(bytes));}catch{return reply({erro:"Pedido inválido"},400);}
   if(!body||typeof body.id!=="string"||!(/^[0-9a-f-]{36}$/i.test(body.id))||typeof body.aprovar!=="boolean")return reply({erro:"Pedido inválido"},400);
+  const {data:permitido,error:semPermissao}=await client.rpc("moderacao_revisor_midia",{p_id:body.id});
+  if(semPermissao||permitido!==true)return reply({erro:"Acesso negado"},403);
   const {data:registro,error:consulta}=await admin.rpc("moderacao_dados_midia",{p_id:body.id}).maybeSingle();
   if(consulta||!registro||registro.estado!=="pendente")return reply({erro:"Revisão indisponível"},409);
   const dest=registro.bucket, caminho=registro.caminho;
@@ -59,7 +61,7 @@ Deno.serve(async req=>{
  prefix=id+"/";
  }else if(bucket==="perfis-administradores"){
  const {data:id,error:e}=await client.rpc("meu_perfil_admin_id");
- const {data:ok,error:m}=await client.rpc("is_admin_mfa");
+ const {data:ok,error:m}=await client.rpc("equipe_mfa");
  if(e||m||!id||ok!==true)return reply({erro:"Acesso negado"},403);
  prefix=id+"/";
  }else{
