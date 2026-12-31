@@ -10,10 +10,12 @@ async function chamada(query:string,body:Blob|string,contentType:string){
  if(!res.ok)throw new Error('MODERACAO_ENVIO_FALHOU')
  return resultado
 }
-export async function enviarMidiaModeracao(bucket:BucketModeracao,destino:'avatar'|'capa',arquivo:Blob){
- const r=await chamada(new URLSearchParams({bucket,destino}).toString(),arquivo,arquivo.type)
- if(r?.pendente!==true||typeof r.id!=='string')throw new Error('MODERACAO_ENVIO_FALHOU')
- return r.id as string
+export async function enviarMidiaModeracao(bucket:BucketModeracao,destino:'avatar'|'capa',arquivo:Blob,direto=false){
+ const params=new URLSearchParams({bucket,destino})
+ if(direto)params.set('acao','salvar-midia-admin')
+ const r=await chamada(params.toString(),arquivo,arquivo.type)
+ if(r?.pendente!==!direto||typeof r.id!=='string'||typeof r.path!=='string'||!/^[-0-9a-f]{36}\/[-0-9a-f]{36}\.(jpg|png|webp)$/i.test(r.path))throw new Error('MODERACAO_ENVIO_FALHOU')
+ return {id:r.id as string,path:r.path as string,pendente:r.pendente as boolean}
 }
 export async function decidirMidiaModeracao(id:string,aprovar:boolean){
  const r=await chamada('acao=decidir-moderacao',JSON.stringify({id,aprovar}),'application/json')
