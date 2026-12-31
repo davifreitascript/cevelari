@@ -6,9 +6,9 @@ import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 import { fotoPerfil, nomePerfil, textoPerfil } from '../lib/perfilPainel'
 import '../styles/menu-perfil-painel.css'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   ajustarLarguraTeclado, finalizarLargura, lerPreferenciaLargura, lerPreferenciaMenu,
   limitarLarguraArraste, LARGURA_MAXIMA, LARGURA_MINIMA, LARGURA_RECOLHIDA,
@@ -19,6 +19,8 @@ import {
   LayoutDashboard,
   UserRound,
   ShieldCheck,
+  UsersRound,
+  ChevronDown,
   GraduationCap,
   UserPlus,
   Images,
@@ -152,6 +154,19 @@ export default function PainelSidebar({
 
   const admin = area === 'admin'
   const moderador = area === 'moderador'
+  const { pathname } = useLocation()
+  const idModeracao = useId()
+  const rotaModeracaoAtiva = /^\/admin\/(moderacao|moderadores)\/?$/.test(pathname)
+  const [preferenciaModeracao, setPreferenciaModeracao] = useState<{ caminho: string; aberta: boolean } | null>(null)
+  const moderacaoAberta = preferenciaModeracao?.caminho === pathname ? preferenciaModeracao.aberta : rotaModeracaoAtiva
+
+  const alternarModeracao = (menuCompacto: boolean) => {
+    if (menuCompacto) {
+      setRecolhido(false)
+      salvarPreferenciaMenu(false)
+    }
+    setPreferenciaModeracao({ caminho: pathname, aberta: menuCompacto || !moderacaoAberta })
+  }
 
   const itens = admin
     ? [
@@ -166,7 +181,6 @@ export default function PainelSidebar({
       {
         titulo: 'Moderação', rota: '/admin/moderacao', icone: ShieldCheck,
       },
-      {titulo:'Moderadores', rota:'/admin/moderadores', icone: ShieldCheck},
       {
         titulo: 'Formandos',
         rota: '/admin/formandos',
@@ -247,7 +261,30 @@ export default function PainelSidebar({
       <nav aria-label="Navegação do painel" className="cv-sidebar-nav">
         <div className="cv-sidebar-group">
           <p className="cv-sidebar-label">Gerenciamento</p>
-          {itens.map(({ rota, titulo, icone: Icone }) => (
+          {itens.map(({ rota, titulo, icone: Icone }) => admin && rota === '/admin/moderacao' ? (
+            <div key={rota} className="cv-sidebar-subgroup">
+              <button type="button" className="cv-sidebar-item cv-sidebar-subgroup-trigger"
+                aria-label="Moderação" aria-expanded={!compacto && moderacaoAberta}
+                aria-controls={idModeracao + (desktop ? '-desktop' : '-mobile')}
+                data-active={rotaModeracaoAtiva && (compacto || !moderacaoAberta)}
+                data-tooltip={compacto ? 'Moderação' : undefined}
+                onClick={() => alternarModeracao(compacto)}>
+                <ShieldCheck size={19} strokeWidth={1.75} aria-hidden="true" />
+                <span>Moderação</span>
+                {!compacto && <ChevronDown size={16} strokeWidth={1.75} className="cv-sidebar-subgroup-chevron" aria-hidden="true" />}
+              </button>
+              <div id={idModeracao + (desktop ? '-desktop' : '-mobile')} className="cv-sidebar-subgroup-items" hidden={compacto || !moderacaoAberta}>
+                <NavLink to="/admin/moderacao" end onClick={fecharMenu} className="cv-sidebar-item">
+                  <ShieldCheck size={17} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Central de moderação</span>
+                </NavLink>
+                <NavLink to="/admin/moderadores" end onClick={fecharMenu} className="cv-sidebar-item">
+                  <UsersRound size={17} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Moderadores</span>
+                </NavLink>
+              </div>
+            </div>
+          ) : (
             <NavLink key={rota} to={rota} end onClick={fecharMenu} className="cv-sidebar-item" aria-label={titulo} data-tooltip={compacto ? titulo : undefined}>
               <Icone size={19} strokeWidth={1.75} aria-hidden="true" />
               <span>{titulo}</span>
