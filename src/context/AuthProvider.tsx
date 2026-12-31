@@ -7,6 +7,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
 
+  const [moderador, setModerador] = useState<{uid:string;ativo:boolean}|null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
   const [adminLoading, setAdminLoading] = useState(true)
 
@@ -100,6 +101,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false
     }
   }, [usuarioId])
+
+  useEffect(() => {
+    let ativo=true
+    if(!usuarioId)return
+    const uid=usuarioId
+    async function carregar(){
+      try{const {data,error}=await supabase.rpc('is_moderador');if(ativo)setModerador({uid,ativo:!error&&data===true})}
+      catch{if(ativo)setModerador({uid,ativo:false})}
+    }
+    void carregar()
+    window.addEventListener('focus',carregar)
+    const timer=window.setInterval(carregar,60000)
+    return()=>{ativo=false;window.removeEventListener('focus',carregar);window.clearInterval(timer)}
+  },[usuarioId,accessToken])
 
   useEffect(() => {
     let active = true
@@ -248,6 +263,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         loading,
 
+        isModerador: !!usuarioId && moderador?.uid===usuarioId && moderador.ativo,
+        moderadorLoading: loading || (!!usuarioId && moderador?.uid!==usuarioId),
         isAdmin:
           !!usuarioId &&
           adminVerificadoId === usuarioId &&

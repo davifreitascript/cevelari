@@ -4,6 +4,8 @@ import type { Session } from '@supabase/supabase-js'
 interface AuthContextType {
   session: Session | null
   loading: boolean
+  isModerador: boolean
+  moderadorLoading: boolean
   isAdmin: boolean
   adminLoading: boolean
   isFormando: boolean

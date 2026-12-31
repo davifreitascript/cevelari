@@ -16,6 +16,8 @@ export default function Login() {
     signOut,
     session,
     isAdmin,
+    isModerador,
+    moderadorLoading,
     adminLoading,
     isFormando,
     formandoLoading,
@@ -38,7 +40,7 @@ export default function Login() {
 
   const verificando =
     authLoading ||
-    adminLoading ||
+    adminLoading || moderadorLoading ||
     formandoLoading ||
     mfaLoading
 
@@ -58,7 +60,7 @@ export default function Login() {
       destino ??= retornoSeguro(sessionStorage.getItem(CHAVE_RETORNO))
       sessionStorage.removeItem(CHAVE_RETORNO)
     } catch { /* armazenamento indisponível */ }
-    if (!isAdmin && !isFormando) {
+    if (!isAdmin && !isModerador && !isFormando) {
       navigate(destino ?? '/', { replace: true })
       return
     }
@@ -73,12 +75,14 @@ export default function Login() {
       return
     }
 
+    if (isModerador) { navigate('/moderador', { replace: true }); return }
     if (isFormando) {
       navigate('/formando/painel', { replace: true })
     }
   }, [
     session,
     isAdmin,
+    isModerador,
     isFormando,
     verificando,
     mfaErro,

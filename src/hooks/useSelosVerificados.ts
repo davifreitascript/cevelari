@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 
-export type NivelSelo = 'bronze' | 'prata' | 'ouro' | 'equipe'
+export type NivelSelo = 'bronze' | 'prata' | 'ouro' | 'equipe' | 'moderador'
 type Selos = Record<string,NivelSelo>
-const niveis = new Set<string>(['bronze','prata','ouro','equipe'])
+const niveis = new Set<string>(['bronze','prata','ouro','equipe','moderador'])
 const vazio:Selos = {}
 export function nivelSelo(valor:unknown):valor is NivelSelo {
   return typeof valor==='string' && niveis.has(valor)

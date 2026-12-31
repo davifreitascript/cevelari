@@ -92,7 +92,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
     if(novoNome!==null && (novoNome.length<2 || novoNome.length>50)){notificar('erro','Informe um nome entre 2 e 50 caracteres.');return}
     if(novoNome!==null && nomeBloqueado){notificar('erro','O nome só pode ser alterado a cada 14 dias.');return}
     if(username && !/^[a-z0-9_]{3,24}$/.test(username)){notificar('erro','Use de 3 a 24 caracteres: letras, números e sublinhado.');return}
-    if(administrador&&publicar&&(!username||normalizarNomePerfil(nome)==='Administrador')){notificar('erro','Escolha um nome e @usuário antes de publicar.');return}
+    if(administrador&&publicar&&(!username||['Administrador','Moderador'].includes(normalizarNomePerfil(nome)))){notificar('erro','Escolha um nome e @usuário antes de publicar.');return}
     if(nascimento && (nascimento<'1900-01-01'||nascimento>hoje)){notificar('erro','Informe uma data de nascimento válida.');return}
     trava.current=true;setOcupado(true)
     try{

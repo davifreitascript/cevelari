@@ -19,6 +19,8 @@ export default function ConfigurarMfa() {
     session,
     loading: authLoading,
     isAdmin,
+    isModerador,
+    moderadorLoading,
     adminLoading,
     isFormando,
     formandoLoading,
@@ -79,16 +81,16 @@ export default function ConfigurarMfa() {
 
   const verificando =
     authLoading ||
-    adminLoading ||
+    adminLoading || moderadorLoading ||
     formandoLoading ||
     mfaLoading
 
   const autorizado =
-    !!session && (isAdmin || isFormando)
+    !!session && (isAdmin || isModerador || isFormando)
 
   const destino = isAdmin
     ? '/admin'
-    : '/formando/painel'
+    : isModerador ? '/moderador' : '/formando/painel'
 
   useEffect(() => {
     if (verificando) return
