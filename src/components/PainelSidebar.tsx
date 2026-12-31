@@ -18,6 +18,7 @@ import {
 import {
   LayoutDashboard,
   UserRound,
+  ShieldCheck,
   GraduationCap,
   UserPlus,
   Images,
@@ -160,6 +161,9 @@ export default function PainelSidebar({
       },
       {
         titulo: 'Meu perfil', rota: '/admin/perfil', icone: UserRound,
+      },
+      {
+        titulo: 'Moderação', rota: '/admin/moderacao', icone: ShieldCheck,
       },
       {
         titulo: 'Formandos',

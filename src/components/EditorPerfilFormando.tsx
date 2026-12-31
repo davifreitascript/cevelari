@@ -13,7 +13,8 @@ import type { AjusteImagem, DestinoImagem } from '../lib/recortePerfil'
 import { useFotoPreview } from '../hooks/useFotoPreview'
 import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
-import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
+import MidiasModeracao from './MidiasModeracao'
+import { enviarMidiaModeracao } from '../lib/moderacaoPerfil'
 
 export default function EditorPerfilFormando({ formando, inicial, privadoInicial, indisponivel, administrador=false, publicadoInicial=false }: { formando: FormandoBase; inicial: Personalizacao | null; privadoInicial: PerfilPrivado; indisponivel: boolean; administrador?:boolean; publicadoInicial?:boolean }) {
   const selos=useSelosVerificados([formando.id])
@@ -96,8 +97,10 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
     trava.current=true;setOcupado(true)
     try{
       const novo={...rascunho,bio:rascunho.bio===null?null:rascunho.bio.trim()}
-      if(avatar.arquivo) novo.avatar_path=(await uploadImagemSeguro(bucket,avatar.arquivo)).path
-      if(capa.arquivo) novo.capa_path=(await uploadImagemSeguro(bucket,capa.arquivo)).path
+      // Novas imagens nunca são usadas como referência pública antes da revisão.
+      let pendentes=0
+      if(avatar.arquivo){await enviarMidiaModeracao(bucket,'avatar',avatar.arquivo);pendentes++;avatar.selecionar(null);novo.avatar_path=salvo.avatar_path}
+      if(capa.arquivo){await enviarMidiaModeracao(bucket,'capa',capa.arquivo);pendentes++;capa.selecionar(null);novo.capa_path=salvo.capa_path;novo.posicao_capa=salvo.posicao_capa}
       const params={
         p_nome:novoNome,p_username:username||null,p_nascimento:nascimento||null,p_bio:novo.bio,p_avatar_path:novo.avatar_path,
         p_capa_path:novo.capa_path,p_cor:novo.cor,p_posicao_capa:novo.posicao_capa
@@ -106,10 +109,13 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
       if(error||!data?.perfil||!data?.privado)throw error??new Error('Perfil indisponível')
       originais.current={};if(administrador)setPublicacaoSalva(Boolean(data.publicado));setSalvo(data.perfil);setRascunho(data.perfil);setPrivado(data.privado);setAgora(Date.now());setAberto(false);setRecorte(null)
       avatar.selecionar(null);capa.selecionar(null);dialogo.current?.close()
-      notificar('sucesso','Perfil atualizado com sucesso.')
+      notificar('sucesso',pendentes?'Perfil salvo. As novas imagens aguardam revisão.':'Perfil atualizado com sucesso.')
     }catch(error){
       const mensagem=error && typeof error==='object' && 'message' in error?String(error.message):''
-      if(mensagem.includes('USERNAME_INDISPONIVEL'))notificar('erro','Este nome de usuário já está em uso.')
+      if(mensagem.includes('MODERACAO_TEXTO_REJEITADO'))notificar('erro','O texto contém termos não permitidos. Revise o nome, usuário ou biografia.')
+      else if(mensagem.includes('MODERACAO_MIDIA_NAO_APROVADA'))notificar('erro','Selecione apenas uma imagem aprovada pela moderação.')
+      else if(mensagem.includes('MODERACAO_ENVIO_FALHOU'))notificar('erro','Não foi possível enviar a imagem para análise.')
+      else if(mensagem.includes('USERNAME_INDISPONIVEL'))notificar('erro','Este nome de usuário já está em uso.')
       else if(mensagem.includes('PERFIL_PUBLICACAO_INCOMPLETA'))notificar('erro','Defina um nome e @usuário antes de publicar.')
       else if(mensagem.includes('USERNAME_INVALIDO'))notificar('erro','Escolha um nome de usuário válido e não reservado.')
       else if(mensagem.includes('PERFIL_NOME_INTERVALO'))notificar('erro','O nome só pode ser alterado a cada 14 dias. Recarregue para consultar o prazo.')
@@ -149,6 +155,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
               <strong>{nome.trim()||nomeAtual}<SeloVerificado nivel={selos[formando.id]}/></strong>{username&&<span>@{username}</span>}{!administrador&&<span>{formando.curso}</span>}
             </div>
             <div className="cf-editor-campos">
+              <MidiasModeracao bucket={bucket} selecionar={(item)=>{if(item.destino==='avatar'){avatar.selecionar(null);setRascunho(p=>({...p,avatar_path:item.caminho}))}else{capa.selecionar(null);setRascunho(p=>({...p,capa_path:item.caminho,posicao_capa:50}))}}}/>
               <div className="cf-field"><label htmlFor="cf-nome">Nome de exibição {nomeBloqueado&&<LockKeyhole size={15}/>}</label><input id="cf-nome" type="text" autoComplete="name" maxLength={Math.max(50,nomeAtual.length)} required value={nome} readOnly={nomeBloqueado} onChange={ev=>setNome(ev.target.value)} aria-describedby="cf-nome-regra"/><div className="cf-field-info"><p id="cf-nome-regra">{nomeBloqueado&&proximoNome?'Disponível a partir de '+proximoNome.toLocaleString('pt-BR',{timeZone:'America/Bahia',dateStyle:'short',timeStyle:'short'}):'Você pode alterá-lo a cada 14 dias.'}</p><span>{nome.length}/50</span></div></div>
             <div className="cf-field"><label htmlFor="cf-username">Nome de usuário</label><div className="cf-username-input"><span aria-hidden="true">@</span><input id="cf-username" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={24} value={username} onChange={ev=>setUsername(ev.target.value.toLowerCase().replace(/^@/,''))} placeholder="seu_usuario" aria-describedby="cf-username-info"/></div><p id="cf-username-info" className="cf-field-info">3 a 24 caracteres: letras, números e sublinhado. Deve ser único.</p></div>
             {administrador&&<label className="cf-admin-publicar"><input type="checkbox" checked={publicar} onChange={ev=>setPublicar(ev.target.checked)}/><span><strong>Publicar meu perfil</strong><small>Contas verificadas poderão encontrar e seguir seu perfil. Seu e-mail e nascimento permanecem privados.</small></span></label>}

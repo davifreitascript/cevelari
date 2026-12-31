@@ -8,27 +8,31 @@ import vm from 'node:vm'
 const source = readFileSync('supabase/functions/upload-imagem-seguro/index.ts', 'utf8')
 const script = stripTypeScriptTypes(source.replace(/^import.*?;\n/, ''), { mode: 'strip' })
 
-function fixture({ user = { id: 'test-user' }, admin = false, formando = null, mfa = false } = {}) {
+function fixture({ user = { id: 'test-user' }, admin = false, formando = null, mfa = false, registro = 'registro-teste', revisao = null, copiaFalha = false, existente = null, decisao = true } = {}) {
   let handler
   const uploads = []
   const calls = []
+  const removals = []
+  const downloads = []
   const fakeClient = {
     auth: { getUser: async (token) => {
       calls.push(['token', token])
       return { data: { user }, error: null }
     } },
-    rpc: async (name) => ({ data: ({ meu_formando_id: formando, is_formando_mfa: mfa, is_admin_mfa: admin })[name], error: null }),
+    rpc: (name, args) => { calls.push([name, args]); if(name==='moderacao_dados_midia')return {maybeSingle:async()=>({data:revisao,error:null})}; return Promise.resolve({ data: ({ meu_formando_id: formando, is_formando_mfa: mfa, is_admin_mfa: admin, moderacao_registrar_midia: registro, moderacao_decidir_midia: decisao })[name], error: null }) },
     storage: { from: (bucket) => ({
-      upload: async (path, bytes, options) => { uploads.push({ bucket, path, size: bytes.length, options }); return { error: null } },
+      upload: async (path, bytes, options) => { uploads.push({ bucket, path, size: bytes.length ?? bytes.size, options }); return { error: copiaFalha ? {message:'conflito'} : null } },
+      download:async (path)=>{downloads.push({bucket,path});const data=bucket==='moderacao-perfis'?new Blob([png],{type:'image/png'}):existente;return {data,error:data?null:{message:'ausente'}}},
+      remove: async (paths) => { removals.push({bucket,paths}); return {error:null} },
       getPublicUrl: (path) => ({ data: { publicUrl: 'https://project.supabase.co/storage/v1/object/public/' + bucket + '/' + path } }),
     }) },
   }
   vm.runInNewContext(script, {
     Deno: { serve: (fn) => { handler = fn }, env: { get: () => 'fixture' } },
-    createClient: () => fakeClient, Response, URL, Uint8Array, DataView,
-    crypto: { randomUUID: () => '12345678-1234-4321-8123-123456789abc' },
+    createClient: () => fakeClient, Response, URL, Uint8Array, DataView, TextDecoder,
+    crypto: { randomUUID: () => '12345678-1234-4321-8123-123456789abc', subtle: crypto.subtle },
   })
-  return { uploads, calls, send: (bucket, body, mime = 'image/png', options = {}) => handler(new Request(
+  return { uploads, calls, removals, downloads, send: (bucket, body, mime = 'image/png', options = {}) => handler(new Request(
     'https://project.supabase.co/functions/v1/upload-imagem-seguro?bucket=' + bucket,
     { method: 'POST', headers: { origin: 'https://celevari.com.br', authorization: 'Bearer test-token', 'content-type': mime, ...options }, body },
   )) }
@@ -93,4 +97,59 @@ test('a migração bloqueia inserções e atualizações do navegador, preservan
   assert.match(sql, /AS RESTRICTIVE FOR UPDATE TO anon, authenticated/i)
   assert.equal((sql.match(/bucket_id NOT IN \('formandos', 'presentes', 'album-turma'\)/g) || []).length, 3)
   assert.doesNotMatch(sql, /FOR (SELECT|DELETE)/i)
+})
+
+test('foto de perfil vai somente para quarentena; não retorna URL pública',async()=>{
+ const f=fixture({formando:'f123',mfa:true})
+ const r=await f.send('perfis-formandos&destino=avatar',png)
+ assert.equal(r.status,202)
+ assert.equal((await r.json()).publicUrl,null)
+ assert.equal(f.uploads.length,1)
+ assert.equal(f.uploads[0].bucket,'moderacao-perfis')
+ assert.match(f.uploads[0].path,/^perfis-formandos\/f123\//)
+ assert.equal(f.calls.find(c=>c[0]==='moderacao_registrar_midia')[1].p_destino,'avatar')
+ assert.equal((await f.send('perfis-formandos',png)).status,400)
+ assert.equal((await fixture({formando:'f123',mfa:false}).send('perfis-formandos&destino=avatar',png)).status,403)
+})
+test('falha de registro da quarentena não libera a imagem e tenta limpar órfão',async()=>{
+ const f=fixture({formando:'f123',mfa:true,registro:null})
+ assert.equal((await f.send('perfis-formandos&destino=capa',png)).status,409)
+ assert.equal(f.removals.length,1)
+ assert.equal(f.removals[0].bucket,'moderacao-perfis')
+})
+
+const itemRevisao={bucket:'perfis-formandos',caminho:'f123/12345678-1234-4321-8123-123456789abc.png',estado:'pendente'}
+const idRevisao='12345678-1234-4321-8123-123456789abc'
+const decidir=(f,aprovar)=>f.send('perfis-formandos&acao=decidir-moderacao',JSON.stringify({id:idRevisao,aprovar}),'application/json')
+test('aprovação de imagem exige MFA administrativo e copia antes de registrar decisão',async()=>{
+ const sem=fixture({admin:false,revisao:itemRevisao})
+ assert.equal((await decidir(sem,true)).status,403)
+ assert.equal(sem.downloads.length,0)
+ assert.equal(sem.calls.some(c=>c[0]==='moderacao_dados_midia'),false)
+ const f=fixture({admin:true,revisao:itemRevisao})
+ assert.equal((await decidir(f,true)).status,200)
+ assert.deepEqual(f.downloads,[{bucket:'moderacao-perfis',path:itemRevisao.bucket+'/'+itemRevisao.caminho}])
+ assert.equal(f.uploads[0].bucket,itemRevisao.bucket)
+ assert.equal(f.uploads[0].options.upsert,false)
+ assert.equal(f.calls.find(c=>c[0]==='moderacao_decidir_midia')[1].p_aprovar,true)
+})
+test('rejeição não copia conteúdo; pedido excessivo e decisão anterior são rejeitados',async()=>{
+ const f=fixture({admin:true,revisao:itemRevisao})
+ assert.equal((await decidir(f,false)).status,200)
+ assert.equal(f.downloads.length,0)
+ assert.equal(f.uploads.length,0)
+ assert.equal(f.calls.find(c=>c[0]==='moderacao_decidir_midia')[1].p_aprovar,false)
+ const anterior=fixture({admin:true,revisao:{...itemRevisao,estado:'aprovada'}})
+ assert.equal((await decidir(anterior,true)).status,409)
+ assert.equal(anterior.uploads.length,0)
+ assert.equal((await f.send('perfis-formandos&acao=decidir-moderacao','x'.repeat(1025),'application/json')).status,413)
+})
+test('repetição de cópia só aceita bytes idênticos e não confirma conflito',async()=>{
+ const igual=fixture({admin:true,revisao:itemRevisao,copiaFalha:true,existente:new Blob([png])})
+ assert.equal((await decidir(igual,true)).status,200)
+ const diferente=fixture({admin:true,revisao:itemRevisao,copiaFalha:true,existente:new Blob(['diferente'])})
+ assert.equal((await decidir(diferente,true)).status,409)
+ assert.equal(diferente.calls.some(c=>c[0]==='moderacao_decidir_midia'),false)
+ const falha=fixture({admin:true,revisao:itemRevisao,decisao:false})
+ assert.equal((await decidir(falha,true)).status,409)
 })
