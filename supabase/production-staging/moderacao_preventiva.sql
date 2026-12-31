@@ -96,11 +96,11 @@ create policy moderacao_quarentena_delete on storage.objects as restrictive for 
 
 -- O proprietário com MFA consegue visualizar uma mídia aprovada antes de vinculá-la.
 create function celevari_access_private.moderacao_midia_propria_aprovada(p_caminho text)
-returns boolean language sql stable security definer set search_path='' as $
+returns boolean language sql stable security definer set search_path='' as $$
  select coalesce(public.is_formando_mfa(),false) and coalesce(celevari_access_private.acesso_site(),false) and exists(
   select 1 from celevari_access_private.moderacao_midias m where m.bucket='perfis-formandos' and m.caminho=p_caminho
   and m.usuario_id=auth.uid() and m.perfil_id=public.meu_formando_id() and m.estado='aprovada')
-$;
+$$;
 revoke all on function celevari_access_private.moderacao_midia_propria_aprovada(text) from public,anon,authenticated;
 grant execute on function celevari_access_private.moderacao_midia_propria_aprovada(text) to authenticated;
 alter policy perfil_imagem_leitura on storage.objects using(bucket_id='perfis-formandos' and (exists(select 1 from public.perfis_formandos p where objects.name=p.avatar_path or objects.name=p.capa_path) or celevari_access_private.moderacao_midia_propria_aprovada(name)));

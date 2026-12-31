@@ -29,7 +29,7 @@ test('preserva imagem anterior até aprovação e oferece denúncias',()=>{
  assert.match(editor,/novo\.capa_path=salvo\.capa_path/)
  assert.match(editor,/MidiasModeracao/)
  assert.match(sql,/moderacao_denuncia_pendente/)
- assert.match(sql,/interval '24 hours'\)\)>=10/)
+ assert.match(sql,/interval '24 hours'\)>=10/)
  assert.match(ler('src/App.tsx'),/path="\/admin\/moderacao"/)
  for(const p of ['PerfilFormando','PerfilAdmin'])assert.match(ler('src/pages/'+p+'.tsx'),/DenunciarPerfil/)
 })

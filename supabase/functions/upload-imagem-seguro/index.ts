@@ -20,7 +20,12 @@ Deno.serve(async req=>{
  if(params.get("acao")==="decidir-moderacao"){
   const {data:ok,error:e}=await client.rpc("is_admin_mfa");
   if(e||ok!==true)return reply({erro:"Acesso negado"},403);
-  const body=await req.json().catch(()=>null);
+  if(req.headers.get("content-type")!=="application/json")return reply({erro:"Formato inválido"},415);
+  const reader=req.body?.getReader();if(!reader)return reply({erro:"Pedido inválido"},400);
+  let tamanho=0;const partes:Uint8Array[]=[];
+  while(true){const {done,value}=await reader.read();if(done)break;tamanho+=value.length;if(tamanho>1024){await reader.cancel();return reply({erro:"Pedido excede limite"},413);}partes.push(value);}
+  const bytes=new Uint8Array(tamanho);let offset=0;for(const parte of partes){bytes.set(parte,offset);offset+=parte.length;}
+  let body;try{body=JSON.parse(new TextDecoder().decode(bytes));}catch{return reply({erro:"Pedido inválido"},400);}
   if(!body||typeof body.id!=="string"||!(/^[0-9a-f-]{36}$/i.test(body.id))||typeof body.aprovar!=="boolean")return reply({erro:"Pedido inválido"},400);
   const {data:registro,error:consulta}=await admin.rpc("moderacao_dados_midia",{p_id:body.id}).maybeSingle();
   if(consulta||!registro||registro.estado!=="pendente")return reply({erro:"Revisão indisponível"},409);

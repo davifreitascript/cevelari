@@ -8,18 +8,20 @@ import vm from 'node:vm'
 const source = readFileSync('supabase/functions/upload-imagem-seguro/index.ts', 'utf8')
 const script = stripTypeScriptTypes(source.replace(/^import.*?;\n/, ''), { mode: 'strip' })
 
-function fixture({ user = { id: 'test-user' }, admin = false, formando = null, mfa = false } = {}) {
+function fixture({ user = { id: 'test-user' }, admin = false, formando = null, mfa = false, registro = 'registro-teste' } = {}) {
   let handler
   const uploads = []
   const calls = []
+  const removals = []
   const fakeClient = {
     auth: { getUser: async (token) => {
       calls.push(['token', token])
       return { data: { user }, error: null }
     } },
-    rpc: async (name) => ({ data: ({ meu_formando_id: formando, is_formando_mfa: mfa, is_admin_mfa: admin })[name], error: null }),
+    rpc: async (name, args) => { calls.push([name, args]); return { data: ({ meu_formando_id: formando, is_formando_mfa: mfa, is_admin_mfa: admin, moderacao_registrar_midia: registro })[name], error: null } },
     storage: { from: (bucket) => ({
       upload: async (path, bytes, options) => { uploads.push({ bucket, path, size: bytes.length, options }); return { error: null } },
+      remove: async (paths) => { removals.push({bucket,paths}); return {error:null} },
       getPublicUrl: (path) => ({ data: { publicUrl: 'https://project.supabase.co/storage/v1/object/public/' + bucket + '/' + path } }),
     }) },
   }
@@ -28,7 +30,7 @@ function fixture({ user = { id: 'test-user' }, admin = false, formando = null, m
     createClient: () => fakeClient, Response, URL, Uint8Array, DataView,
     crypto: { randomUUID: () => '12345678-1234-4321-8123-123456789abc' },
   })
-  return { uploads, calls, send: (bucket, body, mime = 'image/png', options = {}) => handler(new Request(
+  return { uploads, calls, removals, send: (bucket, body, mime = 'image/png', options = {}) => handler(new Request(
     'https://project.supabase.co/functions/v1/upload-imagem-seguro?bucket=' + bucket,
     { method: 'POST', headers: { origin: 'https://celevari.com.br', authorization: 'Bearer test-token', 'content-type': mime, ...options }, body },
   )) }
@@ -93,4 +95,23 @@ test('a migração bloqueia inserções e atualizações do navegador, preservan
   assert.match(sql, /AS RESTRICTIVE FOR UPDATE TO anon, authenticated/i)
   assert.equal((sql.match(/bucket_id NOT IN \('formandos', 'presentes', 'album-turma'\)/g) || []).length, 3)
   assert.doesNotMatch(sql, /FOR (SELECT|DELETE)/i)
+})
+
+test('foto de perfil vai somente para quarentena; não retorna URL pública',async()=>{
+ const f=fixture({formando:'f123',mfa:true})
+ const r=await f.send('perfis-formandos&destino=avatar',png)
+ assert.equal(r.status,202)
+ assert.equal((await r.json()).publicUrl,null)
+ assert.equal(f.uploads.length,1)
+ assert.equal(f.uploads[0].bucket,'moderacao-perfis')
+ assert.match(f.uploads[0].path,/^perfis-formandos\/f123\//)
+ assert.equal(f.calls.find(c=>c[0]==='moderacao_registrar_midia')[1].p_destino,'avatar')
+ assert.equal((await f.send('perfis-formandos',png)).status,400)
+ assert.equal((await fixture({formando:'f123',mfa:false}).send('perfis-formandos&destino=avatar',png)).status,403)
+})
+test('falha de registro da quarentena não libera a imagem e tenta limpar órfão',async()=>{
+ const f=fixture({formando:'f123',mfa:true,registro:null})
+ assert.equal((await f.send('perfis-formandos&destino=capa',png)).status,409)
+ assert.equal(f.removals.length,1)
+ assert.equal(f.removals[0].bucket,'moderacao-perfis')
 })
