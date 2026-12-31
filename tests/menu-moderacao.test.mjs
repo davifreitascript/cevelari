@@ -20,8 +20,17 @@ test('menu de moderação agrupa as duas rotas exclusivamente na administração
 test('grupo suporta abertura por rota, acessibilidade e modo compacto', () => {
   assert.match(sidebar, /preferenciaModeracao\?\.caminho === pathname \? preferenciaModeracao\.aberta : rotaModeracaoAtiva/)
   assert.match(sidebar, /aria-expanded=\{!compacto && moderacaoAberta\}/)
-  assert.match(sidebar, /hidden=\{compacto \|\| !moderacaoAberta\}/)
+  assert.match(sidebar, /inert=\{compacto \|\| !moderacaoAberta\}/)
   assert.match(sidebar, /aria-controls=\{idModeracao \+ \(desktop \? '-desktop' : '-mobile'\)\}/)
   assert.match(sidebar, /if \(menuCompacto\) \{\s*setRecolhido\(false\)\s*salvarPreferenciaMenu\(false\)/)
-  assert.match(read('src/index.css'), /\.cv-sidebar-subgroup-items:not\(\[hidden\]\)/)
+  assert.match(sidebar, /data-open=\{!compacto && moderacaoAberta\}/)
+})
+
+test('abertura e fechamento animam a altura sem retirar os itens imediatamente do layout', () => {
+  const css = read('src/index.css')
+  assert.match(css, /\.cv-sidebar-subgroup-panel \{[\s\S]*?grid-template-rows:0fr;[\s\S]*?transition:grid-template-rows 300ms/)
+  assert.match(css, /\.cv-sidebar-subgroup-panel\[data-open="true"\] \{\s*grid-template-rows:1fr/)
+  assert.match(css, /\.cv-sidebar-subgroup-clip \{ min-height:0; overflow:hidden; \}/)
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.cv-sidebar-subgroup-panel,[\s\S]*?transition:none !important/)
+  assert.doesNotMatch(sidebar, /cv-sidebar-subgroup-items" hidden=/)
 })
