@@ -29,7 +29,7 @@ test('quarentena privada e revisão restrita ao servidor/MFA',()=>{
 })
 test('preserva imagem anterior até aprovação e oferece denúncias',()=>{
  const editor=ler('src/components/EditorPerfilFormando.tsx')
- assert.match(editor,/novo\.avatar_path=salvo\.avatar_path/)
+ assert.match(editor,/novo\.avatar_path=pathOficial/)
  assert.match(editor,/novo\.capa_path=salvo\.capa_path/)
  assert.match(editor,/MidiasModeracao/)
  assert.match(sql,/moderacao_denuncia_pendente/)

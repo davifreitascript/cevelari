@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAvatarConta } from '../context/AvatarContaContext'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
@@ -16,6 +17,7 @@ export default function AdminPerfil({moderador=false}:{moderador?:boolean}){
 }
 function PainelPerfil({moderador}:{moderador:boolean}){
   const {signOut}=useAuth()
+  const {atualizar}=useAvatarConta()
   const navigate=useNavigate()
   const toast=useToast()
   const [dados,setDados]=useState<Dados|null>(null)
@@ -27,12 +29,12 @@ function PainelPerfil({moderador}:{moderador:boolean}){
       try{
         const {data,error}=await supabase.rpc('admin_perfil_meu')
         if(error||!data)throw error??new Error('Indisponível')
-        if(ativo)setDados(data as Dados)
+        if(ativo){setDados(data as Dados);atualizar()}
       }catch{if(ativo)setDados(null)}
       finally{if(ativo)setLoading(false)}
     }
     void carregar();return()=>{ativo=false}
-  },[tentativa])
+  },[tentativa,atualizar])
   async function sair(){try{await signOut();navigate('/login',{replace:true})}catch{toast('erro','Não foi possível encerrar a sessão.')}}
   return <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
     {moderador?<ModeradorSidebar/>:<PainelSidebar area="admin" onLogout={sair}/>}

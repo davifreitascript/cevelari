@@ -1,3 +1,4 @@
+import { useAvatarConta } from '../context/AvatarContaContext'
 import SeloVerificado from '../components/SeloVerificado'
 import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -7,7 +8,7 @@ import { supabase } from '../lib/supabase'
 import ImagemProtegida from '../components/ImagemProtegida'
 import Skeleton from '../components/Skeleton'
 import EmptyState from '../components/EmptyState'
-import { imagemPerfil, type FormandoBase } from '../lib/perfilFormando'
+import { avatarOficial, type FormandoBase } from '../lib/perfilFormando'
 import { filtrarFormandos, recortarPagina } from '../lib/diretorioFormandos'
 import '../styles/diretorio-formandos.css'
 
@@ -15,6 +16,7 @@ type ResumoPerfil = { formando_id: string; avatar_path: string | null; bio: stri
 const LOTE_DIRETORIO = 200
 
 export default function Formandos() {
+  const conta=useAvatarConta()
   const [formandos, setFormandos] = useState<FormandoBase[]>([])
   const [detalhes, setDetalhes] = useState<{ chave: string; itens: Record<string,ResumoPerfil>; falha: boolean } | null>(null)
   const [busca, setBusca] = useState('')
@@ -86,7 +88,7 @@ export default function Formandos() {
           <ul className="cv-diretorio-lista" aria-label="Formandos">
             {visiveis.map(f=>{
               const perfil=resumos?.itens[f.id]
-              const avatar=imagemPerfil(perfil?.avatar_path,f.id)||f.foto_url
+              const avatar=conta.perfilId===f.id?conta.foto:resumos?.falha?null:avatarOficial(perfil?.avatar_path,f.id,f.foto_url)
               const bio=perfil?.bio??f.mensagem
               return <li className="cv-diretorio-item" key={f.id}>
                 <div className="cv-diretorio-avatar">{avatar?<ImagemProtegida src={avatar} alt="" loading="lazy" decoding="async"/>:<span aria-hidden="true">{f.nome.trim().charAt(0).toUpperCase()}</span>}</div>

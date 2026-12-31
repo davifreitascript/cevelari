@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { escolherAvatarOficial } from './perfilPainel'
 export const coresPerfil = [
   { valor: '#9b794b', nome: 'Dourado' }, { valor: '#325f58', nome: 'Verde' },
   { valor: '#536d9a', nome: 'Azul' }, { valor: '#795d87', nome: 'Lilás' },
@@ -31,3 +32,9 @@ export function dataLocalNascimento(data:string|null) {
   return data.split('-').reverse().join('/')
 }
 export function normalizarNomePerfil(nome:string) { return nome.trim().replace(/\s+/g,' ') }
+
+// A foto histórica é conservada apenas quando não existe avatar personalizado.
+// Uma referência personalizada indisponível nunca faz ressurgir uma foto anterior.
+export function avatarOficial(path: string | null | undefined, id: string, legado?: string | null, bucket: BucketPerfil = bucketPerfil) {
+  return escolherAvatarOficial(path, bucket===bucketPerfilAdmin?null:legado, supabase.storage.from('formandos').getPublicUrl('').data.publicUrl, p=>imagemPerfil(p,id,bucket))
+}

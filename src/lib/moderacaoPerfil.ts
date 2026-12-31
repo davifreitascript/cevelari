@@ -19,3 +19,9 @@ export async function decidirMidiaModeracao(id:string,aprovar:boolean){
  const r=await chamada('acao=decidir-moderacao',JSON.stringify({id,aprovar}),'application/json')
  if(r?.ok!==true)throw new Error('Decisão não confirmada')
 }
+
+// A Edge Function consome a elegibilidade registrada na criação da conta;
+// nenhum endereço externo ou identidade do perfil é aceito do navegador.
+export async function importarAvatarInicial(bucket:BucketModeracao){
+ return chamada(new URLSearchParams({bucket,destino:'avatar',acao:'importar-avatar-inicial'}).toString(),new Blob(),'application/octet-stream')
+}

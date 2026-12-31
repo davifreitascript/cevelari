@@ -3,8 +3,8 @@ import ThemeToggle from './ThemeToggle'
 import CentralNotificacoes from './CentralNotificacoes'
 import MenuPerfilPainel from './MenuPerfilPainel'
 import { useAuth } from '../context/AuthContext'
-import { supabase } from '../lib/supabase'
-import { fotoPerfil, nomePerfil, textoPerfil } from '../lib/perfilPainel'
+import { nomePerfil, textoPerfil } from '../lib/perfilPainel'
+import { useAvatarConta } from '../context/AvatarContaContext'
 import '../styles/menu-perfil-painel.css'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
@@ -45,30 +45,15 @@ export default function PainelSidebar({
   area,
   onLogout,
 }: PainelSidebarProps) {
-  const { session, formandoId, isFormando } = useAuth()
+  const { session, isFormando } = useAuth()
   const usuario = session?.user
-  const idPerfil = area === 'formando' && isFormando && usuario ? formandoId : null
-  const chavePerfil = idPerfil && usuario ? usuario.id + ':' + idPerfil : null
-  const [dadosPerfil, setDadosPerfil] = useState<{ chave: string; nome: string; foto_url: string | null } | null>(null)
-  useEffect(() => {
-    if (!idPerfil || !chavePerfil) return
-    let ativo = true
-    void (async () => {
-      try {
-        const { data, error } = await supabase.from('formandos').select('nome,foto_url').eq('id', idPerfil).maybeSingle()
-        if (ativo && !error && data) setDadosPerfil({ chave: chavePerfil, nome: data.nome, foto_url: data.foto_url })
-      } catch { /* Identidade da sessão continua disponível se a foto falhar. */ }
-    })()
-    return () => { ativo = false }
-  }, [idPerfil, chavePerfil])
-  const dados = dadosPerfil?.chave === chavePerfil ? dadosPerfil : null
+  const avatar = useAvatarConta()
   const metadata = usuario?.user_metadata
   const perfil = {
     area,
-    nome: nomePerfil(dados?.nome, metadata, usuario?.email, area),
+    nome: nomePerfil(avatar.nome, metadata, usuario?.email, area),
     email: textoPerfil(usuario?.email),
-    foto: fotoPerfil(dados?.foto_url, supabase.storage.from('formandos').getPublicUrl('').data.publicUrl) ??
-      fotoPerfil(metadata?.avatar_url) ?? fotoPerfil(metadata?.picture),
+    foto: avatar.foto ?? undefined,
   }
   const menu = useRef<HTMLDialogElement>(null)
   const arraste = useRef<{ id: number; x: number; largura: number } | null>(null)

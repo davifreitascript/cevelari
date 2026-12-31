@@ -15,7 +15,7 @@ export function iniciaisPerfil(nome: string) {
   return (primeira[0] + (ultima ?? '')).toLocaleUpperCase('pt-BR')
 }
 
-// Nunca carregar imagens de hosts arbitrários definidos em metadados de conta.
+// Apenas imagens históricas do Storage da Celevari; nunca URLs do provedor de login.
 export function fotoPerfil(url: unknown, origemFotos?: string): string | undefined {
   if (typeof url !== 'string') return
   try {
@@ -25,6 +25,10 @@ export function fotoPerfil(url: unknown, origemFotos?: string): string | undefin
       const base = new URL(origemFotos)
       if (foto.origin === base.origin && foto.pathname.startsWith(base.pathname.endsWith('/') ? base.pathname : base.pathname + '/')) return foto.href
     }
-    if (/^lh[0-9]+\.googleusercontent\.com$/.test(foto.hostname) && !foto.port) return foto.href
   } catch { /* Foto inválida: mostrar iniciais. */ }
+}
+
+export function escolherAvatarOficial(path: string | null | undefined, legado: unknown, origem: string | undefined, gerar: (p:string)=>string|null): string | null {
+  if (path) return gerar(path)
+  return fotoPerfil(legado,origem) ?? null
 }

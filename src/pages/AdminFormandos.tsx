@@ -1,3 +1,4 @@
+import { avatarOficial } from '../lib/perfilFormando'
 import ImagemProtegida from '../components/ImagemProtegida'
 import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
 import { useToast } from '../context/ToastContext'
@@ -18,6 +19,7 @@ interface Formando {
     curso: string
     mensagem: string | null
     foto_url: string | null
+  perfis_formandos?: { avatar_path: string | null } | null
     publicado: boolean
     created_at: string
     arquivado_em: string | null
@@ -54,8 +56,9 @@ function normalizar(valor: string) {
 
 function FotoFormando({ formando }: { formando: Formando }) {
     const [falhou, setFalhou] = useState(false)
-    return formando.foto_url && !falhou
-        ? <ImagemProtegida src={formando.foto_url} onError={() => setFalhou(true)} alt="" loading="lazy" className="cv-af-avatar object-cover" />
+    const foto=avatarOficial(formando.perfis_formandos?.avatar_path,formando.id,formando.foto_url)
+  return foto && !falhou
+        ? <ImagemProtegida src={foto} onError={() => setFalhou(true)} alt="" loading="lazy" className="cv-af-avatar object-cover" />
         : <span aria-hidden="true" className="cv-af-avatar cv-af-avatar-fallback"><UserRound size={20} /></span>
 }
 
@@ -88,6 +91,7 @@ export default function AdminFormandos() {
     const [error, setError] = useState('')
 
     const [editandoId, setEditandoId] = useState<string | null>(null)
+    const avatarPersonalizado = formandos.find(f=>f.id===editandoId)?.perfis_formandos?.avatar_path ?? null
 
     const [nome, setNome] = useState(estadoInicial.nome)
     const [curso, setCurso] = useState(estadoInicial.curso)
@@ -106,13 +110,13 @@ export default function AdminFormandos() {
             for (let inicio = 0; ; inicio += lote) {
                 const { data, error, count } = await supabase
                     .from('formandos')
-                    .select('id,nome,curso,mensagem,foto_url,publicado,created_at,arquivado_em', { count: 'exact' })
+                    .select('id,nome,curso,mensagem,foto_url,publicado,created_at,arquivado_em,perfis_formandos(avatar_path)', { count: 'exact' })
                     .order('nome', { ascending: true })
                     .order('id', { ascending: true })
                     .range(inicio, inicio + lote - 1)
                 if (error) throw error
                 if (atual !== requisicao.current) return []
-                lista.push(...(data ?? []))
+                lista.push(...(data ?? []).map(f=>({...f,perfis_formandos:Array.isArray(f.perfis_formandos)?f.perfis_formandos[0]??null:f.perfis_formandos})))
                 if (count !== null && lista.length >= count) break
                 if (!data?.length || data.length < lote) {
                     // Não apresentar uma lista incompleta como se fosse a lista total.
@@ -183,7 +187,7 @@ export default function AdminFormandos() {
 
             let fotoUrlFinal = fotoUrl.trim() || null
 
-            if (fotoArquivo) {
+            if (fotoArquivo && !avatarPersonalizado) {
                 const extensoes: Record<string, string> = {
                     'image/jpeg': 'jpg',
                     'image/png': 'png',
@@ -207,7 +211,7 @@ export default function AdminFormandos() {
                 nome: nome.trim(),
                 curso: curso.trim(),
                 mensagem: mensagem.trim() || null,
-                foto_url: fotoUrlFinal,
+                ...(avatarPersonalizado ? {} : {foto_url: fotoUrlFinal}),
                 publicado,
             }
 
@@ -237,7 +241,7 @@ export default function AdminFormandos() {
 
             await carregarFormandos()
 
-            if (fotoArquivo && fotoAntiga) {
+            if (fotoArquivo && !avatarPersonalizado && fotoAntiga) {
                 const caminhoAntigo = extrairCaminhoFoto(fotoAntiga)
 
                 if (caminhoAntigo) {
@@ -402,10 +406,11 @@ export default function AdminFormandos() {
                                     <span className="mt-1 block text-right text-xs text-gray-400">{mensagem.length}/500 caracteres</span>
                                 </label>
                                 <div className="flex flex-col gap-4 rounded-xl border border-white/10 p-4 sm:flex-row sm:items-center">
-                                    {(fotoPreview || fotoUrl) ? <ImagemProtegida src={fotoPreview || fotoUrl} alt="Pré-visualização da foto" className="h-24 w-24 shrink-0 rounded-lg object-cover" /> :
+                                    {(avatarPersonalizado && editandoId ? avatarOficial(avatarPersonalizado,editandoId) : fotoPreview || fotoUrl) ? <ImagemProtegida src={avatarPersonalizado && editandoId ? avatarOficial(avatarPersonalizado,editandoId) : fotoPreview || fotoUrl} alt="Pré-visualização da foto" className="h-24 w-24 shrink-0 rounded-lg object-cover" /> :
                                         <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg border border-white/10 text-gray-400"><UserRound size={30} aria-hidden="true" /></div>}
                                     <div className="min-w-0 flex-1">
-                                        <label htmlFor="foto-formando" className="block text-sm text-gray-300">Foto do formando</label>
+                                        {avatarPersonalizado ? <><p className="text-sm text-gray-300">Foto oficial do perfil</p><p className="mt-2 text-xs text-gray-400">A foto personalizada é gerenciada pelo titular e pela moderação.</p></> : <>
+                                        <label htmlFor="foto-formando" className="block text-sm text-gray-300">Foto de cadastro</label>
                                         <input id="foto-formando" key={fileInputKey} type="file" accept="image/jpeg,image/png,image/webp" onChange={e => {
                                             const arquivo = e.target.files?.[0]
                                             if (!arquivo) return
@@ -418,7 +423,7 @@ export default function AdminFormandos() {
                                             setError('')
                                             setFotoArquivo(arquivo)
                                         }} className="mt-2 block w-full text-xs text-gray-400 file:mr-3 file:rounded-md file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-sm file:text-gray-200" />
-                                        <p className="mt-2 text-xs text-gray-400">JPG, PNG ou WEBP · até 5 MB</p>
+                                        <p className="mt-2 text-xs text-gray-400">JPG, PNG ou WEBP · até 5 MB</p></>}
                                     </div>
                                 </div>
                                 <label className="flex items-center gap-3 text-sm text-gray-300">
@@ -486,7 +491,7 @@ export default function AdminFormandos() {
                                 {visiveis.map(f => <li data-cv-linha="" key={f.id} className="cv-af-record">
                                     <div className="cv-af-record-main">
                                         <div className="cv-af-identity">
-                                            <FotoFormando key={f.foto_url ?? 'sem-foto'} formando={f} />
+                                            <FotoFormando key={f.perfis_formandos?.avatar_path ?? f.foto_url ?? 'sem-foto'} formando={f} />
                                             <div className="cv-af-identity-text">
                                                 <p>{f.nome}</p>
                                                 <span>{f.curso}</span>
