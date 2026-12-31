@@ -5,7 +5,7 @@ import NumeroPainel from '../components/NumeroPainel'
 import '../styles/painel-motion.css'
 import '../styles/admin-formandos.css'
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
-import { ChevronLeft, ChevronRight, Eye, EyeOff, GraduationCap, Pencil, Plus, RefreshCw, Search, Archive, UserCheck, UserRound, Users, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eye, EyeOff, GraduationCap, Pencil, RefreshCw, Search, Archive, UserRound, CalendarDays, ArrowDownUp, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import PainelSidebar from '../components/PainelSidebar'
 import { useAuth } from '../context/AuthContext'
@@ -87,7 +87,6 @@ export default function AdminFormandos() {
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
 
-    const [showForm, setShowForm] = useState(false)
     const [editandoId, setEditandoId] = useState<string | null>(null)
 
     const [nome, setNome] = useState(estadoInicial.nome)
@@ -153,7 +152,6 @@ export default function AdminFormandos() {
         setFotoUrl('')
         setPublicado(false)
         setEditandoId(null)
-        setShowForm(false)
         setFotoArquivo(null)
         setFileInputKey((valor) => valor + 1)
     }
@@ -167,7 +165,6 @@ export default function AdminFormandos() {
         setMensagem(formando.mensagem ?? '')
         setFotoUrl(formando.foto_url ?? '')
         setPublicado(formando.publicado)
-        setShowForm(true)
         setError('')
 
         window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -175,14 +172,13 @@ export default function AdminFormandos() {
 
     async function salvarFormando(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault()
-        if (loading || saving || acaoId !== null || (falhaLista && editandoId)) return
+        if (!editandoId || loading || saving || acaoId !== null || falhaLista) return
 
         setSaving(true)
         setError('')
 
 
         try {
-            const estavaEditando = Boolean(editandoId)
             let novoArquivoPath: string | null = null
 
             let fotoUrlFinal = fotoUrl.trim() || null
@@ -215,20 +211,13 @@ export default function AdminFormandos() {
                 publicado,
             }
 
-            const fotoAntiga = editandoId
-                ? formandos.find((f) => f.id === editandoId)?.foto_url ?? null
-                : null
-
-            const resultado = editandoId
-                ? await supabase
-                    .from('formandos')
-                    .update(dados)
-                    .eq('id', editandoId)
-                    .is('arquivado_em', null)
-                    .select('id').single()
-                : await supabase
-                    .from('formandos')
-                    .insert(dados)
+            const fotoAntiga = formandos.find((f) => f.id === editandoId)?.foto_url ?? null
+            const resultado = await supabase
+                .from('formandos')
+                .update(dados)
+                .eq('id', editandoId)
+                .is('arquivado_em', null)
+                .select('id').single()
 
             if (resultado.error) {
                 if (novoArquivoPath) {
@@ -244,11 +233,7 @@ export default function AdminFormandos() {
 
             limparFormulario()
 
-            notificar('sucesso',
-                estavaEditando
-                    ? 'Formando atualizado com sucesso!'
-                    : 'Formando cadastrado com sucesso!'
-            )
+            notificar('sucesso', 'Formando atualizado com sucesso!')
 
             await carregarFormandos()
 
@@ -356,9 +341,9 @@ export default function AdminFormandos() {
     const paginaAtual = Math.min(pagina, totalPaginas)
     const visiveis = filtrados.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina)
     const indicadores = [
-        { titulo: 'Formandos', valor: ativos.length, Icon: Users, tom: 'total' },
-        { titulo: 'Publicados', valor: publicados, Icon: UserCheck, tom: 'publicados' },
-        { titulo: 'Ocultos', valor: ativos.length - publicados, Icon: EyeOff, tom: 'ocultos' },
+        { titulo: 'Formandos', valor: ativos.length, tom: 'total' },
+        { titulo: 'Publicados', valor: publicados, tom: 'publicados' },
+        { titulo: 'Ocultos', valor: ativos.length - publicados, tom: 'ocultos' },
     ]
     const filtros: { valor: typeof filtro; titulo: string }[] = [
         { valor: 'todos', titulo: 'Ativos' },
@@ -380,42 +365,27 @@ export default function AdminFormandos() {
             <main className="cv-painel cv-admin-formandos flex-1 min-w-0">
                 <div className="cv-af-content">
                     <header className="cv-af-header">
-                        <div>
-                            <h1>Formandos</h1>
-                            <p>Gerencie os perfis e a publicação dos integrantes da turma.</p>
-                        </div>
-                        <div className="cv-af-header-actions">
-                            <button type="button" aria-label="Atualizar" data-tooltip="Atualizar" data-refresh="" className="cv-af-button cv-af-icon-button" onClick={carregarFormandos} disabled={bloqueado}>
-                                <RefreshCw size={18} aria-hidden="true" className={loading ? 'motion-safe:animate-spin' : ''} />
-                            </button>
-                            <button type="button" disabled={bloqueado} onClick={() => {
-                                if (showForm) limparFormulario()
-                                else { setShowForm(true); setError('') }
-                            }} className="cv-af-button cv-af-primary">
-                                {showForm ? <X size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
-                                {showForm ? 'Fechar' : 'Novo formando'}
-                            </button>
-                        </div>
+                        <h1>Formandos</h1>
+                        <button type="button" aria-label="Atualizar formandos" data-tooltip="Atualizar" data-refresh="" className="cv-af-button cv-af-icon-button cv-af-refresh" onClick={carregarFormandos} disabled={bloqueado}>
+                            <RefreshCw size={20} aria-hidden="true" className={loading ? 'motion-safe:animate-spin' : ''} />
+                        </button>
                     </header>
 
                     {erroLogout && <p role="alert" className="cv-af-alert">{erroLogout}</p>}
                     <section aria-label="Indicadores de formandos" aria-busy={loading} className="cv-metric-grid cv-af-metrics">
-                        {indicadores.map(({ titulo, valor, Icon, tom }) => (
+                        {indicadores.map(({ titulo, valor, tom }) => (
                             <div key={titulo} className="cv-metric-cell cv-af-metric" data-tone={tom}>
-                                <div className="cv-af-metric-top">
-                                    <span>{titulo}</span>
-                                    <span className="cv-af-metric-icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span>
-                                </div>
+                                <p className="cv-af-metric-top">{titulo}</p>
                                 {loading ? <div aria-label="Carregando" className="cv-af-metric-skeleton celevari-motion-skeleton" /> :
                                     <p className="cv-af-metric-value">{falhaLista ? '—' : <NumeroPainel valor={valor} animar={primeiraCarga} />}</p>}
                             </div>
                         ))}
                     </section>
 
-                    {showForm && (
+                    {editandoId && (
                         <form data-cv-entrada="" onSubmit={salvarFormando} className={painel + ' cv-af-form p-4 sm:p-6'}>
                             <div className="mb-5 flex items-center justify-between gap-3">
-                                <h2 className="text-lg font-semibold">{editandoId ? 'Editar formando' : 'Novo formando'}</h2>
+                                <h2 className="text-lg font-semibold">Editar formando</h2>
                                 <button type="button" data-tooltip="Fechar formulário" aria-label="Fechar formulário" disabled={bloqueado} onClick={limparFormulario} className="rounded-lg p-2 text-gray-400 hover:text-white disabled:opacity-50"><X size={20} /></button>
                             </div>
                             <fieldset disabled={bloqueado} className="space-y-5 min-w-0">
@@ -457,8 +427,8 @@ export default function AdminFormandos() {
                                 </label>
                                 <div className="flex flex-wrap justify-end gap-3 border-t border-white/10 pt-5">
                                     <button type="button" onClick={limparFormulario} className={botao}>Cancelar</button>
-                                    <button type="submit" disabled={bloqueado || (falhaLista && !!editandoId)} className="rounded-lg bg-[#c5a46d] px-5 py-2.5 text-sm font-semibold text-black hover:bg-[#d7ba85] disabled:opacity-50">
-                                        {saving ? 'Salvando...' : editandoId ? 'Salvar alterações' : 'Cadastrar formando'}
+                                    <button type="submit" disabled={bloqueado || falhaLista} className="rounded-lg bg-[#c5a46d] px-5 py-2.5 text-sm font-semibold text-black hover:bg-[#d7ba85] disabled:opacity-50">
+                                        {saving ? 'Salvando...' : 'Salvar alterações'}
                                     </button>
                                 </div>
                             </fieldset>
@@ -484,14 +454,14 @@ export default function AdminFormandos() {
                             <div className="cv-af-searchbar">
                                 <div className="cv-af-search">
                                     <Search size={18} aria-hidden="true" />
-                                    <input aria-label="Buscar por nome ou curso" placeholder="Buscar por nome ou curso" value={busca} onChange={e => { setBusca(e.target.value); setPagina(1) }} />
+                                    <input aria-label="Buscar por nome ou curso" placeholder="Nome ou curso" value={busca} onChange={e => { setBusca(e.target.value); setPagina(1) }} />
                                     {busca && <button type="button" aria-label="Limpar pesquisa" onClick={() => { setBusca(''); setPagina(1) }}><X size={17} aria-hidden="true" /></button>}
                                 </div>
                                 <label className="cv-af-sort">
-                                    <span>Ordenar por</span>
+                                    <ArrowDownUp size={16} aria-hidden="true" />
                                     <select aria-label="Ordenar formandos" value={ordem} onChange={e => { setOrdem(e.target.value as typeof ordem); setPagina(1) }}>
-                                        <option value="nome">Nome (A–Z)</option>
-                                        <option value="recentes">Mais recentes</option>
+                                        <option value="nome">A–Z</option>
+                                        <option value="recentes">Recentes</option>
                                     </select>
                                 </label>
                             </div>
@@ -514,40 +484,44 @@ export default function AdminFormandos() {
                             </div>
                             <ul className="cv-af-records">
                                 {visiveis.map(f => <li data-cv-linha="" key={f.id} className="cv-af-record">
-                                    <div className="cv-af-identity">
-                                        <FotoFormando key={f.foto_url ?? 'sem-foto'} formando={f} />
-                                        <div className="cv-af-identity-text">
-                                            <p>{f.nome}</p>
-                                            <span>{f.curso}</span>
+                                    <div className="cv-af-record-main">
+                                        <div className="cv-af-identity">
+                                            <FotoFormando key={f.foto_url ?? 'sem-foto'} formando={f} />
+                                            <div className="cv-af-identity-text">
+                                                <p>{f.nome}</p>
+                                                <span>{f.curso}</span>
+                                            </div>
                                         </div>
+                                        <span className="cv-af-status" data-status={f.arquivado_em ? 'arquivado' : f.publicado ? 'publicado' : 'oculto'}>
+                                            <span aria-hidden="true" />{f.arquivado_em ? 'Arquivado' : f.publicado ? 'Publicado' : 'Oculto'}
+                                        </span>
                                     </div>
-                                    <time dateTime={f.created_at} className="cv-af-date"><span>Cadastro: </span>{Number.isFinite(new Date(f.created_at).getTime()) ? formatoData.format(new Date(f.created_at)) : '—'}</time>
-                                    <span className="cv-af-status" data-status={f.arquivado_em ? 'arquivado' : f.publicado ? 'publicado' : 'oculto'}>
-                                        <span aria-hidden="true" />{f.arquivado_em ? 'Arquivado' : f.publicado ? 'Publicado' : 'Oculto'}
-                                    </span>
-                                    <div className="cv-af-record-actions">
-                                        {f.arquivado_em ? <span className="cv-af-archived">Histórico preservado</span> : <>
-                                        <button type="button" data-tooltip="Editar" aria-label={'Editar ' + f.nome} disabled={bloqueado} onClick={() => iniciarEdicao(f)} className="cv-af-action">
-                                            <Pencil size={17} strokeWidth={1.8} aria-hidden="true" /><span>Editar</span>
-                                        </button>
-                                        <button type="button" data-tooltip={f.publicado ? 'Ocultar' : 'Publicar'} aria-label={(f.publicado ? 'Ocultar ' : 'Publicar ') + f.nome} disabled={bloqueado} onClick={() => alterarPublicacao(f)} className="cv-af-action">
-                                            {f.publicado ? <EyeOff size={17} strokeWidth={1.8} aria-hidden="true" /> : <Eye size={17} strokeWidth={1.8} aria-hidden="true" />}<span>{f.publicado ? 'Ocultar' : 'Publicar'}</span>
-                                        </button>
-                                        <button type="button" data-tooltip="Remover da turma" aria-label={'Remover ' + f.nome} disabled={bloqueado} onClick={() => arquivarFormando(f)} className="cv-af-action cv-af-danger">
-                                            <Archive size={17} strokeWidth={1.8} aria-hidden="true" /><span>Remover</span>
-                                        </button>
-                                        </>}
+                                    <div className="cv-af-record-meta">
+                                        <time dateTime={f.created_at} className="cv-af-date"><CalendarDays size={15} aria-hidden="true" /><span className="sr-only">Cadastro: </span>{Number.isFinite(new Date(f.created_at).getTime()) ? formatoData.format(new Date(f.created_at)) : '—'}</time>
+                                        <div className="cv-af-record-actions">
+                                            {f.arquivado_em ? <span className="cv-af-archived">Histórico preservado</span> : <>
+                                            <button type="button" data-tooltip="Editar" aria-label={'Editar ' + f.nome} disabled={bloqueado} onClick={() => iniciarEdicao(f)} className="cv-af-action">
+                                                <Pencil size={17} strokeWidth={1.8} aria-hidden="true" />
+                                            </button>
+                                            <button type="button" data-tooltip={f.publicado ? 'Ocultar' : 'Publicar'} aria-label={(f.publicado ? 'Ocultar ' : 'Publicar ') + f.nome} disabled={bloqueado} onClick={() => alterarPublicacao(f)} className="cv-af-action">
+                                                {f.publicado ? <EyeOff size={17} strokeWidth={1.8} aria-hidden="true" /> : <Eye size={17} strokeWidth={1.8} aria-hidden="true" />}
+                                            </button>
+                                            <button type="button" data-tooltip="Remover da turma" aria-label={'Remover ' + f.nome} disabled={bloqueado} onClick={() => arquivarFormando(f)} className="cv-af-action cv-af-danger">
+                                                <Archive size={17} strokeWidth={1.8} aria-hidden="true" />
+                                            </button>
+                                            </>}
+                                        </div>
                                     </div>
                                 </li>)}
                             </ul>
-                            <div className="cv-af-pagination">
+                            {totalPaginas > 1 && <div className="cv-af-pagination">
                                 <p aria-live="polite">{(paginaAtual - 1) * porPagina + 1}–{Math.min(paginaAtual * porPagina, filtrados.length)} de {filtrados.length} registros</p>
                                 <div>
                                     <button type="button" aria-label="Página anterior" disabled={paginaAtual <= 1 || bloqueado} onClick={() => setPagina(paginaAtual - 1)} className="cv-af-button cv-af-icon-button"><ChevronLeft size={19} aria-hidden="true" /></button>
                                     <span>{paginaAtual} / {totalPaginas}</span>
                                     <button type="button" aria-label="Próxima página" disabled={paginaAtual >= totalPaginas || bloqueado} onClick={() => setPagina(paginaAtual + 1)} className="cv-af-button cv-af-icon-button"><ChevronRight size={19} aria-hidden="true" /></button>
                                 </div>
-                            </div>
+                            </div>}
                         </>}
                     </section>
                 </div>
