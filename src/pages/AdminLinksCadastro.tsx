@@ -1,8 +1,9 @@
+import '../styles/admin-management.css'
 import { useToast } from '../context/ToastContext'
 import { fecharDialogo } from '../lib/fecharDialogo'
 import NumeroPainel from '../components/NumeroPainel'
 import '../styles/painel-motion.css'
-import { Link2, CheckCircle2, Link2Off, Plus, RefreshCw, Copy, Check, Trash2, ChevronLeft, ChevronRight, X, AlertTriangle, SearchX } from 'lucide-react'
+import { Link2, Plus, RefreshCw, Copy, Check, Trash2, ChevronLeft, ChevronRight, X, AlertTriangle, SearchX } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -231,9 +232,9 @@ export default function AdminLinksCadastro() {
   const linksUtilizados = classificados.filter(link => link.status === 'utilizado').length
   const linksExpirados = classificados.filter(link => link.status === 'expirado').length
   const cards = [
-    { status: 'disponivel' as const, label: 'Disponíveis', value: linksDisponiveis, Icon: Link2, color: 'text-[#c5a46d]' },
-    { status: 'utilizado' as const, label: 'Utilizados', value: linksUtilizados, Icon: CheckCircle2, color: 'text-[#c5a46d]' },
-    { status: 'expirado' as const, label: 'Expirados', value: linksExpirados, Icon: Link2Off, color: 'text-gray-400' },
+    { status: 'disponivel' as const, label: 'Disponíveis', value: linksDisponiveis },
+    { status: 'utilizado' as const, label: 'Utilizados', value: linksUtilizados },
+    { status: 'expirado' as const, label: 'Expirados', value: linksExpirados },
   ]
   const taxa = classificados.length ? Math.round(linksUtilizados / classificados.length * 100) : 0
   const filtrados = classificados.filter(link => filtro === 'todos' || filtro === link.status)
@@ -257,17 +258,15 @@ export default function AdminLinksCadastro() {
   return (
     <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
       <PainelSidebar area="admin" onLogout={handleLogout} />
-      <main className="cv-painel flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
-        <div className="mx-auto max-w-[1600px] space-y-6">
-          <header className="flex flex-wrap items-center justify-between gap-4">
-            <div>
+      <main className="cv-painel cv-admin-management flex-1 min-w-0">
+        <div className="cv-am-content">
+          <header className="cv-am-header">
+            <div className="min-w-0">
               <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Links de cadastro</h1>
-              <p className="mt-2 text-sm text-gray-400">Gere e gerencie os convites de novos formandos.</p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" aria-label="Atualizar" data-refresh="" onClick={loadLinksCadastro} disabled={ocupado} className={secondary}>
-                <RefreshCw size={16} className={loadingLinks ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
-                {loadingLinks ? 'Atualizando...' : 'Atualizar'}
+            <div className="cv-am-header-actions">
+              <button type="button" aria-label="Atualizar" data-refresh="" onClick={loadLinksCadastro} disabled={ocupado} className="cv-am-icon cv-am-refresh" data-tooltip="Atualizar">
+                <RefreshCw size={18} className={loadingLinks ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
               </button>
               <button type="button" onClick={handleGerarLink} disabled={ocupado} className={primary}>
                 <Plus size={18} aria-hidden="true" />{gerandoLink ? 'Gerando...' : 'Gerar link'}
@@ -294,17 +293,17 @@ export default function AdminLinksCadastro() {
               </>}
             </section>
           )}
-          <section aria-label="Indicadores dos links recentes" aria-busy={loadingLinks} className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-            {cards.map(({ status, label, value, Icon, color }) => (
+          <div className="cv-am-panel cv-am-summary">
+          <section aria-label="Indicadores dos links recentes" aria-busy={loadingLinks} className="cv-metric-grid cv-am-metrics cv-am-three">
+            {cards.map(({ status, label, value }) => (
               <button key={status} type="button" data-cv-card="" aria-pressed={filtro === status} onClick={() => alterarFiltro(filtro === status ? 'todos' : status)} disabled={ocupado || falhaHistorico}
-                className={painel + ' p-4 text-left transition hover:border-[#c5a46d]/60 sm:p-5 focus-visible:outline-2 focus-visible:outline-[#c5a46d] disabled:cursor-not-allowed ' + (filtro === status ? '!border-[#c5a46d]' : '')}>
-                <Icon size={22} className={color} strokeWidth={1.7} aria-hidden="true" />
-                <p className="mt-4 text-sm text-gray-400">{label}</p>
-                {loadingLinks ? <Skeleton className="mt-2 h-8 w-16 rounded-lg bg-[#363636]!" /> : <p className="mt-1 text-3xl font-semibold tabular-nums">{falhaHistorico ? '—' : <NumeroPainel valor={value} animar={primeiraCarga} />}</p>}
+                className="cv-metric-cell">
+                <p className="cv-am-metric-label">{label}</p>
+                {loadingLinks ? <Skeleton className="mt-2 h-8 w-16 rounded-lg bg-[#363636]!" /> : <p className="cv-am-metric-value" data-tone={status === 'disponivel' ? 'positive' : undefined}>{falhaHistorico ? '—' : <NumeroPainel valor={value} animar={primeiraCarga} />}</p>}
               </button>
             ))}
           </section>
-          <section aria-label="Taxa de utilização" className={painel + ' p-4 sm:p-5'}>
+          <section aria-label="Taxa de utilização" className="cv-am-progress">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">Taxa de utilização</h2>
               {loadingLinks ? <Skeleton className="h-6 w-12 bg-[#363636]!" /> : <p className="text-xl font-semibold tabular-nums text-[#c5a46d]">{falhaHistorico || !classificados.length ? '—' : <><NumeroPainel valor={taxa} animar={primeiraCarga} />%</>}</p>}
@@ -317,12 +316,13 @@ export default function AdminLinksCadastro() {
                 <p className="mt-3 text-xs text-gray-400">{linksUtilizados} de {classificados.length} links utilizados · últimos {limite} registros</p>
               </>}
           </section>
-          <section aria-labelledby="titulo-historico" aria-busy={loadingLinks} className={painel + ' overflow-hidden'}>
+          </div>
+          <section aria-labelledby="titulo-historico" aria-busy={loadingLinks} className={painel + ' cv-am-panel overflow-hidden'}>
             <div className="p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 id="titulo-historico" className="text-lg font-semibold">Histórico de links</h2>
-                  <p className="mt-1 text-xs text-gray-400">Indicadores e histórico dos últimos {limite} registros.</p>
+                  <p className="mt-1 text-xs text-gray-400">Últimos {limite} registros.</p>
                 </div>
                 <select aria-label="Filtrar links por status" value={filtro} onChange={e => alterarFiltro(e.target.value as Filtro)}
                   className="rounded-lg border border-white/10 bg-[#131313] px-3 py-2.5 text-sm text-gray-300 outline-none focus:border-[#c5a46d]" disabled={ocupado}>
@@ -346,11 +346,11 @@ export default function AdminLinksCadastro() {
                   </label>
                   <button type="button" className={danger} disabled={ocupado || selecaoVisivel.length === 0} onClick={() => setConfirmacao([...selecaoVisivel])}><Trash2 size={15} aria-hidden="true" /> Excluir selecionados ({selecaoVisivel.length})</button>
                 </div>
-                <div className="hidden grid-cols-[20px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_120px_40px] gap-3 px-5 py-3 text-xs text-gray-400 xl:grid">
+                <div className="hidden grid-cols-[20px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_120px_44px] gap-3 px-5 py-3 text-xs text-gray-400 xl:grid">
                   <span /><span>Gerado em</span><span>Expira em</span><span>Utilizado em</span><span>Status</span><span className="sr-only">Ações</span>
                 </div>
                 <ul className="divide-y divide-white/10 border-t border-white/10">
-                  {visiveis.map(link => <li data-cv-linha="" key={link.id} className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3 px-4 py-4 sm:px-5 xl:grid-cols-[20px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_120px_40px] xl:items-center">
+                  {visiveis.map(link => <li data-cv-linha="" key={link.id} className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3 px-4 cv-am-compact-row sm:px-5 xl:grid-cols-[20px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_120px_44px] xl:items-center">
                     <input type="checkbox" aria-label={'Selecionar link gerado em ' + formatarData(link.created_at) + ' (' + link.id + ')'} checked={selecionados.includes(link.id)} disabled={ocupado} onChange={() => setSelecionados(atuais => atuais.includes(link.id) ? atuais.filter(id => id !== link.id) : [...atuais, link.id])} className="mt-1 h-4 w-4 accent-[#c5a46d] xl:mt-0" />
                     <div className="min-w-0">
                       <p className="break-words text-sm font-medium"><span className="text-gray-400 xl:hidden">Gerado em: </span>{formatarData(link.created_at)}</p>
@@ -361,16 +361,16 @@ export default function AdminLinksCadastro() {
                     <p className="hidden text-sm text-gray-400 xl:block">{formatarData(link.expira_em)}</p>
                     <p className="hidden text-sm text-gray-400 xl:block">{formatarData(link.usado_em)}</p>
                     <span className={'hidden w-fit rounded-full border px-2.5 py-1 text-xs xl:inline-flex ' + statusClasses[link.status]}>{statusLabels[link.status]}</span>
-                    <button type="button" data-tooltip="Excluir link" aria-label={'Excluir link gerado em ' + formatarData(link.created_at) + ' (' + link.id + ')'} onClick={() => setConfirmacao([link.id])} disabled={ocupado} className="rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-red-400 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[#c5a46d]"><Trash2 size={18} aria-hidden="true" /></button>
+                    <button type="button" data-tooltip="Excluir link" aria-label={'Excluir link gerado em ' + formatarData(link.created_at) + ' (' + link.id + ')'} onClick={() => setConfirmacao([link.id])} disabled={ocupado} className="cv-am-icon cv-am-danger"><Trash2 size={18} aria-hidden="true" /></button>
                   </li>)}
                 </ul>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 p-4 sm:px-5">
                   <p className="text-xs text-gray-400" aria-live="polite">{(paginaAtual - 1) * porPagina + 1}–{Math.min(paginaAtual * porPagina, filtrados.length)} de {filtrados.length} links</p>
-                  <div className="flex items-center gap-2">
+                  {totalPaginas > 1 && <div className="flex items-center gap-2">
                     <button type="button" aria-label="Página anterior" disabled={ocupado || paginaAtual <= 1} className={secondary + ' !p-2'} onClick={() => mudarPagina(paginaAtual - 1)}><ChevronLeft size={18} /></button>
                     <span className="text-xs tabular-nums text-gray-400">{paginaAtual} / {totalPaginas}</span>
                     <button type="button" aria-label="Próxima página" disabled={ocupado || paginaAtual >= totalPaginas} className={secondary + ' !p-2'} onClick={() => mudarPagina(paginaAtual + 1)}><ChevronRight size={18} /></button>
-                  </div>
+                  </div>}
                 </div>
               </>}
           </section>
