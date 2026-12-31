@@ -23,6 +23,7 @@ const Conteudo = lazy(() => import('./pages/Conteudo'))
 const Turma = lazy(() => import('./pages/Turma'))
 const PerfilAdmin = lazy(() => import('./pages/PerfilAdmin'))
 const Equipe = lazy(() => import('./pages/Equipe'))
+const AdminModeracao = lazy(() => import('./pages/AdminModeracao'))
 const AdminPerfil = lazy(() => import('./pages/AdminPerfil'))
 const PerfilFormando = lazy(() => import('./pages/PerfilFormando'))
 const Formandos = lazy(() => import('./pages/Formandos'))
@@ -139,6 +140,7 @@ function App() {
           <Route path="/admin/manutencao" element={<AdminManutencao />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/perfil" element={<AdminPerfil />} />
+          <Route path="/admin/moderacao" element={<AdminModeracao />} />
           <Route path="/admin/links-cadastro" element={<AdminLinksCadastro />} />
           <Route path="/admin/formandos" element={<AdminFormandos />} />
           <Route path="/admin/solicitacoes-cadastro" element={<AdminSolicitacoesCadastro />} />

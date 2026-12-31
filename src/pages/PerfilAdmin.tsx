@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Skeleton from '../components/Skeleton'
+import DenunciarPerfil from '../components/DenunciarPerfil'
 import SocialFormando from '../components/SocialFormando'
 import CartaoPerfilFormando from '../components/CartaoPerfilFormando'
 import '../styles/diretorio-formandos.css'
@@ -28,6 +29,6 @@ function Perfil({id}:{id:string}){
   },[id])
   return <main className="cv-diretorio min-h-screen p-4 sm:p-8"><div className="mx-auto max-w-5xl">
     <Link to="/equipe" className="cv-diretorio-equipe inline-block mb-4">← Equipe Celevari</Link>
-    {loading?<Skeleton className="h-80 w-full"/>:dados?<CartaoPerfilFormando formando={dados.formando} perfil={dados.perfil} administrador social={<SocialFormando formandoId={id} permitirSeguir/>}/>:<p role="status" className="py-12 text-center">Perfil indisponível.</p>}
+    {loading?<Skeleton className="h-80 w-full"/>:dados?<><CartaoPerfilFormando formando={dados.formando} perfil={dados.perfil} administrador social={<SocialFormando formandoId={id} permitirSeguir/>}/><DenunciarPerfil perfil={id}/></>:<p role="status" className="py-12 text-center">Perfil indisponível.</p>}
   </div></main>
 }

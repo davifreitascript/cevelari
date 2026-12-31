@@ -1,0 +1,35 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const ler=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+const sql=ler('supabase/production-staging/moderacao_preventiva.sql')
+const edge=ler('supabase/functions/upload-imagem-seguro/index.ts')
+test('regras aplicadas no banco também contra chamadas diretas',()=>{
+ for(const tabela of ['moderacao_termos','moderacao_midias','moderacao_denuncias']) assert.ok(sql.includes(tabela+' enable row level security'))
+ for(const tabela of ['public.formandos','public.perfis_formandos','celevari_access_private.perfis_admin']) assert.ok(sql.includes('after insert or update on '+tabela))
+ assert.match(sql,/normalize\(coalesce\(p,''\),NFKC\)/)
+ assert.match(sql,/MODERACAO_TEXTO_REJEITADO/)
+ assert.match(sql,/is distinct from o->>campo/)
+ assert.match(sql,/m\.destino=p_destino and m\.estado='aprovada'/)
+ assert.match(sql,/MODERACAO_MIDIA_NAO_APROVADA/)
+})
+test('quarentena privada e revisão restrita ao servidor/MFA',()=>{
+ assert.match(sql,/'moderacao-perfis','moderacao-perfis',false,5242880/)
+ for(const modo of ['insert','update','delete']) assert.ok(sql.includes('as restrictive for '+modo+' to anon,authenticated'))
+ assert.match(sql,/moderacao_quarentena_restringir[\s\S]*public\.is_admin_mfa/)
+ assert.match(sql,/revoke all on function public\.moderacao_registrar_midia[\s\S]*from public,anon,authenticated/)
+ assert.match(edge,/storage\.from\("moderacao-perfis"\)\.upload/)
+ assert.match(edge,/moderacao_decidir_midia/)
+ assert.match(edge,/pendente:true/)
+ assert.match(sql,/m\.usuario_id=auth\.uid\(\) and m\.perfil_id=public\.meu_formando_id\(\)/)
+})
+test('preserva imagem anterior até aprovação e oferece denúncias',()=>{
+ const editor=ler('src/components/EditorPerfilFormando.tsx')
+ assert.match(editor,/novo\.avatar_path=salvo\.avatar_path/)
+ assert.match(editor,/novo\.capa_path=salvo\.capa_path/)
+ assert.match(editor,/MidiasModeracao/)
+ assert.match(sql,/moderacao_denuncia_pendente/)
+ assert.match(sql,/interval '24 hours'\)\)>=10/)
+ assert.match(ler('src/App.tsx'),/path="\/admin\/moderacao"/)
+ for(const p of ['PerfilFormando','PerfilAdmin'])assert.match(ler('src/pages/'+p+'.tsx'),/DenunciarPerfil/)
+})

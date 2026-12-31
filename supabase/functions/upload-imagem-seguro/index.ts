@@ -14,7 +14,37 @@ Deno.serve(async req=>{
  const client=createClient(url,Deno.env.get("SUPABASE_ANON_KEY")!,{global:{headers:{Authorization:authorization}},auth:{persistSession:false,autoRefreshToken:false}});
  const {data:{user},error}=await client.auth.getUser(authorization.slice(7));
  if(error||!user)return reply({erro:"Não autorizado"},401);
- const bucket=new URL(req.url).searchParams.get("bucket");
+ const params=new URL(req.url).searchParams;
+ const bucket=params.get("bucket");
+ const admin=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
+ if(params.get("acao")==="decidir-moderacao"){
+  const {data:ok,error:e}=await client.rpc("is_admin_mfa");
+  if(e||ok!==true)return reply({erro:"Acesso negado"},403);
+  const body=await req.json().catch(()=>null);
+  if(!body||typeof body.id!=="string"||!(/^[0-9a-f-]{36}$/i.test(body.id))||typeof body.aprovar!=="boolean")return reply({erro:"Pedido inválido"},400);
+  const {data:registro,error:consulta}=await admin.rpc("moderacao_dados_midia",{p_id:body.id}).maybeSingle();
+  if(consulta||!registro||registro.estado!=="pendente")return reply({erro:"Revisão indisponível"},409);
+  const dest=registro.bucket, caminho=registro.caminho;
+  if(!["perfis-formandos","perfis-administradores"].includes(dest))return reply({erro:"Destino inválido"},400);
+  if(body.aprovar){
+   const {data:blob,error:leitura}=await admin.storage.from("moderacao-perfis").download(dest+"/"+caminho);
+   if(leitura||!blob)return reply({erro:"Imagem indisponível"},409);
+   const tipos:Record<string,string>={jpg:"image/jpeg",png:"image/png",webp:"image/webp"};
+   const tipo=tipos[caminho.split(".").pop()??""];
+   if(!tipo)return reply({erro:"Formato inválido"},400);
+   const {error:copia}=await admin.storage.from(dest).upload(caminho,blob,{contentType:tipo,cacheControl:"3600",upsert:false});
+   if(copia){
+    // Retry após cópia bem-sucedida e falha na decisão: apenas o mesmo conteúdo pode ser reutilizado.
+    const {data:existente,error:err}=await admin.storage.from(dest).download(caminho);
+    if(err||!existente)return reply({erro:"Falha ao promover imagem"},500);
+    const digest=async(b:Blob)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await b.arrayBuffer()))).join(",");
+    if(await digest(existente)!==await digest(blob))return reply({erro:"Conflito de imagem"},409);
+   }
+  }
+  const {data:decidida,error:decisao}=await admin.rpc("moderacao_decidir_midia",{p_id:body.id,p_aprovar:body.aprovar,p_revisor:user.id});
+  if(decisao||decidida!==true)return reply({erro:"Decisão não confirmada"},409);
+  return reply({ok:true});
+ }
  if(!bucket||!["formandos","presentes","album-turma","perfis-formandos","perfis-administradores"].includes(bucket))return reply({erro:"Destino inválido"},400);
  let prefix="";
  if(bucket==="presentes"||bucket==="perfis-formandos"){
@@ -41,8 +71,17 @@ Deno.serve(async req=>{
  const match=(offset:number,sig:number[])=>sig.every((v,i)=>b[offset+i]===v);
  const valid=mime==="image/jpeg"?size>=12&&match(0,[255,216,255])&&match(size-2,[255,217]):mime==="image/png"?size>=45&&match(0,[137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82])&&match(size-12,[0,0,0,0,73,69,78,68,174,66,96,130]):size>=20&&match(0,[82,73,70,70])&&match(8,[87,69,66,80])&&new DataView(b.buffer).getUint32(4,true)===size-8&&(match(12,[86,80,56,32])||match(12,[86,80,56,76])||match(12,[86,80,56,88]));
  if(!valid)return reply({erro:"Conteúdo de imagem inválido"},400);
- const admin=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
  const path=prefix+crypto.randomUUID()+"."+ext[mime];
+ if(bucket==="perfis-formandos"||bucket==="perfis-administradores"){
+  const destino=params.get("destino");
+  if(destino!=="avatar"&&destino!=="capa")return reply({erro:"Destino de perfil inválido"},400);
+  const quarentena=bucket+"/"+path;
+  const {error:pendente}=await admin.storage.from("moderacao-perfis").upload(quarentena,b,{contentType:mime,cacheControl:"0",upsert:false});
+  if(pendente)return reply({erro:"Falha no envio"},500);
+  const {data:registro,error:falha}=await admin.rpc("moderacao_registrar_midia",{p_usuario:user.id,p_perfil:prefix.slice(0,-1),p_bucket:bucket,p_caminho:path,p_destino:destino});
+  if(falha||!registro){await admin.storage.from("moderacao-perfis").remove([quarentena]);return reply({erro:"Não foi possível colocar a imagem em análise"},409);}
+  return reply({id:registro,path,publicUrl:null,pendente:true},202);
+ }
  const {error:uploadError}=await admin.storage.from(bucket).upload(path,b,{contentType:mime,cacheControl:bucket==="album-turma"?"0":"3600",upsert:false});
  if(uploadError)return reply({erro:"Falha no envio"},500);
  return reply({path,publicUrl:bucket==="album-turma"?null:admin.storage.from(bucket).getPublicUrl(path).data.publicUrl},201);
