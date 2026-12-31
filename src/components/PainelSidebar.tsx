@@ -35,7 +35,7 @@ import {
 } from 'lucide-react'
 
 interface PainelSidebarProps {
-  area: 'admin' | 'formando'
+  area: 'admin' | 'formando' | 'moderador'
   onLogout: () => void | Promise<void>
 }
 
@@ -151,6 +151,7 @@ export default function PainelSidebar({
   }
 
   const admin = area === 'admin'
+  const moderador = area === 'moderador'
 
   const itens = admin
     ? [
@@ -203,7 +204,12 @@ export default function PainelSidebar({
         icone: Headset,
       },
     ]
-    : [
+    : moderador ? [
+      { titulo: 'Moderação', rota: '/moderador', icone: ShieldCheck },
+      { titulo: 'Meu perfil', rota: '/moderador/perfil', icone: UserRound },
+      { titulo: 'Minha conta', rota: '/conta', icone: KeyRound },
+      ...(isFormando ? [{ titulo: 'Área do formando', rota: '/formando/painel', icone: GraduationCap }] : []),
+    ] : [
       {
         titulo: 'Visão geral',
         rota: '/formando/painel',
@@ -234,7 +240,7 @@ export default function PainelSidebar({
   }
 
   const fecharMenu = () => menu.current?.close()
-  const tituloArea = admin ? 'Administração' : 'Área do formando'
+  const tituloArea = admin ? 'Administração' : moderador ? 'Área de moderação' : 'Área do formando'
 
   const navegacao = (compacto = false, desktop = false) => (
     <>

@@ -2,9 +2,9 @@ export function textoPerfil(valor: unknown): string {
   return typeof valor === 'string' ? valor.trim().replace(/\s+/g, ' ').slice(0, 160) : ''
 }
 
-export function nomePerfil(nome: unknown, metadata: Record<string, unknown> | undefined, email: unknown, area: 'admin' | 'formando') {
+export function nomePerfil(nome: unknown, metadata: Record<string, unknown> | undefined, email: unknown, area: 'admin' | 'formando' | 'moderador') {
   return textoPerfil(nome) || textoPerfil(metadata?.full_name) || textoPerfil(metadata?.name) ||
-    textoPerfil(email).split('@')[0] || (area === 'admin' ? 'Administrador' : 'Formando')
+    textoPerfil(email).split('@')[0] || (area === 'admin' ? 'Administrador' : area === 'moderador' ? 'Moderador' : 'Formando')
 }
 
 export function iniciaisPerfil(nome: string) {

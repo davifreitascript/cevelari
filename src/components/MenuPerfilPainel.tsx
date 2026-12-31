@@ -10,7 +10,7 @@ export interface IdentidadePerfil {
   nome: string
   email: string
   foto?: string
-  area: 'admin' | 'formando'
+  area: 'admin' | 'formando' | 'moderador'
 }
 
 function Avatar({ nome, foto }: Pick<IdentidadePerfil, 'nome' | 'foto'>) {
@@ -32,8 +32,8 @@ export default function MenuPerfilPainel({ perfil, compacto, saindo, fecharMenu,
   const [aberto, setAberto] = useState(false)
   const raiz = useRef<HTMLDivElement>(null)
   const gatilho = useRef<HTMLButtonElement>(null)
-  const cargo = perfil.area === 'admin' ? 'Administrador' : 'Formando'
-  const rotaSeguranca = perfil.area === 'admin' ? '/admin/seguranca' : '/formando/seguranca'
+  const cargo = perfil.area === 'admin' ? 'Administrador' : perfil.area === 'moderador' ? 'Moderador' : 'Formando'
+  const rotaSeguranca = perfil.area === 'admin' ? '/admin/seguranca' : perfil.area === 'moderador' ? '/conta' : '/formando/seguranca'
 
   useEffect(() => {
     if (!aberto) return
@@ -79,7 +79,7 @@ export default function MenuPerfilPainel({ perfil, compacto, saindo, fecharMenu,
         </div>
         <nav aria-label="Opções da conta" className="cv-perfil-opcoes">
           <NavLink end to={rotaSeguranca} onClick={navegar} className="cv-perfil-opcao">
-            <ShieldCheck size={17} aria-hidden="true"/> Segurança
+            <ShieldCheck size={17} aria-hidden="true"/> {perfil.area === 'moderador' ? 'Minha conta' : 'Segurança'}
           </NavLink>
           <Link to="/" onClick={navegar} className="cv-perfil-opcao">
             <Globe size={17} aria-hidden="true"/> Ver site

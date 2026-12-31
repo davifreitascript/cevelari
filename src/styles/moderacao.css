@@ -1,0 +1,42 @@
+/* Isolado dos estilos de edição do perfil: funciona também em acesso direto. */
+.cv-moderacao {
+  --mod-surface: var(--cv-surface, #191918);
+  --mod-line: var(--cv-line, #ffffff18);
+  --mod-muted: var(--cv-muted, #b8b6b1);
+  --mod-accent: var(--cv-gold, #d7ba85);
+  --mod-selected: var(--cv-active, #29241d);
+  padding: clamp(1rem, 3vw, 2rem);
+  min-width: 0;
+}
+.cv-mod-content { max-width: 64rem; margin-inline: auto; display: grid; gap: 1.25rem; min-width: 0; }
+.cv-mod-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.cv-mod-header h1 { font-size: clamp(1.375rem, 3vw, 1.875rem); font-weight: 750; letter-spacing: -.04em; line-height: 1.2; }
+.cv-moderacao .cv-mod-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; border: 1px solid var(--mod-line); border-radius: .75rem; background: var(--mod-surface); color: inherit; padding: .55rem .9rem; font-size: .875rem; font-weight: 650; text-decoration: none; cursor: pointer; transition: background .16s, border-color .16s; }
+.cv-mod-button svg,.cv-mod-tabs svg,.cv-mod-notice svg { flex-shrink: 0; }
+.cv-moderacao .cv-mod-primary { background: #785c30; border-color: #785c30; color: #fff; }
+.cv-moderacao .cv-mod-button:disabled { opacity: .45; cursor: not-allowed; }
+.cv-mod-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .375rem; padding: .375rem; background: var(--mod-surface); border: 1px solid var(--mod-line); border-radius: 1rem; }
+.cv-moderacao .cv-mod-tabs button { display: flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; min-width: 0; padding: .65rem .45rem; border: 1px solid transparent; border-radius: .7rem; color: var(--mod-muted); font-size: .875rem; font-weight: 650; line-height: 1.3; text-align: center; cursor: pointer; }
+.cv-mod-tabs button span { overflow-wrap: anywhere; }
+.cv-moderacao .cv-mod-tabs button[aria-pressed=true] { background: var(--mod-selected); color: var(--mod-accent); border-color: var(--mod-line); }
+.cv-mod-tabs small { border-radius: 999px; padding: .12rem .4rem; background: var(--mod-selected); color: var(--mod-accent); font-size: .7rem; }
+.cv-mod-notice { display: flex; align-items: flex-start; gap: .65rem; color: var(--mod-muted); padding: .875rem 1rem; font-size: .875rem; line-height: 1.6; border: 1px solid var(--mod-line); background: var(--mod-surface); border-radius: .875rem; }
+.cv-mod-notice svg { color: var(--mod-accent); margin-top: .15rem; }
+.cv-mod-section { min-width: 0; }
+.cv-mod-card { border: 1px solid var(--mod-line); background: var(--mod-surface); border-radius: 1rem; padding: 1rem; min-width: 0; overflow-wrap: anywhere; }
+.cv-mod-vazio { display: grid; justify-items: center; gap: .65rem; border: 1px dashed var(--mod-line); background: var(--mod-surface); border-radius: 1rem; min-height: 10rem; align-content: center; padding: 1.5rem; text-align: center; color: var(--mod-muted); font-size: .875rem; }
+.cv-mod-vazio svg { color: var(--mod-accent); }
+.cv-mod-form { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; }
+.cv-moderacao .cv-mod-input { flex: 1 1 12rem; min-width: 0; min-height: 44px; padding: .6rem .8rem; border-radius: .75rem; border: 1px solid var(--mod-line); background: var(--mod-surface); color: inherit; }
+.cv-moderacao :is(button,a,input):focus-visible { outline: 2px solid var(--mod-accent); outline-offset: 2px; }
+@media (hover:hover) {
+ .cv-moderacao .cv-mod-button:not(:disabled):hover, .cv-moderacao .cv-mod-tabs button:not([aria-pressed=true]):hover { background: var(--cv-control-hover, #ffffff0c); border-color: var(--mod-accent); }
+ .cv-moderacao .cv-mod-primary:not(:disabled):hover { background: #654b25; }
+}
+@media (max-width: 40rem) {
+ .cv-mod-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .cv-mod-content { gap: 1rem; }
+ .cv-mod-header h1 { min-width: 0; }
+ .cv-mod-form > .cv-mod-primary { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion:reduce) { .cv-moderacao * { transition: none; } }
