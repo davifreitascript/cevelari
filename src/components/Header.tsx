@@ -3,9 +3,10 @@ import ThemeToggle from '../components/ThemeToggle'
 import CentralNotificacoes from './CentralNotificacoes'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { UserRound, LoaderCircle } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { contaVerificada } from '../lib/acessoSite'
+import AvatarContaHeader from './AvatarContaHeader'
 
 function Header() {
   const [rolado, setRolado] = useState(() => window.scrollY > 60)
@@ -86,7 +87,7 @@ function Header() {
             <div className="cv-header-conta" role="status" aria-label="Verificando conta"><LoaderCircle size={18} className="animate-spin" /></div>
           ) : (
             <Link to={conta.to} className="cv-header-conta" aria-label={conta.label} data-tooltip={conta.label}>
-              <UserRound size={19} strokeWidth={1.8} aria-hidden="true" />
+              <AvatarContaHeader />
             </Link>
           )}
         </div>

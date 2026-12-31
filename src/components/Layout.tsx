@@ -5,6 +5,7 @@ import Footer from './Footer'
 import ScrollProgress from './ScrollProgress'
 import AvisoManutencao from './AvisoManutencao'
 import '../styles/publico-motion.css'
+import '../styles/home-theme.css'
 
 function Layout() {
   const { pathname } = useLocation()
@@ -27,7 +28,7 @@ function Layout() {
   }, [])
 
   return (
-    <div className="min-h-screen">
+    <div className={isHome ? "min-h-screen cv-home-layout" : "min-h-screen"}>
       <ScrollProgress />
       <div className="cv-public-header fixed inset-x-0 top-0 z-50">
         <div ref={aviso}><AvisoManutencao /></div>

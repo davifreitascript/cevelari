@@ -268,8 +268,8 @@ export default function AdminLinksCadastro() {
               <button type="button" aria-label="Atualizar" data-refresh="" onClick={loadLinksCadastro} disabled={ocupado} className="cv-am-icon cv-am-refresh" data-tooltip="Atualizar">
                 <RefreshCw size={18} className={loadingLinks ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
               </button>
-              <button type="button" onClick={handleGerarLink} disabled={ocupado} className={primary}>
-                <Plus size={18} aria-hidden="true" />{gerandoLink ? 'Gerando...' : 'Gerar link'}
+              <button type="button" onClick={handleGerarLink} disabled={ocupado} className={primary + " cv-am-generate"}>
+                <Plus size={16} aria-hidden="true" />{gerandoLink ? 'Gerando...' : 'Gerar link'}
               </button>
             </div>
           </header>
