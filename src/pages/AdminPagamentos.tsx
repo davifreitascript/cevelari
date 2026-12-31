@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import AdminRevisoesPix from '../components/AdminRevisoesPix'
 import MercadoPagoResumo from '../components/MercadoPagoResumo'
 import MercadoPagoPiloto from '../components/MercadoPagoPiloto'
 import PainelSidebar from '../components/PainelSidebar'
@@ -55,6 +56,7 @@ function Central(){
  <h1 className="text-2xl font-semibold">Central de pagamentos</h1>
  <MercadoPagoPiloto />
  <MercadoPagoResumo admin />
+ <AdminRevisoesPix />
  <p>Analise comprovantes Pix direto. O arquivo por si só não comprova o crédito bancário.</p>
  <div className="cv-notif-card space-y-3">
  <label className="cv-notif-fields">Situação<select disabled={ocupado} value={filtro} onChange={e=>{setFiltro(e.target.value);setPagina(0);setSelecionado(null)}}><option value="pendente">Pendentes</option><option value="aprovado">Aprovados</option><option value="rejeitado">Rejeitados</option><option value="todos">Todos</option></select></label>

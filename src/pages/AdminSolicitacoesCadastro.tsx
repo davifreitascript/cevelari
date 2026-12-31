@@ -1,3 +1,4 @@
+import '../styles/admin-management.css'
 import { useToast } from '../context/ToastContext'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -102,32 +103,31 @@ export default function AdminSolicitacoesCadastro() {
   return (
     <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
       <PainelSidebar area="admin" onLogout={sair} />
-      <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 xl:p-10">
-        <div className="mx-auto max-w-5xl space-y-5">
-          <header className="flex flex-wrap items-center justify-between gap-3">
-            <div>
+      <main className="cv-painel cv-admin-management flex-1 min-w-0">
+        <div className="cv-am-content">
+          <header className="cv-am-header">
+            <div className="min-w-0">
               <h1 className="text-3xl font-semibold tracking-tight">Solicitações de cadastro</h1>
-              <p className="mt-2 text-sm text-gray-400">Analise os cadastros diretos antes de liberar o acesso ao painel.</p>
             </div>
-            <button type="button" data-refresh="" aria-label="Atualizar" className={botao} disabled={bloqueado} onClick={() => { setErro(''); setRevisao(v => v + 1) }}><RefreshCw size={16} aria-hidden /> Atualizar</button>
+            <button type="button" data-refresh="" aria-label="Atualizar" className="cv-am-icon cv-am-refresh" data-tooltip="Atualizar" disabled={bloqueado} onClick={() => { setErro(''); setRevisao(v => v + 1) }}><RefreshCw size={18} aria-hidden className={carregando ? 'motion-safe:animate-spin' : ''} /></button>
           </header>
 
           {erro && <p role="alert" className="rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-400">{erro}</p>}
-          <section className={painel + ' overflow-hidden'} aria-busy={carregando}>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 p-4">
-              <label className="text-sm text-gray-400">Status
-                <select value={filtro} disabled={bloqueado} onChange={e => { setFiltro(e.target.value as Status); setPagina(0); setErro('') }}
-                  className="ml-2 rounded-lg border border-white/15 bg-[#222222] px-3 py-2 text-sm text-white">
-                  {Object.entries(titulos).map(([value,label]) => <option value={value} key={value}>{label}</option>)}
-                </select>
-              </label>
-              <span className="text-xs text-gray-400">{carregando || falhaLista ? '—' : total + ' solicitações'}</span>
+          <section className={painel + ' cv-am-panel overflow-hidden'} aria-busy={carregando}>
+            <div className="cv-am-toolbar">
+              <div className="cv-am-segments" role="group" aria-label="Filtrar solicitações por status">
+                {(Object.entries(titulos) as [Status, string][]).map(([status, titulo]) => (
+                  <button key={status} type="button" aria-pressed={filtro === status} disabled={bloqueado}
+                    onClick={() => { setFiltro(status); setPagina(0); setErro('') }}>{titulo}</button>
+                ))}
+              </div>
+              <span className="cv-am-count" aria-live="polite">{carregando || falhaLista ? '—' : total + (total === 1 ? ' solicitação' : ' solicitações')}</span>
             </div>
             {carregando ? <p role="status" className="p-8 text-center text-sm text-gray-400">Carregando solicitações…</p>
               : falhaLista ? <p className="p-8 text-center text-sm text-gray-400">Use Atualizar para tentar novamente.</p>
-              : !solicitacoes.length ? <div className="space-y-3 p-10 text-center"><Users size={28} className="mx-auto text-[#c5a46d]" aria-hidden /><p className="text-sm text-gray-400">Nenhuma solicitação neste status.</p></div>
+              : !solicitacoes.length ? <div className="cv-am-empty"><span className="cv-am-empty-icon"><Users size={24} aria-hidden /></span><p>Nenhuma solicitação neste status.</p></div>
               : <ul className="divide-y divide-white/10">
-                  {solicitacoes.map(s => <li key={s.id} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  {solicitacoes.map(s => <li key={s.id} className="flex flex-col gap-3 px-4 cv-am-compact-row sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="break-words text-sm font-semibold">{s.nome}</p>
                       <p className="mt-1 break-all text-sm text-gray-400">{s.email}</p>
