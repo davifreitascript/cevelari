@@ -33,17 +33,19 @@ create function celevari_access_private.moderacao_normalizar(p text)
 returns text language sql immutable set search_path='' as $$
  select btrim(regexp_replace(translate(lower(normalize(coalesce(p,''),NFKC)),'áàâãäéèêëíìîïóòôõöúùûüçñ','aaaaaeeeeiiiiooooouuuucn'),'[^a-z0-9]+',' ','g'))
 $$;
-create function celevari_access_private.moderacao_texto(p text)
+create function celevari_access_private.moderacao_texto(p text,p_username boolean default false)
 returns void language plpgsql stable security definer set search_path='' as $$
-declare v text:=celevari_access_private.moderacao_normalizar(p); v_leet text; t record; padrao text;
+declare v text:=celevari_access_private.moderacao_normalizar(p); v_leet text; t record; padrao text; compacto text;
 begin
  if v='' then return; end if;
  v_leet:=translate(v,'013457','oieast');
  for t in select termo from celevari_access_private.moderacao_termos where ativo loop
   -- Normalização transforma a lista em alfabeto seguro; nunca executa regex fornecida por usuários.
-  padrao:=regexp_replace(replace(celevari_access_private.moderacao_normalizar(t.termo),' ',''),'(.)','\1 *','g');
+  compacto:=replace(celevari_access_private.moderacao_normalizar(t.termo),' ','');
+  padrao:=regexp_replace(compacto,'(.)','\1 *','g');
   padrao:=rtrim(padrao,' *');
-  if padrao<>'' and (v ~ ('(^| )'||padrao||'( |$)') or v_leet ~ ('(^| )'||padrao||'( |$)')) then
+  if padrao<>'' and (v ~ ('(^| )'||padrao||'( |$)') or v_leet ~ ('(^| )'||padrao||'( |$)')
+    or (p_username and char_length(compacto)>=5 and (strpos(replace(v,' ',''),compacto)>0 or strpos(replace(v_leet,' ',''),compacto)>0))) then
    raise exception 'MODERACAO_TEXTO_REJEITADO' using errcode='22023';
   end if;
  end loop;
@@ -71,7 +73,7 @@ begin
   return new;
  end if;
  foreach campo in array array['nome','nome_exibicao','username','bio'] loop
-  if n->>campo is distinct from o->>campo then perform celevari_access_private.moderacao_texto(n->>campo); end if;
+  if n->>campo is distinct from o->>campo then perform celevari_access_private.moderacao_texto(n->>campo,campo='username'); end if;
  end loop;
  if tg_table_name='perfis_formandos' then perfil:=(n->>'formando_id')::uuid;bucket:='perfis-formandos';
  else perfil:=(n->>'id')::uuid;bucket:='perfis-administradores';end if;
@@ -83,13 +85,14 @@ $$;
 create trigger moderacao_formando_texto after insert or update on public.formandos for each row execute function celevari_access_private.moderacao_perfil_trigger();
 create trigger moderacao_formando_perfil after insert or update on public.perfis_formandos for each row execute function celevari_access_private.moderacao_perfil_trigger();
 create trigger moderacao_admin_perfil after insert or update on celevari_access_private.perfis_admin for each row execute function celevari_access_private.moderacao_perfil_trigger();
-revoke all on function celevari_access_private.moderacao_normalizar(text),celevari_access_private.moderacao_texto(text),celevari_access_private.moderacao_verificar_midia(uuid,text,text,text),celevari_access_private.moderacao_perfil_trigger() from public,anon,authenticated;
+revoke all on function celevari_access_private.moderacao_normalizar(text),celevari_access_private.moderacao_texto(text,boolean),celevari_access_private.moderacao_verificar_midia(uuid,text,text,text),celevari_access_private.moderacao_perfil_trigger() from public,anon,authenticated;
 
 -- Bucket de quarentena: apenas revisores com MFA podem ler; escrita somente pelo backend.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('moderacao-perfis','moderacao-perfis',false,5242880,array['image/jpeg','image/png','image/webp']);
 create policy moderacao_quarentena_leitura on storage.objects for select to authenticated using(bucket_id='moderacao-perfis' and (select public.is_admin_mfa()));
-create policy moderacao_quarentena_restringir on storage.objects as restrictive for select to anon,authenticated using(bucket_id<>'moderacao-perfis' or (select public.is_admin_mfa()));
+create policy moderacao_quarentena_anon on storage.objects as restrictive for select to anon using(bucket_id<>'moderacao-perfis');
+create policy moderacao_quarentena_restringir on storage.objects as restrictive for select to authenticated using(bucket_id<>'moderacao-perfis' or (select public.is_admin_mfa()));
 create policy moderacao_quarentena_insert on storage.objects as restrictive for insert to anon,authenticated with check(bucket_id<>'moderacao-perfis');
 create policy moderacao_quarentena_update on storage.objects as restrictive for update to anon,authenticated using(bucket_id<>'moderacao-perfis') with check(bucket_id<>'moderacao-perfis');
 create policy moderacao_quarentena_delete on storage.objects as restrictive for delete to anon,authenticated using(bucket_id<>'moderacao-perfis');
@@ -125,7 +128,7 @@ $$;
 -- service_role tem bypass RLS; apenas grants necessários às RPCs invoker de backend.
 grant usage on schema celevari_access_private to service_role;
 grant select,insert,update on celevari_access_private.moderacao_midias to service_role;
-grant select on celevari_access_private.perfis_admin to service_role;
+grant select(id,user_id) on celevari_access_private.perfis_admin to service_role;
 create function public.moderacao_dados_midia(p_id uuid)
 returns table(bucket text,caminho text,estado text) language sql stable security invoker set search_path='' as $$
  select m.bucket,m.caminho,m.estado from celevari_access_private.moderacao_midias m where m.id=p_id

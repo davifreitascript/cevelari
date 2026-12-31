@@ -9,6 +9,8 @@ test('regras aplicadas no banco também contra chamadas diretas',()=>{
  for(const tabela of ['public.formandos','public.perfis_formandos','celevari_access_private.perfis_admin']) assert.ok(sql.includes('after insert or update on '+tabela))
  assert.match(sql,/normalize\(coalesce\(p,''\),NFKC\)/)
  assert.match(sql,/MODERACAO_TEXTO_REJEITADO/)
+ assert.match(sql,/p_username and char_length\(compacto\)>=5/)
+ assert.match(sql,/moderacao_texto\(n->>campo,campo='username'\)/)
  assert.match(sql,/is distinct from o->>campo/)
  assert.match(sql,/m\.destino=p_destino and m\.estado='aprovada'/)
  assert.match(sql,/MODERACAO_MIDIA_NAO_APROVADA/)
@@ -16,6 +18,8 @@ test('regras aplicadas no banco também contra chamadas diretas',()=>{
 test('quarentena privada e revisão restrita ao servidor/MFA',()=>{
  assert.match(sql,/'moderacao-perfis','moderacao-perfis',false,5242880/)
  for(const modo of ['insert','update','delete']) assert.ok(sql.includes('as restrictive for '+modo+' to anon,authenticated'))
+ assert.match(sql,/moderacao_quarentena_anon on storage\.objects as restrictive for select to anon using\(bucket_id<>'moderacao-perfis'\)/)
+ assert.match(sql,/grant select\(id,user_id\) on celevari_access_private\.perfis_admin to service_role/)
  assert.match(sql,/moderacao_quarentena_restringir[\s\S]*public\.is_admin_mfa/)
  assert.match(sql,/revoke all on function public\.moderacao_registrar_midia[\s\S]*from public,anon,authenticated/)
  assert.match(edge,/storage\.from\("moderacao-perfis"\)\.upload/)
