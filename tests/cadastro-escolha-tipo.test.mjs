@@ -12,11 +12,11 @@ test('criação de conta começa com escolha explícita de formando ou visitante
   assert.match(tela, /mostrarEscolha \? <nav[^>]*aria-label="Tipo de conta"/)
   assert.match(tela, /<Link to="\/cadastro-formando" className="cv-signup-option">/)
   assert.match(tela, /<Link to="\/criar-conta\?tipo=visitante" className="cv-signup-option">/)
-  assert.match(tela, /Requer aprovação administrativa/)
+  assert.match(tela, /Cadastro sem aprovação manual/)
   assert.match(tela, /Sem aprovação administrativa/)
 })
 
-test('rotas existentes, verificação, convites e aprovação são preservados', () => {
+test('rotas existentes, verificação, convites e segurança são preservados', () => {
   assert.match(rotas, /path="\/criar-conta" element=\{<CadastroPublico \/>\}/)
   assert.match(rotas, /path="\/cadastro-formando" element=\{<CadastroPublico formando \/>\}/)
   assert.match(rotas, /path="\/cadastro-formando\/:token" element=\{<CadastroFormando \/>\}/)

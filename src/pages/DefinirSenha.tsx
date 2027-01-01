@@ -104,10 +104,10 @@ function DefinirSenha() {
         ) : concluido ? (
           <div className="text-center">
             <p role="status" className="mt-4 text-sm leading-7 text-[#686157]">
-              Continue para acessar sua conta. A aprovação é necessária somente para acessar o painel de formando.
+              Continue para acessar sua conta. Se você é formando, conclua seu cadastro para liberar o painel.
             </p>
             <Link to="/login" className="mt-6 inline-block rounded-lg bg-[#201d19] px-6 py-3 text-sm text-white">Continuar para o login</Link>
-            <Link to="/cadastro-formando" className="mt-4 block text-sm underline">Solicitar acesso como formando</Link>
+            <Link to="/cadastro-formando" className="mt-4 block text-sm underline">Concluir cadastro de formando</Link>
           </div>
         ) : !sessaoValida ? (
           <div className="text-center">

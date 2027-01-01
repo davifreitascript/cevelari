@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { FunctionsHttpError } from '@supabase/supabase-js'
-import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Clock3, GraduationCap, Mail, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, GraduationCap, Mail, UserRound } from 'lucide-react'
 import ThemeToggle from '../components/ThemeToggle'
 import './Login.css'
 import AceiteLegal from '../components/AceiteLegal'
@@ -29,7 +29,7 @@ export default function CadastroPublico({ formando = false }: { formando?: boole
 }
 
 function CadastroPublicoFormulario({ auth, formando, escolherTipo }: { auth: ReturnType<typeof useAuth>; formando: boolean; escolherTipo: boolean }) {
-  const { session, loading, isAdmin, isFormando, adminLoading, formandoLoading } = auth
+  const { session, loading, isAdmin, isModerador, isFormando, adminLoading, moderadorLoading, formandoLoading } = auth
   const usuarioId = session?.user.id ?? null
   const { status, carregando, erro: erroStatus } = useSolicitacaoCadastro(formando ? usuarioId : null)
   const [email, setEmail] = useState('')
@@ -75,7 +75,7 @@ function CadastroPublicoFormulario({ auth, formando, escolherTipo }: { auth: Ret
 
   async function solicitar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (enviandoRef.current || !aceite || !usuarioId) return
+    if (enviandoRef.current || !formando || !aceite || !usuarioId || isAdmin || isModerador || isFormando) return
     enviandoRef.current = true
     setEnviando(true)
     setErro('')
@@ -93,6 +93,10 @@ function CadastroPublicoFormulario({ auth, formando, escolherTipo }: { auth: Ret
           setErro('Já existe um cadastro associado a esta conta ou e-mail. Entre em contato com a administração.')
           return
         }
+        if (error.message.includes('MODERACAO_TEXTO_REJEITADO')) {
+          setErro('Revise o nome e o curso: o texto contém termos não permitidos.')
+          return
+        }
         throw error
       }
       if (data === 'pendente' || data === 'recusado' || data === 'aprovado') setResultado(data)
@@ -105,13 +109,13 @@ function CadastroPublicoFormulario({ auth, formando, escolherTipo }: { auth: Ret
     }
   }
 
-  if (!loading && !adminLoading && !formandoLoading && (isAdmin || isFormando)) {
+  if (!loading && !adminLoading && !moderadorLoading && !formandoLoading && (isAdmin || isModerador || isFormando)) {
     return <Navigate to="/login" replace />
   }
   if (!loading && !formando && contaVerificada(session)) return <Navigate to="/" replace />
   const atual = resultado ?? status
-  const finalizado = atual === 'pendente' || atual === 'recusado' || atual === 'aprovado'
-  const verificando = loading || (!!session && (adminLoading || formandoLoading || carregando))
+  const finalizado = atual === 'recusado' || atual === 'aprovado'
+  const verificando = loading || (!!session && (adminLoading || moderadorLoading || formandoLoading || carregando))
   const mostrarEscolha = escolherTipo && !session
 
   return (
@@ -130,20 +134,21 @@ function CadastroPublicoFormulario({ auth, formando, escolherTipo }: { auth: Ret
           <div className="cv-login-intro">
             {!mostrarEscolha && !session && !enviado && <span className="cv-signup-role">{formando ? <GraduationCap size={17} aria-hidden /> : <UserRound size={17} aria-hidden />}{formando ? 'Formando' : 'Visitante'}</span>}
             <h1 id="cadastro-heading">{mostrarEscolha ? 'Crie sua conta' : formando ? (session ? 'Cadastro de formando' : 'Criar conta de formando') : 'Criar conta de visitante'}</h1>
-            <p>{mostrarEscolha ? 'Escolha como você deseja participar da Celevari.' : formando ? 'O acesso ao painel de formando depende da aprovação da administração.' : 'Confirme seu e-mail e aceite os documentos para acessar a Celevari, sem aprovação administrativa.'}</p>
+            <p>{mostrarEscolha ? 'Escolha como você deseja participar da Celevari.' : formando ? 'Confirme seu e-mail e conclua o cadastro para acessar seu painel de formando.' : 'Confirme seu e-mail e aceite os documentos para acessar a Celevari, sem aprovação administrativa.'}</p>
           </div>
           <div className="cv-login-content">
           {verificando ? <p role="status" className="cv-signup-hint py-5 text-center">Verificando conta…</p>
             : session && !contaVerificada(session) ? <p role="alert" className="cv-login-error">Confirme o e-mail antes de continuar. <Link to="/login" className="underline">Voltar ao login</Link></p>
             : session && erroStatus ? <p role="alert" className="cv-login-error">Não foi possível verificar sua inscrição. <button type="button" className="underline" onClick={() => window.location.reload()}>Tentar novamente</button>.</p>
             : session && finalizado ? <div className="space-y-3 text-center">
-                {atual === 'pendente' ? <Clock3 className="cv-signup-icon" size={30} aria-hidden /> : atual === 'recusado' ? <CircleAlert className="cv-signup-icon cv-signup-icon-error" size={30} aria-hidden /> : <CheckCircle2 className="cv-signup-icon" size={30} aria-hidden />}
-                <h2 className="cv-signup-status-title">{atual === 'pendente' ? 'Aguardando aprovação' : atual === 'recusado' ? 'Solicitação recusada' : 'Solicitação aprovada'}</h2>
-                <p className="cv-signup-status-copy">{atual === 'pendente' ? 'Seus dados foram enviados à administração. Consulte o status pelo login quando quiser.' : atual === 'recusado' ? 'Entre em contato com a administração se precisar de ajuda.' : 'Volte ao login para verificar o acesso à sua área.'}</p>
-                <Link to="/conta" className="cv-login-link mt-4 inline-block text-sm underline">Voltar à minha conta</Link>
+                {atual === 'recusado' ? <CircleAlert className="cv-signup-icon cv-signup-icon-error" size={30} aria-hidden /> : <CheckCircle2 className="cv-signup-icon" size={30} aria-hidden />}
+                <h2 className="cv-signup-status-title">{atual === 'recusado' ? 'Solicitação recusada' : 'Cadastro concluído!'}</h2>
+                <p className="cv-signup-status-copy">{atual === 'recusado' ? 'Entre em contato com a administração se precisar de ajuda.' : 'Sua conta de formando está pronta. Acesse o painel para personalizar seu perfil e gerenciar seus presentes.'}</p>
+                {atual === 'aprovado' ? <a href="/formando/painel" className={botao}>Acessar meu painel <ArrowRight size={18} aria-hidden /></a> : <Link to="/conta" className="cv-login-link mt-4 inline-block text-sm underline">Voltar à minha conta</Link>}
               </div>
             : session ? <form onSubmit={solicitar} className="cv-login-form">
                 <p className="cv-signup-hint break-all">{session.user.email}</p>
+                {status === 'pendente' && <p role="status" className="cv-signup-hint">Você pode concluir seu cadastro anterior agora, sem aguardar a administração.</p>}
                 <label className="cv-signup-label">Nome completo
                   <input required minLength={2} maxLength={120} autoComplete="name" disabled={enviando} value={nome} onChange={e => setNome(e.target.value)} className={campo} />
                 </label>
@@ -152,14 +157,14 @@ function CadastroPublicoFormulario({ auth, formando, escolherTipo }: { auth: Ret
                 </label>
                 <div className="cv-signup-legal"><AceiteLegal escuro checked={aceite} onChange={setAceite} disabled={enviando} /></div>
                 {erro && <p role="alert" className="cv-login-error">{erro}</p>}
-                <button type="submit" disabled={enviando || !aceite} className={botao}>{enviando ? 'Enviando…' : 'Solicitar aprovação'}</button>
+                <button type="submit" disabled={enviando || !aceite} className={botao}>{enviando ? 'Enviando…' : 'Concluir cadastro'}</button>
               </form>
             : mostrarEscolha ? <nav className="cv-signup-options" aria-label="Tipo de conta">
                 <Link to="/cadastro-formando" className="cv-signup-option">
                   <span className="cv-signup-option-top"><span className="cv-signup-option-icon"><GraduationCap size={26} strokeWidth={1.7} aria-hidden /></span><ArrowRight className="cv-signup-option-arrow" size={20} aria-hidden /></span>
                   <span className="cv-signup-option-title">Formando</span>
                   <span className="cv-signup-option-copy">Faço parte da turma e quero acessar meu painel, personalizar meu perfil e gerenciar meus presentes.</span>
-                  <span className="cv-signup-option-note"><Clock3 size={15} aria-hidden /> Requer aprovação administrativa</span>
+                  <span className="cv-signup-option-note"><CheckCircle2 size={15} aria-hidden /> Cadastro sem aprovação manual</span>
                 </Link>
                 <Link to="/criar-conta?tipo=visitante" className="cv-signup-option">
                   <span className="cv-signup-option-top"><span className="cv-signup-option-icon"><UserRound size={26} strokeWidth={1.7} aria-hidden /></span><ArrowRight className="cv-signup-option-arrow" size={20} aria-hidden /></span>
@@ -172,7 +177,7 @@ function CadastroPublicoFormulario({ auth, formando, escolherTipo }: { auth: Ret
                 <Mail className="cv-signup-icon" size={30} aria-hidden />
                 <h2 className="cv-signup-status-title">Confira seu e-mail</h2>
                 <p className="cv-signup-status-copy">Se o endereço puder ser cadastrado, você receberá um link para confirmar o e-mail e definir sua senha. Depois, entre na sua conta.</p>
-                {formando && <p className="cv-signup-hint">Após definir sua senha, selecione “Solicitar acesso como formando” para enviar seus dados à administração.</p>}
+                {formando && <p className="cv-signup-hint">Após definir sua senha, selecione “Concluir cadastro de formando” para liberar seu painel.</p>}
                 <p className="cv-signup-hint">Verifique também a caixa de spam. Se já tiver conta, entre ou recupere sua senha.</p>
                 <Link to="/login" className="cv-login-link inline-block text-sm underline">Ir para o login</Link>
               </div>

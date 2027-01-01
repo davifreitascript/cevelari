@@ -30,7 +30,7 @@ export default function AdminSolicitacoesCadastro() {
   const notificar = useToast()
   const { signOut } = useAuth()
   const navigate = useNavigate()
-  const [filtro, setFiltro] = useState<Status>('pendente')
+  const [filtro, setFiltro] = useState<Status>('aprovado')
   const [pagina, setPagina] = useState(0)
   const [revisao, setRevisao] = useState(0)
   const [solicitacoes, setSolicitacoes] = useState<Solicitacao[]>([])
@@ -110,6 +110,7 @@ export default function AdminSolicitacoesCadastro() {
           <header className="cv-am-header">
             <div className="min-w-0">
               <h1 className="text-3xl font-semibold tracking-tight">Solicitações de cadastro</h1>
+              <p className="mt-1 text-sm text-gray-400">Novos cadastros são concluídos automaticamente. Solicitações antigas permanecem no histórico.</p>
             </div>
             <button type="button" data-refresh="" aria-label="Atualizar" className="cv-am-icon cv-am-refresh" data-tooltip="Atualizar" disabled={bloqueado} onClick={() => { setErro(''); setRevisao(v => v + 1) }}><RefreshCw size={18} aria-hidden className={carregando ? 'motion-safe:animate-spin' : ''} /></button>
           </header>
