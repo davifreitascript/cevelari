@@ -128,3 +128,8 @@ entrypoint = "./functions/upload-imagem-seguro/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/enviar-comprovante-pix/index.ts"
+
+[functions.excluir-conta]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/excluir-conta/index.ts"

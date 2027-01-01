@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Gift, Pencil } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
@@ -15,6 +15,7 @@ export default function PerfilFormando() {
 }
 function PerfilIndividual({id}:{id:string}) {
   const { formandoId } = useAuth()
+  const [destinoEquipe,setDestinoEquipe]=useState<string|null>(null)
   const [formando,setFormando] = useState<FormandoBase|null>(null)
   const [perfil,setPerfil] = useState<Personalizacao|null>(null)
   const [falhaPerfil,setFalhaPerfil] = useState(false)
@@ -25,6 +26,12 @@ function PerfilIndividual({id}:{id:string}) {
     async function carregar(){
       try {
         if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error('ID inválido')
+        const {data:destino,error:falhaDestino}=await supabase.rpc('perfil_formando_canonico',{p_id:id})
+        if(falhaDestino)throw falhaDestino
+        if(destino?.equipe){
+          if(ativo){if(destino.perfil_id)setDestinoEquipe(destino.perfil_id);else setErro('Este perfil não está disponível.')}
+          return
+        }
         const { data,error } = await supabase.rpc('listar_formandos_publicos').eq('id',id).maybeSingle()
         if (error || !data) throw error ?? new Error('Não encontrado')
         const resultado = await supabase.from('perfis_formandos').select(camposPerfil).eq('formando_id',id).maybeSingle()
@@ -35,6 +42,7 @@ function PerfilIndividual({id}:{id:string}) {
     }
     void carregar(); return ()=>{ativo=false}
   },[id])
+  if(destinoEquipe)return <Navigate to={'/equipe/'+destinoEquipe} replace/>
   return <main className="min-h-screen bg-[#f5f1e9] px-4 py-8 sm:px-8 sm:py-12">
     <div className="mx-auto max-w-4xl">
       <Link to="/formandos" className="mb-6 inline-flex items-center gap-2 text-sm text-[#686157]"><ArrowLeft size={18}/> Todos os formandos</Link>

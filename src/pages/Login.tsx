@@ -157,6 +157,7 @@ export default function Login() {
             <p>Entre para acessar a Celevari.</p>
           </div>
           <div className="cv-login-content">
+          {location.state?.contaExcluida===true&&!session&&<p role="status" className="text-sm text-center mb-4">Sua conta foi excluída com sucesso.</p>}
           {verificando || (session && contaVerificada(session)) ? (
             <p role="status" className="text-gray-400 text-sm text-center py-6">
               Verificando acesso...

@@ -1,3 +1,4 @@
+import ExcluirConta from '../components/ExcluirConta'
 import '../styles/painel-motion.css'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -119,6 +120,7 @@ export default function PainelSeguranca({
           </section>
 
           <SegurancaConta />
+          <ExcluirConta />
 
         </div>
 

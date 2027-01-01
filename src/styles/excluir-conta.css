@@ -1,0 +1,24 @@
+.cv-excluir-conta {display:grid;gap:12px;border:1px solid #b94a4a55;border-radius:14px;padding:20px;background:transparent;color:inherit}
+.cv-excluir-conta h3 {display:flex;align-items:center;gap:8px;color:#a63c3c;font-size:1rem;font-weight:750}
+.cv-excluir-conta p {font-size:.83rem;line-height:1.55;margin-top:6px;color:var(--cv-muted,inherit)}
+.cv-excluir-abrir,.cv-excluir-verificar {justify-self:start;border:1px solid #b94a4a80;border-radius:9px;padding:10px 14px;font-weight:650;font-size:.84rem;color:#a63c3c;background:transparent}
+.cv-excluir-abrir:hover {background:#b94a4a0e}
+.cv-excluir-dialog {position:fixed;inset:0;margin:auto;width:min(440px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;max-width:none;border:1px solid #ded9cf;border-radius:16px;padding:20px;background:#fff;color:#201d19;box-shadow:0 18px 70px #0003}
+.cv-excluir-dialog:not([open]){display:none}
+.cv-excluir-dialog::backdrop{background:#151310a0;backdrop-filter:blur(3px)}
+.cv-excluir-dialog form{display:grid;gap:12px}
+.cv-excluir-dialog header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cv-excluir-dialog h2{font-size:1.15rem;font-weight:750}
+.cv-excluir-dialog header button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
+.cv-excluir-dialog label{font-size:.85rem;font-weight:650}
+.cv-excluir-dialog input{width:100%;min-width:0;border:1px solid #bcb6aa;border-radius:9px;padding:11px 12px;background:transparent;color:inherit;font-size:16px}
+.cv-excluir-dialog input:focus-visible,.cv-excluir-dialog button:focus-visible{outline:2px solid #b18a46;outline-offset:2px}
+.cv-excluir-dialog footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:8px}
+.cv-excluir-dialog footer button{border:1px solid #bcb6aa;border-radius:9px;padding:11px 14px;font-size:.85rem;font-weight:700;min-height:42px}
+.cv-excluir-dialog .cv-excluir-confirmar{background:#a63c3c;color:#fff;border-color:#a63c3c}
+.cv-excluir-dialog .cv-excluir-enviar{background:#71582f;color:#fff;border-color:#71582f}
+.cv-excluir-reenviar{justify-self:start;text-decoration:underline;text-underline-offset:3px;font-size:.82rem}
+.cv-excluir-erro{color:#a63c3c!important}
+.cv-excluir-conta button:disabled{opacity:.55;cursor:not-allowed}
+html[data-theme="dark"] .cv-excluir-dialog{background:#191817;color:#f4f1eb;border-color:#393530}
+html[data-theme="dark"] .cv-excluir-conta h3,html[data-theme="dark"] .cv-excluir-abrir,html[data-theme="dark"] .cv-excluir-erro{color:#ef9c9c!important}
