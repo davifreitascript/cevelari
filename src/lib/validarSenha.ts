@@ -1,20 +1,18 @@
+// Política configurada no Supabase Auth: mínimo 12, letras maiúsculas e
+// minúsculas, dígitos e símbolos. A validação definitiva permanece no servidor.
+export const TAMANHO_MINIMO_SENHA = 12
+const SIMBOLOS = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~"
+
 export function requisitosSenha(senha: string) {
   return {
-    comprimento: senha.length >= 8,
+    comprimento: Array.from(senha).length >= TAMANHO_MINIMO_SENHA,
+    minuscula: /[a-z]/.test(senha),
     maiuscula: /[A-Z]/.test(senha),
     numero: /[0-9]/.test(senha),
-    especial: /[!-/:-@[-`{-~]/.test(senha),
-    comprimentoRecomendado: senha.length >= 12,
+    especial: Array.from(senha).some(caractere => SIMBOLOS.includes(caractere)),
   }
 }
 
 export function senhaValida(senha: string): boolean {
-  const requisitos = requisitosSenha(senha)
-
-  return (
-    requisitos.comprimento &&
-    requisitos.maiuscula &&
-    requisitos.numero &&
-    requisitos.especial
-  )
+  return Object.values(requisitosSenha(senha)).every(Boolean)
 }

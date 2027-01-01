@@ -1,3 +1,4 @@
+import { mensagemErroAuth } from '../lib/errosAutenticacao'
 import MonogramaCelevari from '../components/MonogramaCelevari'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -93,8 +94,8 @@ function CadastroPublicoFormulario({ auth, formando }: { auth: ReturnType<typeof
       }
       if (data === 'pendente' || data === 'recusado' || data === 'aprovado') setResultado(data)
       else throw new Error('Resposta inválida')
-    } catch {
-      setErro('Não foi possível enviar sua inscrição. Verifique os dados e tente novamente.')
+    } catch (error) {
+      setErro(mensagemErroAuth(error, 'cadastro'))
     } finally {
       setEnviando(false)
       enviandoRef.current = false

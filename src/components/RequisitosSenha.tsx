@@ -1,5 +1,5 @@
 import { CheckCircle2, Circle } from 'lucide-react'
-import { requisitosSenha } from '../lib/validarSenha'
+import { requisitosSenha, TAMANHO_MINIMO_SENHA } from '../lib/validarSenha'
 
 interface RequisitosSenhaProps {
   senha: string
@@ -12,8 +12,12 @@ export default function RequisitosSenha({
 
   const itens = [
     {
-      texto: 'Pelo menos 8 caracteres',
+      texto: `Pelo menos ${TAMANHO_MINIMO_SENHA} caracteres`,
       atendido: requisitos.comprimento,
+    },
+    {
+      texto: 'Uma letra minúscula',
+      atendido: requisitos.minuscula,
     },
     {
       texto: 'Uma letra maiúscula',
@@ -36,7 +40,7 @@ export default function RequisitosSenha({
   const valida = total === itens.length
 
   const corBarra =
-    total === 4
+    total === itens.length
       ? 'bg-green-500'
       : total >= 2
         ? 'bg-amber-500'
@@ -48,12 +52,12 @@ export default function RequisitosSenha({
       {/* Indicador de requisitos */}
 
       <div className="flex gap-1.5" aria-hidden="true">
-        {[1, 2, 3, 4].map((nivel) => (
+        {itens.map((_, indice) => (
           <div
-            key={nivel}
+            key={indice}
             className={`h-1.5 flex-1 rounded-full
               transition-colors duration-300 ${
-                total >= nivel
+                total > indice
                   ? corBarra
                   : 'bg-gray-400/20'
               }`}
@@ -71,7 +75,7 @@ export default function RequisitosSenha({
       >
         {valida
           ? 'Todos os requisitos atendidos'
-          : `${total} de 4 requisitos atendidos`}
+          : `${total} de ${itens.length} requisitos atendidos`}
       </p>
 
       {/* Requisitos obrigatórios */}
@@ -105,22 +109,6 @@ export default function RequisitosSenha({
           )
         })}
       </ul>
-
-      {/* Recomendação adicional */}
-
-      <div className="border-t border-gray-400/20 pt-3">
-        <p
-          className={`text-xs leading-relaxed ${
-            requisitos.comprimentoRecomendado
-              ? 'text-green-500'
-              : 'text-gray-500'
-          }`}
-        >
-          {requisitos.comprimentoRecomendado
-            ? 'Comprimento recomendado atingido.'
-            : 'Para maior segurança, recomendamos uma senha com 12 caracteres ou mais.'}
-        </p>
-      </div>
 
     </div>
   )

@@ -1,13 +1,16 @@
 import MonogramaCelevari from '../components/MonogramaCelevari'
 import RequisitosSenha from '../components/RequisitosSenha'
-import { senhaValida } from '../lib/validarSenha'
-import { useEffect, useState, type FormEvent } from 'react'
-import { supabase } from '../lib/supabase'
+import { senhaValida, TAMANHO_MINIMO_SENHA } from '../lib/validarSenha'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { atualizarSenhaConvite, identificarSessao, supabase, verificarSessaoConvite } from '../lib/supabase'
+import { mensagemErroAuth, sessaoAuthIndisponivel } from '../lib/errosAutenticacao'
 import { Link } from 'react-router-dom'
 
 function DefinirSenha() {
   const [verificando, setVerificando] = useState(true)
-  const [sessaoValida, setSessaoValida] = useState(false)
+  const [sessaoId, setSessaoId] = useState<string | null>(null)
+  const sessaoValida = !!sessaoId
+  const ocupado = useRef(false)
   const [senha, setSenha] = useState('')
   const [confirmarSenha, setConfirmarSenha] = useState('')
   const [aviso, setAviso] = useState('')
@@ -15,25 +18,36 @@ function DefinirSenha() {
   const [concluido, setConcluido] = useState(false)
 
   useEffect(() => {
-    async function verificarSessao() {
-      const { data, error } = await supabase.auth.getSession()
-
-      if (error) {
-        setAviso('Não foi possível validar seu convite.')
-        setSessaoValida(false)
-      } else {
-        setSessaoValida(!!data.session)
+    let ativo = true
+    let revisao = 0
+    async function verificar() {
+      const tentativa = ++revisao
+      try {
+        const session = await verificarSessaoConvite()
+        if (ativo && tentativa === revisao) setSessaoId(identificarSessao(session))
+      } catch {
+        if (ativo && tentativa === revisao) setSessaoId(null)
+      } finally {
+        if (ativo && tentativa === revisao) setVerificando(false)
       }
-
-      setVerificando(false)
     }
-
-    verificarSessao()
+    void verificar()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((evento, session) => {
+      if (evento === 'SIGNED_OUT' || !session) {
+        revisao++
+        setSessaoId(null)
+        setVerificando(false)
+      } else if (evento === 'SIGNED_IN' || evento === 'TOKEN_REFRESHED') {
+        // Não execute chamadas Auth dentro do callback do SDK.
+        window.setTimeout(() => { if (ativo) void verificar() }, 0)
+      }
+    })
+    return () => { ativo = false; subscription.unsubscribe() }
   }, [])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (salvando || !sessaoValida) return
+    if (ocupado.current || !sessaoId) return
     setAviso('')
 
     if (!senhaValida(senha)) {
@@ -46,27 +60,20 @@ function DefinirSenha() {
       return
     }
 
+    ocupado.current = true
     setSalvando(true)
 
     try {
-      const { error } = await supabase.auth.updateUser({
-        password: senha,
-      })
-
-      if (error) throw error
+      await atualizarSenhaConvite(sessaoId, senha)
 
       setSenha('')
       setConfirmarSenha('')
       setConcluido(true)
     } catch (error) {
-      console.error('Erro ao definir senha:', error)
-
-      setAviso(
-        error instanceof Error
-          ? error.message
-          : 'Não foi possível salvar sua senha.',
-      )
+      if (sessaoAuthIndisponivel(error)) setSessaoId(null)
+      setAviso(mensagemErroAuth(error, 'senha'))
     } finally {
+      ocupado.current = false
       setSalvando(false)
     }
   }
@@ -97,7 +104,7 @@ function DefinirSenha() {
         ) : concluido ? (
           <div className="text-center">
             <p role="status" className="mt-4 text-sm leading-7 text-[#686157]">
-              Entre na sua conta para continuar. A aprovação é necessária somente para acessar o painel de formando.
+              Continue para acessar sua conta. A aprovação é necessária somente para acessar o painel de formando.
             </p>
             <Link to="/login" className="mt-6 inline-block rounded-lg bg-[#201d19] px-6 py-3 text-sm text-white">Continuar para o login</Link>
             <Link to="/cadastro-formando" className="mt-4 block text-sm underline">Solicitar acesso como formando</Link>
@@ -105,9 +112,10 @@ function DefinirSenha() {
         ) : !sessaoValida ? (
           <div className="text-center">
             <p className="mt-4 text-sm leading-7 text-[#686157]">
-              Este convite é inválido, expirou ou já foi utilizado. Solicite
-              um novo convite à administração.
+              {aviso || 'O link expirou, já foi utilizado ou a sessão não corresponde ao convite. Solicite um novo link de acesso.'}
             </p>
+            <Link to="/esqueci-senha" className="mt-5 block text-sm underline">Solicitar link de recuperação</Link>
+            <Link to="/criar-conta" className="mt-3 block text-sm underline">Voltar ao cadastro</Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -124,7 +132,7 @@ function DefinirSenha() {
                 disabled={salvando}
                 type="password"
                 required
-                minLength={8}
+                minLength={TAMANHO_MINIMO_SENHA}
                 autoComplete="new-password"
                 value={senha}
                 onChange={(event) => setSenha(event.target.value)}
@@ -147,7 +155,7 @@ function DefinirSenha() {
                 disabled={salvando}
                 type="password"
                 required
-                minLength={8}
+                minLength={TAMANHO_MINIMO_SENHA}
                 autoComplete="new-password"
                 value={confirmarSenha}
                 onChange={(event) => setConfirmarSenha(event.target.value)}
