@@ -2,7 +2,10 @@
 .cf-social-linha { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
 .cf-social-contador { font-size:.85rem; color:var(--cf-muted,inherit); padding:6px 0; text-align:left; }
 .cf-social-contador strong { color:var(--cf-text,inherit); font-weight:780; }
-.cf-social-contador:hover { text-decoration:underline; text-underline-offset:3px; }
+.cf-social-contador, [data-painel] + main .cf-perfil .cf-social-contador { border:0; background:transparent; border-radius:6px; box-shadow:none; text-decoration:none; }
+@media (hover:hover) { .cf-social-contador:hover, [data-painel] + main .cf-perfil .cf-social-contador:hover { background:transparent; color:var(--cf-text,inherit); text-decoration:none; } .cf-social-contador:hover strong { color:#9b794b; } }
+.cf-social-contador:focus-visible { outline:2px solid #b18a46; outline-offset:3px; }
+@media(prefers-reduced-motion:no-preference) { .cf-social-contador,.cf-social-contador strong { transition:color .18s ease; } }
 .cf-social-seguir { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:8px 15px; gap:6px; border:1px solid #71582f; border-radius:999px; background:#71582f; color:white; font-weight:700; font-size:.83rem; margin-left:auto; }
 .cf-social-seguindo { background:transparent; color:var(--cf-text,inherit); border-color:#9b794b; }
 .cf-social-seguir:disabled { opacity:.6; cursor:wait; }
