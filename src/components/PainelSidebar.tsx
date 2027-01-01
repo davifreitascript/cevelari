@@ -226,7 +226,7 @@ export default function PainelSidebar({
       },
     ]
 
-  const rotaSeguranca = area === 'moderador' ? '/conta' : area === 'admin' ? '/admin/seguranca' : '/formando/seguranca'
+  const rotaSeguranca = `/${area}/seguranca`
   const itensConta = [
     { titulo: 'Segurança', rota: rotaSeguranca, icone: KeyRound },
     { titulo: 'Ver site', rota: '/', icone: Globe },

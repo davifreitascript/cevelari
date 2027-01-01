@@ -150,6 +150,7 @@ function App() {
         <Route element={<ModeradorRoute/>}>
           <Route path="/moderador" element={<AdminModeracao moderador/>}/>
           <Route path="/moderador/perfil" element={<AdminPerfil moderador/>}/>
+          <Route path="/moderador/seguranca" element={<PainelSeguranca area="moderador" />} />
         </Route>
         {/* Área individual protegida */}
         <Route element={<FormandoRoute />}>
