@@ -8,10 +8,8 @@ import { supabase } from '../lib/supabase'
 export default function EsqueciSenha() {
   const [searchParams] = useSearchParams()
 
-  const area =
-    searchParams.get('area') === 'admin'
-      ? 'admin'
-      : 'formando'
+  const areaParam = searchParams.get('area')
+  const area = areaParam === 'admin' || areaParam === 'moderador' ? areaParam : 'formando'
 
   const [email, setEmail] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -96,7 +94,7 @@ export default function EsqueciSenha() {
               </p>
 
               <Link
-                to={`/${area}/login`}
+                to="/login"
                 className="block w-full border border-[#c5a46d]/50 text-[#c5a46d] py-3 text-sm hover:bg-[#c5a46d]/10 transition"
               >
                 Voltar ao login
@@ -166,7 +164,7 @@ export default function EsqueciSenha() {
 
         <div className="text-center mt-8">
           <Link
-            to={`/${area}/login`}
+            to="/login"
             className="inline-flex items-center gap-2 text-gray-400 text-sm hover:text-[#c5a46d] transition"
           >
             <ArrowLeft size={16} />
