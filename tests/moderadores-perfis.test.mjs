@@ -22,7 +22,7 @@ test('lista usa perfil Celevari com avatar protegido, selo e acesso ao perfil pu
  assert.match(page,/m\.ativo&&m\.publicado&&m\.perfil_id/)
  assert.match(page,/Perfil ainda não configurado/)
  assert.match(page,/rpc\('moderadores_alterar'/)
- assert.match(page,/window\.confirm/)
+ assert.match(page,/await confirmarAcao\(/)
  assert.match(page,/data-tooltip/)
  assert.match(ler('src/styles/admin-moderadores.css'),/@container management \(max-width:33rem\)/)
 })

@@ -1,3 +1,4 @@
+import { useDialogo } from '../context/DialogoContext'
 import { useToast } from '../context/ToastContext'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -15,6 +16,7 @@ const campo = 'block w-full rounded-lg border border-white/20 bg-[#121212] p-3 m
 const botao = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-[#c5a46d]/60 px-4 py-2.5 text-sm font-medium text-[#c5a46d] hover:bg-[#c5a46d]/10 disabled:opacity-50'
 
 function ConfiguracaoManutencao() {
+  const confirmarAcao = useDialogo()
   const notificar = useToast()
   const [consulta, setConsulta] = useState<ConsultaManutencao | null>(null)
   const [mensagem, setMensagem] = useState(mensagemPadrao)
@@ -59,7 +61,7 @@ function ConfiguracaoManutencao() {
       setFeedback('Informe uma mensagem e uma previsão de término futura.')
       return
     }
-    if (!ativar && !window.confirm('Encerrar a manutenção e retirar o aviso do site?')) return
+    if (!ativar && !(await confirmarAcao({ titulo: 'Encerrar manutenção?', mensagem: 'Encerrar a manutenção e retirar o aviso do site?', acao: 'Encerrar manutenção', tom: 'aviso' }))) return
 
     setSalvando(true)
     try {
@@ -97,7 +99,7 @@ function ConfiguracaoManutencao() {
   }
 
   async function reenviarRejeitados() {
-    if (salvando || !window.confirm('Reenviar apenas os avisos rejeitados pelo provedor? Avisos com resultado incerto não serão reenviados.')) return
+    if (salvando || !(await confirmarAcao({ titulo: 'Reenviar avisos?', mensagem: 'Reenviar apenas os avisos rejeitados pelo provedor? Avisos com resultado incerto não serão reenviados.', acao: 'Reenviar avisos', tom: 'aviso' }))) return
     setSalvando(true)
     try {
       const { data, error } = await supabase.rpc('reagendar_emails_manutencao')

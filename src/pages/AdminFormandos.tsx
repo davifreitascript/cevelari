@@ -1,3 +1,4 @@
+import { useDialogo } from '../context/DialogoContext'
 import { avatarOficial } from '../lib/perfilFormando'
 import ImagemProtegida from '../components/ImagemProtegida'
 import { useToast } from '../context/ToastContext'
@@ -39,6 +40,7 @@ function FotoFormando({ formando }: { formando: Formando }) {
 }
 
 export default function AdminFormandos() {
+  const confirmarAcao = useDialogo()
     const notificar = useToast()
     const { signOut } = useAuth()
     const navigate = useNavigate()
@@ -142,9 +144,7 @@ export default function AdminFormandos() {
 
     async function arquivarFormando(formando: Formando) {
         if (formando.arquivado_em || acaoId !== null) return
-        const confirmado = window.confirm(
-            `Remover ${formando.nome} da turma? O perfil e os presentes sairão do site, e o acesso ao painel será desativado. O histórico financeiro será preservado. Confira eventuais pagamentos pendentes antes de continuar.`
-        )
+        const confirmado = await confirmarAcao({ titulo: 'Remover formando?', mensagem: `Remover ${formando.nome} da turma? O perfil e os presentes sairão do site, e o acesso ao painel será desativado. O histórico financeiro será preservado. Confira eventuais pagamentos pendentes antes de continuar.`, acao: 'Remover formando', tom: 'perigo' })
 
         if (!confirmado) return
 

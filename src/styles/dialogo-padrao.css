@@ -1,0 +1,85 @@
+/* Diálogos de decisão compartilhados por todo o Celevari. */
+.cv-dialogo-padrao {
+  --dialogo-fundo: #1b1a18;
+  --dialogo-texto: #f5f2ee;
+  --dialogo-suave: #c2bdb5;
+  --dialogo-borda: #393633;
+  --dialogo-hover: #292724;
+  --dialogo-acento: #d7ba85;
+  --dialogo-acento-fundo: #342b1e;
+  --dialogo-botao: #d7ba85;
+  --dialogo-botao-texto: #201a11;
+  color: var(--dialogo-texto);
+  background: var(--dialogo-fundo);
+  border: 1px solid var(--dialogo-borda);
+  border-radius: 1.25rem;
+  padding: 0;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(calc(100% - 2rem), 28rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  box-shadow: 0 20px 65px rgb(0 0 0 / 37%);
+  font-family: var(--cv-font);
+}
+html[data-theme="light"] .cv-dialogo-padrao {
+  color-scheme: light;
+  --dialogo-fundo: #fff;
+  --dialogo-texto: #201d19;
+  --dialogo-suave: #595650;
+  --dialogo-borda: #e0dcd5;
+  --dialogo-hover: #f5f3ef;
+  --dialogo-acento: #79591f;
+  --dialogo-acento-fundo: #f6ecd8;
+  --dialogo-botao: #79591f;
+  --dialogo-botao-texto: #fff;
+}
+.cv-dialogo-padrao[data-tom="perigo"] {
+  --dialogo-acento: #ffaaa8;
+  --dialogo-acento-fundo: #482629;
+  --dialogo-botao: #b72e39;
+  --dialogo-botao-texto: #fff;
+}
+html[data-theme="light"] .cv-dialogo-padrao[data-tom="perigo"] {
+  --dialogo-acento: #a52a35;
+  --dialogo-acento-fundo: #fcebed;
+  --dialogo-botao: #a52a35;
+  --dialogo-botao-texto: #fff;
+}
+.cv-dialogo-padrao::backdrop { background: rgb(0 0 0 / 58%); backdrop-filter: blur(3px); }
+.cv-dialogo-padrao-corpo { padding: 1.5rem 1.5rem 1.25rem; }
+.cv-dialogo-padrao-icone {
+  width: 3rem; height: 3rem; border-radius: .9rem;
+  display: grid; place-items: center; margin-bottom: 1rem;
+  color: var(--dialogo-acento); background: var(--dialogo-acento-fundo);
+}
+.cv-dialogo-padrao h2 { color: var(--dialogo-texto); font-size: 1.25rem; line-height: 1.35; font-weight: 750; margin: 0 0 .5rem; }
+.cv-dialogo-padrao p { color: var(--dialogo-suave); font-size: .875rem; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-wrap; margin: 0; }
+.cv-dialogo-padrao-acoes {
+  padding: 1rem 1.5rem 1.25rem;
+  border-top: 1px solid var(--dialogo-borda);
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .625rem;
+}
+.cv-dialogo-padrao-acoes button {
+  min-height: 44px; padding: .625rem 1rem; border-radius: .625rem;
+  font-size: .875rem; font-weight: 700; line-height: 1.35;
+  max-width: 100%; overflow-wrap: anywhere;
+  transition: background-color .15s, filter .15s;
+}
+.cv-dialogo-padrao-cancelar { color: var(--dialogo-texto); background: transparent; border: 1px solid var(--dialogo-borda); }
+.cv-dialogo-padrao-confirmar { color: var(--dialogo-botao-texto); background: var(--dialogo-botao); border: 1px solid transparent; }
+.cv-dialogo-padrao-acoes button:focus-visible { outline: 2px solid var(--dialogo-acento); outline-offset: 3px; }
+@media (hover: hover) {
+  .cv-dialogo-padrao .cv-dialogo-padrao-cancelar:hover { background: var(--dialogo-hover); }
+  .cv-dialogo-padrao .cv-dialogo-padrao-confirmar:hover { background: var(--dialogo-botao); filter: brightness(.92); }
+}
+@media (width < 30rem) {
+  .cv-dialogo-padrao-corpo { padding: 1.25rem; }
+  .cv-dialogo-padrao-acoes { padding: .875rem 1.25rem 1.25rem; }
+  .cv-dialogo-padrao-acoes button { flex: 1 1 8rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cv-dialogo-padrao[open] { animation: cv-dialogo-padrao-entrada 180ms cubic-bezier(.2,.75,.3,1) both; }
+  @keyframes cv-dialogo-padrao-entrada { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+}

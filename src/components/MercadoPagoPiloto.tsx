@@ -1,3 +1,4 @@
+import { useDialogo } from '../context/DialogoContext'
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {Link} from 'react-router-dom'
 import {supabase} from '../lib/supabase'
@@ -6,6 +7,7 @@ type Estado={habilitado:boolean;segunda_disponivel?:boolean;anterior?:{id:string
 const reais=(n:number)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n/100)
 const estados:Record<string,string>={em_processamento:'Criação não confirmada',aguardando_pagamento:'Aguardando pagamento',pago:'Aprovado',em_revisao:'Em revisão',em_disputa:'Em disputa',cancelado:'Cancelado',expirado:'Expirado',reembolsado:'Reembolsado',reembolso_parcial:'Reembolso parcial'}
 export default function MercadoPagoPiloto(){
+  const confirmarAcao = useDialogo()
  const [estado,setEstado]=useState<Estado|null>(null),[erro,setErro]=useState(''),[versao,setVersao]=useState(0),[ocupado,setOcupado]=useState(false),[bloqueado,setBloqueado]=useState(false),[carregando,setCarregando]=useState(true),[copiado,setCopiado]=useState(false)
  const [agora,setAgora]=useState(0),[conferencia,setConferencia]=useState(false)
  const [nome,setNome]=useState(''),[sobrenome,setSobrenome]=useState(''),[email,setEmail]=useState(''),[cpf,setCpf]=useState(''),[aceite,setAceite]=useState(false),[kyc,setKyc]=useState(false)
@@ -39,7 +41,8 @@ export default function MercadoPagoPiloto(){
  async function criar(e:FormEvent){
   e.preventDefault()
   if(lock.current||bloqueado||!estado?.habilitado||!estado.alvo||(estado.tentativa&&!segunda)||!aceite||!kyc||(segunda&&!conferencia))return
-  if(!window.confirm(segunda?'Gerar a segunda e última tentativa de Pix REAL de R$ 5,00? Não pague mais de um Pix. A tentativa anterior permanece em conciliação.':'Gerar um único Pix REAL de R$ 5,00 para o formando indicado? O pagamento só ocorrerá se o pagador autorizar no banco.'))return
+  if(!(await confirmarAcao({ titulo: 'Gerar Pix de teste real?', mensagem: segunda?'Gerar a segunda e última tentativa de Pix REAL de R$ 5,00? Não pague mais de um Pix. A tentativa anterior permanece em conciliação.':'Gerar um único Pix REAL de R$ 5,00 para o formando indicado? O pagamento só ocorrerá se o pagador autorizar no banco.', acao: segunda?'Gerar segunda tentativa':'Gerar Pix', tom: 'aviso' })))return
+  if(lock.current)return
   lock.current=true;setOcupado(true);setBloqueado(true);setErro('')
   try{
    const r=await supabase.functions.invoke('mp-marketplace-prod-piloto',{body:{acao:segunda?'criar_segunda':'criar',anterior_id:segunda?estado.anterior?.id:undefined,conferencia_anterior:segunda&&conferencia,formando_id:estado.alvo.formando_id,percentual_comissao:estado.percentual_comissao,nome,sobrenome,email,cpf,aceite,kyc_confirmado:kyc}})

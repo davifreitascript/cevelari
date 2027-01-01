@@ -21,7 +21,7 @@ test('solicitações mantêm filtro, decisão confirmada e paginação', () => {
   const src = page('AdminSolicitacoesCadastro')
   assert.match(src, /aria-pressed=\{filtro === status\}/)
   assert.match(src, /setFiltro\(status\); setPagina\(0\)/)
-  assert.match(src, /window\.confirm\(mensagem\)/)
+  assert.match(src, /await confirmarAcao\(/)
   assert.match(src, /rpc\('decidir_solicitacao_cadastro_formando'/)
   assert.match(src, /total > porPagina/)
 })

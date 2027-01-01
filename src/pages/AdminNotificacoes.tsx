@@ -1,3 +1,4 @@
+import { useDialogo } from '../context/DialogoContext'
 import { useToast } from '../context/ToastContext'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -32,6 +33,7 @@ async function chamar<T>(body: object): Promise<T> {
 }
 
 function Notificacoes() {
+  const confirmarAcao = useDialogo()
   const notificar = useToast()
   const [consulta, setConsulta] = useState<Consulta | null>(null)
   const [carregando, setCarregando] = useState(true)
@@ -112,12 +114,12 @@ function Notificacoes() {
     catch(e){setFalha(true);setFeedback(e instanceof Error?e.message:'Não foi possível concluir.');return false}
     finally{setAlterando(false)}
   }
-  function salvarModelo(atualizarExistente:boolean) {
-    if(atualizarExistente&&!window.confirm('Salvar as alterações neste modelo?'))return
+  async function salvarModelo(atualizarExistente:boolean) {
+    if(atualizarExistente&&!(await confirmarAcao({ titulo: 'Salvar alterações?', mensagem: 'Salvar as alterações neste modelo?', acao: 'Salvar alterações', tom: 'neutro' })))return
     void alterar({acao:'salvar_modelo',...(atualizarExistente?{id:modeloId}:{}),nome:nomeModelo,assunto,mensagem},'Modelo salvo.')
   }
-  function excluirModelo() {
-    if(!modeloId||!window.confirm('Excluir este modelo? Os agendamentos existentes não serão alterados.'))return
+  async function excluirModelo() {
+    if(!modeloId||!(await confirmarAcao({ titulo: 'Excluir modelo?', mensagem: 'Excluir este modelo? Os agendamentos existentes não serão alterados.', acao: 'Excluir modelo', tom: 'perigo' })))return
     void alterar({acao:'excluir_modelo',id:modeloId},'Modelo excluído.').then(ok=>{if(ok){setModeloId('');setNomeModelo('')}})
   }
   function revisar() { if (podeEnviar) dialogo.current?.showModal() }
@@ -160,8 +162,8 @@ function Notificacoes() {
     }
   }
 
-  function novoEnvio() {
-    if (!window.confirm('Você conferiu o histórico e o Resend? Um novo envio pode repetir mensagens já aceitas.')) return
+  async function novoEnvio() {
+    if (!(await confirmarAcao({ titulo: 'Liberar novo envio?', mensagem: 'Você conferiu o histórico e o Resend? Um novo envio pode repetir mensagens já aceitas.', acao: 'Liberar envio', tom: 'aviso' }))) return
     pedido.current = null
     setIncerto(false)
     setFeedback('')
@@ -222,7 +224,7 @@ function Notificacoes() {
       </div>
       <section className="cv-notif-card">
         <div className="cv-notif-section-title"><h2>Agendamentos</h2><span>Horário da Bahia</span></div>
-        {!consulta.agendamentos.length?<p className="cv-notif-muted">Nenhum comunicado agendado.</p>:<div className="cv-notif-history">{consulta.agendamentos.map(a=><div key={a.id}><div><strong>{a.assunto}</strong><small>{dataHora.format(new Date(a.enviar_em))} · {a.quantidade} destinatário(s)</small><small>{estadosAgenda[a.estado]??a.estado}</small></div>{a.estado==='agendado'&&<button type="button" className="cv-notif-secondary" disabled={alterando||enviando||incerto} onClick={()=>{if(window.confirm('Cancelar este agendamento?'))void alterar({acao:'cancelar_agendamento',id:a.id},'Agendamento cancelado.')}}>Cancelar</button>}</div>)}</div>}
+        {!consulta.agendamentos.length?<p className="cv-notif-muted">Nenhum comunicado agendado.</p>:<div className="cv-notif-history">{consulta.agendamentos.map(a=><div key={a.id}><div><strong>{a.assunto}</strong><small>{dataHora.format(new Date(a.enviar_em))} · {a.quantidade} destinatário(s)</small><small>{estadosAgenda[a.estado]??a.estado}</small></div>{a.estado==='agendado'&&<button type="button" className="cv-notif-secondary" disabled={alterando||enviando||incerto} onClick={async()=>{if(await confirmarAcao({ titulo: 'Cancelar agendamento?', mensagem: 'Cancelar este agendamento?', acao: 'Cancelar agendamento', tom: 'perigo' }))void alterar({acao:'cancelar_agendamento',id:a.id},'Agendamento cancelado.')}}>Cancelar</button>}</div>)}</div>}
       </section>
       <section className="cv-notif-card">
         <div className="cv-notif-section-title"><h2>Histórico de envios</h2><span>Últimos 20</span></div>
