@@ -1,3 +1,4 @@
+import { mensagemErroAuth } from '../lib/errosAutenticacao'
 import { useGoogleLoginLoading } from '../hooks/useGoogleLoginLoading'
 import MonogramaCelevari from '../components/MonogramaCelevari'
 import ThemeToggle from '../components/ThemeToggle'
@@ -102,8 +103,8 @@ export default function Login() {
 
     try {
       await signIn(email.trim(), password)
-    } catch {
-      setError('E-mail ou senha inválidos.')
+    } catch (error) {
+      setError(mensagemErroAuth(error, 'login'))
     } finally {
       setLoading(false)
     }

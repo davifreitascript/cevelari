@@ -1,3 +1,4 @@
+import { mensagemErroAuth } from '../lib/errosAutenticacao'
 import MonogramaCelevari from '../components/MonogramaCelevari'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -39,10 +40,8 @@ export default function EsqueciSenha() {
       if (error) throw error
 
       setEnviado(true)
-    } catch {
-      setErro(
-        'Não foi possível processar a solicitação. Tente novamente mais tarde.'
-      )
+    } catch (error) {
+      setErro(mensagemErroAuth(error, 'recuperacao'))
     } finally {
       setEnviando(false)
     }

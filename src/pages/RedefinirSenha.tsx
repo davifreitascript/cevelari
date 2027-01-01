@@ -1,6 +1,7 @@
 import MonogramaCelevari from '../components/MonogramaCelevari'
 import RequisitosSenha from '../components/RequisitosSenha'
-import { senhaValida } from '../lib/validarSenha'
+import { senhaValida, TAMANHO_MINIMO_SENHA } from '../lib/validarSenha'
+import { mensagemErroAuth, sessaoAuthIndisponivel } from '../lib/errosAutenticacao'
 import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -255,10 +256,9 @@ export default function RedefinirSenha() {
           'Sua senha foi alterada, mas não foi possível encerrar a sessão.'
         )
       }
-    } catch {
-      setErro(
-        'Não foi possível redefinir sua senha. Tente novamente.'
-      )
+    } catch (error) {
+      if (sessaoAuthIndisponivel(error)) setSessaoValida(false)
+      setErro(mensagemErroAuth(error, 'senha'))
     } finally {
       ocupado.current = false
       setSalvando(false)
@@ -388,7 +388,7 @@ export default function RedefinirSenha() {
                 <PasswordInput
                   id="nova-senha"
                   required
-                  minLength={8}
+                  minLength={TAMANHO_MINIMO_SENHA}
                   autoComplete="new-password"
                   disabled={salvando}
                   value={senha}
@@ -412,7 +412,7 @@ export default function RedefinirSenha() {
                 <PasswordInput
                   id="confirmar-senha"
                   required
-                  minLength={8}
+                  minLength={TAMANHO_MINIMO_SENHA}
                   autoComplete="new-password"
                   disabled={salvando}
                   value={confirmarSenha}
