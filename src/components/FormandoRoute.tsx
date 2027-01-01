@@ -7,6 +7,8 @@ export default function FormandoRoute() {
     session,
     loading,
     isFormando,
+    isModerador,
+    moderadorLoading,
     formandoLoading,
     mfaLoading,
     mfaConfigurado,
@@ -15,7 +17,7 @@ export default function FormandoRoute() {
     atualizarMfa,
   } = useAuth()
 
-  if (loading || formandoLoading || mfaLoading) {
+  if (loading || formandoLoading || moderadorLoading || mfaLoading) {
     return (
       <div className="min-h-screen bg-[#111111] flex items-center justify-center">
         <p className="text-[#c5a46d]">
@@ -28,6 +30,8 @@ export default function FormandoRoute() {
   if (!session) {
     return <Navigate to="/login" replace />
   }
+
+  if (isModerador) return <Navigate to="/moderador" replace />
 
   if (!isFormando) {
     return (
