@@ -46,7 +46,7 @@ export default function PainelSidebar({
   area,
   onLogout,
 }: PainelSidebarProps) {
-  const { session, isFormando } = useAuth()
+  const { session, isFormando, isModerador, isAdmin } = useAuth()
   const usuario = session?.user
   const avatar = useAvatarConta()
   const metadata = usuario?.user_metadata
@@ -214,6 +214,7 @@ export default function PainelSidebar({
         rota: '/formando/painel',
         icone: LayoutDashboard,
       },
+      ...(isAdmin||isModerador ? [{titulo:'Área da equipe',rota:isAdmin?'/admin':'/moderador',icone:ShieldCheck}] : []),
       {
         titulo: 'Meus presentes',
         rota: '/formando/presentes',

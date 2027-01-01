@@ -1,3 +1,4 @@
+import ExcluirConta from '../components/ExcluirConta'
 import SeloVerificado from '../components/SeloVerificado'
 import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import SocialFormando from '../components/SocialFormando'
@@ -38,5 +39,6 @@ export default function ContaVisitante() {
       <button type="button" disabled={saindo} onClick={sair} className="rounded-lg border border-[#c5a46d]/50 px-4 py-2 disabled:opacity-50">{saindo ? 'Saindo…' : 'Sair da conta'}</button>
       {erro && <p role="alert">{erro}</p>}
     </section>
+    <div className="mt-5"><ExcluirConta/></div>
   </main>
 }

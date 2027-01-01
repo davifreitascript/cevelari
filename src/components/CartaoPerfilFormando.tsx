@@ -9,6 +9,7 @@ import ImagemProtegida from './ImagemProtegida'
 import VisualizadorMidiaPerfil from './VisualizadorMidiaPerfil'
 import { avatarOficial, imagemPerfil, bucketPerfil, bucketPerfilAdmin, type FormandoBase, type Personalizacao } from '../lib/perfilFormando'
 import '../styles/perfil-formando.css'
+import { cargoRepeteCurso } from '../lib/metadadosPerfil'
 
 export default function CartaoPerfilFormando({ formando, perfil, compacto = false, acoes, previaAvatar, previaCapa, ocultarAvatar = false, ocultarCapa = false, social, complementos, administrador=false }: {
   formando: FormandoBase; perfil?: Personalizacao | null; compacto?: boolean; acoes?: ReactNode;
@@ -47,7 +48,7 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
       {(perfil?.username ?? formando.username) && <p className="cf-username">@{perfil?.username ?? formando.username}</p>}
       {!compacto && (perfil?.bio ?? formando.mensagem)?.trim() && <p className="cf-bio">{perfil?.bio ?? formando.mensagem}</p>}
       {(!administrador || (!compacto && (dados.mostrar_detalhes && (dados.cargo || dados.instituicao)))) && <div className="cf-metadados">
-        {!compacto&&dados.mostrar_detalhes&&dados.cargo&&<p className="cf-info-perfil"><BriefcaseBusiness size={16} aria-hidden="true"/><span>{dados.cargo}</span></p>}
+        {!compacto&&dados.mostrar_detalhes&&dados.cargo&&(administrador||!cargoRepeteCurso(dados.cargo,formando.curso))&&<p className="cf-info-perfil"><BriefcaseBusiness size={16} aria-hidden="true"/><span>{dados.cargo}</span></p>}
         {!compacto&&dados.mostrar_detalhes&&dados.instituicao&&<p className="cf-info-perfil"><School size={16} aria-hidden="true"/><span>{dados.instituicao}</span></p>}
         {!administrador&&<p className="cf-curso"><GraduationCap size={16} aria-hidden="true"/><span>{formando.curso}</span></p>}
       </div>}
