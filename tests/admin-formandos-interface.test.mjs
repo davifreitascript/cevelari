@@ -51,7 +51,7 @@ test('cadastro e edição manual removidos; publicação e arquivo preservados',
 test('UUID original é exibido por completo, pesquisável e copiável inclusive nos arquivados', () => {
   assert.match(page, /normalizar\(f.nome \+ ' ' \+ f.curso \+ ' ' \+ f.id\).includes\(consulta\)/)
   assert.match(page, /<code>\{f.id\}<\/code>/)
-  assert.match(page, /onClick=\{\(\) => copiarIdentificador\(f.id\)\}/)
-  assert.match(page, /await navigator.clipboard.writeText\(id\)/)
+  assert.match(page, /<BotaoCopiarId id=\{f.id\} nome=\{f.nome\} \/>/)
+  assert.match(read('src/components/BotaoCopiarId.tsx'), /await navigator.clipboard.writeText\(id\)/)
   assert.match(css, /\.cv-af-record-id code \{[^}]*overflow-wrap:anywhere; user-select:text/)
 })
