@@ -1,3 +1,4 @@
+import { otimizarEnvio } from '../lib/otimizarImagem'
 import MonogramaCelevari from '../components/MonogramaCelevari'
 import { useEffect, useState, type SyntheticEvent } from 'react'
 import AceiteLegal from '../components/AceiteLegal'
@@ -121,7 +122,7 @@ function CadastroFormando() {
       formData.append('curso', curso.trim())
       formData.append('email', email.trim().toLowerCase())
       formData.append('mensagem', mensagem.trim())
-      formData.append('foto', foto)
+      formData.append('foto', await otimizarEnvio(foto, 1024))
       formData.append('pix_tipo', pixTipo)
       formData.append('pix_chave', chaveNormalizada)
       formData.append('pix_nome_titular', pixNomeTitular.trim())

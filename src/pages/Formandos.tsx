@@ -91,7 +91,7 @@ export default function Formandos() {
               const avatar=conta.perfilId===f.id?conta.foto:resumos?.falha?null:avatarOficial(perfil?.avatar_path,f.id,f.foto_url)
               const bio=perfil?.bio??f.mensagem
               return <li className="cv-diretorio-item" key={f.id}>
-                <div className="cv-diretorio-avatar">{avatar?<ImagemProtegida src={avatar} alt="" loading="lazy" decoding="async"/>:<span aria-hidden="true">{f.nome.trim().charAt(0).toUpperCase()}</span>}</div>
+                <div className="cv-diretorio-avatar">{avatar?<ImagemProtegida tamanho={192} src={avatar} alt="" loading="lazy" decoding="async"/>:<span aria-hidden="true">{f.nome.trim().charAt(0).toUpperCase()}</span>}</div>
                 <div className="cv-diretorio-identidade">
                   <h2>{f.nome}<SeloVerificado nivel={selos[f.id]}/></h2>{f.username&&<p className="cv-diretorio-username">@{f.username}</p>}
                   <p className="cv-diretorio-curso"><GraduationCap size={15} aria-hidden="true"/><span>{f.curso}</span></p>

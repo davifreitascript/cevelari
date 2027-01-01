@@ -37,7 +37,7 @@ export default function VisualizadorMidiaPerfil({ src, titulo, fechar }: {
     </button>
     {falha ? <p role="alert" className="cf-midia-status">Não foi possível carregar a imagem.</p> : <>
       {!carregada && <p role="status" className="cf-midia-status">Carregando imagem…</p>}
-      <ImagemProtegida src={src} alt={titulo} className="cf-midia-imagem" data-carregada={carregada}
+      <ImagemProtegida src={src} fetchPriority="high" alt={titulo} className="cf-midia-imagem" data-carregada={carregada}
         onLoad={() => setCarregada(true)} onError={indisponivel} onUnavailable={indisponivel} />
     </>}
   </dialog>, document.body)

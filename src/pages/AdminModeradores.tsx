@@ -22,7 +22,7 @@ function FotoModerador({m}:{m:M}){
  const falha=useCallback(()=>{setFalhou(true);setVisivel(false)},[])
  return <span className="cv-mr-avatar" aria-hidden="true">
   {!visivel&&<UserRound size={21}/>}
-  {foto&&!falhou&&<ImagemProtegida src={foto} alt="" className="cv-mr-avatar-img" data-loaded={visivel} onLoad={()=>setVisivel(true)} onError={falha} onUnavailable={falha}/>}
+  {foto&&!falhou&&<ImagemProtegida tamanho={192} src={foto} alt="" className="cv-mr-avatar-img" data-loaded={visivel} onLoad={()=>setVisivel(true)} onError={falha} onUnavailable={falha}/>}
  </span>
 }
 export default function AdminModeradores(){

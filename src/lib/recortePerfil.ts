@@ -1,3 +1,4 @@
+import { exportarImagemCanvas } from './otimizarImagem.ts'
 export type AjusteImagem = { zoom: number; x: number; y: number; giro: number }
 export type DestinoImagem = 'avatar' | 'capa'
 export const AJUSTE_INICIAL: AjusteImagem = { zoom: 1, x: 50, y: 50, giro: 0 }
@@ -72,7 +73,7 @@ export async function exportarRecorte(imagem: HTMLImageElement, destino: Destino
   canvas.width = formatoRecorte[destino].largura
   canvas.height = formatoRecorte[destino].altura
   desenharRecorte(canvas, imagem, ajuste)
-  const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('Falha ao gerar recorte')), 'image/jpeg', .92))
+  const blob = await exportarImagemCanvas(canvas, .85)
   if (!blob.size || blob.size > 5 * 1024 * 1024) throw new Error('Recorte excede o limite')
-  return new File([blob], destino + '.jpg', { type: 'image/jpeg' })
+  return new File([blob], destino + (blob.type === 'image/webp' ? '.webp' : '.jpg'), { type: blob.type })
 }

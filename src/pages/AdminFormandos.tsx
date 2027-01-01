@@ -34,7 +34,7 @@ function FotoFormando({ formando }: { formando: Formando }) {
     const [falhou, setFalhou] = useState(false)
     const foto=avatarOficial(formando.perfis_formandos?.avatar_path,formando.id,formando.foto_url)
   return foto && !falhou
-        ? <ImagemProtegida src={foto} onError={() => setFalhou(true)} alt="" loading="lazy" className="cv-af-avatar object-cover" />
+        ? <ImagemProtegida tamanho={192} src={foto} onUnavailable={() => setFalhou(true)} onError={() => setFalhou(true)} alt="" loading="lazy" className="cv-af-avatar object-cover" />
         : <span aria-hidden="true" className="cv-af-avatar cv-af-avatar-fallback"><UserRound size={20} /></span>
 }
 

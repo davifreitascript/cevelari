@@ -1,16 +1,21 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import { AvatarContaContext, avatarVazio, type AvatarConta } from './AvatarContaContext'
 import { contaVerificada } from '../lib/acessoSite'
 import { avatarOficial, bucketPerfil, bucketPerfilAdmin } from '../lib/perfilFormando'
 import { supabase, identificarSessao } from '../lib/supabase'
+import { cacheMidias } from '../lib/cacheMidias'
+import { escopoMidias } from '../lib/midiasProtegidas'
 import { importarAvatarInicial } from '../lib/moderacaoPerfil'
 
-type Registro = AvatarConta & { chave: string; origem: string | null; expira: number }
+type Registro = AvatarConta & { chave: string }
 
 export function AvatarContaProvider({children}:{children:ReactNode}) {
-  const {session, isAdmin, isModerador, isFormando, formandoId, mfaVerificado, adminLoading, moderadorLoading, formandoLoading, loading} = useAuth()
+  const auth=useAuth()
+  const escopo=escopoMidias(auth)
+  useLayoutEffect(()=>{cacheMidias.ativar(escopo)},[escopo])
+  const {session, isAdmin, isModerador, isFormando, formandoId, mfaVerificado, adminLoading, moderadorLoading, formandoLoading, loading} = auth
   const {pathname} = useLocation()
   const equipe = isAdmin || isModerador
   const id = contaVerificada(session) ? session?.user.id ?? '' : ''
@@ -18,14 +23,13 @@ export function AvatarContaProvider({children}:{children:ReactNode}) {
   const sessaoId=identificarSessao(session)
   const chave = id && sessaoId && !loading && !adminLoading && !moderadorLoading && !formandoLoading && mfaVerificado && (equipe || formando)
     ? [sessaoId, equipe ? (isAdmin?'admin':'moderador') : formando].join(':') : ''
-  // Um único cache em memória, descartado na troca de identidade/permissão.
-  const cache = useRef<Registro|null>(null)
+  // O perfil oficial tem estado isolado por identidade; os bytes ficam em cacheMidias.
   const [registro, setRegistro] = useState<Registro|null>(null)
   const [revisao, setRevisao] = useState(0)
   const tentativaImportacao = useRef('')
   const atualizar = useCallback((confirmado?:{perfilId:string;path:string|null})=>{
     if(confirmado)setRegistro(anterior=>anterior?.perfilId===confirmado.perfilId && anterior.path!==confirmado.path
-      ? {...anterior,path:confirmado.path,foto:null,origem:null,expira:0} : anterior)
+      ? {...anterior,path:confirmado.path,foto:null} : anterior)
     setRevisao(v=>v+1)
   },[])
   useEffect(()=>{
@@ -36,7 +40,6 @@ export function AvatarContaProvider({children}:{children:ReactNode}) {
     return ()=>{window.removeEventListener('focus',foco);document.removeEventListener('visibilitychange',foco);window.clearInterval(timer)}
   },[atualizar])
   useEffect(()=>{
-    if(cache.current?.chave!==chave)cache.current=null
     if(!chave){
       let ativo=true
       queueMicrotask(()=>{if(ativo)setRegistro(null)})
@@ -67,27 +70,17 @@ export function AvatarContaProvider({children}:{children:ReactNode}) {
           origem=avatarOficial(path,formando,cadastro.data.foto_url,bucket)
         }
         if(!ativo)return
-        let foto:string|null=null, expira=0
-        const anterior=cache.current
-        if(origem && anterior?.chave===chave && anterior.origem===origem && anterior.expira>Date.now()+60000){
-          foto=anterior.foto;expira=anterior.expira
-        }else if(origem){
-          const match=new URL(origem).pathname.match(/^\/storage\/v1\/object\/public\/(formandos|perfis-formandos|perfis-administradores)\/(.+)$/)
-          if(match){
-            const {data,error}=await supabase.storage.from(match[1]).createSignedUrl(decodeURIComponent(match[2]),300)
-            if(!error&&data?.signedUrl){foto=data.signedUrl;expira=Date.now()+300000}
-          }
-        }
-        if(!ativo)return
-        const novo={chave,perfilId,nome,path,origem,foto,expira,pronto:true}
-        cache.current=novo;setRegistro(novo)
+        // A referência oficial permanece estável; o componente protegido resolve os bytes por sessão.
+        const foto=origem
+        const novo={chave,perfilId,nome,path,foto,pronto:true}
+        setRegistro(novo)
         // Não enviar a URL Google do cliente; só o servidor sabe se houve cadastro inicial.
         if(perfilId && tentativaImportacao.current!==chave){
           tentativaImportacao.current=chave
           void importarAvatarInicial(bucket).catch(()=>{/* Importação opcional; perfil continua utilizável. */})
         }
       }catch{
-        if(ativo){cache.current=null;setRegistro({...avatarVazio,chave,origem:null,expira:0})}
+        if(ativo){setRegistro({...avatarVazio,chave})}
       }
     }
     void carregar()

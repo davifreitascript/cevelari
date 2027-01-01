@@ -154,14 +154,14 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
           {recorte ? <RecortarImagemPerfil arquivo={recorte.arquivo} destino={recorte.destino} ajusteInicial={recorte.ajusteInicial} onAplicar={aplicarRecorte} onCancelar={()=>setRecorte(null)} /> : <fieldset disabled={ocupado} className="cf-editor-form">
             <div className="cf-editor-visual">
               <div className="cf-editor-capa">
-                {capaAtual && <ImagemProtegida src={capaAtual} alt="Prévia da capa" style={{objectPosition:'center '+rascunho.posicao_capa+'%'}}/>}
+                {capaAtual && <ImagemProtegida src={capaAtual} tamanho={640} alt="Prévia da capa" style={{objectPosition:'center '+rascunho.posicao_capa+'%'}}/>}
                 <div className="cf-capa-acoes">
                   <label className="cf-media-icon" data-tooltip="Escolher capa"><ImagePlus size={20}/><span className="sr-only">Escolher capa</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher imagem de capa" onChange={ev=>{selecionar(ev.target.files?.[0]??null,'capa');ev.target.value=''}}/></label>
                   {(capa.arquivo||rascunho.capa_path)&&<><button type="button" className="cf-media-icon" data-tooltip="Ajustar capa" aria-label="Ajustar capa" onClick={()=>void reajustar('capa')}><Crop size={20}/></button><button type="button" className="cf-media-icon" data-tooltip="Remover capa" aria-label="Remover capa" onClick={()=>{delete originais.current.capa;capa.selecionar(null);setRascunho(p=>({...p,capa_path:null,posicao_capa:50}))}}><X size={20}/></button></>}
                 </div>
               </div>
               <div className="cf-editor-avatar">
-                {fotoAtual?<ImagemProtegida src={fotoAtual} alt="Prévia da foto de perfil"/>:<span aria-hidden="true">{(nome.trim()||nomeAtual).charAt(0).toUpperCase()}</span>}
+                {fotoAtual?<ImagemProtegida src={fotoAtual} tamanho={192} alt="Prévia da foto de perfil"/>:<span aria-hidden="true">{(nome.trim()||nomeAtual).charAt(0).toUpperCase()}</span>}
                 <label className="cf-upload-icon" data-tooltip="Escolher foto"><Camera size={20}/><span className="sr-only">Escolher foto de perfil</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto de perfil" onChange={ev=>{selecionar(ev.target.files?.[0]??null,'avatar');ev.target.value=''}}/></label>
               </div>
 
