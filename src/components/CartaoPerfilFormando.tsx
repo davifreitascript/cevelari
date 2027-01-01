@@ -1,7 +1,9 @@
+import { useComplementosPerfil } from '../hooks/useComplementosPerfil'
+import { complementosPadrao,linksPerfil,type ComplementosPerfil } from '../lib/complementosPerfil'
 import SeloVerificado from './SeloVerificado'
 import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import { useState, type ReactNode } from 'react'
-import { GraduationCap, CalendarDays } from 'lucide-react'
+import { GraduationCap, CalendarDays, BriefcaseBusiness, School, ExternalLink, Sparkles } from 'lucide-react'
 import { formatarEntradaCelevari } from '../lib/entradaCelevari'
 import { useAvatarConta } from '../context/AvatarContaContext'
 import ImagemProtegida from './ImagemProtegida'
@@ -9,10 +11,13 @@ import VisualizadorMidiaPerfil from './VisualizadorMidiaPerfil'
 import { avatarOficial, imagemPerfil, bucketPerfil, bucketPerfilAdmin, type FormandoBase, type Personalizacao } from '../lib/perfilFormando'
 import '../styles/perfil-formando.css'
 
-export default function CartaoPerfilFormando({ formando, perfil, compacto = false, acoes, previaAvatar, previaCapa, ocultarAvatar = false, ocultarCapa = false, detalhePrivado, social, administrador=false }: {
+export default function CartaoPerfilFormando({ formando, perfil, compacto = false, acoes, previaAvatar, previaCapa, ocultarAvatar = false, ocultarCapa = false, detalhePrivado, social, complementos, administrador=false }: {
   formando: FormandoBase; perfil?: Personalizacao | null; compacto?: boolean; acoes?: ReactNode;
-  previaAvatar?: string; previaCapa?: string; ocultarAvatar?: boolean; ocultarCapa?: boolean; detalhePrivado?: ReactNode; social?: ReactNode; administrador?:boolean
+  previaAvatar?: string; previaCapa?: string; ocultarAvatar?: boolean; ocultarCapa?: boolean; detalhePrivado?: ReactNode; social?: ReactNode; administrador?:boolean; complementos?:ComplementosPerfil
 }) {
+  const consulta=useComplementosPerfil(formando.id,administrador,false,!compacto&&complementos===undefined)
+  const dados=complementos??consulta.dados??complementosPadrao()
+  const links=linksPerfil(dados)
   const selos=useSelosVerificados([formando.id])
   const bucket=administrador?bucketPerfilAdmin:bucketPerfil
   const conta=useAvatarConta()
@@ -31,7 +36,7 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
     </div>
     <div className="cf-corpo">
       <div className="cf-topo">
-        <div className="cf-avatar">
+        <div className="cf-avatar" data-moldura={dados.moldura}>
           {avatar ? (compacto ? <ImagemProtegida src={avatar} tamanho={192} alt={'Foto de ' + nome} className="cf-avatar-img" loading="lazy" /> :
             <button type="button" className="cf-media-expandir" aria-haspopup="dialog" aria-label={'Ampliar foto de ' + nome} onClick={() => setVisualizar('avatar')}>
               <ImagemProtegida src={avatar} tamanho={192} fetchPriority="high" alt="" className="cf-avatar-img" />
@@ -42,11 +47,16 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
       {compacto ? <h2 className="cf-nome">{nome}<SeloVerificado nivel={selos[formando.id]}/></h2> : <h1 className="cf-nome">{nome}<SeloVerificado nivel={selos[formando.id]}/></h1>}
       {(perfil?.username ?? formando.username) && <p className="cf-username">@{perfil?.username ?? formando.username}</p>}
       {!compacto && (perfil?.bio ?? formando.mensagem)?.trim() && <p className="cf-bio">{perfil?.bio ?? formando.mensagem}</p>}
+      {!compacto && dados.mostrar_detalhes && dados.frase&&<p className="cf-frase">{dados.frase}</p>}
       <div className="cf-metadados">
+        {!compacto&&dados.mostrar_detalhes&&dados.cargo&&<p><BriefcaseBusiness size={16} aria-hidden="true"/><span>{dados.cargo}</span></p>}
+        {!compacto&&dados.mostrar_detalhes&&dados.instituicao&&<p><School size={16} aria-hidden="true"/><span>{dados.instituicao}</span></p>}
         {!administrador&&<p className="cf-curso"><GraduationCap size={16} aria-hidden="true"/><span>{formando.curso}</span></p>}
         {!compacto && entrada && <p className="cf-entrada"><CalendarDays size={16} aria-hidden="true"/> Desde {entrada}</p>}
         {!compacto && detalhePrivado && <div className="cf-detalhe-privado">{detalhePrivado}</div>}
       </div>
+      {!compacto&&dados.mostrar_detalhes&&dados.interesses&&<p className="cf-interesses"><Sparkles size={16} aria-hidden="true"/><span>{dados.interesses}</span></p>}
+      {!compacto&&links.length>0&&<div className="cf-links" aria-label="Links do perfil">{links.map(l=><a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer nofollow ugc">{l.label}<ExternalLink size={13} aria-hidden="true"/></a>)}</div>}
       {!compacto && social && <div className="cf-social-slot">{social}</div>}
     </div>
     {!compacto && midia && visualizar && <VisualizadorMidiaPerfil key={visualizar + ':' + midia} src={midia}
