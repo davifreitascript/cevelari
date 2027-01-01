@@ -92,7 +92,7 @@ function Editorial({admin=false,turma=false}:{admin?:boolean;turma?:boolean}) {
     {estado==='erro'?<button className={botao} onClick={()=>atualizar()}>Falha ao carregar. Tentar novamente</button>:estado==='lendo'?<p>Carregando…</p>:<>
       {turma && info && <>
         <p className="whitespace-pre-line leading-8 max-w-2xl break-words">{info.historia}</p>
-        <Link className="underline underline-offset-4" to="/formandos">Conheça os formandos →</Link>
+        <Link className="cv-inst-accent cv-inst-hover-ink underline underline-offset-4" to="/formandos">Conheça os formandos →</Link>
       </>}
       {admin && info && <fieldset disabled={ocupado} className="grid gap-5 lg:grid-cols-2">
         <form className="bg-[#191919] rounded-2xl p-6 space-y-5" onSubmit={e=>{
@@ -167,7 +167,7 @@ function Editorial({admin=false,turma=false}:{admin?:boolean;turma?:boolean}) {
   </div>
 }
 
-export function Turma(){return <main className="min-h-screen bg-[#f5f1e9] text-[#201d19]"><Editorial turma/></main>}
+export function Turma(){return <main className="min-h-screen cv-institucional cv-turma-publico"><Editorial turma/></main>}
 export function Galeria(){return <main className="min-h-screen bg-[#f5f1e9] text-[#201d19]"><Editorial/></main>}
 export default function Conteudo(){
   const {signOut,mfaConfigurado,mfaVerificado}=useAuth()

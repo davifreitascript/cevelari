@@ -9,7 +9,7 @@ import '../styles/home-theme.css'
 import '../styles/institucional-theme.css'
 
 const rotasInstitucionais = new Set([
-  '/sobre', '/changelog', '/como-funciona', '/contato', '/termos-de-uso', '/politica-de-privacidade',
+  '/sobre', '/changelog', '/como-funciona', '/contato', '/termos-de-uso', '/politica-de-privacidade', '/presentes', '/turma',
 ])
 
 function Layout() {
