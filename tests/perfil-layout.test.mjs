@@ -18,3 +18,13 @@ test('metadados flexíveis, edição discreta e ajustes móveis',()=>{
  assert.match(ler('src/components/EditorPerfilFormando.tsx'),/className="cf-botao cf-botao-editar" aria-haspopup="dialog"/)
  assert.match(ler('src/pages/PerfilFormando.tsx'),/className="cf-botao cf-botao-principal"><Gift/)
 })
+
+test('moldura de perfil vertical 4:5 com cantos arredondados no desktop, mobile e editor',()=>{
+ const css=ler('src/styles/perfil-formando.css')
+ assert.match(css,/\.cf-perfil:not\(\.cf-compacto\) \.cf-avatar \{ width:104px; height:128px; margin-top:-64px; border-width:4px; border-radius:15px/)
+ assert.match(css,/\.cf-perfil:not\(\.cf-compacto\) \.cf-avatar \{ width:84px; height:103px; margin-top:-52px; border-radius:12px/)
+ assert.match(css,/\.cf-editor-avatar \{[^}]*width:96px; height:118px;[^}]*border-radius:14px/)
+ assert.match(css,/\.cf-avatar-img \{[^}]*object-fit:cover; object-position:center/)
+ assert.match(css,/\.cf-editor-avatar img \{[^}]*object-fit:cover; object-position:center/)
+ assert.match(ler('src/styles/central-notificacoes.css'),/\.cv-header-avatar \{[^}]*border-radius:50%/)
+})
