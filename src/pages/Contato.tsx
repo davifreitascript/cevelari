@@ -34,7 +34,7 @@ const assuntos = [
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
 
 const campoClasse =
-  'w-full border border-[#e8e4dc] bg-[#faf9f6] px-4 py-3 text-sm text-[#171614] outline-none transition focus:border-[#c6a66a] disabled:opacity-60'
+  'w-full border cv-inst-border cv-inst-field px-4 py-3 text-sm cv-inst-ink outline-none transition cv-inst-field-focus disabled:opacity-60'
 
 export default function Contato() {
   const notificar = useToast()
@@ -160,7 +160,7 @@ export default function Contato() {
       <div className="grid items-start gap-8 lg:grid-cols-[1fr_280px]">
 
         {/* Formulário */}
-        <section className="border border-[#e8e4dc] bg-white p-6 sm:p-8">
+        <section className="border cv-inst-border cv-inst-card p-6 sm:p-8">
 
           {protocolo ? (
 
@@ -169,33 +169,33 @@ export default function Contato() {
               <CheckCircle2
                 size={48}
                 strokeWidth={1.3}
-                className="mx-auto text-[#a8874d]"
+                className="mx-auto cv-inst-accent"
               />
 
-              <h2 className="font-serif text-3xl text-[#171614]">
+              <h2 className="font-serif text-3xl cv-inst-ink">
                 Mensagem recebida!
               </h2>
 
-              <p className="text-sm leading-relaxed text-gray-600">
+              <p className="text-sm leading-relaxed cv-inst-muted">
                 Sua solicitação foi registrada.
                 Nossa equipe poderá entrar em contato
                 pelo e-mail informado.
               </p>
 
-              <div className="border border-[#e8e4dc] bg-[#faf9f6] p-5">
+              <div className="border cv-inst-border cv-inst-field p-5">
 
-                <p className="mb-3 text-xs uppercase tracking-widest text-gray-500">
+                <p className="mb-3 text-xs uppercase tracking-widest cv-inst-muted">
                   Protocolo de atendimento
                 </p>
 
-                <p className="break-all font-mono text-sm text-[#171614]">
+                <p className="break-all font-mono text-sm cv-inst-ink">
                   {protocolo}
                 </p>
 
                 <button
                   type="button"
                   onClick={copiarProtocolo}
-                  className="mx-auto mt-4 flex items-center gap-2 text-xs text-[#a8874d] hover:text-[#171614]"
+                  className="mx-auto mt-4 flex items-center gap-2 text-xs cv-inst-accent cv-inst-hover-ink"
                 >
                   <Copy size={14} />
                   {copiado ? 'Protocolo copiado' : 'Copiar protocolo'}
@@ -203,14 +203,14 @@ export default function Contato() {
 
               </div>
 
-              <p className="text-xs leading-relaxed text-gray-500">
+              <p className="text-xs leading-relaxed cv-inst-muted">
                 Guarde este protocolo para futuras consultas
                 com nossa equipe de atendimento.
               </p>
 
               <Link
                 to="/"
-                className="block bg-[#c6a66a] px-6 py-3 text-xs font-semibold uppercase tracking-widest text-[#171614] transition hover:bg-[#d7ba85]"
+                className="block cv-inst-button px-6 py-3 text-xs font-semibold uppercase tracking-widest transition"
               >
                 Voltar ao início
               </Link>
@@ -221,11 +221,11 @@ export default function Contato() {
 
             <>
 
-              <h2 className="font-serif text-2xl text-[#171614]">
+              <h2 className="font-serif text-2xl cv-inst-ink">
                 Envie sua mensagem
               </h2>
 
-              <p className="mb-8 mt-3 text-sm leading-relaxed text-gray-500">
+              <p className="mb-8 mt-3 text-sm leading-relaxed cv-inst-muted">
                 Preencha os campos abaixo para entrar em contato
                 com nossa equipe.
               </p>
@@ -235,7 +235,7 @@ export default function Contato() {
                 <div>
                   <label
                     htmlFor="contato-nome"
-                    className="mb-2 block text-sm text-gray-700"
+                    className="mb-2 block text-sm cv-inst-muted"
                   >
                     Nome completo
                   </label>
@@ -258,7 +258,7 @@ export default function Contato() {
                 <div>
                   <label
                     htmlFor="contato-email"
-                    className="mb-2 block text-sm text-gray-700"
+                    className="mb-2 block text-sm cv-inst-muted"
                   >
                     E-mail
                   </label>
@@ -280,7 +280,7 @@ export default function Contato() {
                 <div>
                   <label
                     htmlFor="contato-assunto"
-                    className="mb-2 block text-sm text-gray-700"
+                    className="mb-2 block text-sm cv-inst-muted"
                   >
                     Assunto
                   </label>
@@ -307,7 +307,7 @@ export default function Contato() {
                 <div>
                   <label
                     htmlFor="contato-mensagem"
-                    className="mb-2 block text-sm text-gray-700"
+                    className="mb-2 block text-sm cv-inst-muted"
                   >
                     Mensagem
                   </label>
@@ -325,7 +325,7 @@ export default function Contato() {
                     className={`${campoClasse} resize-y`}
                   />
 
-                  <p className="mt-2 text-right text-xs text-gray-400">
+                  <p className="mt-2 text-right text-xs cv-inst-muted">
                     {mensagem.length}/3000 caracteres
                   </p>
 
@@ -340,19 +340,19 @@ export default function Contato() {
                     disabled={enviando}
                     checked={ciencia}
                     onChange={(e) => setCiencia(e.target.checked)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-[#a8874d]"
+                    className="mt-1 h-4 w-4 shrink-0 cv-inst-check"
                   />
 
                   <label
                     htmlFor="contato-privacidade"
-                    className="text-xs leading-relaxed text-gray-500"
+                    className="text-xs leading-relaxed cv-inst-muted"
                   >
                     Li a{' '}
                     <Link
                       to="/politica-de-privacidade"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#a8874d] underline"
+                      className="cv-inst-accent underline"
                     >
                       Política de Privacidade
                     </Link>
@@ -389,7 +389,7 @@ export default function Contato() {
 
                 ) : (
 
-                  <p className="text-sm text-red-600">
+                  <p className="text-sm cv-inst-error-text">
                     Formulário temporariamente indisponível.
                     Utilize nosso e-mail de atendimento.
                   </p>
@@ -399,7 +399,7 @@ export default function Contato() {
                 {erro && (
                   <div
                     role="alert"
-                    className="flex items-start gap-3 border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                    className="flex items-start gap-3 border cv-inst-error p-4 text-sm cv-inst-error-text"
                   >
                     <AlertCircle size={18} className="shrink-0" />
                     <p>{erro}</p>
@@ -414,7 +414,7 @@ export default function Contato() {
                     !ciencia ||
                     !siteKey
                   }
-                  className="flex w-full items-center justify-center gap-3 bg-[#c6a66a] px-6 py-4 text-xs font-semibold uppercase tracking-widest text-[#171614] transition hover:bg-[#d7ba85] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-3 cv-inst-button px-6 py-4 text-xs font-semibold uppercase tracking-widest transition disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Send size={16} />
 
@@ -434,71 +434,71 @@ export default function Contato() {
         {/* Informações de atendimento */}
         <aside className="space-y-5">
 
-          <div className="border border-[#e8e4dc] bg-white p-6">
+          <div className="border cv-inst-border cv-inst-card p-6">
 
             <Mail
               size={28}
               strokeWidth={1.4}
-              className="mb-4 text-[#a8874d]"
+              className="mb-4 cv-inst-accent"
             />
 
-            <h3 className="font-serif text-xl text-[#171614]">
+            <h3 className="font-serif text-xl cv-inst-ink">
               Atendimento por e-mail
             </h3>
 
-            <p className="mt-3 text-sm leading-relaxed text-gray-500">
+            <p className="mt-3 text-sm leading-relaxed cv-inst-muted">
               Você também pode entrar em contato diretamente
               pelo nosso e-mail institucional.
             </p>
 
             <a
               href="mailto:suporte@celevari.com.br"
-              className="mt-4 block break-all text-sm text-[#a8874d] transition hover:text-[#171614]"
+              className="mt-4 block break-all text-sm cv-inst-accent transition cv-inst-hover-ink"
             >
               suporte@celevari.com.br
             </a>
 
           </div>
 
-          <div className="border border-[#e8e4dc] bg-white p-6">
+          <div className="border cv-inst-border cv-inst-card p-6">
 
             <MessageCircle
               size={28}
               strokeWidth={1.4}
-              className="mb-4 text-[#a8874d]"
+              className="mb-4 cv-inst-accent"
             />
 
-            <h3 className="font-serif text-xl text-[#171614]">
+            <h3 className="font-serif text-xl cv-inst-ink">
               Dúvidas sobre a plataforma?
             </h3>
 
-            <p className="mt-3 text-sm leading-relaxed text-gray-500">
+            <p className="mt-3 text-sm leading-relaxed cv-inst-muted">
               Conheça o funcionamento da Celevari e descubra
               como participar das celebrações.
             </p>
 
             <Link
               to="/como-funciona"
-              className="mt-4 inline-block text-sm text-[#a8874d] hover:text-[#171614]"
+              className="mt-4 inline-block text-sm cv-inst-accent cv-inst-hover-ink"
             >
               Saiba como funciona
             </Link>
 
           </div>
 
-          <div className="rounded-xl bg-[#171614] p-6">
+          <div className="rounded-xl cv-inst-card border cv-inst-border p-6">
 
             <ShieldCheck
               size={28}
               strokeWidth={1.4}
-              className="mb-4 text-[#c6a66a]"
+              className="mb-4 cv-inst-accent"
             />
 
-            <h3 className="font-serif text-xl text-white">
+            <h3 className="font-serif text-xl cv-inst-ink">
               Sua segurança importa
             </h3>
 
-            <p className="mt-3 text-sm leading-relaxed text-white/60">
+            <p className="mt-3 text-sm leading-relaxed cv-inst-muted">
               Nunca informe senhas, códigos de autenticação
               ou dados bancários em suas mensagens.
             </p>

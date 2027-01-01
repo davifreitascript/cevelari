@@ -34,24 +34,24 @@ export default function Sobre() {
 
       <section className="space-y-5">
 
-        <h2 className="font-serif text-3xl text-[#171614]">
+        <h2 className="font-serif text-3xl cv-inst-ink">
           Nossa essência
         </h2>
 
-        <p className="leading-relaxed text-gray-600">
+        <p className="leading-relaxed cv-inst-muted">
           A Celevari nasceu com o propósito de transformar
           conquistas acadêmicas em experiências ainda mais
           significativas.
         </p>
 
-        <p className="leading-relaxed text-gray-600">
+        <p className="leading-relaxed cv-inst-muted">
           Sabemos que uma formatura representa muito mais
           do que a conclusão de um curso. Ela carrega anos
           de dedicação, desafios superados, aprendizados
           e histórias que merecem ser compartilhadas.
         </p>
 
-        <p className="leading-relaxed text-gray-600">
+        <p className="leading-relaxed cv-inst-muted">
           Por isso, desenvolvemos uma plataforma que aproxima
           formandos, familiares e amigos, criando novas
           possibilidades de celebrar e participar dessas conquistas.
@@ -59,13 +59,13 @@ export default function Sobre() {
 
       </section>
 
-      <section className="border-y border-[#e8e4dc] py-10">
+      <section className="border-y cv-inst-border py-10">
 
-        <p className="mb-4 text-xs uppercase tracking-[0.25em] text-[#a8874d]">
+        <p className="mb-4 text-xs uppercase tracking-[0.25em] cv-inst-accent">
           Nosso propósito
         </p>
 
-        <h2 className="max-w-2xl font-serif text-3xl leading-snug text-[#171614] sm:text-4xl">
+        <h2 className="max-w-2xl font-serif text-3xl leading-snug cv-inst-ink sm:text-4xl">
           Transformar momentos de conquista em memórias
           que permanecem.
         </h2>
@@ -74,7 +74,7 @@ export default function Sobre() {
 
       <section className="space-y-6">
 
-        <h2 className="font-serif text-3xl text-[#171614]">
+        <h2 className="font-serif text-3xl cv-inst-ink">
           O que nos move
         </h2>
 
@@ -83,20 +83,20 @@ export default function Sobre() {
           {valores.map(({ icone: Icone, titulo, descricao }) => (
             <article
               key={titulo}
-              className="rounded-xl border border-[#e8e4dc] bg-white p-6"
+              className="rounded-xl border cv-inst-border cv-inst-card p-6"
             >
 
               <Icone
                 size={30}
                 strokeWidth={1.4}
-                className="mb-5 text-[#a8874d]"
+                className="mb-5 cv-inst-accent"
               />
 
-              <h3 className="mb-3 font-serif text-xl text-[#171614]">
+              <h3 className="mb-3 font-serif text-xl cv-inst-ink">
                 {titulo}
               </h3>
 
-              <p className="text-sm leading-relaxed text-gray-500">
+              <p className="text-sm leading-relaxed cv-inst-muted">
                 {descricao}
               </p>
 
@@ -107,24 +107,24 @@ export default function Sobre() {
 
       </section>
 
-      <section className="rounded-xl bg-[#171614] px-6 py-12 text-center sm:px-12">
+      <section className="rounded-xl cv-inst-card border cv-inst-border px-6 py-12 text-center sm:px-12">
 
-        <p className="mb-4 text-xs uppercase tracking-[0.25em] text-[#c6a66a]">
+        <p className="mb-4 text-xs uppercase tracking-[0.25em] cv-inst-accent">
           Celevari
         </p>
 
-        <h2 className="font-serif text-3xl text-white">
+        <h2 className="font-serif text-3xl cv-inst-ink">
           Toda conquista tem uma história.
         </h2>
 
-        <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-white/60">
+        <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed cv-inst-muted">
           Conheça as histórias de quem está celebrando
           uma nova etapa da vida.
         </p>
 
         <Link
           to="/formandos"
-          className="mt-8 inline-block bg-[#c6a66a] px-8 py-3 text-xs font-semibold uppercase tracking-widest text-[#171614] transition hover:bg-[#d7ba85]"
+          className="mt-8 inline-block cv-inst-button px-8 py-3 text-xs font-semibold uppercase tracking-widest transition"
         >
           Conhecer os formandos
         </Link>

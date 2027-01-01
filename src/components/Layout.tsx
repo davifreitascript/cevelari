@@ -6,10 +6,16 @@ import ScrollProgress from './ScrollProgress'
 import AvisoManutencao from './AvisoManutencao'
 import '../styles/publico-motion.css'
 import '../styles/home-theme.css'
+import '../styles/institucional-theme.css'
+
+const rotasInstitucionais = new Set([
+  '/sobre', '/changelog', '/como-funciona', '/contato', '/termos-de-uso', '/politica-de-privacidade',
+])
 
 function Layout() {
   const { pathname } = useLocation()
   const isHome = pathname === '/'
+  const isInstitucional = rotasInstitucionais.has(pathname.replace(/\/+$/, ''))
   const aviso = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -28,7 +34,7 @@ function Layout() {
   }, [])
 
   return (
-    <div className={isHome ? "min-h-screen cv-home-layout" : "min-h-screen"}>
+    <div className={isHome ? "min-h-screen cv-home-layout" : isInstitucional ? "min-h-screen cv-institucional-layout" : "min-h-screen"}>
       <ScrollProgress />
       <div className="cv-public-header fixed inset-x-0 top-0 z-50">
         <div ref={aviso}><AvisoManutencao /></div>

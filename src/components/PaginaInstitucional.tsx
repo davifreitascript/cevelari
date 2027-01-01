@@ -17,27 +17,27 @@ export default function PaginaInstitucional({
   children,
 }: PaginaInstitucionalProps) {
   return (
-    <main className="min-h-screen bg-[#faf9f6]">
+    <main className="min-h-screen cv-institucional">
 
-      <section className="border-b border-[#e8e4dc] bg-white px-6 py-16 sm:py-24">
+      <section className="border-b cv-inst-border cv-inst-header px-6 py-16 sm:py-24">
 
         <div className="mx-auto max-w-4xl text-center">
 
-          <p className="mb-5 text-xs font-medium uppercase tracking-[0.3em] text-[#a8874d]">
+          <p className="mb-5 text-xs font-medium uppercase tracking-[0.3em] cv-inst-accent">
             {categoria}
           </p>
 
-          <h1 className="font-serif text-4xl text-[#171614] sm:text-5xl lg:text-6xl">
+          <h1 className="font-serif text-4xl cv-inst-ink sm:text-5xl lg:text-6xl">
             {titulo}
           </h1>
 
           {descricao && (
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-gray-500 sm:text-lg">
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed cv-inst-muted sm:text-lg">
               {descricao}
             </p>
           )}
 
-          <div className="mx-auto mt-8 h-px w-16 bg-[#c6a66a]" />
+          <div className="mx-auto mt-8 h-px w-16 cv-inst-accent-line" />
 
         </div>
 
@@ -47,7 +47,7 @@ export default function PaginaInstitucional({
 
         <Link
           to="/"
-          className="mb-10 inline-flex items-center gap-2 text-sm text-gray-500 transition hover:text-[#a8874d]"
+          className="mb-10 inline-flex items-center gap-2 text-sm cv-inst-muted transition cv-inst-hover-accent"
         >
           <ArrowLeft size={16} />
           Voltar ao início

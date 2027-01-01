@@ -1,7 +1,7 @@
-/* Somente a página inicial (incluindo a tela pública de acesso).
-   Superfícies contínuas, letras e ícones com contraste em ambos os temas. */
+/* Paleta pública compartilhada pela home, acesso e páginas institucionais. */
 .cv-home-layout,
-.cv-home-access {
+.cv-home-access,
+.cv-institucional-layout {
   --home-bg: #171614;
   --home-ink: #f5f1e9;
   --home-muted: #c1bbb1;
@@ -10,15 +10,15 @@
   background:var(--home-bg);
   color:var(--home-ink);
 }
-html[data-theme="light"] :is(.cv-home-layout,.cv-home-access) {
+html[data-theme="light"] :is(.cv-home-layout,.cv-home-access,.cv-institucional-layout) {
   --home-bg:#fff;
   --home-ink:#241f19;
   --home-muted:#595650;
   --home-accent:#79591f;
   --home-line:#dedbd4;
 }
-html[data-theme="light"]:has(.cv-home-layout,.cv-home-access) { background:#fff; }
-html[data-theme="dark"]:has(.cv-home-layout,.cv-home-access) { background:#171614; color-scheme:dark; }
+html[data-theme="light"]:has(.cv-home-layout,.cv-home-access,.cv-institucional-layout) { background:#fff; }
+html[data-theme="dark"]:has(.cv-home-layout,.cv-home-access,.cv-institucional-layout) { background:#171614; color-scheme:dark; }
 .cv-home-layout .cv-home,
 .cv-home-layout .cv-rodape,
 .cv-home-layout .cv-header-actions {
