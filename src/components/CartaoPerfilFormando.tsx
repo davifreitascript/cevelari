@@ -1,10 +1,11 @@
 import SeloVerificado from './SeloVerificado'
 import { useSelosVerificados } from '../hooks/useSelosVerificados'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { GraduationCap, CalendarDays } from 'lucide-react'
 import { formatarEntradaCelevari } from '../lib/entradaCelevari'
 import { useAvatarConta } from '../context/AvatarContaContext'
 import ImagemProtegida from './ImagemProtegida'
+import VisualizadorMidiaPerfil from './VisualizadorMidiaPerfil'
 import { avatarOficial, imagemPerfil, bucketPerfil, bucketPerfilAdmin, type FormandoBase, type Personalizacao } from '../lib/perfilFormando'
 import '../styles/perfil-formando.css'
 
@@ -18,15 +19,23 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
   const avatar = previaAvatar || (!ocultarAvatar ? (conta.perfilId===formando.id ? conta.foto : avatarOficial(perfil?.avatar_path, formando.id, formando.foto_url,bucket)) : null)
   const capa = previaCapa || (!ocultarCapa ? imagemPerfil(perfil?.capa_path, formando.id,bucket) : null)
   const nome=perfil?.nome_exibicao ?? formando.nome
+  const [visualizar, setVisualizar] = useState<'avatar' | 'capa' | null>(null)
+  const midia = visualizar === 'avatar' ? avatar : visualizar === 'capa' ? capa : null
   const entrada=formatarEntradaCelevari(formando.entrada)
   return <article className={'cf-perfil' + (compacto ? ' cf-compacto' : '')}>
     <div className="cf-capa">
-      {capa && <ImagemProtegida src={capa} alt="" loading={compacto ? 'lazy' : 'eager'} className="cf-capa-img" style={{ objectPosition: 'center ' + (perfil?.posicao_capa ?? 50) + '%' }} />}
+      {capa && (compacto ? <ImagemProtegida src={capa} alt="" loading="lazy" className="cf-capa-img" style={{ objectPosition: 'center ' + (perfil?.posicao_capa ?? 50) + '%' }} /> :
+        <button type="button" className="cf-media-expandir" aria-haspopup="dialog" aria-label={'Ampliar banner de ' + nome} onClick={() => setVisualizar('capa')}>
+          <ImagemProtegida src={capa} alt="" className="cf-capa-img" style={{ objectPosition: 'center ' + (perfil?.posicao_capa ?? 50) + '%' }} />
+        </button>)}
     </div>
     <div className="cf-corpo">
       <div className="cf-topo">
         <div className="cf-avatar">
-          {avatar ? <ImagemProtegida src={avatar} alt={'Foto de ' + nome} className="cf-avatar-img" loading={compacto ? 'lazy' : 'eager'} /> : <span aria-hidden="true">{nome.charAt(0).toUpperCase()}</span>}
+          {avatar ? (compacto ? <ImagemProtegida src={avatar} alt={'Foto de ' + nome} className="cf-avatar-img" loading="lazy" /> :
+            <button type="button" className="cf-media-expandir" aria-haspopup="dialog" aria-label={'Ampliar foto de ' + nome} onClick={() => setVisualizar('avatar')}>
+              <ImagemProtegida src={avatar} alt="" className="cf-avatar-img" />
+            </button>) : <span aria-hidden="true">{nome.charAt(0).toUpperCase()}</span>}
         </div>
         {acoes && <div className="cf-acoes">{acoes}</div>}
       </div>
@@ -40,5 +49,8 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
       </div>
       {!compacto && social && <div className="cf-social-slot">{social}</div>}
     </div>
+    {!compacto && midia && visualizar && <VisualizadorMidiaPerfil key={visualizar + ':' + midia} src={midia}
+      titulo={(visualizar === 'avatar' ? 'Foto de ' : 'Banner de ') + nome}
+      fechar={() => setVisualizar(null)} />}
   </article>
 }
