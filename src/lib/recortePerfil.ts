@@ -1,7 +1,7 @@
 export type AjusteImagem = { zoom: number; x: number; y: number; giro: number }
 export type DestinoImagem = 'avatar' | 'capa'
 export const AJUSTE_INICIAL: AjusteImagem = { zoom: 1, x: 50, y: 50, giro: 0 }
-export const formatoRecorte = { avatar: { largura: 768, altura: 960 }, capa: { largura: 1600, altura: 400 } }
+export const formatoRecorte = { avatar: { largura: 768, altura: 768 }, capa: { largura: 1600, altura: 400 } }
 export const limitar = (n: number, minimo: number, maximo: number) => Math.max(minimo, Math.min(maximo, n))
 
 export function calcularRecorte(w: number, h: number, proporcao: number, ajuste: AjusteImagem) {
@@ -45,7 +45,7 @@ export function desenharPrevia(canvas:HTMLCanvasElement,imagem:HTMLImageElement,
   ctx.drawImage(imagem,-imagem.naturalWidth/2,-imagem.naturalHeight/2)
   ctx.restore()
   const contorno=()=>{
-    if(destino==='avatar'&&typeof ctx.roundRect==='function') ctx.roundRect(j.x,j.y,j.w,j.h,Math.min(j.w,j.h)*.10)
+    if(destino==='avatar'){ctx.moveTo(j.x+j.w,j.y+j.h/2);ctx.arc(j.x+j.w/2,j.y+j.h/2,j.w/2,0,2*Math.PI)}
     else ctx.rect(j.x,j.y,j.w,j.h)
   }
   ctx.beginPath();ctx.rect(0,0,w,h);contorno();ctx.fillStyle='rgba(18,17,16,.58)';ctx.fill('evenodd')
