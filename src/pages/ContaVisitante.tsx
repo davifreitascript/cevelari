@@ -12,7 +12,7 @@ export default function ContaVisitante() {
   const { session, signOut, isAdmin, isModerador, moderadorLoading, isFormando, adminLoading, formandoLoading } = useAuth()
   const selos=useSelosVerificados([],true)
   const navigate = useNavigate()
-  const inscricao = useSolicitacaoCadastro(!isAdmin && !isFormando ? session?.user.id ?? null : null)
+  const inscricao = useSolicitacaoCadastro(!isAdmin && !isModerador && !isFormando && !adminLoading && !moderadorLoading && !formandoLoading ? session?.user.id ?? null : null)
   const [avisos,setAvisos]=useState<{id:string;motivo:string;criado_em:string}[]>([])
   useEffect(()=>{let ativo=true;void (async()=>{try{const {data,error}=await supabase.rpc('minhas_advertencias');if(ativo&&!error)setAvisos(data??[])}catch{/* indisponível */}})();return()=>{ativo=false}},[session?.user.id])
   const [saindo, setSaindo] = useState(false)
@@ -22,13 +22,16 @@ export default function ContaVisitante() {
     try { await signOut(); navigate('/login', { replace: true }) }
     catch { setErro('Não foi possível sair. Tente novamente.'); setSaindo(false) }
   }
-  return <main className="mx-auto max-w-xl px-6 py-16">
+  return <main className="mx-auto max-w-xl px-6 py-16 text-white">
     <h1 className="font-serif text-3xl">Minha conta<SeloVerificado nivel={selos.proprio}/></h1>
     <section className="mt-6 space-y-4 rounded-xl border border-[#c5a46d]/30 p-6">
-      <p className="text-sm opacity-70">E-mail verificado</p>
+      <p className="text-sm text-gray-400">E-mail verificado</p>
       <p className="break-all font-medium">{session?.user.email}</p>
       {adminLoading || moderadorLoading || formandoLoading ? <p role="status">Verificando acesso…</p> : isAdmin || isModerador || isFormando ? (
-        <Link className="block underline" to={isAdmin ? '/admin' : isModerador ? '/moderador' : '/formando/painel'}>Acessar meu painel</Link>
+        <>
+          <Link className="block underline" to={isAdmin ? '/admin' : isModerador ? '/moderador' : '/formando/painel'}>Acessar meu painel</Link>
+          <Link className="block underline" to={isAdmin ? '/admin/seguranca' : isModerador ? '/moderador/seguranca' : '/formando/seguranca'}>Segurança da conta</Link>
+        </>
       ) : <>
         <p>Você tem acesso à Celevari como visitante.</p>
         <SocialFormando formandoId={null}/>
