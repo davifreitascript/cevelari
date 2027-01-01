@@ -2,10 +2,11 @@ import { avatarOficial } from '../lib/perfilFormando'
 import ImagemProtegida from '../components/ImagemProtegida'
 import { useToast } from '../context/ToastContext'
 import NumeroPainel from '../components/NumeroPainel'
+import BotaoCopiarId from '../components/BotaoCopiarId'
 import '../styles/painel-motion.css'
 import '../styles/admin-formandos.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Eye, EyeOff, GraduationCap, Copy, RefreshCw, Search, Archive, UserRound, CalendarDays, ArrowDownUp, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eye, EyeOff, GraduationCap, RefreshCw, Search, Archive, UserRound, CalendarDays, ArrowDownUp, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import PainelSidebar from '../components/PainelSidebar'
 import { useAuth } from '../context/AuthContext'
@@ -111,15 +112,6 @@ export default function AdminFormandos() {
         void consultarFormandos()
         return () => { requisicao.current += 1 }
     }, [consultarFormandos])
-
-    async function copiarIdentificador(id: string) {
-        try {
-            await navigator.clipboard.writeText(id)
-            notificar('sucesso', 'ID do formando copiado.')
-        } catch {
-            notificar('erro', 'Não foi possível copiar. Selecione o ID para copiá-lo manualmente.')
-        }
-    }
 
     async function alterarPublicacao(formando: Formando) {
         setAcaoId(formando.id)
@@ -311,9 +303,7 @@ export default function AdminFormandos() {
                                     <div className="cv-af-record-meta">
                                         <time dateTime={f.created_at} className="cv-af-date"><CalendarDays size={15} aria-hidden="true" /><span className="sr-only">Cadastro: </span>{Number.isFinite(new Date(f.created_at).getTime()) ? formatoData.format(new Date(f.created_at)) : '—'}</time>
                                         <div className="cv-af-record-actions">
-                                            <button type="button" data-tooltip="Copiar ID" aria-label={'Copiar ID de ' + f.nome} onClick={() => copiarIdentificador(f.id)} className="cv-af-action">
-                                                <Copy size={17} strokeWidth={1.8} aria-hidden="true" />
-                                            </button>
+                                            <BotaoCopiarId id={f.id} nome={f.nome} />
                                             {f.arquivado_em ? <span className="cv-af-archived">Histórico preservado</span> : <>
                                             <button type="button" data-tooltip={f.publicado ? 'Ocultar' : 'Publicar'} aria-label={(f.publicado ? 'Ocultar ' : 'Publicar ') + f.nome} disabled={bloqueado} onClick={() => alterarPublicacao(f)} className="cv-af-action">
                                                 {f.publicado ? <EyeOff size={17} strokeWidth={1.8} aria-hidden="true" /> : <Eye size={17} strokeWidth={1.8} aria-hidden="true" />}
