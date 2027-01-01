@@ -6,7 +6,7 @@ test('perfil organiza identidade, biografia, informações e seguidores nesta or
  const card=ler('src/components/CartaoPerfilFormando.tsx')
  const pos=['className="cf-nome"','className="cf-username"','className="cf-bio"','className="cf-metadados"','className="cf-social-slot"'].map(s=>card.indexOf(s))
  assert.ok(pos.every((v,i)=>v>=0&&(i===0||v>pos[i-1])))
- assert.match(card,/<CalendarDays[^>]*\/><span>Desde \{entrada\}/)
+ assert.doesNotMatch(card,/CalendarDays|formatarEntradaCelevari|cf-entrada/)
  assert.doesNotMatch(card,/detalhePrivado/)
  assert.match(card,/!compacto && social/)
 })

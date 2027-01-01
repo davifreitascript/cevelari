@@ -27,18 +27,19 @@ export function AvatarContaProvider({children}:{children:ReactNode}) {
   const [registro, setRegistro] = useState<Registro|null>(null)
   const [revisao, setRevisao] = useState(0)
   const tentativaImportacao = useRef('')
-  const atualizar = useCallback((confirmado?:{perfilId:string;path:string|null})=>{
-    if(confirmado)setRegistro(anterior=>anterior?.perfilId===confirmado.perfilId && anterior.path!==confirmado.path
-      ? {...anterior,path:confirmado.path,foto:null} : anterior)
+  const atualizar = useCallback((confirmado?:{perfilId:string;path:string|null;capaPath:string|null;posicaoCapa:number})=>{
+    if(confirmado)setRegistro(anterior=>anterior?.perfilId===confirmado.perfilId && anterior.chave===chave
+      ? {...anterior,path:confirmado.path,capaPath:confirmado.capaPath,posicaoCapa:confirmado.posicaoCapa,foto:anterior.path===confirmado.path?anterior.foto:avatarOficial(confirmado.path,confirmado.perfilId,null,equipe?bucketPerfilAdmin:bucketPerfil)} : anterior)
     setRevisao(v=>v+1)
-  },[])
+  },[chave,equipe])
   useEffect(()=>{
+    if(!chave)return
     const foco=()=>{if(document.visibilityState==='visible')atualizar()}
     window.addEventListener('focus',foco)
     document.addEventListener('visibilitychange',foco)
-    const timer=window.setInterval(foco,30000)
+    const timer=window.setInterval(foco,10000)
     return ()=>{window.removeEventListener('focus',foco);document.removeEventListener('visibilitychange',foco);window.clearInterval(timer)}
-  },[atualizar])
+  },[atualizar,chave])
   useEffect(()=>{
     if(!chave){
       let ativo=true
@@ -48,7 +49,7 @@ export function AvatarContaProvider({children}:{children:ReactNode}) {
     let ativo=true
     async function carregar(){
       try {
-        let perfilId:string|null=null, nome:string|null=null, path:string|null=null, origem:string|null=null
+        let perfilId:string|null=null, nome:string|null=null, path:string|null=null, origem:string|null=null, capaPath:string|null=null, posicaoCapa=50
         const bucket=equipe?bucketPerfilAdmin:bucketPerfil
         if(equipe){
           const {data:pid,error}=await supabase.rpc('meu_perfil_admin_id')
@@ -57,30 +58,30 @@ export function AvatarContaProvider({children}:{children:ReactNode}) {
           if(typeof pid==='string' && pid){
             const {data,error:falha}=await supabase.rpc('admin_perfil_meu')
             if(falha||data?.formando?.id!==pid)throw falha??new Error('Perfil indisponível')
-            perfilId=pid; nome=data.formando.nome; path=data.perfil?.avatar_path??null
+            perfilId=pid; nome=data.formando.nome; path=data.perfil?.avatar_path??null; capaPath=data.perfil?.capa_path??null; posicaoCapa=data.perfil?.posicao_capa??50
             origem=avatarOficial(path,pid,null,bucket)
           }
         }else if(formando){
           const [perfil,cadastro]=await Promise.all([
-            supabase.from('perfis_formandos').select('avatar_path,nome_exibicao').eq('formando_id',formando).maybeSingle(),
+            supabase.from('perfis_formandos').select('avatar_path,nome_exibicao,capa_path,posicao_capa').eq('formando_id',formando).maybeSingle(),
             supabase.from('formandos').select('nome,foto_url').eq('id',formando).maybeSingle(),
           ])
           if(perfil.error||cadastro.error||!cadastro.data)throw new Error('Perfil indisponível')
-          perfilId=formando;nome=perfil.data?.nome_exibicao??cadastro.data.nome;path=perfil.data?.avatar_path??null
+          perfilId=formando;nome=perfil.data?.nome_exibicao??cadastro.data.nome;path=perfil.data?.avatar_path??null; capaPath=perfil.data?.capa_path??null; posicaoCapa=perfil.data?.posicao_capa??50
           origem=avatarOficial(path,formando,cadastro.data.foto_url,bucket)
         }
         if(!ativo)return
         // A referência oficial permanece estável; o componente protegido resolve os bytes por sessão.
         const foto=origem
-        const novo={chave,perfilId,nome,path,foto,pronto:true}
-        setRegistro(novo)
+        const novo={chave,perfilId,nome,path,foto,capaPath,posicaoCapa,pronto:true}
+        setRegistro(anterior=>anterior?.chave===chave&&anterior.perfilId===perfilId&&anterior.nome===nome&&anterior.path===path&&anterior.foto===foto&&anterior.capaPath===capaPath&&anterior.posicaoCapa===posicaoCapa&&anterior.pronto?anterior:novo)
         // Não enviar a URL Google do cliente; só o servidor sabe se houve cadastro inicial.
         if(perfilId && tentativaImportacao.current!==chave){
           tentativaImportacao.current=chave
           void importarAvatarInicial(bucket).catch(()=>{/* Importação opcional; perfil continua utilizável. */})
         }
       }catch{
-        if(ativo){setRegistro({...avatarVazio,chave})}
+        if(ativo){setRegistro(anterior=>anterior?.chave===chave?anterior:{...avatarVazio,chave})}
       }
     }
     void carregar()

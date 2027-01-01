@@ -4,8 +4,10 @@ export interface AvatarConta {
   nome: string | null
   foto: string | null
   path: string | null
+  capaPath: string | null
+  posicaoCapa: number
   pronto: boolean
 }
-export const avatarVazio: AvatarConta = {perfilId:null,nome:null,foto:null,path:null,pronto:false}
-export const AvatarContaContext = createContext<AvatarConta & { atualizar: (confirmado?: {perfilId:string;path:string|null}) => void }>({...avatarVazio, atualizar:()=>{}})
+export const avatarVazio: AvatarConta = {perfilId:null,nome:null,foto:null,path:null,capaPath:null,posicaoCapa:50,pronto:false}
+export const AvatarContaContext = createContext<AvatarConta & { atualizar: (confirmado?: {perfilId:string;path:string|null;capaPath:string|null;posicaoCapa:number}) => void }>({...avatarVazio, atualizar:()=>{}})
 export function useAvatarConta() { return useContext(AvatarContaContext) }

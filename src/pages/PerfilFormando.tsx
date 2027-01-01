@@ -27,12 +27,9 @@ function PerfilIndividual({id}:{id:string}) {
         if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error('ID inválido')
         const { data,error } = await supabase.rpc('listar_formandos_publicos').eq('id',id).maybeSingle()
         if (error || !data) throw error ?? new Error('Não encontrado')
-        const [resultado,entrada] = await Promise.all([
-          supabase.from('perfis_formandos').select(camposPerfil).eq('formando_id',id).maybeSingle(),
-          supabase.rpc('perfil_entrada',{p_formando_id:id})
-        ])
+        const resultado = await supabase.from('perfis_formandos').select(camposPerfil).eq('formando_id',id).maybeSingle()
         if (!ativo) return
-        setFormando({...data as FormandoBase,entrada:entrada.error?null:entrada.data}); setPerfil(resultado.data ?? null);setFalhaPerfil(Boolean(resultado.error))
+        setFormando(data as FormandoBase); setPerfil(resultado.data ?? null);setFalhaPerfil(Boolean(resultado.error))
       } catch { if(ativo) setErro('Este perfil não está disponível.') }
       finally { if(ativo) setLoading(false) }
     }

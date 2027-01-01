@@ -12,11 +12,10 @@ import type { AjusteImagem, DestinoImagem } from '../lib/recortePerfil'
 import { useFotoPreview } from '../hooks/useFotoPreview'
 import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
-import MidiasModeracao from './MidiasModeracao'
 import { useAuth } from '../context/AuthContext'
 import { useAvatarConta } from '../context/AvatarContaContext'
 import { useComplementosPerfil } from '../hooks/useComplementosPerfil'
-import { camposDetalhes, complementosPadrao, moldurasPerfil, type ComplementosPerfil } from '../lib/complementosPerfil'
+import { camposDetalhes, complementosPadrao, type ComplementosPerfil } from '../lib/complementosPerfil'
 import { enviarMidiaModeracao } from '../lib/moderacaoPerfil'
 
 export default function EditorPerfilFormando({ formando, inicial, privadoInicial, indisponivel, administrador=false, publicadoInicial=false }: { formando: FormandoBase; inicial: Personalizacao | null; privadoInicial: PerfilPrivado; indisponivel: boolean; administrador?:boolean; publicadoInicial?:boolean }) {
@@ -32,7 +31,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
   }
   const {isAdmin}=useAuth()
   const direto=administrador&&isAdmin
-  const [avatarEditado,setAvatarEditado]=useState(false)
+  const [removerCapa,setRemoverCapa]=useState(false)
   const selos=useSelosVerificados([formando.id])
   const bucket=administrador?bucketPerfilAdmin:bucketPerfil
   const [publicacaoSalva,setPublicacaoSalva]=useState(publicadoInicial)
@@ -55,9 +54,12 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
   const dialogo = useRef<HTMLDialogElement>(null)
   const trava = useRef(false)
   const notificar = useToast()
-  const pathOficial=conta.pronto&&conta.perfilId===formando.id?conta.path:salvo.avatar_path
-  const fotoAtual = avatar.preview || (avatarEditado ? avatarOficial(rascunho.avatar_path, formando.id, formando.foto_url,bucket) : conta.perfilId===formando.id ? conta.foto : avatarOficial(pathOficial, formando.id, formando.foto_url,bucket))
-  const capaAtual = capa.preview || imagemPerfil(rascunho.capa_path, formando.id,bucket)
+  const propria=conta.pronto&&conta.perfilId===formando.id
+  const pathOficial=propria?conta.path:salvo.avatar_path
+  const capaOficial=propria?conta.capaPath:salvo.capa_path
+  const posicaoOficial=propria?conta.posicaoCapa:salvo.posicao_capa
+  const fotoAtual = avatar.preview || (propria ? conta.foto : avatarOficial(pathOficial, formando.id, formando.foto_url,bucket))
+  const capaAtual = capa.preview || (!removerCapa ? imagemPerfil(capaOficial, formando.id,bucket) : null)
 
   useLayoutEffect(()=>{ if(aberto && !dialogo.current?.open) dialogo.current?.showModal() },[aberto])
 
@@ -65,7 +67,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
     if (indisponivel) { notificar('erro','Personalização indisponível. Recarregue a página para tentar novamente.'); return }
     if(!dadosComplementos){consultaComplementos.recarregar();notificar('erro','Carregando personalização. Tente novamente em instantes.');return}
     setComplementos({...dadosComplementos});setAba('aparencia')
-    setAvatarEditado(false);originais.current={}; setRascunho({...salvo,avatar_path:pathOficial});setNome(nomeAtual);setUsername(salvo.username??'');setPublicar(publicacaoSalva);setAgora(Date.now()); avatar.selecionar(null); capa.selecionar(null); setRecorte(null); setAberto(true)
+    setRemoverCapa(false);originais.current={}; setRascunho({...salvo,avatar_path:pathOficial,capa_path:capaOficial,posicao_capa:posicaoOficial});setNome(nomeAtual);setUsername(salvo.username??'');setPublicar(publicacaoSalva);setAgora(Date.now()); avatar.selecionar(null); capa.selecionar(null); setRecorte(null); setAberto(true)
   }
   function fechar() {
     if (trava.current) return
@@ -84,7 +86,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
     const original=originais.current[destino]
     if(original){setRecorte({arquivo:original.arquivo,destino,ajusteInicial:original.ajuste});return}
     const local=destino==='avatar'?avatar.arquivo:capa.arquivo
-    const path=destino==='avatar'?rascunho.avatar_path:rascunho.capa_path
+    const path=destino==='avatar'?pathOficial:capaOficial
     if(local){setRecorte({arquivo:local,destino});return}
     if(!path)return
     trava.current=true;setOcupado(true)
@@ -99,7 +101,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
     if(!recorte)return
     originais.current[recorte.destino]={arquivo:recorte.arquivo,ajuste}
     if(recorte?.destino==='avatar') avatar.selecionar(arquivo)
-    else if(recorte?.destino==='capa'){capa.selecionar(arquivo);setRascunho(p=>({...p,posicao_capa:50}))}
+    else if(recorte?.destino==='capa'){capa.selecionar(arquivo);setRemoverCapa(false)}
     setRecorte(null)
   }
   async function salvar(e: FormEvent<HTMLFormElement>) {
@@ -112,28 +114,23 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
     if(administrador&&publicar&&(!username||['Administrador','Moderador'].includes(normalizarNomePerfil(nome)))){notificar('erro','Escolha um nome e @usuário antes de publicar.');return}
     trava.current=true;setOcupado(true)
     try{
-      const novo={...rascunho,avatar_path:avatarEditado?rascunho.avatar_path:pathOficial,bio:rascunho.bio===null?null:rascunho.bio.trim()}
-      // O servidor confirma a autorização do administrador; os outros perfis aguardam revisão.
       let pendentes=0
-      if(avatar.arquivo){
-        const envio=await enviarMidiaModeracao(bucket,'avatar',avatar.arquivo,direto)
-        if(envio.pendente){pendentes++;novo.avatar_path=pathOficial}
-        else{if(!envio.path.startsWith(formando.id+'/'))throw new Error('MODERACAO_ENVIO_FALHOU');novo.avatar_path=envio.path}
-      }
-      if(capa.arquivo){
-        const envio=await enviarMidiaModeracao(bucket,'capa',capa.arquivo,direto)
-        if(envio.pendente){pendentes++;novo.capa_path=salvo.capa_path;novo.posicao_capa=salvo.posicao_capa}
-        else{if(!envio.path.startsWith(formando.id+'/'))throw new Error('MODERACAO_ENVIO_FALHOU');novo.capa_path=envio.path}
+      // A aprovação vincula a imagem no servidor; não reenviar caminhos antigos no salvamento.
+      for(const [destino,arquivo] of [['avatar',avatar.arquivo],['capa',capa.arquivo]] as const){
+        if(!arquivo)continue
+        const envio=await enviarMidiaModeracao(bucket,destino,arquivo,direto)
+        if(envio.pendente)pendentes++
+        else if(!envio.path.startsWith(formando.id+'/'))throw new Error('MODERACAO_ENVIO_FALHOU')
       }
       const params={
-        p_nome:novoNome,p_username:username||null,p_nascimento:privado.nascimento??null,p_bio:novo.bio,p_avatar_path:novo.avatar_path,
-        p_capa_path:novo.capa_path,p_cor:novo.cor,p_posicao_capa:novo.posicao_capa,p_complementos:complementos
+        p_nome:novoNome,p_username:username||null,p_nascimento:privado.nascimento??null,p_bio:rascunho.bio===null?null:rascunho.bio.trim(),
+        p_remover_capa:removerCapa,p_cor:rascunho.cor,p_complementos:complementos
       }
-      const {data,error}=administrador?await supabase.rpc('admin_perfil_salvar_v2',{...params,p_publicado:publicar}):await supabase.rpc('salvar_perfil_social_v2',params)
+      const {data,error}=await supabase.rpc('perfil_salvar_v3',{...params,p_equipe:administrador,p_publicado:publicar})
       if(error||!data?.perfil||!data?.privado||!data?.complementos)throw error??new Error('Perfil indisponível')
-      setSalvoComplementos(complementosPadrao(data.complementos));originais.current={};if(administrador)setPublicacaoSalva(Boolean(data.publicado));setSalvo(data.perfil);setRascunho(data.perfil);setPrivado(data.privado);conta.atualizar({perfilId:formando.id,path:data.perfil.avatar_path??null});setAgora(Date.now());setAberto(false);setRecorte(null)
+      setSalvoComplementos(complementosPadrao(data.complementos));originais.current={};if(administrador)setPublicacaoSalva(Boolean(data.publicado));setSalvo(data.perfil);setRascunho(data.perfil);setPrivado(data.privado);conta.atualizar({perfilId:formando.id,path:data.perfil.avatar_path??null,capaPath:data.perfil.capa_path??null,posicaoCapa:data.perfil.posicao_capa??50});setAgora(Date.now());setAberto(false);setRecorte(null)
       avatar.selecionar(null);capa.selecionar(null);dialogo.current?.close()
-      notificar('sucesso',pendentes?'Perfil salvo. As novas imagens aguardam revisão.':'Perfil atualizado com sucesso.')
+      notificar('sucesso',pendentes?'Perfil salvo. As imagens serão atualizadas automaticamente após a aprovação.':'Perfil atualizado com sucesso.')
     }catch(error){
       const mensagem=error && typeof error==='object' && 'message' in error?String(error.message):''
       if(mensagem.includes('MODERACAO_TEXTO_REJEITADO'))notificar('erro','O texto contém termos não permitidos. Revise o nome, usuário, biografia ou informações adicionais.')
@@ -170,13 +167,13 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
             {aba==='aparencia'&&<>
             <div className="cf-editor-visual">
               <div className="cf-editor-capa">
-                {capaAtual && <ImagemProtegida src={capaAtual} tamanho={640} alt="Prévia da capa" style={{objectPosition:'center '+rascunho.posicao_capa+'%'}}/>}
+                {capaAtual && <ImagemProtegida src={capaAtual} tamanho={640} alt="Prévia da capa" style={{objectPosition:'center '+(capa.preview?50:posicaoOficial)+'%'}}/>}
                 <div className="cf-capa-acoes">
                   <label className="cf-media-icon" data-tooltip="Escolher capa"><ImagePlus size={20}/><span className="sr-only">Escolher capa</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher imagem de capa" onChange={ev=>{selecionar(ev.target.files?.[0]??null,'capa');ev.target.value=''}}/></label>
-                  {(capa.arquivo||rascunho.capa_path)&&<><button type="button" className="cf-media-icon" data-tooltip="Ajustar capa" aria-label="Ajustar capa" onClick={()=>void reajustar('capa')}><Crop size={20}/></button><button type="button" className="cf-media-icon" data-tooltip="Remover capa" aria-label="Remover capa" onClick={()=>{delete originais.current.capa;capa.selecionar(null);setRascunho(p=>({...p,capa_path:null,posicao_capa:50}))}}><X size={20}/></button></>}
+                  {(capa.arquivo||(!removerCapa&&capaOficial))&&<><button type="button" className="cf-media-icon" data-tooltip="Ajustar capa" aria-label="Ajustar capa" onClick={()=>void reajustar('capa')}><Crop size={20}/></button><button type="button" className="cf-media-icon" data-tooltip="Remover capa" aria-label="Remover capa" onClick={()=>{delete originais.current.capa;capa.selecionar(null);setRemoverCapa(true)}}><X size={20}/></button></>}
                 </div>
               </div>
-              <div className="cf-editor-avatar" data-moldura={complementos.moldura}>
+              <div className="cf-editor-avatar">
                 {fotoAtual?<ImagemProtegida src={fotoAtual} tamanho={192} alt="Prévia da foto de perfil"/>:<span aria-hidden="true">{(nome.trim()||nomeAtual).charAt(0).toUpperCase()}</span>}
                 <label className="cf-upload-icon" data-tooltip="Escolher foto"><Camera size={20}/><span className="sr-only">Escolher foto de perfil</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto de perfil" onChange={ev=>{selecionar(ev.target.files?.[0]??null,'avatar');ev.target.value=''}}/></label>
               </div>
@@ -185,10 +182,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
             <div className="cf-editor-identidade">
               <strong>{nome.trim()||nomeAtual}<SeloVerificado nivel={selos[formando.id]}/></strong>{username&&<span>@{username}</span>}{!administrador&&<span>{formando.curso}</span>}
             </div>
-            <div className="cf-editor-campos">
-              <MidiasModeracao direto={direto} bucket={bucket} selecionar={(item)=>{if(item.destino==='avatar'){setAvatarEditado(true);avatar.selecionar(null);setRascunho(p=>({...p,avatar_path:item.caminho}))}else{capa.selecionar(null);setRascunho(p=>({...p,capa_path:item.caminho,posicao_capa:50}))}}}/>
-              <fieldset className="cf-molduras"><legend>Moldura da foto</legend><div className="cf-molduras-grid">{moldurasPerfil.map(m=><label className="cf-moldura-opcao" key={m.valor} data-selecionada={complementos.moldura===m.valor}><input type="radio" name="cf-moldura" checked={complementos.moldura===m.valor} onChange={()=>alterarComplemento('moldura',m.valor)}/><span className="cf-moldura-amostra" data-moldura={m.valor}><UserRound size={21}/></span><span>{m.nome}</span></label>)}</div></fieldset>
-            </div></>}
+</>}
             {aba==='sobre'&&<div className="cf-editor-campos">
               <div className="cf-field"><label htmlFor="cf-nome">Nome de exibição {nomeBloqueado&&<LockKeyhole size={15}/>}</label><input id="cf-nome" type="text" autoComplete="name" maxLength={Math.max(50,nomeAtual.length)} required value={nome} readOnly={nomeBloqueado} onChange={ev=>setNome(ev.target.value)} aria-describedby="cf-nome-regra"/><div className="cf-field-info"><p id="cf-nome-regra">{nomeBloqueado&&proximoNome?'Disponível a partir de '+proximoNome.toLocaleString('pt-BR',{timeZone:'America/Bahia',dateStyle:'short',timeStyle:'short'}):'Você pode alterá-lo a cada 14 dias.'}</p><span>{nome.length}/50</span></div></div>
             <div className="cf-field"><label htmlFor="cf-username">Nome de usuário</label><div className="cf-username-input"><span aria-hidden="true">@</span><input id="cf-username" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={24} value={username} onChange={ev=>setUsername(ev.target.value.toLowerCase().replace(/^@/,''))} placeholder="seu_usuario" aria-describedby="cf-username-info"/></div><p id="cf-username-info" className="cf-field-info">3 a 24 caracteres: letras, números e sublinhado. Deve ser único.</p></div>

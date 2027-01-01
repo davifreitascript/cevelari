@@ -3,8 +3,7 @@ import { complementosPadrao,type ComplementosPerfil } from '../lib/complementosP
 import SeloVerificado from './SeloVerificado'
 import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import { useState, type ReactNode } from 'react'
-import { GraduationCap, CalendarDays, BriefcaseBusiness, School } from 'lucide-react'
-import { formatarEntradaCelevari } from '../lib/entradaCelevari'
+import { GraduationCap, BriefcaseBusiness, School } from 'lucide-react'
 import { useAvatarConta } from '../context/AvatarContaContext'
 import ImagemProtegida from './ImagemProtegida'
 import VisualizadorMidiaPerfil from './VisualizadorMidiaPerfil'
@@ -21,21 +20,22 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
   const bucket=administrador?bucketPerfilAdmin:bucketPerfil
   const conta=useAvatarConta()
   const avatar = previaAvatar || (!ocultarAvatar ? (conta.perfilId===formando.id ? conta.foto : avatarOficial(perfil?.avatar_path, formando.id, formando.foto_url,bucket)) : null)
-  const capa = previaCapa || (!ocultarCapa ? imagemPerfil(perfil?.capa_path, formando.id,bucket) : null)
+  const propria=conta.pronto&&conta.perfilId===formando.id
+  const capa = previaCapa || (!ocultarCapa ? imagemPerfil(propria?conta.capaPath:perfil?.capa_path, formando.id,bucket) : null)
+  const posicaoCapa=propria?conta.posicaoCapa:perfil?.posicao_capa??50
   const nome=perfil?.nome_exibicao ?? formando.nome
   const [visualizar, setVisualizar] = useState<'avatar' | 'capa' | null>(null)
   const midia = visualizar === 'avatar' ? avatar : visualizar === 'capa' ? capa : null
-  const entrada=formatarEntradaCelevari(formando.entrada)
   return <article className={'cf-perfil' + (compacto ? ' cf-compacto' : '')}>
     <div className="cf-capa">
-      {capa && (compacto ? <ImagemProtegida src={capa} tamanho={640} alt="" loading="lazy" className="cf-capa-img" style={{ objectPosition: 'center ' + (perfil?.posicao_capa ?? 50) + '%' }} /> :
+      {capa && (compacto ? <ImagemProtegida src={capa} tamanho={640} alt="" loading="lazy" className="cf-capa-img" style={{ objectPosition: 'center ' + posicaoCapa + '%' }} /> :
         <button type="button" className="cf-media-expandir" aria-haspopup="dialog" aria-label={'Ampliar banner de ' + nome} onClick={() => setVisualizar('capa')}>
-          <ImagemProtegida src={capa} tamanho={1280} fetchPriority="high" alt="" className="cf-capa-img" style={{ objectPosition: 'center ' + (perfil?.posicao_capa ?? 50) + '%' }} />
+          <ImagemProtegida src={capa} tamanho={1280} fetchPriority="high" alt="" className="cf-capa-img" style={{ objectPosition: 'center ' + posicaoCapa + '%' }} />
         </button>)}
     </div>
     <div className="cf-corpo">
       <div className="cf-topo">
-        <div className="cf-avatar" data-moldura={dados.moldura}>
+        <div className="cf-avatar">
           {avatar ? (compacto ? <ImagemProtegida src={avatar} tamanho={192} alt={'Foto de ' + nome} className="cf-avatar-img" loading="lazy" /> :
             <button type="button" className="cf-media-expandir" aria-haspopup="dialog" aria-label={'Ampliar foto de ' + nome} onClick={() => setVisualizar('avatar')}>
               <ImagemProtegida src={avatar} tamanho={192} fetchPriority="high" alt="" className="cf-avatar-img" />
@@ -46,11 +46,10 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
       {compacto ? <h2 className="cf-nome">{nome}<SeloVerificado nivel={selos[formando.id]}/></h2> : <h1 className="cf-nome">{nome}<SeloVerificado nivel={selos[formando.id]}/></h1>}
       {(perfil?.username ?? formando.username) && <p className="cf-username">@{perfil?.username ?? formando.username}</p>}
       {!compacto && (perfil?.bio ?? formando.mensagem)?.trim() && <p className="cf-bio">{perfil?.bio ?? formando.mensagem}</p>}
-      {(!administrador || (!compacto && (entrada || (dados.mostrar_detalhes && (dados.cargo || dados.instituicao))))) && <div className="cf-metadados">
+      {(!administrador || (!compacto && (dados.mostrar_detalhes && (dados.cargo || dados.instituicao)))) && <div className="cf-metadados">
         {!compacto&&dados.mostrar_detalhes&&dados.cargo&&<p className="cf-info-perfil"><BriefcaseBusiness size={16} aria-hidden="true"/><span>{dados.cargo}</span></p>}
         {!compacto&&dados.mostrar_detalhes&&dados.instituicao&&<p className="cf-info-perfil"><School size={16} aria-hidden="true"/><span>{dados.instituicao}</span></p>}
         {!administrador&&<p className="cf-curso"><GraduationCap size={16} aria-hidden="true"/><span>{formando.curso}</span></p>}
-        {!compacto && entrada && <p className="cf-entrada"><CalendarDays size={16} aria-hidden="true"/><span>Desde {entrada}</span></p>}
       </div>}
       {!compacto && social && <div className="cf-social-slot">{social}</div>}
     </div>
