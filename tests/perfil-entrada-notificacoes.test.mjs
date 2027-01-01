@@ -36,6 +36,6 @@ test('integração no sino existente, sem consulta para não formandos',()=>{
  assert.match(provider,/const social = formando &&/)
  assert.match(provider,/if \(social\) tarefas\.push\(supabase\.rpc\('notificacoes_social_unificadas'/)
  assert.match(ler('src/components/CentralNotificacoes.tsx'),/social: UserPlus/)
- assert.match(ler('src/pages/PerfilFormando.tsx'),/rpc\('perfil_entrada'/)
- assert.match(ler('src/pages/FormandoDashboard.tsx'),/rpc\('perfil_entrada'/)
+ assert.doesNotMatch(ler('src/pages/PerfilFormando.tsx'),/rpc\('perfil_entrada'/)
+ assert.doesNotMatch(ler('src/pages/FormandoDashboard.tsx'),/rpc\('perfil_entrada'/)
 })

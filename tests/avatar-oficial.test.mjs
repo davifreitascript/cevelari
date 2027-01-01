@@ -43,13 +43,13 @@ test('importação passa pelo mesmo MFA, validação de bytes, limite e quarente
  assert.match(sql,/m\.id<>new\.id/)
  assert.match(sql,/where public\.perfis_formandos\.avatar_path is null/)
 })
-test('editor administrativo salva direto apenas para administrador real e usa o caminho autorizado na mesma operação',()=>{
+test('editor administrativo salva direto apenas para administrador real e delega o vínculo ao servidor',()=>{
  const editor=ler('src/components/EditorPerfilFormando.tsx')
  const cliente=ler('src/lib/moderacaoPerfil.ts')
  assert.match(editor,/const direto=administrador&&isAdmin/)
- assert.match(editor,/enviarMidiaModeracao\(bucket,'avatar',avatar\.arquivo,direto\)/)
- assert.match(editor,/novo\.avatar_path=envio\.path/)
- assert.match(editor,/novo\.capa_path=envio\.path/)
+ assert.match(editor,/enviarMidiaModeracao\(bucket,destino,arquivo,direto\)/)
+ assert.doesNotMatch(editor,/p_avatar_path:/)
+ assert.doesNotMatch(editor,/p_capa_path:/)
  assert.match(editor,/conta\.atualizar\(\{perfilId:formando\.id,path:data\.perfil\.avatar_path/)
  assert.match(cliente,/if\(direto\)params\.set\('acao','salvar-midia-admin'\)/)
  assert.match(edge,/if\(direto\)\{[\s\S]*?rpc\("is_admin_mfa"\)/)

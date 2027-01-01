@@ -1,0 +1,42 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const ler=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+const sql=ler('supabase/production-staging/perfil_midias_automaticas.sql')
+test('aprovação promove apenas imagem validada e preserva regras de importação inicial',()=>{
+ assert.match(sql,/old.estado<>'pendente' or new.estado<>'aprovada'/)
+ assert.match(sql,/avatar_google_inicial a where a.midia_id=new.id/)
+ assert.match(sql,/storage.objects o where o.bucket_id=new.bucket and o.name=new.caminho/)
+ assert.match(sql,/f.auth_user_id=new.usuario_id and f.arquivado_em is null for update/)
+ assert.match(sql,/p.user_id=new.usuario_id and celevari_access_private.equipe_ativa\(new.usuario_id\) for update/)
+ assert.match(sql,/m.estado='aprovada' and \(m.criado_em,m.id\)>\(new.criado_em,new.id\)/)
+ assert.match(sql,/on conflict\(formando_id\) do update set avatar_path=excluded.avatar_path/)
+ assert.match(sql,/on conflict\(formando_id\) do update set capa_path=excluded.capa_path,posicao_capa=50/)
+ assert.match(sql,/update celevari_access_private.perfis_admin set avatar_path=new.caminho/)
+ assert.match(sql,/update celevari_access_private.perfis_admin set capa_path=new.caminho,posicao_capa=50/)
+ assert.match(sql,/revoke all on function celevari_access_private.perfil_midia_aprovada\(\) from public,anon,authenticated,service_role/)
+})
+test('salvamento do titular bloqueia a linha, preserva mídia aprovada e permite remoção explícita da capa',()=>{
+ const salvar=sql.split('create function celevari_access_private.perfil_salvar_v3')[1]
+ assert.match(salvar,/auth.uid\(\) is null/)
+ assert.match(salvar,/perfil_complementos_titular\(v_id,p_equipe\)/)
+ assert.match(salvar,/f.auth_user_id=auth.uid\(\) and f.arquivado_em is null for update/)
+ assert.match(salvar,/p.formando_id=v_id for update/)
+ assert.match(salvar,/if p_remover_capa then v_capa:=null;v_pos:=50/)
+ assert.match(salvar,/public.admin_perfil_salvar_v2\(p_nome,p_nascimento,p_bio,v_avatar,v_capa/)
+ assert.match(salvar,/public.salvar_perfil_social_v2\(p_nome,p_nascimento,p_bio,v_avatar,v_capa/)
+ assert.match(salvar,/security invoker/)
+ assert.doesNotMatch(salvar,/p_avatar_path|p_capa_path/)
+})
+test('interface sem histórico, molduras e data de entrada; sincronização por sessão e foco',()=>{
+ const editor=ler('src/components/EditorPerfilFormando.tsx'),card=ler('src/components/CartaoPerfilFormando.tsx'),provider=ler('src/context/AvatarContaProvider.tsx')
+ assert.doesNotMatch(editor,/MidiasModeracao|moldurasPerfil|data-moldura/)
+ assert.doesNotMatch(card,/data-moldura|formatarEntradaCelevari|cf-entrada/)
+ assert.match(editor,/p_remover_capa:removerCapa/)
+ assert.match(editor,/propria\?conta.capaPath:salvo.capa_path/)
+ assert.match(card,/propria\?conta.capaPath:perfil\?\.capa_path/)
+ assert.match(provider,/window.setInterval\(foco,10000\)/)
+ assert.match(provider,/document.visibilityState==='visible'/)
+ assert.match(provider,/registro\?\.chave===chave/)
+ assert.match(provider,/capa_path,posicao_capa/)
+})

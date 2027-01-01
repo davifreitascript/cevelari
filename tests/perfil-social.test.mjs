@@ -21,7 +21,7 @@ test('username exclusivo, perfil salvo de forma atômica, busca por @',()=>{
  assert.match(sql,/create unique index perfis_formandos_username_unico/)
  assert.match(sql,/USERNAME_INDISPONIVEL/)
  assert.match(sql,/celevari_access_private\.salvar_meu_perfil\(p_nome,p_nascimento/)
- assert.match(ler('src/components/EditorPerfilFormando.tsx'),/rpc\('salvar_perfil_social_v2'/)
+ assert.match(ler('src/components/EditorPerfilFormando.tsx'),/rpc\('perfil_salvar_v3'/)
  assert.deepEqual(filtrarFormandos([{nome:'Pessoa',curso:'Curso',username:'pessoa_1'}],'@PESSOA_1').length,1)
 })
 test('botão e contadores, lista paginada e visitante sem identidade pública',()=>{
