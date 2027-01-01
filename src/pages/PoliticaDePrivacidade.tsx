@@ -197,33 +197,33 @@ export default function PoliticaDePrivacidade() {
     >
       <div className="mx-auto max-w-4xl">
 
-        <div className="mb-10 rounded-xl border border-[#e8e4dc] bg-white p-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9b8055]">
+        <div className="mb-10 rounded-xl border cv-inst-border cv-inst-card p-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] cv-inst-accent">
             {marketplace ? (producao ? 'Integração Mercado Pago' : 'Pix direto e Mercado Pago · homologação') : 'Pix direto ao formando'}
           </p>
 
-          <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+          <p className="mt-3 text-sm leading-relaxed cv-inst-muted">
             Versão {marketplace ? (producao ? '1.6 · Mercado Pago' : '1.6 (homologação)') : VERSAO_LEGAL}
           </p>
 
-          <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+          <p className="mt-2 text-sm leading-relaxed cv-inst-muted">
             Saiba quais dados aparecem no site, no código Pix e nos registros de contribuição.
           </p>
-          {producao && (marketplace ? <p className="mt-3 text-sm text-neutral-600">Esta versão rege a conexão de contas Mercado Pago. A realização de pagamentos está condicionada à liberação do serviço. A versão 1.5 permanece aplicável ao Pix direto e seus registros.</p> : <Link to="/politica-de-privacidade?versao=1.6" className="mt-3 inline-block text-sm underline text-[#765d35]">Consultar versão 1.6 — Mercado Pago</Link>)}
+          {producao && (marketplace ? <p className="mt-3 text-sm cv-inst-muted">Esta versão rege a conexão de contas Mercado Pago. A realização de pagamentos está condicionada à liberação do serviço. A versão 1.5 permanece aplicável ao Pix direto e seus registros.</p> : <Link to="/politica-de-privacidade?versao=1.6" className="mt-3 inline-block text-sm underline cv-inst-accent">Consultar versão 1.6 — Mercado Pago</Link>)}
         </div>
 
-        <section className="mb-10 rounded-xl border border-[#c6a66a]/40 bg-white p-6" aria-labelledby="aviso-acesso">
-          <h2 id="aviso-acesso" className="font-serif text-xl text-neutral-900">Aviso de acesso vigente · 30/12/2026</h2>
-          <p className="mt-3 text-sm leading-relaxed text-neutral-600">Desde 30/12/2026, o acesso às páginas do site é reservado a contas verificadas. Para o cadastro de visitante, tratamos o e-mail, o identificador da conta, os registros técnicos de autenticação e a versão e data do aceite dos documentos. Esses registros ficam separados dos cadastros de formandos e das contribuições. Os documentos legais e os canais de autenticação continuam acessíveis antes do cadastro.</p>
-          <p className="mt-2 text-sm text-neutral-600">Este aviso operacional não altera as versões anteriores dos documentos nem as condições de pagamento.</p>
+        <section className="mb-10 rounded-xl border cv-inst-border-accent cv-inst-card p-6" aria-labelledby="aviso-acesso">
+          <h2 id="aviso-acesso" className="font-serif text-xl cv-inst-ink">Aviso de acesso vigente · 30/12/2026</h2>
+          <p className="mt-3 text-sm leading-relaxed cv-inst-muted">Desde 30/12/2026, o acesso às páginas do site é reservado a contas verificadas. Para o cadastro de visitante, tratamos o e-mail, o identificador da conta, os registros técnicos de autenticação e a versão e data do aceite dos documentos. Esses registros ficam separados dos cadastros de formandos e das contribuições. Os documentos legais e os canais de autenticação continuam acessíveis antes do cadastro.</p>
+          <p className="mt-2 text-sm cv-inst-muted">Este aviso operacional não altera as versões anteriores dos documentos nem as condições de pagamento.</p>
         </section>
-        <div className="divide-y divide-[#e8e4dc]">
+        <div className="divide-y cv-inst-divide">
           {(marketplace ? secoesMarketplace : secoes).map((secao) => (
             <section
               key={secao.titulo}
               className="py-8 first:pt-0"
             >
-              <h2 className="mb-5 font-serif text-2xl text-neutral-900">
+              <h2 className="mb-5 font-serif text-2xl cv-inst-ink">
                 {secao.titulo}
               </h2>
 
@@ -231,7 +231,7 @@ export default function PoliticaDePrivacidade() {
                 {secao.paragrafos.map((paragrafo, index) => (
                   <p
                     key={index}
-                    className="text-sm leading-[1.9] text-neutral-600 md:text-base"
+                    className="text-sm leading-[1.9] cv-inst-muted md:text-base"
                   >
                     {paragrafo}
                   </p>
@@ -241,16 +241,16 @@ export default function PoliticaDePrivacidade() {
           ))}
         </div>
 
-        <div className="mt-12 rounded-2xl bg-[#181818] px-6 py-10 text-center md:px-12">
-          <span className="text-xs uppercase tracking-[0.25em] text-[#c5a46d]">
+        <div className="mt-12 rounded-2xl cv-inst-card border cv-inst-border px-6 py-10 text-center md:px-12">
+          <span className="text-xs uppercase tracking-[0.25em] cv-inst-accent">
             Privacidade e transparência
           </span>
 
-          <h2 className="mt-4 font-serif text-3xl text-white">
+          <h2 className="mt-4 font-serif text-3xl cv-inst-ink">
             Seus dados, seus direitos.
           </h2>
 
-          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-neutral-400">
+          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed cv-inst-muted">
             Entre em contato para esclarecer dúvidas
             sobre privacidade ou solicitar o exercício
             dos seus direitos como titular de dados.
@@ -259,14 +259,14 @@ export default function PoliticaDePrivacidade() {
           <div className="mt-7 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
               to="/contato"
-              className="inline-flex rounded-lg bg-[#c5a46d] px-7 py-3 text-sm font-semibold text-[#181818] transition hover:bg-[#d5b781]"
+              className="inline-flex rounded-lg cv-inst-button px-7 py-3 text-sm font-semibold transition"
             >
               Fale conosco
             </Link>
 
             <Link
               to={marketplace ? '/termos-de-uso?versao=1.6' : '/termos-de-uso'}
-              className="inline-flex rounded-lg border border-[#c5a46d]/40 px-7 py-3 text-sm font-medium text-[#c5a46d] transition hover:bg-white/5"
+              className="inline-flex rounded-lg border cv-inst-border-accent px-7 py-3 text-sm font-medium cv-inst-accent transition cv-inst-hover-surface"
             >
               Termos de Uso
             </Link>

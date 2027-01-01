@@ -1,10 +1,10 @@
 .cv-changelog {
-  --ch-bg: #111110;
-  --ch-surface: #1b1b19;
-  --ch-text: #f5f1e8;
-  --ch-muted: #b9b5ad;
-  --ch-line: #373530;
-  --ch-gold: #d5b67b;
+  --ch-bg: var(--home-bg);
+  --ch-surface: var(--inst-card);
+  --ch-text: var(--home-ink);
+  --ch-muted: var(--home-muted);
+  --ch-line: var(--home-line);
+  --ch-gold: var(--home-accent);
   --ch-active: #2e281e;
   --ch-novelty: #9bdbbd;
   --ch-fixes: #efc09e;
@@ -15,12 +15,6 @@
   color: var(--ch-text);
 }
 html[data-theme="light"] .cv-changelog {
-  --ch-bg: #f7f6f3;
-  --ch-surface: #fff;
-  --ch-text: #241f19;
-  --ch-muted: #5d5952;
-  --ch-line: #dedbd4;
-  --ch-gold: #79591f;
   --ch-active: #f5ead4;
   --ch-novelty: #176445;
   --ch-fixes: #8d431e;

@@ -1,0 +1,65 @@
+/* Escopo das seis páginas. A paleta base é a mesma da página inicial. */
+.cv-institucional-layout {
+  --inst-card: #201e1b;
+  --inst-hover: #2a2723;
+  --inst-error: #ffb4b2;
+  --inst-error-bg: #372124;
+  --inst-error-line: #804047;
+  --inst-button-ink: #241f19;
+  --inst-button-hover: #e6cda1;
+}
+html[data-theme="light"] .cv-institucional-layout {
+  --inst-card: #fff;
+  --inst-hover: #f4f2ee;
+  --inst-error: #a12632;
+  --inst-error-bg: #fff2f2;
+  --inst-error-line: #e6b6ba;
+  --inst-button-ink: #fff;
+  --inst-button-hover: #67491a;
+}
+.cv-institucional-layout .cv-public-content,
+.cv-institucional-layout .cv-institucional,
+.cv-institucional-layout .cv-inst-header,
+.cv-institucional-layout .cv-rodape,
+.cv-institucional-layout .cv-header-actions,
+.cv-institucional-layout .cv-public-header > header:not(.bg-transparent) {
+  background: var(--home-bg);
+}
+.cv-institucional-layout .cv-public-header > header,
+.cv-institucional-layout .cv-rodape,
+.cv-institucional-layout .cv-header-actions {
+  border-color: var(--home-line);
+}
+.cv-institucional-layout .cv-header-actions { color: var(--home-accent); }
+.cv-institucional-layout .cv-rodape,
+.cv-institucional-layout .cv-rodape :is(p,span)[class~="text-white/50"] { color: var(--home-muted); }
+.cv-institucional-layout .cv-rodape :is(a,h2,p,svg)[class~="text-[#c6a66a]"],
+.cv-institucional-layout .cv-rodape a:hover { color: var(--home-accent); }
+.cv-institucional-layout .cv-rodape [class~="border-white/10"] { border-color: var(--home-line); }
+
+.cv-institucional { color: var(--home-ink); }
+.cv-institucional .cv-inst-ink { color: var(--home-ink); }
+.cv-institucional .cv-inst-muted { color: var(--home-muted); }
+.cv-institucional .cv-inst-accent { color: var(--home-accent); }
+.cv-institucional .cv-inst-step { color: var(--home-accent); opacity: .35; }
+.cv-institucional .cv-inst-card { background: var(--inst-card); border-radius: var(--cv-radius-card); }
+.cv-institucional .cv-inst-border { border-color: var(--home-line); }
+.cv-institucional .cv-inst-border-accent { border-color: color-mix(in srgb, var(--home-accent) 50%, var(--home-line)); }
+.cv-institucional .cv-inst-divider { background: var(--home-line); }
+.cv-institucional .cv-inst-accent-line { background: var(--home-accent); }
+.cv-institucional .cv-inst-divide > :not(:last-child) { border-color: var(--home-line); }
+.cv-institucional .cv-inst-field { background: var(--home-bg); color: var(--home-ink); }
+.cv-institucional .cv-inst-field::placeholder { color: var(--home-muted); }
+.cv-institucional .cv-inst-check { accent-color: var(--home-accent); }
+.cv-institucional .cv-inst-field-focus:focus { border-color: var(--home-accent); }
+.cv-institucional .cv-inst-field-focus:focus-visible { outline: 2px solid var(--home-accent); outline-offset: 2px; }
+.cv-institucional-layout [data-cv-publico] { --cv-foco: var(--home-accent); --cv-field-focus: var(--home-accent); }
+.cv-institucional .cv-inst-button { background: var(--home-accent); color: var(--inst-button-ink); border-radius: var(--cv-radius-control); }
+.cv-institucional .cv-inst-error { border-color: var(--inst-error-line); background: var(--inst-error-bg); }
+.cv-institucional .cv-inst-error-text { color: var(--inst-error); }
+@media (hover: hover) {
+  .cv-institucional .cv-inst-button:hover:not(:disabled) { background: var(--inst-button-hover); }
+  .cv-institucional .cv-inst-hover-ink:hover { color: var(--home-ink); }
+  .cv-institucional .cv-inst-hover-accent:hover { color: var(--home-accent); }
+  .cv-institucional .cv-inst-hover-surface:hover { background: var(--inst-hover); }
+}

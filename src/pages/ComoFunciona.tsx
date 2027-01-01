@@ -78,15 +78,15 @@ export default function ComoFunciona() {
       {/* Para os formandos */}
       <section>
 
-        <p className="mb-3 text-xs uppercase tracking-[0.25em] text-[#a8874d]">
+        <p className="mb-3 text-xs uppercase tracking-[0.25em] cv-inst-accent">
           Sua conquista
         </p>
 
-        <h2 className="font-serif text-3xl text-[#171614] sm:text-4xl">
+        <h2 className="font-serif text-3xl cv-inst-ink sm:text-4xl">
           Para os formandos
         </h2>
 
-        <p className="mt-4 max-w-2xl leading-relaxed text-gray-600">
+        <p className="mt-4 max-w-2xl leading-relaxed cv-inst-muted">
           Personalize sua presença na Celevari e compartilhe
           essa etapa especial da sua vida com quem faz parte
           da sua história.
@@ -98,24 +98,24 @@ export default function ComoFunciona() {
             ({ icone: Icone, titulo, descricao }, index) => (
               <article
                 key={titulo}
-                className="relative border border-[#e8e4dc] bg-white p-7"
+                className="relative border cv-inst-border cv-inst-card p-7"
               >
 
-                <span className="absolute right-6 top-5 font-serif text-4xl text-[#c6a66a]/25">
+                <span className="absolute right-6 top-5 font-serif text-4xl cv-inst-step">
                   {String(index + 1).padStart(2, '0')}
                 </span>
 
                 <Icone
                   size={30}
                   strokeWidth={1.4}
-                  className="mb-5 text-[#a8874d]"
+                  className="mb-5 cv-inst-accent"
                 />
 
-                <h3 className="mb-3 font-serif text-xl text-[#171614]">
+                <h3 className="mb-3 font-serif text-xl cv-inst-ink">
                   {titulo}
                 </h3>
 
-                <p className="text-sm leading-relaxed text-gray-500">
+                <p className="text-sm leading-relaxed cv-inst-muted">
                   {descricao}
                 </p>
 
@@ -127,7 +127,7 @@ export default function ComoFunciona() {
 
         <Link
           to="/login"
-          className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-[#a8874d] transition hover:text-[#171614]"
+          className="mt-7 inline-flex items-center gap-2 text-sm font-medium cv-inst-accent transition cv-inst-hover-ink"
         >
           Acessar minha conta
           <ArrowRight size={16} />
@@ -135,20 +135,20 @@ export default function ComoFunciona() {
 
       </section>
 
-      <div className="h-px bg-[#e8e4dc]" />
+      <div className="h-px cv-inst-divider" />
 
       {/* Para familiares e amigos */}
       <section>
 
-        <p className="mb-3 text-xs uppercase tracking-[0.25em] text-[#a8874d]">
+        <p className="mb-3 text-xs uppercase tracking-[0.25em] cv-inst-accent">
           Compartilhe a alegria
         </p>
 
-        <h2 className="font-serif text-3xl text-[#171614] sm:text-4xl">
+        <h2 className="font-serif text-3xl cv-inst-ink sm:text-4xl">
           Para familiares e amigos
         </h2>
 
-        <p className="mt-4 max-w-2xl leading-relaxed text-gray-600">
+        <p className="mt-4 max-w-2xl leading-relaxed cv-inst-muted">
           Demonstre seu carinho e participe dessa conquista
           contribuindo para os presentes escolhidos pelo formando.
         </p>
@@ -159,24 +159,24 @@ export default function ComoFunciona() {
             ({ icone: Icone, titulo, descricao }, index) => (
               <article
                 key={titulo}
-                className="relative border border-[#e8e4dc] bg-white p-7"
+                className="relative border cv-inst-border cv-inst-card p-7"
               >
 
-                <span className="absolute right-6 top-5 font-serif text-4xl text-[#c6a66a]/25">
+                <span className="absolute right-6 top-5 font-serif text-4xl cv-inst-step">
                   {String(index + 1).padStart(2, '0')}
                 </span>
 
                 <Icone
                   size={30}
                   strokeWidth={1.4}
-                  className="mb-5 text-[#a8874d]"
+                  className="mb-5 cv-inst-accent"
                 />
 
-                <h3 className="mb-3 font-serif text-xl text-[#171614]">
+                <h3 className="mb-3 font-serif text-xl cv-inst-ink">
                   {titulo}
                 </h3>
 
-                <p className="text-sm leading-relaxed text-gray-500">
+                <p className="text-sm leading-relaxed cv-inst-muted">
                   {descricao}
                 </p>
 
@@ -188,7 +188,7 @@ export default function ComoFunciona() {
 
         <Link
           to="/formandos"
-          className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-[#a8874d] transition hover:text-[#171614]"
+          className="mt-7 inline-flex items-center gap-2 text-sm font-medium cv-inst-accent transition cv-inst-hover-ink"
         >
           Conhecer os formandos
           <ArrowRight size={16} />
@@ -197,45 +197,45 @@ export default function ComoFunciona() {
       </section>
 
       {/* Transparência */}
-      <section className="border border-[#e8e4dc] bg-white p-8 sm:p-10">
+      <section className="border cv-inst-border cv-inst-card p-8 sm:p-10">
 
         <ShieldCheck
           size={36}
           strokeWidth={1.3}
-          className="mb-5 text-[#a8874d]"
+          className="mb-5 cv-inst-accent"
         />
 
-        <h2 className="font-serif text-2xl text-[#171614]">
+        <h2 className="font-serif text-2xl cv-inst-ink">
           Transparência em cada contribuição
         </h2>
 
-        <p className="mt-4 leading-relaxed text-gray-600">
+        <p className="mt-4 leading-relaxed cv-inst-muted">
           Os presentes cadastrados representam objetivos
           de contribuição financeira. A Celevari não realiza
           a venda ou a entrega dos produtos apresentados
           nas listas de presentes.
         </p>
 
-        <p className="mt-4 leading-relaxed text-gray-600">
+        <p className="mt-4 leading-relaxed cv-inst-muted">
           O Pix é enviado diretamente ao formando, sem comissão da Celevari nesta modalidade. O recebimento é informado manualmente pelo formando após conferir seu extrato, sem confirmação bancária automática.
         </p>
 
       </section>
 
       {/* Chamada final */}
-      <section className="rounded-xl bg-[#171614] px-6 py-14 text-center">
+      <section className="rounded-xl cv-inst-card border cv-inst-border px-6 py-14 text-center">
 
-        <p className="mb-4 text-xs uppercase tracking-[0.25em] text-[#c6a66a]">
+        <p className="mb-4 text-xs uppercase tracking-[0.25em] cv-inst-accent">
           Celevari
         </p>
 
-        <h2 className="font-serif text-3xl text-white sm:text-4xl">
+        <h2 className="font-serif text-3xl cv-inst-ink sm:text-4xl">
           Grandes conquistas.
           <br />
           Momentos compartilhados.
         </h2>
 
-        <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-white/60">
+        <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed cv-inst-muted">
           Porque celebrar é ainda mais especial quando
           estamos cercados de pessoas que fazem parte
           da nossa história.
@@ -243,7 +243,7 @@ export default function ComoFunciona() {
 
         <Link
           to="/presentes"
-          className="mt-8 inline-block bg-[#c6a66a] px-8 py-3 text-xs font-semibold uppercase tracking-widest text-[#171614] transition hover:bg-[#d7ba85]"
+          className="mt-8 inline-block cv-inst-button px-8 py-3 text-xs font-semibold uppercase tracking-widest transition"
         >
           Explorar presentes
         </Link>
