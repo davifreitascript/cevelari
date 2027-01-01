@@ -1,0 +1,234 @@
+/* Modelo Essencial — somente a página de configuração do autenticador. */
+.cv-mfa-essencial {
+  --mfa-fundo: #111111;
+  --mfa-superficie: #181818;
+  --mfa-texto: #f5f5f5;
+  --mfa-suave: #a3a3a3;
+  --mfa-borda: #343434;
+  --mfa-icone: #242424;
+  --mfa-acao: #ededed;
+  --mfa-acao-texto: #171717;
+  --mfa-erro: #f0a1a1;
+  --mfa-positivo: #85d9ae;
+  --mfa-positivo-fundo: #192e24;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--mfa-fundo);
+  color: var(--mfa-texto);
+  font-family: var(--cv-font);
+}
+html[data-theme="light"] .cv-mfa-essencial {
+  --mfa-fundo: #fff;
+  --mfa-superficie: #fff;
+  --mfa-texto: #181a1b;
+  --mfa-suave: #646970;
+  --mfa-borda: #e3e5e8;
+  --mfa-icone: #f4f5f6;
+  --mfa-acao: #202124;
+  --mfa-acao-texto: #fff;
+  --mfa-erro: #a12c31;
+  --mfa-positivo: #17663f;
+  --mfa-positivo-fundo: #edf8f1;
+}
+.cv-mfa-carregando {
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.cv-mfa-topo {
+  min-height: 64px;
+  padding: 14px clamp(16px, 4vw, 40px);
+  border-bottom: 1px solid var(--mfa-borda);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cv-mfa-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.2rem;
+  font-weight: 750;
+  letter-spacing: -.045em;
+  line-height: 1;
+  flex: none;
+}
+.cv-mfa-monograma {
+  display: grid;
+  place-items: center;
+  background: var(--mfa-acao);
+  color: var(--mfa-acao-texto);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.cv-mfa-monograma .cv-monograma { width: 21px; height: 21px; }
+.cv-mfa-contexto {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 6px;
+  font-size: .75rem;
+  color: var(--mfa-suave);
+  text-align: right;
+  line-height: 1.4;
+}
+.cv-mfa-contexto svg { flex: none; }
+.cv-mfa-conteudo {
+  width: min(100%, 484px);
+  margin: 0 auto;
+  padding: clamp(24px, 4vh, 40px) 20px max(24px, env(safe-area-inset-bottom));
+  min-width: 0;
+}
+.cv-mfa-cabecalho { text-align: center; margin-bottom: 20px; }
+.cv-mfa-icone, .cv-mfa-confirmado {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: var(--mfa-icone);
+  color: var(--mfa-texto);
+  border-radius: 11px;
+  margin-inline: auto;
+  margin-bottom: 12px;
+}
+.cv-mfa-confirmado { background: var(--mfa-positivo-fundo); color: var(--mfa-positivo); margin-bottom: 0; }
+.cv-mfa-cabecalho h1 { font-size: clamp(1.45rem, 4vw, 1.75rem); line-height: 1.22; font-weight: 750; letter-spacing: -.04em; margin: 0 0 7px; }
+.cv-mfa-essencial p { font-size: .825rem; line-height: 1.55; color: var(--mfa-suave); }
+.cv-mfa-painel {
+  background: var(--mfa-superficie);
+  border: 1px solid var(--mfa-borda);
+  border-radius: var(--cv-radius-card);
+  padding: 18px;
+}
+.cv-mfa-painel h2 { font-size: .925rem; font-weight: 750; line-height: 1.4; }
+.cv-mfa-estado { display: grid; gap: 13px; text-align: center; }
+.cv-mfa-estado .cv-mfa-icone { margin-bottom: 0; }
+.cv-mfa-qr { display: grid; justify-items: center; gap: 9px; text-align: center; }
+.cv-mfa-qr-imagem {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  width: 100%;
+  max-width: 198px;
+  background: #fff;
+  border: 1px solid #dedede;
+  border-radius: 8px;
+  margin: 4px 0;
+}
+.cv-mfa-qr-imagem img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.cv-mfa-manual { width: 100%; min-width: 0; }
+.cv-mfa-manual summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin: auto;
+  min-height: 36px;
+  padding: 5px 8px;
+  font-size: .8rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--mfa-texto);
+  border-radius: var(--cv-radius-control);
+  cursor: pointer;
+  list-style: none;
+}
+.cv-mfa-manual summary::-webkit-details-marker { display: none; }
+.cv-mfa-chave {
+  display: grid;
+  gap: 10px;
+  padding: 13px;
+  margin-top: 5px;
+  border-radius: var(--cv-radius-control);
+  background: var(--mfa-icone);
+  text-align: center;
+  min-width: 0;
+}
+.cv-mfa-chave code {
+  display: block;
+  color: var(--mfa-texto);
+  font-size: .83rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.cv-mfa-formulario { display: grid; gap: 13px; margin-top: 17px; }
+.cv-mfa-formulario label { display: block; font-size: .825rem; font-weight: 700; margin-bottom: 8px; }
+.cv-mfa-formulario p { font-size: .75rem; }
+.cv-mfa-acao {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--mfa-acao);
+  border-radius: var(--cv-radius-control);
+  background: var(--mfa-acao);
+  color: var(--mfa-acao-texto);
+  font-size: .825rem;
+  line-height: 1.4;
+  font-weight: 750;
+}
+.cv-mfa-acao-secundaria { background: var(--mfa-superficie); border-color: var(--mfa-borda); color: var(--mfa-texto); }
+.cv-mfa-acao:disabled, .cv-mfa-link:disabled { opacity: .5; }
+.cv-mfa-aviso {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+  margin-top: 16px;
+}
+.cv-mfa-essencial .cv-mfa-aviso { font-size: .75rem; }
+.cv-mfa-aviso svg { flex: none; margin-top: 2px; }
+.cv-mfa-cancelamento { display: flex; justify-content: center; margin-top: 8px; }
+.cv-mfa-link {
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--mfa-suave);
+  font-size: .8rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cv-mfa-essencial .cv-mfa-erro { color: var(--mfa-erro); }
+.cv-mfa-feedback { text-align: center; margin-top: 13px; }
+.cv-mfa-essencial :is(button,summary):focus-visible { outline: 2px solid var(--mfa-texto); outline-offset: 3px; }
+@media (hover: hover) {
+  .cv-mfa-acao:not(:disabled):hover { background: var(--mfa-acao); filter: brightness(.9); }
+  .cv-mfa-acao-secundaria:not(:disabled):hover { background: var(--mfa-icone); filter: none; }
+  :is(.cv-mfa-link,.cv-mfa-manual summary):not(:disabled):hover { color: var(--mfa-texto); background: var(--mfa-icone); }
+}
+/* Preserva colagem, entrada automática e animações existentes; muda apenas o acabamento local. */
+.cv-mfa-essencial .celevari-codigo,
+html[data-theme="light"] .cv-mfa-essencial .celevari-codigo {
+  --codigo-fundo: var(--mfa-superficie);
+  --codigo-borda: var(--mfa-borda);
+  --codigo-vazio: var(--mfa-suave);
+  --codigo-texto: var(--mfa-texto);
+  --codigo-preenchido: var(--mfa-suave);
+  --codigo-foco: var(--mfa-texto);
+  --codigo-anel: var(--mfa-icone);
+}
+.cv-mfa-essencial .celevari-codigo-digito { height: clamp(46px, 12vw, 52px); }
+.cv-mfa-essencial .celevari-codigo-status:empty { min-height: 0; margin-top: 0; }
+.cv-mfa-essencial .celevari-codigo-colar { margin-top: 2px; }
+@media (max-width: 480px) {
+  .cv-mfa-topo { min-height: 56px; padding: 12px 15px; }
+  .cv-mfa-contexto { font-size: .7rem; }
+  .cv-mfa-conteudo { padding-inline: 16px; }
+  .cv-mfa-painel { padding: 15px; }
+  .cv-mfa-manual summary { min-height: 44px; }
+}

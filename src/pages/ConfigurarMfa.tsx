@@ -1,4 +1,6 @@
 import MonogramaCelevari from '../components/MonogramaCelevari'
+import { CheckCircle2, Clipboard, LockKeyhole, ShieldCheck, Smartphone } from 'lucide-react'
+import '../styles/mfa-essencial.css'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -265,10 +267,8 @@ export default function ConfigurarMfa() {
 
   if (verificando && !aguardandoAnimacao) {
     return (
-      <main className="min-h-screen bg-[#111111] flex items-center justify-center">
-        <p className="text-gray-400 text-sm">
-          Verificando segurança da conta...
-        </p>
+      <main className="cv-mfa-essencial cv-mfa-carregando">
+        <p role="status">Verificando segurança da conta...</p>
       </main>
     )
   }
@@ -276,235 +276,140 @@ export default function ConfigurarMfa() {
   if (!autorizado) return null
 
   return (
-    <main className="min-h-screen bg-[#111111] flex items-center justify-center px-6 py-12">
-      <div className="w-full max-w-md">
+    <main className="cv-mfa-essencial">
+      <header className="cv-mfa-topo">
+        <div className="cv-mfa-marca">
+          <span className="cv-mfa-monograma"><MonogramaCelevari /></span>
+          <span>celevari</span>
+        </div>
+        <span className="cv-mfa-contexto">
+          <LockKeyhole size={15} aria-hidden="true" />
+          Configuração de segurança
+        </span>
+      </header>
 
-        <div className="text-center mb-10">
-          <MonogramaCelevari className="cv-auth-monograma text-[#c5a46d]" />
-
-          <p className="text-[#c5a46d] uppercase tracking-[0.35em] text-xs mb-4">
-            Segurança
-          </p>
-
-          <h1 className="text-white text-4xl font-serif mb-3">
-            Proteja sua conta
-          </h1>
-
-          <p className="text-gray-400 text-sm leading-relaxed">
-            Adicione uma camada de segurança à sua
-            conta com a autenticação de dois fatores.
-          </p>
-
+      <div className="cv-mfa-conteudo">
+        <div className="cv-mfa-cabecalho">
+          <span className="cv-mfa-icone">
+            <ShieldCheck size={24} strokeWidth={1.8} aria-hidden="true" />
+          </span>
+          <h1>Verificação em duas etapas</h1>
+          <p>Proteja sua conta com um aplicativo autenticador.</p>
         </div>
 
-        <div className="border border-[#c5a46d]/30 rounded-xl p-6 sm:p-8 bg-[#181818]">
-
-          {estadoCodigo === 'sucesso' && !animacaoConcluida ? (
+        {estadoCodigo === 'sucesso' && !animacaoConcluida ? (
+          <section className="cv-mfa-painel cv-mfa-estado" aria-label="Código confirmado">
             <CodigoVerificacao
               id="codigo-mfa-configuracao-confirmado"
               valor={codigo}
               onChange={alterarCodigo}
               estado="sucesso"
             />
-          ) : mfaErro && !aguardandoAnimacao ? (
-            <div className="space-y-5 text-center">
-
-              <p className="text-red-400 text-sm">
-                Não foi possível verificar a segurança
-                da sua conta.
-              </p>
-
-              <button
-                type="button"
-                onClick={atualizarMfa}
-                className="w-full border border-[#c5a46d]/50 text-[#c5a46d] py-3 text-sm"
-              >
-                Tentar novamente
-              </button>
-
-            </div>
-          ) : mfaConfigurado && !aguardandoAnimacao ? (
-            <div className="space-y-5 text-center">
-
-              <p className="text-green-400 text-lg font-medium">
-                Autenticação de dois fatores ativada
-              </p>
-
-              <p className="text-gray-400 text-sm">
-                {concluido && mfaVerificado
-                  ? 'Seu autenticador foi configurado e validado com sucesso.'
-                  : 'Sua conta já possui um autenticador configurado.'}
-              </p>
-
-              <button
-                type="button"
-                onClick={() =>
-                  navigate(destino, { replace: true })
-                }
-                className="w-full bg-[#c5a46d] text-[#111111] py-3 uppercase tracking-widest text-sm font-semibold hover:bg-[#d7ba85] transition"
-              >
-                Voltar ao painel
-              </button>
-
-            </div>
-          ) : concluido ? (
-            <div className="space-y-5 text-center">
-
-              <p className="text-gray-400 text-sm">
-                Aguardando confirmação da configuração.
-              </p>
-
-              <button
-                type="button"
-                onClick={atualizarMfa}
-                className="w-full border border-[#c5a46d]/50 text-[#c5a46d] py-3 text-sm"
-              >
-                Atualizar verificação
-              </button>
-
-            </div>
-          ) : !autenticador ? (
-            <div className="space-y-6">
-
-              <p className="text-gray-400 text-sm leading-relaxed">
-                Para continuar, instale um aplicativo
-                autenticador, como Google Authenticator
-                ou Microsoft Authenticator.
-              </p>
-
-              <button
-                type="button"
-                onClick={gerarAutenticador}
-                disabled={loading || aguardandoAnimacao}
-                className="w-full bg-[#c5a46d] text-[#111111] py-3 uppercase tracking-widest text-sm font-semibold hover:bg-[#d7ba85] transition disabled:opacity-50"
-              >
-                {loading
-                  ? 'Preparando...'
-                  : 'Configurar autenticação'}
-              </button>
-
-            </div>
-          ) : (
-            <div className="space-y-6">
-
-              <div>
-                <h2 className="text-[#c5a46d] text-sm font-medium mb-3">
-                  01 — Configure seu autenticador
-                </h2>
-
-                <p className="text-gray-400 text-sm mb-5">
-                  Escaneie o QR Code com seu aplicativo
-                  autenticador.
-                </p>
-
-                <div className="flex justify-center">
-                  <div className="bg-white p-4 rounded-sm">
-                    <img
-                      src={autenticador.qrCode}
-                      alt="QR Code para configuração do autenticador"
-                      className="w-44 h-44"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-
-                <p className="text-gray-400 text-xs text-center">
-                  Não consegue escanear? Utilize a chave manual.
-                </p>
-
-                <div className="bg-[#222222] border border-gray-700 p-3">
-                  <p className="text-[#c5a46d] text-xs font-mono break-all text-center select-all">
-                    {autenticador.secret}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={copiarChave}
-                  disabled={loading || aguardandoAnimacao}
-                  className="w-full text-[#c5a46d] text-xs hover:text-white transition"
-                >
-                  {copiado ? 'Chave copiada' : 'Copiar chave'}
-                </button>
-
-                <p className="text-gray-500 text-xs text-center">
-                  Não compartilhe esta chave com ninguém.
-                </p>
-
-              </div>
-
-              <div className="border-t border-gray-700 pt-6">
-
-                <h2 className="text-[#c5a46d] text-sm font-medium mb-3">
-                  02 — Confirme a configuração
-                </h2>
-
-                <p className="text-gray-400 text-sm mb-4">
-                  Informe o código de seis dígitos
-                  gerado pelo aplicativo.
-                </p>
-
-                <form
-                  onSubmit={event => {
-                    event.preventDefault()
-                    void confirmarAutenticador(codigo)
-                  }}
-                  className="space-y-5"
-                >
-
-                  <CodigoVerificacao
-                    id="codigo-mfa-configuracao"
-                    valor={codigo}
-                    onChange={alterarCodigo}
-                    estado={estadoCodigo}
-                    disabled={loading || aguardandoAnimacao}
-                  />
-
-                  <button
-                    type="submit"
-                    disabled={loading || aguardandoAnimacao || codigo.length !== 6}
-                    className="w-full bg-[#c5a46d] text-[#111111] py-3 uppercase tracking-widest text-sm font-semibold hover:bg-[#d7ba85] transition disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {loading
-                      ? 'Verificando...'
-                      : 'Ativar autenticação'}
-                  </button>
-
-                </form>
-
-              </div>
-
-            </div>
-          )}
-
-          {erro && (
-            <p
-              role="alert"
-              className="text-red-400 text-sm text-center mt-5"
-            >
-              {erro}
-            </p>
-          )}
-
-        </div>
-
-        {((!mfaConfigurado && !concluido) || estadoCodigo === 'validando') && (
-          <div className="text-center mt-8">
-
-            <button
-              type="button"
-              onClick={cancelarConfiguracao}
-              disabled={loading || aguardandoAnimacao}
-              className="text-gray-400 text-sm hover:text-[#c5a46d] transition disabled:opacity-50"
-            >
-              Cancelar configuração
+          </section>
+        ) : mfaErro && !aguardandoAnimacao ? (
+          <section className="cv-mfa-painel cv-mfa-estado">
+            <p role="alert" className="cv-mfa-erro">Não foi possível verificar a segurança da sua conta.</p>
+            <button type="button" onClick={atualizarMfa} className="cv-mfa-acao cv-mfa-acao-secundaria">
+              Tentar novamente
             </button>
+          </section>
+        ) : mfaConfigurado && !aguardandoAnimacao ? (
+          <section className="cv-mfa-painel cv-mfa-estado">
+            <span className="cv-mfa-confirmado"><CheckCircle2 size={24} aria-hidden="true" /></span>
+            <h2>Verificação em duas etapas ativa</h2>
+            <p role="status">
+              {concluido && mfaVerificado
+                ? 'Seu autenticador foi configurado e validado com sucesso.'
+                : 'Sua conta já possui um autenticador configurado.'}
+            </p>
+            <button type="button" onClick={() => navigate(destino, { replace: true })} className="cv-mfa-acao">
+              Voltar ao painel
+            </button>
+          </section>
+        ) : concluido ? (
+          <section className="cv-mfa-painel cv-mfa-estado">
+            <p role="status">Aguardando confirmação da configuração.</p>
+            <button type="button" onClick={atualizarMfa} className="cv-mfa-acao cv-mfa-acao-secundaria">
+              Atualizar verificação
+            </button>
+          </section>
+        ) : !autenticador ? (
+          <section className="cv-mfa-painel cv-mfa-estado">
+            <span className="cv-mfa-icone"><Smartphone size={23} aria-hidden="true" /></span>
+            <h2>Conecte seu aplicativo autenticador</h2>
+            <p>Para continuar, instale um aplicativo como Google Authenticator ou Microsoft Authenticator.</p>
+            <button type="button" onClick={gerarAutenticador} disabled={loading || aguardandoAnimacao} className="cv-mfa-acao">
+              {loading ? 'Preparando...' : 'Configurar autenticação'}
+            </button>
+          </section>
+        ) : (
+          <>
+            <section className="cv-mfa-painel cv-mfa-qr" aria-labelledby="cv-mfa-qr-titulo">
+              <h2 id="cv-mfa-qr-titulo">Escaneie o QR Code</h2>
+              <p>Abra seu aplicativo autenticador e adicione uma conta.</p>
+              <div className="cv-mfa-qr-imagem">
+                <img
+                  src={autenticador.qrCode}
+                  alt="QR Code para configuração do autenticador"
+                  width={176}
+                  height={176}
+                />
+              </div>
+              <details className="cv-mfa-manual">
+                <summary>Inserir chave manualmente</summary>
+                <div className="cv-mfa-chave">
+                  <p>Use esta chave no aplicativo autenticador.</p>
+                  <code>{autenticador.secret}</code>
+                  <button type="button" onClick={copiarChave} disabled={loading || aguardandoAnimacao}
+                    className="cv-mfa-acao cv-mfa-acao-secundaria">
+                    <Clipboard size={16} aria-hidden="true" />
+                    {copiado ? 'Chave copiada' : 'Copiar chave'}
+                  </button>
+                  {copiado && <span role="status" className="sr-only">Chave copiada.</span>}
+                </div>
+              </details>
+            </section>
 
-          </div>
+            <form onSubmit={event => {
+              event.preventDefault()
+              void confirmarAutenticador(codigo)
+            }} className="cv-mfa-formulario">
+              <div>
+                <label htmlFor="codigo-mfa-configuracao">Código de verificação</label>
+                <CodigoVerificacao
+                  id="codigo-mfa-configuracao"
+                  valor={codigo}
+                  onChange={alterarCodigo}
+                  estado={estadoCodigo}
+                  disabled={loading || aguardandoAnimacao}
+                />
+                <p>Digite os seis dígitos do aplicativo autenticador.</p>
+              </div>
+
+              <button type="submit" className="cv-mfa-acao"
+                disabled={loading || aguardandoAnimacao || codigo.length !== 6}>
+                <ShieldCheck size={17} aria-hidden="true" />
+                {loading ? 'Verificando...' : 'Ativar verificação'}
+              </button>
+            </form>
+          </>
         )}
 
+        {erro && <p role="alert" className="cv-mfa-erro cv-mfa-feedback">{erro}</p>}
+
+        <p className="cv-mfa-aviso">
+          <LockKeyhole size={15} aria-hidden="true" />
+          Nunca compartilhe sua chave nem seus códigos.
+        </p>
+
+        {((!mfaConfigurado && !concluido) || estadoCodigo === 'validando') && (
+          <div className="cv-mfa-cancelamento">
+            <button type="button" onClick={cancelarConfiguracao} disabled={loading || aguardandoAnimacao}
+              className="cv-mfa-link">
+              Cancelar configuração
+            </button>
+          </div>
+        )}
       </div>
     </main>
   )
