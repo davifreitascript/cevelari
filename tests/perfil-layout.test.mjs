@@ -6,8 +6,8 @@ test('perfil organiza identidade, biografia, informações e seguidores nesta or
  const card=ler('src/components/CartaoPerfilFormando.tsx')
  const pos=['className="cf-nome"','className="cf-username"','className="cf-bio"','className="cf-metadados"','className="cf-social-slot"'].map(s=>card.indexOf(s))
  assert.ok(pos.every((v,i)=>v>=0&&(i===0||v>pos[i-1])))
- assert.match(card,/<CalendarDays[^>]*\/> Desde \{entrada\}/)
- assert.match(card,/!compacto && detalhePrivado/)
+ assert.match(card,/<CalendarDays[^>]*\/><span>Desde \{entrada\}/)
+ assert.doesNotMatch(card,/detalhePrivado/)
  assert.match(card,/!compacto && social/)
 })
 test('metadados flexíveis, edição discreta e ajustes móveis',()=>{
@@ -21,7 +21,7 @@ test('metadados flexíveis, edição discreta e ajustes móveis',()=>{
 
 test('moldura de perfil circular no desktop, mobile e editor',()=>{
  const css=ler('src/styles/perfil-formando.css')
- assert.match(css,/\.cf-perfil:not\(\.cf-compacto\) \.cf-avatar \{ width:92px; height:92px; margin-top:-46px; border-width:4px; border-radius:50%/)
+ assert.match(css,/\.cf-perfil:not\(\.cf-compacto\) \.cf-avatar \{ width:92px; height:92px; margin-top:-46px; border-width:2px; border-radius:50%/)
  assert.match(css,/\.cf-perfil:not\(\.cf-compacto\) \.cf-avatar \{ width:76px; height:76px; margin-top:-38px; border-radius:50%/)
  assert.match(css,/\.cf-editor-avatar \{[^}]*width:88px; height:88px;[^}]*border-radius:50%/)
  assert.match(css,/\.cf-compacto \.cf-avatar \{ width:68px; height:68px;[^}]*border-radius:50%/)

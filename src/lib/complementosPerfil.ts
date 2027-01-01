@@ -13,8 +13,6 @@ export type ComplementosPerfil = {
 export const camposDetalhes = [
   {id:'cargo',label:'Cargo ou área de atuação',max:80,placeholder:'Ex.: Engenharia de software'},
   {id:'instituicao',label:'Instituição de ensino',max:100,placeholder:'Ex.: Universidade'},
-  {id:'interesses',label:'Interesses e habilidades',max:180,placeholder:'Ex.: Design, tecnologia, fotografia'},
-  {id:'frase',label:'Frase de destaque',max:140,placeholder:'Uma frase que represente você'},
 ] as const
 export const camposLinks = [
   {id:'instagram',label:'Instagram',max:30,placeholder:'seu_usuario',prefixo:'https://instagram.com/'},
