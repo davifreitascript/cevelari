@@ -8,7 +8,7 @@ import SegurancaConta from '../components/SegurancaConta'
 import AdminBreadcrumb from '../components/admin/AdminBreadcrumb'
 
 interface PainelSegurancaProps {
-  area: 'admin' | 'formando'
+  area: 'admin' | 'formando' | 'moderador'
 }
 
 export default function PainelSeguranca({ area }: PainelSegurancaProps) {
@@ -20,7 +20,7 @@ export default function PainelSeguranca({ area }: PainelSegurancaProps) {
     setErro('')
     try {
       await signOut()
-      navigate(`/${area}/login`, { replace: true })
+      navigate('/login', { replace: true })
     } catch {
       setErro('Não foi possível encerrar a sessão.')
     }
