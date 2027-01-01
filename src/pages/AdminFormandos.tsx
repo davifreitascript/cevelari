@@ -1,23 +1,20 @@
 import { avatarOficial } from '../lib/perfilFormando'
 import ImagemProtegida from '../components/ImagemProtegida'
-import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
 import { useToast } from '../context/ToastContext'
 import NumeroPainel from '../components/NumeroPainel'
 import '../styles/painel-motion.css'
 import '../styles/admin-formandos.css'
-import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
-import { ChevronLeft, ChevronRight, Eye, EyeOff, GraduationCap, Pencil, RefreshCw, Search, Archive, UserRound, CalendarDays, ArrowDownUp, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, Eye, EyeOff, GraduationCap, Copy, RefreshCw, Search, Archive, UserRound, CalendarDays, ArrowDownUp, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import PainelSidebar from '../components/PainelSidebar'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
-import { useFotoPreview } from '../hooks/useFotoPreview'
 
 interface Formando {
     id: string
     nome: string
     curso: string
-    mensagem: string | null
     foto_url: string | null
   perfis_formandos?: { avatar_path: string | null } | null
     publicado: boolean
@@ -25,28 +22,6 @@ interface Formando {
     arquivado_em: string | null
 }
 
-const estadoInicial = {
-    nome: '',
-    curso: '',
-    mensagem: '',
-    fotoUrl: '',
-    publicado: false,
-}
-
-function extrairCaminhoFoto(url: string | null) {
-    if (!url) return null
-
-    const marcador = '/storage/v1/object/public/formandos/'
-    const indice = url.indexOf(marcador)
-
-    if (indice === -1) return null
-
-    return decodeURIComponent(url.substring(indice + marcador.length))
-}
-
-const campo = 'w-full rounded-lg border border-white/10 bg-[#131313] px-4 py-3 text-sm text-white outline-none transition focus:border-[#c5a46d] disabled:opacity-50'
-const botao = 'inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm text-gray-300 transition hover:border-[#c5a46d]/60 hover:text-[#c5a46d] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c5a46d]'
-const painel = 'rounded-xl border border-white/10 bg-[#1b1b1b]'
 const formatoData = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'America/Bahia' })
 const porPagina = 10
 
@@ -87,19 +62,7 @@ export default function AdminFormandos() {
     const [ordem, setOrdem] = useState<'nome' | 'recentes'>('nome')
     const [pagina, setPagina] = useState(1)
     const [acaoId, setAcaoId] = useState<string | null>(null)
-    const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
-
-    const [editandoId, setEditandoId] = useState<string | null>(null)
-    const avatarPersonalizado = formandos.find(f=>f.id===editandoId)?.perfis_formandos?.avatar_path ?? null
-
-    const [nome, setNome] = useState(estadoInicial.nome)
-    const [curso, setCurso] = useState(estadoInicial.curso)
-    const [mensagem, setMensagem] = useState(estadoInicial.mensagem)
-    const [fotoUrl, setFotoUrl] = useState(estadoInicial.fotoUrl)
-    const { arquivo: fotoArquivo, preview: fotoPreview, selecionar: setFotoArquivo } = useFotoPreview()
-    const [fileInputKey, setFileInputKey] = useState(0)
-    const [publicado, setPublicado] = useState(estadoInicial.publicado)
 
     const requisicao = useRef(0)
     const consultarFormandos = useCallback(() => {
@@ -110,7 +73,7 @@ export default function AdminFormandos() {
             for (let inicio = 0; ; inicio += lote) {
                 const { data, error, count } = await supabase
                     .from('formandos')
-                    .select('id,nome,curso,mensagem,foto_url,publicado,created_at,arquivado_em,perfis_formandos(avatar_path)', { count: 'exact' })
+                    .select('id,nome,curso,foto_url,publicado,created_at,arquivado_em,perfis_formandos(avatar_path)', { count: 'exact' })
                     .order('nome', { ascending: true })
                     .order('id', { ascending: true })
                     .range(inicio, inicio + lote - 1)
@@ -149,115 +112,12 @@ export default function AdminFormandos() {
         return () => { requisicao.current += 1 }
     }, [consultarFormandos])
 
-    function limparFormulario() {
-        setNome('')
-        setCurso('')
-        setMensagem('')
-        setFotoUrl('')
-        setPublicado(false)
-        setEditandoId(null)
-        setFotoArquivo(null)
-        setFileInputKey((valor) => valor + 1)
-    }
-
-    function iniciarEdicao(formando: Formando) {
-        setFotoArquivo(null)
-        setFileInputKey(valor => valor + 1)
-        setEditandoId(formando.id)
-        setNome(formando.nome)
-        setCurso(formando.curso)
-        setMensagem(formando.mensagem ?? '')
-        setFotoUrl(formando.foto_url ?? '')
-        setPublicado(formando.publicado)
-        setError('')
-
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-
-    async function salvarFormando(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault()
-        if (!editandoId || loading || saving || acaoId !== null || falhaLista) return
-
-        setSaving(true)
-        setError('')
-
-
+    async function copiarIdentificador(id: string) {
         try {
-            let novoArquivoPath: string | null = null
-
-            let fotoUrlFinal = fotoUrl.trim() || null
-
-            if (fotoArquivo && !avatarPersonalizado) {
-                const extensoes: Record<string, string> = {
-                    'image/jpeg': 'jpg',
-                    'image/png': 'png',
-                    'image/webp': 'webp',
-                }
-
-                const extensao = extensoes[fotoArquivo.type]
-
-                if (!extensao) {
-                    setError('Formato de imagem não permitido.')
-                    setSaving(false)
-                    return
-                }
-
-                const envio = await uploadImagemSeguro('formandos', fotoArquivo)
-                novoArquivoPath = envio.path
-                fotoUrlFinal = envio.publicUrl
-            }
-
-            const dados = {
-                nome: nome.trim(),
-                curso: curso.trim(),
-                mensagem: mensagem.trim() || null,
-                ...(avatarPersonalizado ? {} : {foto_url: fotoUrlFinal}),
-                publicado,
-            }
-
-            const fotoAntiga = formandos.find((f) => f.id === editandoId)?.foto_url ?? null
-            const resultado = await supabase
-                .from('formandos')
-                .update(dados)
-                .eq('id', editandoId)
-                .is('arquivado_em', null)
-                .select('id').single()
-
-            if (resultado.error) {
-                if (novoArquivoPath) {
-                    await supabase.storage
-                        .from('formandos')
-                        .remove([novoArquivoPath])
-                }
-
-                setError('Não foi possível salvar. Tente novamente.')
-                setSaving(false)
-                return
-            }
-
-            limparFormulario()
-
-            notificar('sucesso', 'Formando atualizado com sucesso!')
-
-            await carregarFormandos()
-
-            if (fotoArquivo && !avatarPersonalizado && fotoAntiga) {
-                const caminhoAntigo = extrairCaminhoFoto(fotoAntiga)
-
-                if (caminhoAntigo) {
-                    const { error: erroRemocao } = await supabase.storage
-                        .from('formandos')
-                        .remove([caminhoAntigo])
-
-                    if (erroRemocao) {
-                        console.error('Erro ao remover foto antiga:', erroRemocao)
-                    }
-                }
-            }
+            await navigator.clipboard.writeText(id)
+            notificar('sucesso', 'ID do formando copiado.')
         } catch {
-            setError('Não foi possível concluir a operação. Atualize a lista antes de tentar novamente.')
-        } finally {
-            setSaving(false)
+            notificar('erro', 'Não foi possível copiar. Selecione o ID para copiá-lo manualmente.')
         }
     }
 
@@ -319,8 +179,6 @@ export default function AdminFormandos() {
                 return
             }
 
-            if (editandoId === formando.id) limparFormulario()
-
             await carregarFormandos()
             notificar('sucesso', 'Formando removido da turma. Histórico preservado em Arquivados.')
         } catch {
@@ -330,14 +188,14 @@ export default function AdminFormandos() {
         }
     }
 
-    const bloqueado = loading || saving || acaoId !== null
+    const bloqueado = loading || acaoId !== null
     const ativos = formandos.filter(f => !f.arquivado_em)
     const publicados = ativos.filter(f => f.publicado).length
     const consulta = normalizar(busca)
     const filtrados = formandos.filter(f =>
         (filtro === 'arquivados' ? !!f.arquivado_em : !f.arquivado_em &&
             (filtro === 'todos' || (filtro === 'publicados' ? f.publicado : !f.publicado))) &&
-        (!consulta || normalizar(f.nome + ' ' + f.curso).includes(consulta))
+        (!consulta || normalizar(f.nome + ' ' + f.curso + ' ' + f.id).includes(consulta))
     ).sort((a, b) => ordem === 'recentes'
         ? new Date(b.created_at).getTime() - new Date(a.created_at).getTime() || a.nome.localeCompare(b.nome, 'pt-BR')
         : a.nome.localeCompare(b.nome, 'pt-BR'))
@@ -386,60 +244,6 @@ export default function AdminFormandos() {
                         ))}
                     </section>
 
-                    {editandoId && (
-                        <form data-cv-entrada="" onSubmit={salvarFormando} className={painel + ' cv-af-form p-4 sm:p-6'}>
-                            <div className="mb-5 flex items-center justify-between gap-3">
-                                <h2 className="text-lg font-semibold">Editar formando</h2>
-                                <button type="button" data-tooltip="Fechar formulário" aria-label="Fechar formulário" disabled={bloqueado} onClick={limparFormulario} className="rounded-lg p-2 text-gray-400 hover:text-white disabled:opacity-50"><X size={20} /></button>
-                            </div>
-                            <fieldset disabled={bloqueado} className="space-y-5 min-w-0">
-                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                    <label className="block text-sm text-gray-300">Nome completo
-                                        <input required value={nome} onChange={e => setNome(e.target.value)} className={campo + ' mt-2'} />
-                                    </label>
-                                    <label className="block text-sm text-gray-300">Curso
-                                        <input required value={curso} onChange={e => setCurso(e.target.value)} className={campo + ' mt-2'} />
-                                    </label>
-                                </div>
-                                <label className="block text-sm text-gray-300">Mensagem pessoal
-                                    <textarea value={mensagem} onChange={e => setMensagem(e.target.value)} maxLength={500} rows={4} className={campo + ' mt-2 resize-y'} />
-                                    <span className="mt-1 block text-right text-xs text-gray-400">{mensagem.length}/500 caracteres</span>
-                                </label>
-                                <div className="flex flex-col gap-4 rounded-xl border border-white/10 p-4 sm:flex-row sm:items-center">
-                                    {(avatarPersonalizado && editandoId ? avatarOficial(avatarPersonalizado,editandoId) : fotoPreview || fotoUrl) ? <ImagemProtegida src={avatarPersonalizado && editandoId ? avatarOficial(avatarPersonalizado,editandoId) : fotoPreview || fotoUrl} alt="Pré-visualização da foto" className="h-24 w-24 shrink-0 rounded-lg object-cover" /> :
-                                        <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg border border-white/10 text-gray-400"><UserRound size={30} aria-hidden="true" /></div>}
-                                    <div className="min-w-0 flex-1">
-                                        {avatarPersonalizado ? <><p className="text-sm text-gray-300">Foto oficial do perfil</p><p className="mt-2 text-xs text-gray-400">A foto personalizada é gerenciada pelo titular e pela moderação.</p></> : <>
-                                        <label htmlFor="foto-formando" className="block text-sm text-gray-300">Foto de cadastro</label>
-                                        <input id="foto-formando" key={fileInputKey} type="file" accept="image/jpeg,image/png,image/webp" onChange={e => {
-                                            const arquivo = e.target.files?.[0]
-                                            if (!arquivo) return
-                                            if (!['image/jpeg', 'image/png', 'image/webp'].includes(arquivo.type) || arquivo.size === 0 || arquivo.size > 5 * 1024 * 1024) {
-                                                setError('Selecione uma imagem JPG, PNG ou WEBP de até 5 MB.')
-                                                e.target.value = ''
-                                                setFotoArquivo(null)
-                                                return
-                                            }
-                                            setError('')
-                                            setFotoArquivo(arquivo)
-                                        }} className="mt-2 block w-full text-xs text-gray-400 file:mr-3 file:rounded-md file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-sm file:text-gray-200" />
-                                        <p className="mt-2 text-xs text-gray-400">JPG, PNG ou WEBP · até 5 MB</p></>}
-                                    </div>
-                                </div>
-                                <label className="flex items-center gap-3 text-sm text-gray-300">
-                                    <input type="checkbox" checked={publicado} onChange={e => setPublicado(e.target.checked)} className="h-4 w-4 accent-[#c5a46d]" />
-                                    Publicar formando no site
-                                </label>
-                                <div className="flex flex-wrap justify-end gap-3 border-t border-white/10 pt-5">
-                                    <button type="button" onClick={limparFormulario} className={botao}>Cancelar</button>
-                                    <button type="submit" disabled={bloqueado || falhaLista} className="rounded-lg bg-[#c5a46d] px-5 py-2.5 text-sm font-semibold text-black hover:bg-[#d7ba85] disabled:opacity-50">
-                                        {saving ? 'Salvando...' : 'Salvar alterações'}
-                                    </button>
-                                </div>
-                            </fieldset>
-                        </form>
-                    )}
-
                     {error && <p role="alert" className="cv-af-alert">{error}</p>}
 
                     <section aria-labelledby="titulo-lista" aria-busy={loading} className="cv-af-list">
@@ -459,7 +263,7 @@ export default function AdminFormandos() {
                             <div className="cv-af-searchbar">
                                 <div className="cv-af-search">
                                     <Search size={18} aria-hidden="true" />
-                                    <input aria-label="Buscar por nome ou curso" placeholder="Nome ou curso" value={busca} onChange={e => { setBusca(e.target.value); setPagina(1) }} />
+                                    <input aria-label="Buscar por nome, curso ou ID" placeholder="Nome, curso ou ID" value={busca} onChange={e => { setBusca(e.target.value); setPagina(1) }} />
                                     {busca && <button type="button" aria-label="Limpar pesquisa" onClick={() => { setBusca(''); setPagina(1) }}><X size={17} aria-hidden="true" /></button>}
                                 </div>
                                 <label className="cv-af-sort">
@@ -501,13 +305,16 @@ export default function AdminFormandos() {
                                             <span aria-hidden="true" />{f.arquivado_em ? 'Arquivado' : f.publicado ? 'Publicado' : 'Oculto'}
                                         </span>
                                     </div>
+                                    <div className="cv-af-record-id">
+                                        <span>ID</span><code>{f.id}</code>
+                                    </div>
                                     <div className="cv-af-record-meta">
                                         <time dateTime={f.created_at} className="cv-af-date"><CalendarDays size={15} aria-hidden="true" /><span className="sr-only">Cadastro: </span>{Number.isFinite(new Date(f.created_at).getTime()) ? formatoData.format(new Date(f.created_at)) : '—'}</time>
                                         <div className="cv-af-record-actions">
-                                            {f.arquivado_em ? <span className="cv-af-archived">Histórico preservado</span> : <>
-                                            <button type="button" data-tooltip="Editar" aria-label={'Editar ' + f.nome} disabled={bloqueado} onClick={() => iniciarEdicao(f)} className="cv-af-action">
-                                                <Pencil size={17} strokeWidth={1.8} aria-hidden="true" />
+                                            <button type="button" data-tooltip="Copiar ID" aria-label={'Copiar ID de ' + f.nome} onClick={() => copiarIdentificador(f.id)} className="cv-af-action">
+                                                <Copy size={17} strokeWidth={1.8} aria-hidden="true" />
                                             </button>
+                                            {f.arquivado_em ? <span className="cv-af-archived">Histórico preservado</span> : <>
                                             <button type="button" data-tooltip={f.publicado ? 'Ocultar' : 'Publicar'} aria-label={(f.publicado ? 'Ocultar ' : 'Publicar ') + f.nome} disabled={bloqueado} onClick={() => alterarPublicacao(f)} className="cv-af-action">
                                                 {f.publicado ? <EyeOff size={17} strokeWidth={1.8} aria-hidden="true" /> : <Eye size={17} strokeWidth={1.8} aria-hidden="true" />}
                                             </button>
