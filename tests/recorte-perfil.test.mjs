@@ -12,7 +12,7 @@ test('recorte central, zoom, limites e rotação sem área vazia',()=>{
   const c=calcularRecorte(4000,2000,1,AJUSTE_INICIAL)
   assert.equal(c.x,1000);assert.equal(c.w,2000);assert.equal(c.y,0)
   assert.equal(formatoRecorte.capa.largura/formatoRecorte.capa.altura,4)
-  assert.equal(formatoRecorte.avatar.largura/formatoRecorte.avatar.altura,4/5)
+  assert.equal(formatoRecorte.avatar.largura/formatoRecorte.avatar.altura,1)
 })
 test('modal nativo, toasts no top-layer, dashboard sem atalhos e Pix direto',()=>{
   const editor=ler('src/components/EditorPerfilFormando.tsx')
@@ -60,12 +60,12 @@ test('editor com uma única barra e movimento por ponteiro e teclado',()=>{
   assert.match(editor,/originais\.current\[recorte\.destino\]/)
 })
 
-test('prévia do avatar tem moldura retangular e exportação usa mesma proporção',()=>{
+test('prévia do avatar tem moldura circular e exportação mantém imagem quadrada',()=>{
   const lib=ler('src/lib/recortePerfil.ts')
-  assert.match(lib,/avatar: \{ largura: 768, altura: 960 \}/)
-  assert.match(lib,/destino==='avatar'&&typeof ctx.roundRect==='function'\) ctx.roundRect\(j.x,j.y,j.w,j.h,/)
+  assert.match(lib,/avatar: \{ largura: 768, altura: 768 \}/)
+  assert.match(lib,/ctx\.arc\(j.x\+j.w\/2,j.y\+j.h\/2,j.w\/2,0,2\*Math.PI\)/)
   assert.match(lib,/else ctx.rect\(j.x,j.y,j.w,j.h\)/)
-  assert.doesNotMatch(lib,/ctx\.arc\(/)
+  assert.doesNotMatch(lib,/ctx\.roundRect\(/)
   assert.match(lib,/canvas.width = formatoRecorte\[destino\].largura/)
   assert.match(lib,/canvas.height = formatoRecorte\[destino\].altura/)
 })
