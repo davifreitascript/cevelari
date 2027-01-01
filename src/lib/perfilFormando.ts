@@ -14,9 +14,21 @@ export const camposPerfil = 'formando_id,bio,avatar_path,capa_path,cor,posicao_c
 export function perfilPadrao(id: string): Personalizacao {
   return { formando_id: id, bio: null, avatar_path: null, capa_path: null, cor: coresPerfil[0].valor, posicao_capa: 50, nome_exibicao: null, username: null }
 }
+// A promoção preserva somente referências herdadas autorizadas pelo banco.
+// O Storage continua validando cada leitura, inclusive para usuários da equipe.
+export function resolverMidiaPerfil(path: string | null | undefined, id: string, bucket:BucketPerfil=bucketPerfil): {bucket:BucketPerfil;path:string} | null {
+  if (!path) return null
+  if (bucket === bucketPerfilAdmin && path.startsWith('formando:')) {
+    const origem=path.slice('formando:'.length)
+    if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(origem)) return null
+    return {bucket:bucketPerfil,path:origem}
+  }
+  if (!path.startsWith(id + '/') || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(path)) return null
+  return {bucket,path}
+}
 export function imagemPerfil(path: string | null | undefined, id: string, bucket:BucketPerfil=bucketPerfil) {
-  if (!path || !path.startsWith(id + '/') || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(path)) return null
-  return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl
+  const midia=resolverMidiaPerfil(path,id,bucket)
+  return midia ? supabase.storage.from(midia.bucket).getPublicUrl(midia.path).data.publicUrl : null
 }
 export function corPerfil(cor?: string) { return coresPerfil.find(c => c.valor === cor)?.valor ?? coresPerfil[0].valor }
 
