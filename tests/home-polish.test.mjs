@@ -30,7 +30,7 @@ test('cores do texto e dos ícones da home superam contraste AA em ambos os tema
 test('avatar mantém a rota, protege fotos próprias e tem fallback sem foto ou com erro', () => {
   const header=read('src/components/Header.tsx')
   const avatar=read('src/components/AvatarContaHeader.tsx')
-  assert.match(header, /to=\{conta.to\} className="cv-header-conta" aria-label=\{conta.label\}/)
+  assert.match(header, /<MenuContaHeader[\s\S]*?rotaPainel=\{rotaPainel\}/)
   const provider=read('src/context/AvatarContaProvider.tsx')
   assert.match(provider, /contaVerificada\(session\)/)
   assert.match(provider, /mfaVerificado/)
