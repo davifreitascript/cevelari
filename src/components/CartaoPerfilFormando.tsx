@@ -24,17 +24,17 @@ export default function CartaoPerfilFormando({ formando, perfil, compacto = fals
   const entrada=formatarEntradaCelevari(formando.entrada)
   return <article className={'cf-perfil' + (compacto ? ' cf-compacto' : '')}>
     <div className="cf-capa">
-      {capa && (compacto ? <ImagemProtegida src={capa} alt="" loading="lazy" className="cf-capa-img" style={{ objectPosition: 'center ' + (perfil?.posicao_capa ?? 50) + '%' }} /> :
+      {capa && (compacto ? <ImagemProtegida src={capa} tamanho={640} alt="" loading="lazy" className="cf-capa-img" style={{ objectPosition: 'center ' + (perfil?.posicao_capa ?? 50) + '%' }} /> :
         <button type="button" className="cf-media-expandir" aria-haspopup="dialog" aria-label={'Ampliar banner de ' + nome} onClick={() => setVisualizar('capa')}>
-          <ImagemProtegida src={capa} alt="" className="cf-capa-img" style={{ objectPosition: 'center ' + (perfil?.posicao_capa ?? 50) + '%' }} />
+          <ImagemProtegida src={capa} tamanho={1280} fetchPriority="high" alt="" className="cf-capa-img" style={{ objectPosition: 'center ' + (perfil?.posicao_capa ?? 50) + '%' }} />
         </button>)}
     </div>
     <div className="cf-corpo">
       <div className="cf-topo">
         <div className="cf-avatar">
-          {avatar ? (compacto ? <ImagemProtegida src={avatar} alt={'Foto de ' + nome} className="cf-avatar-img" loading="lazy" /> :
+          {avatar ? (compacto ? <ImagemProtegida src={avatar} tamanho={192} alt={'Foto de ' + nome} className="cf-avatar-img" loading="lazy" /> :
             <button type="button" className="cf-media-expandir" aria-haspopup="dialog" aria-label={'Ampliar foto de ' + nome} onClick={() => setVisualizar('avatar')}>
-              <ImagemProtegida src={avatar} alt="" className="cf-avatar-img" />
+              <ImagemProtegida src={avatar} tamanho={192} fetchPriority="high" alt="" className="cf-avatar-img" />
             </button>) : <span aria-hidden="true">{nome.charAt(0).toUpperCase()}</span>}
         </div>
         {acoes && <div className="cf-acoes">{acoes}</div>}

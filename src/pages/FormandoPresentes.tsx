@@ -1,3 +1,4 @@
+import { otimizarEnvio } from '../lib/otimizarImagem'
 import ImagemProtegida from '../components/ImagemProtegida'
 import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
 import { useToast } from '../context/ToastContext'
@@ -175,7 +176,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
       let imagemUrl = editando?.imagem_url ?? null
 
       if (foto) {
-        const envio = await uploadImagemSeguro('presentes', foto)
+        const envio = await uploadImagemSeguro('presentes', await otimizarEnvio(foto))
         imagemUrl = envio.publicUrl
       }
 
@@ -408,7 +409,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
             {presentes.map(item => (
               <li key={item.id} className="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 bg-[#181818] p-4">
                 {item.imagem_url && (
-                  <ImagemProtegida src={item.imagem_url} alt="" className="h-16 w-16 rounded-lg object-cover" />
+                  <ImagemProtegida src={item.imagem_url} tamanho={192} loading="lazy" alt="" className="h-16 w-16 rounded-lg object-cover" />
                 )}
                 <div className="min-w-0 flex-1">
                   <h2 className="break-words font-serif text-xl">{item.titulo}</h2>

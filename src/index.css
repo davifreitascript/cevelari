@@ -698,3 +698,6 @@ html[data-theme="light"] .cv-sidebar {
 @media (width >= 48rem) {
   .cv-sidebar-header-desktop .cv-sidebar-wordmark { font-size:clamp(1.075rem, calc(var(--cv-sidebar-largura, 256px) / 12), 1.375rem); }
 }
+
+/* Prévia neutra sem requisição de rede; não muda as dimensões da imagem. */
+img[data-cv-carregando='true'] { background-color:color-mix(in srgb,currentColor 6%,transparent); }

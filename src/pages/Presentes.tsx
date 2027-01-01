@@ -274,6 +274,7 @@ function ListaDePresentes({
                 <div className="overflow-hidden">
                 <ImagemProtegida
                   src={presente.imagem_url}
+                  tamanho={640}
                   alt=""
                   loading="lazy"
                   className="aspect-[4/3] w-full object-cover"

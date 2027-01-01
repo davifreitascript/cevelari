@@ -1,3 +1,4 @@
+import ImagemProtegida from '../components/ImagemProtegida'
 import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
 import { useToast } from '../context/ToastContext'
 import { useState, useEffect, useRef } from 'react'
@@ -27,26 +28,19 @@ async function converter(file:File) {
 }
 
 function Imagem({foto}:{foto:Foto}) {
-  const [url,setUrl] = useState('')
+  const [aberta,setAberta] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(()=>{
-    let ativa=true
-    let local=''
-    bucket.download(foto.arquivo).then(({data})=>{
-      if(ativa) setUrl(data ? local=URL.createObjectURL(data) : 'erro')
-    }).catch(()=>{if(ativa)setUrl('erro')})
-    return ()=>{ativa=false;if(local)URL.revokeObjectURL(local)}
-  },[foto.arquivo])
-  if(!url || url==='erro') return <p>{url?'Foto indisponível':'Carregando foto…'}</p>
+  const src=bucket.getPublicUrl(foto.arquivo).data.publicUrl
+  useEffect(()=>{if(aberta && !dialog.current?.open)dialog.current?.showModal()},[aberta])
   return <>
-    <button type="button" className="block w-full overflow-hidden rounded-xl" onClick={()=>dialog.current?.showModal()}>
-      <img className="aspect-[4/3] w-full object-cover motion-safe:transition-transform motion-safe:hover:scale-105" src={url} alt={foto.legenda}/>
+    <button type="button" className="block w-full overflow-hidden rounded-xl" onClick={()=>setAberta(true)}>
+      <ImagemProtegida tamanho={640} loading="lazy" className="aspect-[4/3] w-full object-cover motion-safe:transition-transform motion-safe:hover:scale-105" src={src} alt={foto.legenda}/>
     </button>
-    <dialog ref={dialog} className="m-auto rounded-xl bg-[#171614] text-white p-4 backdrop:bg-black/80">
-      <img src={url} alt={foto.legenda} className="max-h-[70vh] max-w-[82vw] object-contain"/>
+    {aberta && <dialog ref={dialog} onClose={()=>setAberta(false)} className="m-auto rounded-xl bg-[#171614] text-white p-4 backdrop:bg-black/80">
+      <ImagemProtegida src={src} fetchPriority="high" alt={foto.legenda} className="max-h-[70vh] max-w-[82vw] object-contain"/>
       <p className="my-3 break-words">{foto.legenda}</p>
       <button type="button" className={botao} onClick={()=>dialog.current?.close()}>Fechar</button>
-    </dialog>
+    </dialog>}
   </>
 }
 

@@ -1,46 +1,47 @@
-import { useEffect, useState, type ImgHTMLAttributes } from 'react'
+import { useEffect, useRef, useState, type ImgHTMLAttributes } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { supabase } from '../lib/supabase'
-import { contaVerificada } from '../lib/acessoSite'
+import { escopoMidias, objetoMidia, obterOriginal, obterMiniatura, previaMidia } from '../lib/midiasProtegidas'
 
-type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> & { src?: string | null; onUnavailable?: () => void }
+type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> & { src?: string | null; onUnavailable?: () => void; tamanho?: 192 | 640 | 1280 }
 
-// Conserva referências antigas no banco, mas resolve as imagens do próprio
-// Storage por URL assinada de curta duração. Previews locais continuam válidos.
-function objeto(src?: string | null) {
-  if (!src) return null
-  try {
-    const url = new URL(src)
-    const base = new URL(import.meta.env.VITE_SUPABASE_URL)
-    if (url.origin !== base.origin) return null
-    const match = url.pathname.match(/^\/storage\/v1\/object\/public\/(formandos|presentes|perfis-formandos|perfis-administradores)\/(.+)$/)
-    if (!match) return null
-    return { bucket: match[1], caminho: decodeURIComponent(match[2]) }
-  } catch { return null }
-}
-
-export default function ImagemProtegida({ src, onUnavailable, ...props }: Props) {
-  const { session } = useAuth()
-  const id = contaVerificada(session) ? session?.user.id ?? '' : ''
-  const [assinada, setAssinada] = useState<{ origem: string; id: string; url: string } | null>(null)
-  const privada = objeto(src)
-  const bucket = privada?.bucket
-  const caminho = privada?.caminho
-  useEffect(() => {
-    if (!bucket || !caminho || !src || !id) return
+export default function ImagemProtegida({ src, onUnavailable, tamanho, loading = 'eager', fetchPriority = loading === 'lazy' ? 'low' : 'auto', decoding = 'async', onLoad, ...props }: Props) {
+  const escopo = escopoMidias(useAuth())
+  const img = useRef<HTMLImageElement>(null)
+  const [visivel, setVisivel] = useState(false)
+  const [falha, setFalha] = useState<string | null>(null)
+  const [imagem, setImagem] = useState<{ chave: string; url: string; previa: boolean } | null>(null)
+  const indisponivel = useRef(onUnavailable)
+  useEffect(()=>{indisponivel.current=onUnavailable},[onUnavailable])
+  const privada = objetoMidia(src)
+  const bucket = privada?.bucket, caminho = privada?.caminho
+  const chave = JSON.stringify([escopo,bucket,caminho,tamanho])
+  useEffect(()=>{
+    if (loading !== 'lazy' || !img.current || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)){setVisivel(true);observer.disconnect()}
+    },{rootMargin:'160px'})
+    observer.observe(img.current)
+    return ()=>observer.disconnect()
+  },[loading])
+  useEffect(()=>{
+    if (!bucket || !caminho || !escopo || (loading==='lazy' && !visivel && typeof IntersectionObserver !== 'undefined')) return
     let ativo = true
-    async function carregar() {
-      try {
-        const { data, error } = await supabase.storage.from(bucket!).createSignedUrl(caminho!, 300)
-        if (!ativo) return
-        if (!error && data?.signedUrl) setAssinada({ origem: src!, id, url: data.signedUrl })
-        else onUnavailable?.()
-      } catch { if (ativo) onUnavailable?.() }
+    const urls: string[] = []
+    const obj={bucket,caminho}
+    const exibir=(blob:Blob,previa:boolean)=>{
+      if(!ativo)return
+      const url=URL.createObjectURL(blob);urls.push(url)
+      setImagem({chave,url,previa});setFalha(null)
     }
-    void carregar()
-    const timer = window.setInterval(() => void carregar(), 240000)
-    return () => { ativo = false; window.clearInterval(timer) }
-  }, [src, id, bucket, caminho, onUnavailable])
-  const url = privada ? (id && assinada?.origem === src && assinada?.id === id ? assinada.url : undefined) : src ?? undefined
-  return <img {...props} src={url} referrerPolicy="no-referrer" />
+    const previa = !tamanho && previaMidia(escopo,obj)
+    if(previa)exibir(previa,true)
+    const prioridade = fetchPriority==='high'?2:fetchPriority==='low'?0:1
+    const pedido = tamanho ? obterMiniatura(escopo,obj,tamanho,prioridade) : obterOriginal(escopo,obj,prioridade)
+    void pedido.then(blob=>exibir(blob,false)).catch(()=>{if(ativo){setFalha(chave);indisponivel.current?.()}})
+    return ()=>{ativo=false;urls.forEach(url=>URL.revokeObjectURL(url))}
+  },[bucket,caminho,escopo,chave,loading,visivel,tamanho,fetchPriority])
+  const atual = privada && imagem?.chave===chave ? imagem : null
+  const url = privada ? (escopo ? atual?.url : undefined) : src ?? undefined
+  return <img {...props} ref={img} src={url} loading={loading} fetchPriority={fetchPriority} decoding={decoding}
+    data-cv-previa={atual?.previa || undefined} data-cv-carregando={Boolean(privada && escopo && !url && falha!==chave) || undefined} referrerPolicy="no-referrer" onLoad={e=>{if(!atual?.previa)onLoad?.(e)}} />
 }

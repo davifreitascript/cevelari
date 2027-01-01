@@ -18,7 +18,7 @@ test('storage privado, escrita autorizada e caminhos próprios',()=>{
   assert.match(sql,/perfil_imagem_anon/)
   assert.match(sql,/perfil_avatar_proprio/)
   assert.match(sql,/perfil_capa_propria/)
-  assert.match(ler('src/components/ImagemProtegida.tsx'),/formandos\|presentes\|perfis-formandos/)
+  assert.match(ler('src/lib/midiasProtegidas.ts'),/formandos\|presentes\|perfis-formandos/)
   assert.match(ler('supabase/functions/upload-imagem-seguro/index.ts'),/bucket==="presentes"\|\|bucket==="perfis-formandos"/)
 })
 test('ação de presentes aponta para o formando selecionado',()=>{

@@ -121,7 +121,7 @@ function FotoFormando({ formando }: { formando: FormandoRecente }) {
   const [falhou, setFalhou] = useState(false)
   const foto=avatarOficial(formando.perfis_formandos?.avatar_path,formando.id,formando.foto_url)
   return foto && !falhou ? (
-    <ImagemProtegida src={foto} alt="" width={44} height={44}
+    <ImagemProtegida tamanho={192} src={foto} alt="" width={44} height={44}
       loading="lazy" decoding="async" referrerPolicy="no-referrer"
       onError={() => setFalhou(true)}
       className="h-11 w-11 shrink-0 rounded-full border border-white/10 object-cover" />

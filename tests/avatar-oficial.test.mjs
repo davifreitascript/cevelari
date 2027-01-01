@@ -7,9 +7,10 @@ const sql=ler('supabase/production-staging/avatar_oficial_unificado.sql')
 const edge=ler('supabase/functions/upload-imagem-seguro/index.ts')
 test('conta e sessão isolam estado; consumidores não consultam Google nem fazem fallback externo',()=>{
  assert.match(provider,/identificarSessao\(session\)/)
- assert.match(provider,/cache\.current\?\.chave!==chave\)cache\.current=null/)
+ assert.match(provider,/registro\?\.chave===chave/)
  assert.match(provider,/if\(!ativo\)return/)
- assert.match(provider,/anterior\.expira>Date\.now\(\)\+60000/)
+ assert.match(provider,/const foto=origem/)
+ assert.match(provider,/cacheMidias\.ativar\(escopo\)/)
  assert.doesNotMatch(provider,/localStorage|sessionStorage|user_metadata/)
  for(const p of ['Header','PainelSidebar','CartaoPerfilFormando','EditorPerfilFormando','SocialFormando']){
    const source=ler('src/components/'+(p==='Header'?'AvatarContaHeader':p)+'.tsx')

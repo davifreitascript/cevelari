@@ -1,3 +1,4 @@
+import ImagemProtegida from './ImagemProtegida'
 import SeloVerificado from './SeloVerificado'
 import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -15,7 +16,7 @@ function Avatar({ foto }: Pick<IdentidadePerfil, 'foto'>) {
   const [carregada,setCarregada]=useState(false)
   return <span className="cv-perfil-avatar" aria-hidden="true">
     {!carregada && <UserRound size={19}/>}
-    {foto && !falhou && <img src={foto} alt="" width={36} height={36} referrerPolicy="no-referrer" style={{display:carregada?undefined:'none'}} onLoad={()=>setCarregada(true)} onError={()=>{setFalhou(true);setCarregada(false)}}/>}
+    {foto && !falhou && <ImagemProtegida src={foto} tamanho={192} fetchPriority="high" alt="" width={36} height={36} referrerPolicy="no-referrer" style={{display:carregada?undefined:'none'}} onLoad={()=>setCarregada(true)} onUnavailable={()=>{setCarregada(false);setFalhou(true)}} onError={()=>{setFalhou(true);setCarregada(false)}}/>}
   </span>
 }
 
