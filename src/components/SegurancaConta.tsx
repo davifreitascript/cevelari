@@ -14,6 +14,8 @@ function SegurancaContaInterna() {
   const {
     session,
     isAdmin,
+    isModerador,
+    moderadorLoading,
     isFormando,
     adminLoading,
     formandoLoading,
@@ -27,12 +29,15 @@ function SegurancaContaInterna() {
   const navigate = useNavigate()
 
   const verificando =
-    adminLoading || formandoLoading || mfaLoading
+    adminLoading || moderadorLoading || formandoLoading || mfaLoading
+  const acessoSeguranca = isAdmin || isModerador || isFormando
+  const mfaPermiteAcao = isModerador ? mfaConfigurado && mfaVerificado : !mfaConfigurado || mfaVerificado
+  const area = isAdmin ? 'admin' : isModerador ? 'moderador' : 'formando'
 
   const identidade = identificarSessao(session)
   const email = session?.user.email ?? ''
-  const permitido = !!identidade && !!email && (isAdmin || isFormando) &&
-    !verificando && !mfaErro && (!mfaConfigurado || mfaVerificado)
+  const permitido = !!identidade && !!email && acessoSeguranca &&
+    !verificando && !mfaErro && mfaPermiteAcao
 
   const [aberto, setAberto] = useState(false)
   const [enviando, setEnviando] = useState(false)
@@ -45,8 +50,8 @@ function SegurancaContaInterna() {
   const [encerrando, setEncerrando] = useState(false)
   const [resultadoSessoes, setResultadoSessoes] = useState('')
   const [erroSessoes, setErroSessoes] = useState('')
-  const podeEncerrar = !!identidade && (isAdmin || isFormando) &&
-    !verificando && !mfaErro && (!mfaConfigurado || mfaVerificado)
+  const podeEncerrar = !!identidade && acessoSeguranca &&
+    !verificando && !mfaErro && mfaPermiteAcao
 
   async function encerrarOutrasSessoes() {
     if (!podeEncerrar || !confirmarSessoes || ocupado.current) return
@@ -102,7 +107,7 @@ function SegurancaContaInterna() {
         throw new Error('Sessão alterada')
       }
       const { error: erro } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/redefinir-senha?area=${isAdmin ? 'admin' : 'formando'}`,
+        redirectTo: `${window.location.origin}/redefinir-senha?area=${area}`,
       })
       if (erro) throw erro
       setMensagem('Solicitação enviada. Confira sua caixa de entrada e o spam.')
@@ -119,7 +124,7 @@ function SegurancaContaInterna() {
 
   if (!session) return null
 
-  if (!verificando && !isAdmin && !isFormando) {
+  if (!verificando && !acessoSeguranca) {
     return null
   }
 
@@ -140,8 +145,8 @@ function SegurancaContaInterna() {
     : mfaErro
       ? 'Tente novamente para consultar o status da autenticação.'
       : mfaAtiva
-        ? isAdmin
-          ? 'Proteção obrigatória do acesso administrativo validada nesta sessão.'
+        ? isAdmin || isModerador
+          ? 'Proteção obrigatória do acesso da equipe validada nesta sessão.'
           : 'Uma camada extra de proteção para o seu acesso.'
         : mfaPendente
           ? 'Proteja sua conta com um aplicativo autenticador.'
