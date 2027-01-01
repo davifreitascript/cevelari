@@ -60,7 +60,7 @@ export default function RedefinirSenha() {
   async function sessaoRecuperacaoAtual(id: string) {
     const { data, error } = await supabase.auth.getSession()
     if (error || !data.session || identificarSessao(data.session) !== id || obterSessaoRecuperacao() !== id) {
-      throw new Error('Sessão de recuperação inválida.')
+      throw { code: 'session_not_found' }
     }
     return data.session
   }
@@ -71,8 +71,8 @@ export default function RedefinirSenha() {
     const id = sessaoId
     async function consultar() {
       try {
-        await sessaoRecuperacaoAtual(id)
-        const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+        const sessao = await sessaoRecuperacaoAtual(id)
+        const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(sessao.access_token)
         if (error) throw error
         await sessaoRecuperacaoAtual(id)
         if (!active) return
@@ -238,6 +238,7 @@ export default function RedefinirSenha() {
         obterSessaoRecuperacao() !== sessaoId
       ) {
         setSessaoValida(false)
+        setErro(mensagemErroAuth(erroSessao ?? { code: 'session_not_found' }, 'senha'))
         return
       }
 
@@ -338,8 +339,7 @@ export default function RedefinirSenha() {
               </h2>
 
               <p className="text-gray-400 text-sm leading-relaxed">
-                Este link é inválido, expirou ou não corresponde
-                à sessão atual. Solicite um novo link de recuperação.
+                {erro || 'Este link é inválido, expirou ou não corresponde à sessão atual. Solicite um novo link de recuperação.'}
               </p>
 
               <Link
