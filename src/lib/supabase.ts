@@ -67,8 +67,21 @@ export async function atualizarSenhaRecuperacao(
     identificarSessao(session) !== identidade ||
     recuperacao !== identidade
   ) {
-    throw new Error("Sessão de recuperação inválida.");
+    throw { code: "session_not_found" };
   }
+
+  const atual = await supabase.auth.getSession();
+  if (atual.error) throw atual.error;
+  if (!atual.data.session || identificarSessao(atual.data.session) !== identidade ||
+      recuperacao !== identidade) throw { code: "session_not_found" };
+  session = atual.data.session;
+  const nivel = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(session.access_token);
+  if (nivel.error) throw nivel.error;
+  if (!(nivel.data.currentLevel === "aal2" ||
+      (nivel.data.currentLevel === "aal1" && nivel.data.nextLevel === "aal1"))) {
+    throw { code: "insufficient_aal" };
+  }
+  if (recuperacao !== identidade) throw { code: "session_not_found" };
 
   // Vincula a alteração ao token da sessão validada.
   const headers = {
@@ -94,7 +107,7 @@ export async function atualizarSenhaRecuperacao(
       codigo: dados?.error_code ?? dados?.code ?? "desconhecido",
     });
 
-    throw { code: dados?.error_code ?? dados?.code, message: dados?.msg ?? dados?.message };
+    throw { code: dados?.error_code ?? dados?.code, message: dados?.msg ?? dados?.message ?? dados?.error_description ?? dados?.error, status: resposta.status };
   }
 
   limparSessaoRecuperacao(identidade);
@@ -189,7 +202,7 @@ export async function atualizarSenhaConvite(identidade: string, senha: string) {
   });
   if (!resposta.ok) {
     const dados = await resposta.json().catch(() => null);
-    throw { code: dados?.error_code ?? dados?.code, message: dados?.msg ?? dados?.message };
+    throw { code: dados?.error_code ?? dados?.code, message: dados?.msg ?? dados?.message ?? dados?.error_description ?? dados?.error, status: resposta.status };
   }
   convite = null;
 }

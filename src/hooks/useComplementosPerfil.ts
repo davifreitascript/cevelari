@@ -2,13 +2,16 @@ import { useEffect,useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { contaVerificada } from '../lib/acessoSite'
 import { identificarSessao,supabase } from '../lib/supabase'
+import { podeConsultarComplementosProprios } from '../lib/acessoComplementosPerfil'
 import { complementosPadrao, type ComplementosPerfil } from '../lib/complementosPerfil'
 export function useComplementosPerfil(id:string,equipe:boolean,proprio:boolean,ativar=true) {
-  const {session,mfaVerificado}=useAuth()
+  const auth=useAuth()
+  const {session,mfaVerificado}=auth
   const sessao=contaVerificada(session)?identificarSessao(session):null
-  const chave=ativar&&sessao&&(!proprio||mfaVerificado)?JSON.stringify([sessao,id,equipe,proprio,mfaVerificado]):''
-  const [estado,setEstado]=useState<{chave:string;dados:ComplementosPerfil|null;erro:boolean}|null>(null)
+  const permitido=!!(ativar&&sessao&&(!proprio||podeConsultarComplementosProprios(equipe,auth)))
   const [versao,recarregar]=useState(0)
+  const chave=permitido?JSON.stringify([sessao,id,equipe,proprio,mfaVerificado,versao]):''
+  const [estado,setEstado]=useState<{chave:string;dados:ComplementosPerfil|null;erro:boolean}|null>(null)
   useEffect(()=>{
     if(!chave)return
     let ativo=true
@@ -17,5 +20,5 @@ export function useComplementosPerfil(id:string,equipe:boolean,proprio:boolean,a
     },()=>{if(ativo)setEstado({chave,dados:null,erro:true})})
     return()=>{ativo=false}
   },[chave,id,equipe,proprio,versao])
-  return {dados:estado?.chave===chave?estado.dados:null,erro:estado?.chave===chave&&estado.erro,carregando:Boolean(chave&&estado?.chave!==chave),recarregar:()=>recarregar(v=>v+1)}
+  return {dados:estado?.chave===chave?estado.dados:null,erro:estado?.chave===chave&&estado.erro,carregando:Boolean(chave&&estado?.chave!==chave)||Boolean(ativar&&sessao&&proprio&&auth.mfaLoading),permitido,recarregar:()=>recarregar(v=>v+1)}
 }

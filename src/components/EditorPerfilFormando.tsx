@@ -65,7 +65,11 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
 
   function abrir() {
     if (indisponivel) { notificar('erro','Personalização indisponível. Recarregue a página para tentar novamente.'); return }
-    if(!dadosComplementos){consultaComplementos.recarregar();notificar('erro','Carregando personalização. Tente novamente em instantes.');return}
+    if (!consultaComplementos.permitido) { notificar('erro','Não foi possível confirmar a segurança da sua conta. Confira sua sessão e tente novamente.'); return }
+    if (!dadosComplementos) {
+      if (consultaComplementos.erro) consultaComplementos.recarregar()
+      return
+    }
     setComplementos({...dadosComplementos});setAba('aparencia')
     setRemoverCapa(false);originais.current={}; setRascunho({...salvo,avatar_path:pathOficial,capa_path:capaOficial,posicao_capa:posicaoOficial});setNome(nomeAtual);setUsername(salvo.username??'');setPublicar(publicacaoSalva);setAgora(Date.now()); avatar.selecionar(null); capa.selecionar(null); setRecorte(null); setAberto(true)
   }
@@ -106,7 +110,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
   }
   async function salvar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (trava.current || indisponivel || recorte || !dadosComplementos) return
+    if (trava.current || indisponivel || recorte || !dadosComplementos || !consultaComplementos.permitido) return
     const novoNome=nome===nomeAtual?null:normalizarNomePerfil(nome)
     if(novoNome!==null && (novoNome.length<2 || novoNome.length>50)){notificar('erro','Informe um nome entre 2 e 50 caracteres.');return}
     if(novoNome!==null && nomeBloqueado){notificar('erro','O nome só pode ser alterado a cada 14 dias.');return}
@@ -147,13 +151,13 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
     finally{trava.current=false;setOcupado(false)}
   }
   return <>
-    <CartaoPerfilFormando formando={formando} perfil={salvo} complementos={dadosComplementos??complementosPadrao()} administrador={administrador} social={<SocialFormando formandoId={formando.id}/>} acoes={<button type="button" className="cf-botao cf-botao-editar" aria-haspopup="dialog" onClick={abrir}><Pencil size={16}/> Editar perfil</button>}/>
+    <CartaoPerfilFormando formando={formando} perfil={salvo} complementos={dadosComplementos??complementosPadrao()} administrador={administrador} social={<SocialFormando formandoId={formando.id}/>} acoes={<button type="button" className="cf-botao cf-botao-editar" aria-haspopup="dialog" disabled={consultaComplementos.carregando&&!dadosComplementos} aria-busy={consultaComplementos.carregando&&!dadosComplementos} onClick={abrir}>{consultaComplementos.carregando&&!dadosComplementos?<><LoaderCircle className="cf-salvando" size={16}/> Carregando…</>:consultaComplementos.erro&&!dadosComplementos?<><Pencil size={16}/> Tentar novamente</>:<><Pencil size={16}/> Editar perfil</>}</button>}/>
     {createPortal(<dialog ref={dialogo} data-cv-toast-host className="cf-dialog" aria-labelledby="cf-dialog-titulo" onCancel={e=>{e.preventDefault();if(!trava.current){if(recorte)setRecorte(null);else fechar()}}}>
       {aberto && <form onSubmit={salvar} className="cf-dialog-form">
         <header className="cf-dialog-header cf-identidade-header">
           <button type="button" className="cf-icon-button" aria-label={recorte?"Cancelar recorte":"Fechar editor"} disabled={ocupado} onClick={recorte?()=>setRecorte(null):fechar}><X size={22}/></button>
           <h2 id="cf-dialog-titulo">{recorte ? (recorte.destino==='avatar'?'Ajustar foto':'Ajustar capa') : 'Editar perfil'}</h2>
-          {!recorte&&<button type="submit" className="cf-botao cf-botao-principal" disabled={ocupado}>{ocupado?<><LoaderCircle className="cf-salvando" size={16}/> Salvando…</>:'Salvar'}</button>}
+          {!recorte&&<button type="submit" className="cf-botao cf-botao-principal" disabled={ocupado||!consultaComplementos.permitido}>{ocupado?<><LoaderCircle className="cf-salvando" size={16}/> Salvando…</>:'Salvar'}</button>}
         </header>
         <div className="cf-dialog-body">
           {recorte ? <RecortarImagemPerfil arquivo={recorte.arquivo} destino={recorte.destino} ajusteInicial={recorte.ajusteInicial} onAplicar={aplicarRecorte} onCancelar={()=>setRecorte(null)} /> : <fieldset disabled={ocupado} className="cf-editor-form">
