@@ -1,4 +1,4 @@
-/* Escopo das seis páginas. A paleta base é a mesma da página inicial. */
+/* Escopo das páginas com a paleta pública compartilhada. */
 .cv-institucional-layout {
   --inst-card: #201e1b;
   --inst-hover: #2a2723;
@@ -7,6 +7,11 @@
   --inst-error-line: #804047;
   --inst-button-ink: #241f19;
   --inst-button-hover: #e6cda1;
+  --inst-success: #a1d9b0;
+  --inst-placeholder: #37332e;
+  --inst-track: #484138;
+  --inst-warning-bg: #382e1e;
+  --inst-warning-line: #77572d;
 }
 html[data-theme="light"] .cv-institucional-layout {
   --inst-card: #fff;
@@ -16,6 +21,11 @@ html[data-theme="light"] .cv-institucional-layout {
   --inst-error-line: #e6b6ba;
   --inst-button-ink: #fff;
   --inst-button-hover: #67491a;
+  --inst-success: #28613d;
+  --inst-placeholder: #e7e4de;
+  --inst-track: #e4e0d8;
+  --inst-warning-bg: #fff5e3;
+  --inst-warning-line: #c4a268;
 }
 .cv-institucional-layout .cv-public-content,
 .cv-institucional-layout .cv-institucional,
@@ -62,4 +72,33 @@ html[data-theme="light"] .cv-institucional-layout {
   .cv-institucional .cv-inst-hover-ink:hover { color: var(--home-ink); }
   .cv-institucional .cv-inst-hover-accent:hover { color: var(--home-accent); }
   .cv-institucional .cv-inst-hover-surface:hover { background: var(--inst-hover); }
+}
+
+/* Componentes reutilizados por Presentes: manter o tema fora do fluxo Pix
+   sem alterar os estilos dos mesmos componentes nos outros painéis. */
+.cv-presentes-publico [class~="text-[#201d19]"]:not(.cv-pix-dialog *) { color: var(--home-ink); }
+.cv-presentes-publico [class~="text-[#686157]"]:not(.cv-pix-dialog *) { color: var(--home-muted); }
+.cv-presentes-publico :is([class~="text-[#92743e]"], [class~="text-[#795e2e]"], [class~="text-[#a1844f]"]):not(.cv-pix-dialog *) { color: var(--home-accent); }
+.cv-presentes-publico [class~="text-[#64816a]"] { color: var(--inst-success); }
+.cv-presentes-publico :is([class~="border-[#e2dbcf]"], [class~="border-[#c7bcaa]"]):not(.cv-pix-dialog *) { border-color: var(--home-line); }
+.cv-presentes-publico :is([class~="bg-[#eae2d3]"], [class~="bg-[#eae4d9]"]):not(.cv-pix-dialog *) { background: var(--inst-track); }
+.cv-presentes-publico .celevari-motion-skeleton { background: var(--inst-placeholder); }
+.cv-presentes-publico [class~="bg-[#b99a60]"] { background: var(--home-accent); }
+.cv-presentes-publico [class~="bg-[#64816a]"] { background: var(--inst-success); }
+.cv-presentes-publico input[class~="border-[#c7bcaa]"] { background: var(--home-bg); color: var(--home-ink); }
+.cv-presentes-publico input[type="checkbox"] { accent-color: var(--home-accent); }
+.cv-presentes-publico [class~="text-red-700"]:not(.cv-pix-dialog *) { color: var(--inst-error); }
+.cv-presentes-publico [class~="bg-amber-50"]:not(.cv-pix-dialog *) {
+  background: var(--inst-warning-bg); color: var(--home-accent); border-color: var(--inst-warning-line);
+}
+.cv-presentes-publico button[class~="bg-[#201d19]"]:not(.cv-pix-dialog *),
+.cv-presentes-publico .cv-pix-reabrir {
+  background: var(--home-accent); color: var(--inst-button-ink);
+}
+.cv-presentes-publico .cv-pix-dialog [class~="text-red-700"] { color: var(--pix-danger); }
+.cv-presentes-publico .cv-pix-dialog [class~="border-[#e2dbcf]"] { border-color: var(--pix-line); }
+.cv-presentes-publico .cv-pix-dialog button[class~="bg-[#201d19]"] { background: var(--pix-button); color: var(--pix-button-ink); }
+@media (hover: hover) {
+  .cv-presentes-publico button[class~="bg-[#201d19]"]:not(.cv-pix-dialog *):not(:disabled):hover,
+  .cv-presentes-publico .cv-pix-reabrir:hover { background: var(--inst-button-hover); }
 }

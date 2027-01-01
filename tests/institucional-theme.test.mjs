@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8')
 
-test('somente as seis rotas institucionais reutilizam a paleta pública', () => {
+test('somente as oito rotas públicas previstas reutilizam a paleta compartilhada', () => {
   const layout = read('src/components/Layout.tsx')
   const rotas = layout.match(/const rotasInstitucionais = new Set\(\[([\s\S]*?)\]\)/)?.[1]
   assert.ok(rotas)
-  assert.deepEqual([...rotas.matchAll(/'([^']+)'/g)].map(m=>m[1]), ['/sobre','/changelog','/como-funciona','/contato','/termos-de-uso','/politica-de-privacidade'])
+  assert.deepEqual([...rotas.matchAll(/'([^']+)'/g)].map(m=>m[1]), ['/sobre','/changelog','/como-funciona','/contato','/termos-de-uso','/politica-de-privacidade','/presentes','/turma'])
   assert.match(layout, /isInstitucional \? "min-h-screen cv-institucional-layout"/)
   assert.match(read('src/styles/home-theme.css'), /\.cv-home-access,\s*\.cv-institucional-layout \{/)
   assert.match(read('src/styles/home-theme.css'), /html\[data-theme="light"\] :is\(\.cv-home-layout,\.cv-home-access,\.cv-institucional-layout\)\s*\{\s*--home-bg:#fff;/)
@@ -43,5 +43,22 @@ test('textos e controles atingem contraste AA nas superfícies de cada tema', ()
     assert.ok(contraste(t['home-accent'],t['inst-button-ink'])>=4.5)
     assert.ok(contraste(t['inst-button-hover'],t['inst-button-ink'])>=4.5)
     assert.ok(contraste(t['inst-error-bg'],t['inst-error'])>=4.5)
+    assert.ok(contraste(t['inst-card'],t['inst-success'])>=4.5)
+    assert.ok(contraste(t['inst-warning-bg'],t['home-accent'])>=4.5)
   }
+})
+
+test('presentes e turma herdam a superfície pública sem alterar a galeria ou painel administrativo', () => {
+  const presentes=read('src/pages/Presentes.tsx')
+  const conteudo=read('src/pages/Conteudo.tsx')
+  assert.match(presentes, /<main className="min-h-screen cv-institucional cv-presentes-publico/)
+  assert.doesNotMatch(presentes, /bg-\[#[a-f0-9]+\]|text-\[#[a-f0-9]+\]|\bbg-white\b/i)
+  assert.match(presentes, /cv-inst-card/)
+  assert.match(presentes, /cv-inst-field/)
+  assert.match(conteudo, /export function Turma\(\)\{return <main className="min-h-screen cv-institucional cv-turma-publico"/)
+  assert.match(conteudo, /export function Galeria\(\)\{return <main className="min-h-screen bg-\[#f5f1e9\]/)
+  assert.match(conteudo, /<PainelSidebar area="admin"/)
+  const css=read('src/styles/institucional-theme.css')
+  assert.match(css, /\.cv-presentes-publico \.celevari-motion-skeleton \{ background: var\(--inst-placeholder\)/)
+  assert.match(css, /\.cv-presentes-publico \.cv-pix-dialog button/)
 })

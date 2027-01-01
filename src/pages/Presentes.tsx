@@ -215,7 +215,7 @@ function ListaDePresentes({
 
   return (
     <section className="mt-10" aria-labelledby="titulo-lista" aria-busy={carregando}>
-      <h2 id="titulo-lista" className="mb-5 font-serif text-2xl text-[#201d19]">
+      <h2 id="titulo-lista" className="mb-5 font-serif text-2xl cv-inst-ink">
         Presentes de {formando.nome}
       </h2>
 
@@ -224,7 +224,7 @@ function ListaDePresentes({
           <span role="status" className="sr-only">Carregando presentes...</span>
           <div aria-hidden="true" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }, (_, index) => (
-              <div key={index} className="overflow-hidden border border-[#e2dbcf] bg-white">
+              <div key={index} className="overflow-hidden border cv-inst-border cv-inst-card">
                 <Skeleton className="aspect-[4/3] w-full rounded-none" />
                 <div className="p-5">
                   <Skeleton className="h-7 w-4/5" />
@@ -268,7 +268,7 @@ function ListaDePresentes({
           {presentes.map(presente => (
             <li
               key={presente.id}
-              className="cv-presente overflow-hidden border border-[#e2dbcf] bg-white"
+              className="cv-presente overflow-hidden border cv-inst-border cv-inst-card"
             >
               {presente.imagem_url && (
                 <div className="overflow-hidden">
@@ -282,11 +282,11 @@ function ListaDePresentes({
                 </div>
               )}
               <div className="p-5">
-                <h3 className="break-words font-serif text-xl text-[#201d19]">
+                <h3 className="break-words font-serif text-xl cv-inst-ink">
                   {presente.titulo}
                 </h3>
                 {presente.descricao && (
-                  <p className="mt-2 whitespace-pre-line break-words text-sm leading-6 text-[#686157]">
+                  <p className="mt-2 whitespace-pre-line break-words text-sm leading-6 cv-inst-muted">
                     {presente.descricao}
                   </p>
                 )}
@@ -299,19 +299,19 @@ function ListaDePresentes({
                     percentual={presente.arrecadacao.percentual_arrecadado}
                   />
                 ) : (
-                  <p className="mt-4 text-xs text-[#686157]">
+                  <p className="mt-4 text-xs cv-inst-muted">
                     Arrecadação indisponível.
                   </p>
                 )}
 
                 {presente.arrecadacao?.ambiente === 'teste' && (
-                  <p className="mt-3 text-xs text-amber-700">Simulação de arrecadação — não realize pagamentos.</p>
+                  <p className="mt-3 text-xs cv-inst-accent">Simulação de arrecadação — não realize pagamentos.</p>
                 )}
                 {presenteSelecionadoId === presente.id ? (
-                  <div className="mt-5 border-t border-[#e2dbcf] pt-4">
+                  <div className="mt-5 border-t cv-inst-border pt-4">
                     {valorConfirmado !== null ? (
                       <div aria-live="polite">
-                        <h4 className="font-serif text-lg text-[#201d19]">
+                        <h4 className="font-serif text-lg cv-inst-ink">
                           Confira sua contribuição
                         </h4>
 
@@ -325,8 +325,8 @@ function ListaDePresentes({
                             })],
                           ].map(([rotulo, conteudo]) => (
                             <div key={rotulo}>
-                              <dt className="text-[#686157]">{rotulo}</dt>
-                              <dd className="break-words font-medium text-[#201d19]">{conteudo}</dd>
+                              <dt className="cv-inst-muted">{rotulo}</dt>
+                              <dd className="break-words font-medium cv-inst-ink">{conteudo}</dd>
                             </div>
                           ))}
                         </dl>
@@ -414,18 +414,18 @@ function ListaDePresentes({
                               setErroValor('')
                             }
                           }}
-                          className="w-full rounded-sm border border-[#c7bcaa] bg-white px-4 py-3"
+                          className="w-full rounded-sm border cv-inst-border cv-inst-field cv-inst-field-focus px-4 py-3"
                         />
 
                         {erroValor && (
-                          <p id={`erro-${presente.id}`} role="alert" className="mt-2 text-sm text-red-700">
+                          <p id={`erro-${presente.id}`} role="alert" className="mt-2 text-sm cv-inst-error-text">
                             {erroValor}
                           </p>
                         )}
 
                         <button
                           type="submit"
-                          className="mt-4 rounded-sm bg-[#201d19] px-5 py-3 text-sm text-white"
+                          className="mt-4 rounded-sm cv-inst-button px-5 py-3 text-sm"
                         >
                           Revisar contribuição
                         </button>
@@ -441,7 +441,7 @@ function ListaDePresentes({
                         setErroValor('')
                         setValor('')
                       }}
-                      className="mt-3 block text-sm text-[#686157] underline"
+                      className="mt-3 block text-sm cv-inst-muted underline"
                     >
                       Cancelar
                     </button>
@@ -460,7 +460,7 @@ function ListaDePresentes({
                       setErroValor('')
                       setPresenteSelecionadoId(presente.id)
                     }}
-                    className="mt-5 w-full rounded-sm bg-[#201d19] px-5 py-3 text-sm text-white transition-colors hover:bg-[#413a31] disabled:cursor-not-allowed disabled:bg-[#eae4d9] disabled:text-[#686157]"
+                    className="mt-5 w-full rounded-sm cv-inst-button px-5 py-3 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {!presente.arrecadacao?.pix_disponivel
                       ? 'Pix indisponível'
@@ -793,11 +793,11 @@ export default function Presentes() {
   }, [contribuicaoBloqueada])
 
   return (
-    <main className="min-h-screen bg-[#f5f1e9] px-5 pb-20 pt-32 text-[#201d19]">
+    <main className="min-h-screen cv-institucional cv-presentes-publico px-5 pb-20 pt-32">
       <div className="mx-auto max-w-5xl">
         <header className="mb-10 text-center">
           <h1 className="font-serif text-4xl sm:text-5xl">Nossos presentes</h1>
-          <p className="mx-auto mt-4 max-w-lg text-sm leading-6 text-[#686157]">
+          <p className="mx-auto mt-4 max-w-lg text-sm leading-6 cv-inst-muted">
             Escolha um formando para conhecer sua lista de presentes. No Pix direto, o saldo é atualizado após a aprovação administrativa; códigos gerados não reservam valores.
           </p>
         </header>
@@ -807,16 +807,16 @@ export default function Presentes() {
           <form className="mt-3 grid gap-2" onSubmit={e=>{e.preventDefault();recuperarCodigo()}}>
             <label htmlFor="pix-recuperacao">Código de recuperação salvo anteriormente</label>
             <input id="pix-recuperacao" type="password" autoComplete="off" spellCheck={false} maxLength={101}
-              className="w-full rounded border px-3 py-2" value={codigoRecuperacao} onChange={e=>{setCodigoRecuperacao(e.target.value);setErroCodigo('')}}/>
-            <button type="submit" className="rounded border px-3 py-2" disabled={!codigoRecuperacao.trim()}>Consultar contribuição</button>
-            {erroCodigo&&<p role="alert">{erroCodigo}</p>}
+              className="w-full rounded border cv-inst-border cv-inst-field cv-inst-field-focus px-3 py-2" value={codigoRecuperacao} onChange={e=>{setCodigoRecuperacao(e.target.value);setErroCodigo('')}}/>
+            <button type="submit" className="rounded border cv-inst-border cv-inst-field px-3 py-2 disabled:opacity-60" disabled={!codigoRecuperacao.trim()}>Consultar contribuição</button>
+            {erroCodigo&&<p role="alert" className="cv-inst-error-text">{erroCodigo}</p>}
           </form>
         </details>}
         {carregando ? (
           <div className="mx-auto max-w-lg" role="status">
             <span className="sr-only">Carregando formandos...</span>
             <p aria-hidden="true" className="mb-2 block text-sm">Lista do formando</p>
-            <div aria-hidden="true" className="w-full rounded-sm border border-[#c7bcaa] bg-white px-4 py-3">
+            <div aria-hidden="true" className="w-full rounded-sm border cv-inst-border cv-inst-field cv-inst-field-focus px-4 py-3">
               <Skeleton className="h-6 w-2/3" />
             </div>
           </div>
@@ -851,7 +851,7 @@ export default function Presentes() {
                   setSelecionadoId(event.target.value)
                 }
               }}
-              className="w-full rounded-sm border border-[#c7bcaa] bg-white px-4 py-3 focus:border-[#a1844f] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-sm border cv-inst-border cv-inst-field cv-inst-field-focus px-4 py-3 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <option value="">Selecione um formando</option>
               {formandos.map(formando => (
