@@ -7,7 +7,7 @@ import SocialFormando from './SocialFormando'
 import CartaoPerfilFormando from './CartaoPerfilFormando'
 import ImagemProtegida from './ImagemProtegida'
 import RecortarImagemPerfil from './RecortarImagemPerfil'
-import { avatarOficial, perfilPadrao, bucketPerfil, bucketPerfilAdmin, imagemPerfil, proximaMudancaNome, normalizarNomePerfil, type FormandoBase, type Personalizacao, type PerfilPrivado } from '../lib/perfilFormando'
+import { avatarOficial, perfilPadrao, bucketPerfil, bucketPerfilAdmin, imagemPerfil, resolverMidiaPerfil, proximaMudancaNome, normalizarNomePerfil, type FormandoBase, type Personalizacao, type PerfilPrivado } from '../lib/perfilFormando'
 import type { AjusteImagem, DestinoImagem } from '../lib/recortePerfil'
 import { useFotoPreview } from '../hooks/useFotoPreview'
 import { useToast } from '../context/ToastContext'
@@ -95,7 +95,9 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
     if(!path)return
     trava.current=true;setOcupado(true)
     try{
-      const {data,error}=await supabase.storage.from(bucket).download(path)
+      const midia=resolverMidiaPerfil(path,formando.id,bucket)
+      if(!midia)throw new Error('Imagem indisponível')
+      const {data,error}=await supabase.storage.from(midia.bucket).download(midia.path)
       if(error||!data)throw error ?? new Error('Imagem indisponível')
       setRecorte({arquivo:data,destino})
     }catch{notificar('erro','Não foi possível abrir a imagem atual. Selecione um novo arquivo.')}
