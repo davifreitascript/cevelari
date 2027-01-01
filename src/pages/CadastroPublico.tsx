@@ -1,10 +1,10 @@
 import { mensagemErroAuth } from '../lib/errosAutenticacao'
 import MonogramaCelevari from '../components/MonogramaCelevari'
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { FunctionsHttpError } from '@supabase/supabase-js'
-import { ArrowLeft, CheckCircle2, CircleAlert, Clock3, Mail } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Clock3, GraduationCap, Mail, UserRound } from 'lucide-react'
 import ThemeToggle from '../components/ThemeToggle'
 import './Login.css'
 import AceiteLegal from '../components/AceiteLegal'
@@ -20,12 +20,15 @@ const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
 
 export default function CadastroPublico({ formando = false }: { formando?: boolean }) {
   const auth = useAuth()
+  const [params] = useSearchParams()
+  const escolherTipo = !formando && params.get('tipo') !== 'visitante'
+  const tipo = formando ? 'formando' : escolherTipo ? 'escolha' : 'visitante'
   // Uma nova identidade recebe uma instância própria do formulário, sem
   // reutilizar dados, resultado ou requisições pendentes de outra conta.
-  return <CadastroPublicoFormulario key={auth.session?.user.id ?? 'anonimo'} auth={auth} formando={formando} />
+  return <CadastroPublicoFormulario key={`${auth.session?.user.id ?? 'anonimo'}:${tipo}`} auth={auth} formando={formando} escolherTipo={escolherTipo} />
 }
 
-function CadastroPublicoFormulario({ auth, formando }: { auth: ReturnType<typeof useAuth>; formando: boolean }) {
+function CadastroPublicoFormulario({ auth, formando, escolherTipo }: { auth: ReturnType<typeof useAuth>; formando: boolean; escolherTipo: boolean }) {
   const { session, loading, isAdmin, isFormando, adminLoading, formandoLoading } = auth
   const usuarioId = session?.user.id ?? null
   const { status, carregando, erro: erroStatus } = useSolicitacaoCadastro(formando ? usuarioId : null)
@@ -109,6 +112,7 @@ function CadastroPublicoFormulario({ auth, formando }: { auth: ReturnType<typeof
   const atual = resultado ?? status
   const finalizado = atual === 'pendente' || atual === 'recusado' || atual === 'aprovado'
   const verificando = loading || (!!session && (adminLoading || formandoLoading || carregando))
+  const mostrarEscolha = escolherTipo && !session
 
   return (
     <main className="cv-login cv-signup">
@@ -122,10 +126,11 @@ function CadastroPublicoFormulario({ auth, formando }: { auth: ReturnType<typeof
       </header>
 
       <div className="cv-login-stage">
-        <section className="cv-login-card" aria-labelledby="cadastro-heading">
+        <section className={`cv-login-card${mostrarEscolha ? ' cv-signup-choice' : ''}`} aria-labelledby="cadastro-heading">
           <div className="cv-login-intro">
-            <h1 id="cadastro-heading">{formando ? (session ? 'Cadastro de formando' : 'Criar conta de formando') : 'Criar conta'}</h1>
-            <p>{formando ? 'O acesso ao painel de formando depende da aprovação da administração.' : 'Confirme seu e-mail e aceite os documentos para acessar a Celevari, sem aprovação administrativa.'}</p>
+            {!mostrarEscolha && !session && !enviado && <span className="cv-signup-role">{formando ? <GraduationCap size={17} aria-hidden /> : <UserRound size={17} aria-hidden />}{formando ? 'Formando' : 'Visitante'}</span>}
+            <h1 id="cadastro-heading">{mostrarEscolha ? 'Crie sua conta' : formando ? (session ? 'Cadastro de formando' : 'Criar conta de formando') : 'Criar conta de visitante'}</h1>
+            <p>{mostrarEscolha ? 'Escolha como você deseja participar da Celevari.' : formando ? 'O acesso ao painel de formando depende da aprovação da administração.' : 'Confirme seu e-mail e aceite os documentos para acessar a Celevari, sem aprovação administrativa.'}</p>
           </div>
           <div className="cv-login-content">
           {verificando ? <p role="status" className="cv-signup-hint py-5 text-center">Verificando conta…</p>
@@ -149,10 +154,25 @@ function CadastroPublicoFormulario({ auth, formando }: { auth: ReturnType<typeof
                 {erro && <p role="alert" className="cv-login-error">{erro}</p>}
                 <button type="submit" disabled={enviando || !aceite} className={botao}>{enviando ? 'Enviando…' : 'Solicitar aprovação'}</button>
               </form>
+            : mostrarEscolha ? <nav className="cv-signup-options" aria-label="Tipo de conta">
+                <Link to="/cadastro-formando" className="cv-signup-option">
+                  <span className="cv-signup-option-top"><span className="cv-signup-option-icon"><GraduationCap size={26} strokeWidth={1.7} aria-hidden /></span><ArrowRight className="cv-signup-option-arrow" size={20} aria-hidden /></span>
+                  <span className="cv-signup-option-title">Formando</span>
+                  <span className="cv-signup-option-copy">Faço parte da turma e quero acessar meu painel, personalizar meu perfil e gerenciar meus presentes.</span>
+                  <span className="cv-signup-option-note"><Clock3 size={15} aria-hidden /> Requer aprovação administrativa</span>
+                </Link>
+                <Link to="/criar-conta?tipo=visitante" className="cv-signup-option">
+                  <span className="cv-signup-option-top"><span className="cv-signup-option-icon"><UserRound size={26} strokeWidth={1.7} aria-hidden /></span><ArrowRight className="cv-signup-option-arrow" size={20} aria-hidden /></span>
+                  <span className="cv-signup-option-title">Visitante</span>
+                  <span className="cv-signup-option-copy">Quero acompanhar a turma, conhecer os formandos e contribuir com presentes.</span>
+                  <span className="cv-signup-option-note"><CheckCircle2 size={15} aria-hidden /> Sem aprovação administrativa</span>
+                </Link>
+              </nav>
             : enviado ? <div className="space-y-4 text-center">
                 <Mail className="cv-signup-icon" size={30} aria-hidden />
                 <h2 className="cv-signup-status-title">Confira seu e-mail</h2>
                 <p className="cv-signup-status-copy">Se o endereço puder ser cadastrado, você receberá um link para confirmar o e-mail e definir sua senha. Depois, entre na sua conta.</p>
+                {formando && <p className="cv-signup-hint">Após definir sua senha, selecione “Solicitar acesso como formando” para enviar seus dados à administração.</p>}
                 <p className="cv-signup-hint">Verifique também a caixa de spam. Se já tiver conta, entre ou recupere sua senha.</p>
                 <Link to="/login" className="cv-login-link inline-block text-sm underline">Ir para o login</Link>
               </div>
@@ -175,7 +195,7 @@ function CadastroPublicoFormulario({ auth, formando }: { auth: ReturnType<typeof
             {!verificando && !session && !enviado && (
               <p className="cv-login-register">
                 Já tem conta? <Link to={formando ? "/login?retorno=%2Fcadastro-formando" : "/login"} className="cv-login-link font-semibold">Entrar</Link>
-                {!formando && <><span> · </span><Link to="/cadastro-formando" className="cv-login-link font-semibold">Sou formando</Link></>}
+                {!mostrarEscolha && !enviando && <><span> · </span><Link to="/criar-conta" className="cv-login-link font-semibold">Alterar tipo de conta</Link></>}
               </p>
             )}
           </div>

@@ -227,3 +227,86 @@ html[data-theme="light"] .cv-login {
   .cv-signup .cv-login-card { border-inline: 0; }
   .cv-signup .cv-login-content { padding-inline: 10px; }
 }
+
+/* Cadastro público segue a paleta atual das demais páginas públicas. */
+.cv-signup.cv-login { --login-bg: #171614; }
+html[data-theme="light"] .cv-signup.cv-login { --login-bg: #fff; }
+
+/* A escolha de conta é a primeira etapa, sem alterar as telas de login. */
+.cv-signup-choice.cv-login-card {
+  max-width: 760px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(20px, 4vw, 44px);
+}
+.cv-signup-choice .cv-login-intro {
+  align-items: center;
+  text-align: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  gap: 10px;
+}
+.cv-signup-choice .cv-login-intro h1 { max-width: none; overflow-wrap: normal; }
+.cv-signup-choice .cv-login-intro p { max-width: none; }
+.cv-signup-choice .cv-login-content { padding: 0; margin-top: 28px; }
+.cv-signup-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cv-signup-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--login-line);
+  border-radius: var(--cv-radius-card);
+  background: var(--login-field);
+  color: var(--login-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+.cv-signup-option:hover { border-color: var(--login-accent); background: var(--login-intro); color: var(--login-text); }
+.cv-signup-option-top { display: flex; width: 100%; align-items: center; justify-content: space-between; }
+.cv-signup-option-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  color: var(--login-accent);
+  background: color-mix(in srgb, var(--login-accent) 12%, transparent);
+}
+.cv-signup-option-arrow { color: var(--login-muted); }
+.cv-signup-option:is(:hover, :focus-visible) .cv-signup-option-arrow { color: var(--login-accent); }
+.cv-signup-option-title { font-weight: 700; font-size: 21px; letter-spacing: -.025em; }
+.cv-signup-option-copy { color: var(--login-muted); font-size: 14px; line-height: 1.6; flex: 1; }
+.cv-signup-option-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  border-top: 1px solid var(--login-line);
+  padding-top: 14px;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--login-accent);
+  font-weight: 600;
+}
+.cv-signup-option-note svg { flex-shrink: 0; }
+.cv-signup-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--login-accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+@media (width < 48rem) {
+  .cv-signup-choice.cv-login-card { max-width: 440px; padding: 24px 18px; }
+  .cv-signup-choice .cv-login-content { padding: 0; margin-top: 22px; }
+  .cv-signup-options { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .cv-signup-option { padding: 17px; gap: 8px; }
+  .cv-signup-option-icon { width: 44px; height: 44px; border-radius: 12px; }
+  .cv-signup-option-title { font-size: 19px; }
+  .cv-signup-option-note { padding-top: 10px; margin-top: 2px; }
+}
