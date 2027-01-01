@@ -23,6 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const usuarioId = session?.user.id ?? null
 
   const accessToken = session?.access_token ?? null
+  const moderadorAtivo = !!usuarioId && moderador?.uid === usuarioId && moderador.ativo
 
   const [mfaLoading, setMfaLoading] = useState(true)
   const [mfaConfigurado, setMfaConfigurado] = useState(false)
@@ -124,7 +125,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setFormandoId(null)
       setFormandoVerificadoId(null)
 
-      if (!usuarioId) {
+      if (!usuarioId || moderadorAtivo) {
+        setFormandoVerificadoId(usuarioId)
         setFormandoLoading(false)
         return
       }
@@ -164,7 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false
     }
-  }, [usuarioId])
+  }, [usuarioId, moderadorAtivo])
 
   useEffect(() => {
     let active = true
@@ -263,7 +265,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         loading,
 
-        isModerador: !!usuarioId && moderador?.uid===usuarioId && moderador.ativo,
+        isModerador: moderadorAtivo,
         moderadorLoading: loading || (!!usuarioId && moderador?.uid!==usuarioId),
         isAdmin:
           !!usuarioId &&
@@ -278,10 +280,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isFormando:
           !!usuarioId &&
           formandoVerificadoId === usuarioId &&
+          !moderadorAtivo &&
           isFormando,
 
         formandoId:
-          usuarioId && formandoVerificadoId === usuarioId
+          usuarioId && formandoVerificadoId === usuarioId && !moderadorAtivo
             ? formandoId
             : null,
 
