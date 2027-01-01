@@ -230,3 +230,27 @@ html:has(.cf-midia-dialog[open]) { overflow:hidden; }
 .cf-switch input:focus-visible + .cf-switch-trilho { outline:2px solid #b18a46; outline-offset:3px; }
 html[data-theme="dark"] .cf-switch input:checked + .cf-switch-trilho { background:#b18a46; }
 @media(prefers-reduced-motion:no-preference) { .cf-editor-abas::before { transition:transform .24s cubic-bezier(.22,.61,.36,1); } .cf-switch-trilho { transition:background-color .2s ease; } .cf-switch-trilho::after { transition:transform .24s cubic-bezier(.22,.61,.36,1); } }
+
+/* Disponibilidade de username, com texto e ícone além da cor. */
+.cf-username-input { --cf-username-ok:#167449; --cf-username-erro:#b22535; --cf-username-busy:#8b662b; }
+html[data-theme="dark"] .cf-username-input { --cf-username-ok:#69dda0; --cf-username-erro:#fda4af; --cf-username-busy:#d7ba85; }
+.cf-username-input input { padding-right:44px; }
+.cf-username-input[data-estado="disponivel"] input { border-color:var(--cf-username-ok); }
+.cf-username-input:is([data-estado="indisponivel"],[data-estado="invalido"]) input { border-color:var(--cf-username-erro); }
+.cf-username-input[data-estado="consultando"] input { border-color:var(--cf-username-busy); }
+.cf-username-indicator { position:absolute; right:13px; top:50%; transform:translateY(-50%); display:grid; place-items:center; color:var(--cf-muted); pointer-events:none; }
+.cf-username-input[data-estado="disponivel"] .cf-username-indicator { color:var(--cf-username-ok); }
+.cf-username-input:is([data-estado="indisponivel"],[data-estado="invalido"]) .cf-username-indicator { color:var(--cf-username-erro); }
+.cf-username-input[data-estado="consultando"] .cf-username-indicator { color:var(--cf-username-busy); }
+.cf-username-status { font-size:.75rem; line-height:1.5; min-height:1.125rem; color:var(--cf-muted); }
+.cf-username-status[data-estado="disponivel"] { color:#167449; }
+.cf-username-status:is([data-estado="indisponivel"],[data-estado="invalido"]) { color:#b22535; }
+html[data-theme="dark"] .cf-username-status[data-estado="disponivel"] { color:#69dda0; }
+html[data-theme="dark"] .cf-username-status:is([data-estado="indisponivel"],[data-estado="invalido"]) { color:#fda4af; }
+@media(prefers-reduced-motion:no-preference) {
+ .cf-username-input input { transition:border-color .22s ease, box-shadow .22s ease; }
+ .cf-username-indicator { animation:cf-username-in .2s ease-out both; }
+ .cf-username-status > span { display:inline-block; animation:cf-username-message .2s ease-out both; }
+ @keyframes cf-username-in { from { opacity:0; transform:translateY(-50%) scale(.75); } to { opacity:1; transform:translateY(-50%) scale(1); } }
+ @keyframes cf-username-message { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:translateY(0); } }
+}

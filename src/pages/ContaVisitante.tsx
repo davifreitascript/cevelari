@@ -35,7 +35,7 @@ export default function ContaVisitante() {
       ) : <>
         <p>Você tem acesso à Celevari como visitante.</p>
         <SocialFormando formandoId={null}/>
-        <Link className="block underline" to="/cadastro-formando">{inscricao.status === 'pendente' ? 'Acompanhar solicitação de formando' : 'Solicitação de acesso como formando'}</Link>
+        <Link className="block underline" to="/cadastro-formando">{inscricao.status === 'pendente' ? 'Concluir cadastro de formando' : 'Cadastrar-me como formando'}</Link>
       </>}
       {avisos.length>0&&<section className="border border-red-500/40 rounded-lg p-3"><h2 className="font-semibold">Advertências</h2>{avisos.map(a=><p key={a.id} className="text-sm">{a.motivo} · {new Date(a.criado_em).toLocaleDateString('pt-BR')}</p>)}</section>}
       <Link className="block underline" to="/">Voltar ao site</Link>

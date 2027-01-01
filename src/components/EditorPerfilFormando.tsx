@@ -2,7 +2,7 @@ import SeloVerificado from './SeloVerificado'
 import { useSelosVerificados } from '../hooks/useSelosVerificados'
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Pencil, X, Camera, ImagePlus, Crop, LockKeyhole, UserRound, Palette, ShieldCheck, LoaderCircle } from 'lucide-react'
+import { Pencil, X, Camera, ImagePlus, Crop, LockKeyhole, UserRound, Palette, ShieldCheck, LoaderCircle, CheckCircle2, CircleAlert } from 'lucide-react'
 import SocialFormando from './SocialFormando'
 import CartaoPerfilFormando from './CartaoPerfilFormando'
 import ImagemProtegida from './ImagemProtegida'
@@ -17,6 +17,8 @@ import { useAvatarConta } from '../context/AvatarContaContext'
 import { useComplementosPerfil } from '../hooks/useComplementosPerfil'
 import { camposDetalhes, complementosPadrao, type ComplementosPerfil } from '../lib/complementosPerfil'
 import { enviarMidiaModeracao } from '../lib/moderacaoPerfil'
+import { useUsernameDisponibilidade } from '../hooks/useUsernameDisponibilidade'
+import { usernameBloqueado } from '../lib/usernameDisponibilidade'
 
 export default function EditorPerfilFormando({ formando, inicial, privadoInicial, indisponivel, administrador=false, publicadoInicial=false }: { formando: FormandoBase; inicial: Personalizacao | null; privadoInicial: PerfilPrivado; indisponivel: boolean; administrador?:boolean; publicadoInicial?:boolean }) {
   const conta=useAvatarConta()
@@ -47,6 +49,9 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
   const nomeAtual=salvo.nome_exibicao??formando.nome
   const [aberto, setAberto] = useState(false)
   const [ocupado, setOcupado] = useState(false)
+  const disponibilidade = useUsernameDisponibilidade(username,salvo.username??'',formando.id,administrador,aberto&&consultaComplementos.permitido)
+  const estadoUsuario = disponibilidade.estado
+  const bloqueioUsername = usernameBloqueado(estadoUsuario)
   const [recorte, setRecorte] = useState<{ arquivo: Blob; destino: DestinoImagem; ajusteInicial?: AjusteImagem } | null>(null)
   const originais=useRef<Partial<Record<DestinoImagem,{arquivo:Blob;ajuste:AjusteImagem}>>>({})
   const avatar = useFotoPreview()
@@ -71,7 +76,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
       return
     }
     setComplementos({...dadosComplementos});setAba('aparencia')
-    setRemoverCapa(false);originais.current={}; setRascunho({...salvo,avatar_path:pathOficial,capa_path:capaOficial,posicao_capa:posicaoOficial});setNome(nomeAtual);setUsername(salvo.username??'');setPublicar(publicacaoSalva);setAgora(Date.now()); avatar.selecionar(null); capa.selecionar(null); setRecorte(null); setAberto(true)
+    setRemoverCapa(false);originais.current={}; setRascunho({...salvo,avatar_path:pathOficial,capa_path:capaOficial,posicao_capa:posicaoOficial});setNome(nomeAtual);setUsername(salvo.username??'');disponibilidade.limpar();setPublicar(publicacaoSalva);setAgora(Date.now()); avatar.selecionar(null); capa.selecionar(null); setRecorte(null); setAberto(true)
   }
   function fechar() {
     if (trava.current) return
@@ -116,6 +121,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
     const novoNome=nome===nomeAtual?null:normalizarNomePerfil(nome)
     if(novoNome!==null && (novoNome.length<2 || novoNome.length>50)){notificar('erro','Informe um nome entre 2 e 50 caracteres.');return}
     if(novoNome!==null && nomeBloqueado){notificar('erro','O nome só pode ser alterado a cada 14 dias.');return}
+    if(bloqueioUsername){notificar('erro',estadoUsuario==='consultando'?'Aguarde a verificação do nome de usuário.':'Escolha um nome de usuário disponível e válido.');return}
     if(username && !/^[a-z0-9_]{3,24}$/.test(username)){notificar('erro','Use de 3 a 24 caracteres: letras, números e sublinhado.');return}
     if(administrador&&publicar&&(!username||['Administrador','Moderador'].includes(normalizarNomePerfil(nome)))){notificar('erro','Escolha um nome e @usuário antes de publicar.');return}
     trava.current=true;setOcupado(true)
@@ -143,7 +149,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
       else if(mensagem.includes('COMPLEMENTOS_INVALIDOS'))notificar('erro','Revise os dados adicionais do perfil.')
       else if(mensagem.includes('MODERACAO_MIDIA_NAO_APROVADA'))notificar('erro','Selecione apenas uma imagem aprovada pela moderação.')
       else if(mensagem.includes('MODERACAO_ENVIO_FALHOU'))notificar('erro',direto?'Não foi possível salvar a imagem. Tente novamente.':'Não foi possível enviar a imagem para análise.')
-      else if(mensagem.includes('USERNAME_INDISPONIVEL'))notificar('erro','Este nome de usuário já está em uso.')
+      else if(mensagem.includes('USERNAME_INDISPONIVEL')){disponibilidade.indisponivel();notificar('erro','Este nome de usuário já está em uso.')}
       else if(mensagem.includes('PERFIL_PUBLICACAO_INCOMPLETA'))notificar('erro','Defina um nome e @usuário antes de publicar.')
       else if(mensagem.includes('USERNAME_INVALIDO'))notificar('erro','Escolha um nome de usuário válido e não reservado.')
       else if(mensagem.includes('PERFIL_NOME_INTERVALO'))notificar('erro','O nome só pode ser alterado a cada 14 dias. Recarregue para consultar o prazo.')
@@ -159,7 +165,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
         <header className="cf-dialog-header cf-identidade-header">
           <button type="button" className="cf-icon-button" aria-label={recorte?"Cancelar recorte":"Fechar editor"} disabled={ocupado} onClick={recorte?()=>setRecorte(null):fechar}><X size={22}/></button>
           <h2 id="cf-dialog-titulo">{recorte ? (recorte.destino==='avatar'?'Ajustar foto':'Ajustar capa') : 'Editar perfil'}</h2>
-          {!recorte&&<button type="submit" className="cf-botao cf-botao-principal" disabled={ocupado||!consultaComplementos.permitido}>{ocupado?<><LoaderCircle className="cf-salvando" size={16}/> Salvando…</>:'Salvar'}</button>}
+          {!recorte&&<button type="submit" className="cf-botao cf-botao-principal" disabled={ocupado||!consultaComplementos.permitido||bloqueioUsername}>{ocupado?<><LoaderCircle className="cf-salvando" size={16}/> Salvando…</>:'Salvar'}</button>}
         </header>
         <div className="cf-dialog-body">
           {recorte ? <RecortarImagemPerfil arquivo={recorte.arquivo} destino={recorte.destino} ajusteInicial={recorte.ajusteInicial} onAplicar={aplicarRecorte} onCancelar={()=>setRecorte(null)} /> : <fieldset disabled={ocupado} className="cf-editor-form">
@@ -191,7 +197,7 @@ export default function EditorPerfilFormando({ formando, inicial, privadoInicial
 </>}
             {aba==='sobre'&&<div className="cf-editor-campos">
               <div className="cf-field"><label htmlFor="cf-nome">Nome de exibição {nomeBloqueado&&<LockKeyhole size={15}/>}</label><input id="cf-nome" type="text" autoComplete="name" maxLength={Math.max(50,nomeAtual.length)} required value={nome} readOnly={nomeBloqueado} onChange={ev=>setNome(ev.target.value)} aria-describedby="cf-nome-regra"/><div className="cf-field-info"><p id="cf-nome-regra">{nomeBloqueado&&proximoNome?'Disponível a partir de '+proximoNome.toLocaleString('pt-BR',{timeZone:'America/Bahia',dateStyle:'short',timeStyle:'short'}):'Você pode alterá-lo a cada 14 dias.'}</p><span>{nome.length}/50</span></div></div>
-            <div className="cf-field"><label htmlFor="cf-username">Nome de usuário</label><div className="cf-username-input"><span aria-hidden="true">@</span><input id="cf-username" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={24} value={username} onChange={ev=>setUsername(ev.target.value.toLowerCase().replace(/^@/,''))} placeholder="seu_usuario" aria-describedby="cf-username-info"/></div><p id="cf-username-info" className="cf-field-info">3 a 24 caracteres: letras, números e sublinhado. Deve ser único.</p></div>
+            <div className="cf-field"><label htmlFor="cf-username">Nome de usuário</label><div className="cf-username-input" data-estado={estadoUsuario}><span aria-hidden="true">@</span><input id="cf-username" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={24} value={username} onChange={ev=>{const valor=ev.target.value.toLowerCase().replace(/^@/,'');if(valor!==username){disponibilidade.limpar();setUsername(valor)}}} placeholder="seu_usuario" aria-invalid={estadoUsuario==='invalido'||estadoUsuario==='indisponivel'} aria-describedby="cf-username-info cf-username-status"/>{estadoUsuario!=='vazio'&&estadoUsuario!=='atual'&&<i className="cf-username-indicator" key={estadoUsuario} aria-hidden="true">{estadoUsuario==='consultando'?<LoaderCircle className="cf-salvando" size={18}/>:estadoUsuario==='disponivel'?<CheckCircle2 size={19}/>:<CircleAlert size={19}/>}</i>}</div><p id="cf-username-info" className="cf-field-info">3 a 24 caracteres: letras, números e sublinhado.</p><div id="cf-username-status" className="cf-username-status" role="status" aria-live="polite" aria-atomic="true" data-estado={estadoUsuario}><span key={estadoUsuario}>{estadoUsuario==='consultando'?'Verificando disponibilidade…':estadoUsuario==='disponivel'?'Nome de usuário disponível':estadoUsuario==='indisponivel'?'Este nome de usuário já está em uso':estadoUsuario==='invalido'?'Nome de usuário inválido ou não permitido':estadoUsuario==='erro'?'Não foi possível verificar agora. Será validado ao salvar.':estadoUsuario==='atual'?'Seu nome de usuário atual':''}</span></div></div>
             <div className="cf-bio-field"><label htmlFor="cf-bio">Biografia</label><textarea id="cf-bio" rows={3} maxLength={300} value={rascunho.bio??formando.mensagem?.slice(0,300)??''} onChange={e=>setRascunho(p=>({...p,bio:e.target.value}))} placeholder="Conte um pouco sobre você…" /><p>{(rascunho.bio??formando.mensagem?.slice(0,300)??'').length}/300</p></div>
               {camposDetalhes.map(c=><div className="cf-field" key={c.id}><label htmlFor={'cf-extra-'+c.id}>{c.label}</label><input id={'cf-extra-'+c.id} maxLength={c.max} value={complementos[c.id]} placeholder={c.placeholder} onChange={e=>alterarComplemento(c.id,e.target.value)}/></div>)}
             </div>}
