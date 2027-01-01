@@ -19,10 +19,8 @@ import {
 export default function RedefinirSenha() {
   const [searchParams] = useSearchParams()
 
-  const area =
-    searchParams.get('area') === 'admin'
-      ? 'admin'
-      : 'formando'
+  const areaParam = searchParams.get('area')
+  const area = areaParam === 'admin' || areaParam === 'moderador' ? areaParam : 'formando'
 
   const [verificando, setVerificando] = useState(true)
   const [sessaoValida, setSessaoValida] = useState(false)
@@ -317,7 +315,7 @@ export default function RedefinirSenha() {
               )}
 
               <Link
-                to={`/${area}/login`}
+                to="/login"
                 className="block w-full bg-[#c5a46d] text-[#111111] py-3 uppercase tracking-widest text-sm font-semibold hover:bg-[#d7ba85] transition"
               >
                 Voltar ao login
