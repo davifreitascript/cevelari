@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase, identificarSessao } from '../lib/supabase'
-import { LockKeyhole, MonitorSmartphone, LogOut } from 'lucide-react'
+import { AlertCircle, Check, LockKeyhole, Mail, MonitorSmartphone, ShieldCheck, Smartphone } from 'lucide-react'
+import '../styles/seguranca-essencial.css'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
@@ -122,205 +123,148 @@ function SegurancaContaInterna() {
     return null
   }
 
+  const confirmacaoEmail = !!session.user.email_confirmed_at
+  const mfaAtiva = !verificando && !mfaErro && mfaConfigurado && mfaVerificado
+  const mfaPendente = !verificando && !mfaErro && !mfaConfigurado
+  const tituloStatus = verificando
+    ? 'Verificando segurança da conta'
+    : mfaErro
+      ? 'Não foi possível consultar a segurança'
+      : mfaAtiva
+        ? 'Verificação em duas etapas ativa'
+        : mfaPendente
+          ? 'Ative a verificação em duas etapas'
+          : 'Confirme a verificação em duas etapas'
+  const descricaoStatus = verificando
+    ? 'Aguarde enquanto consultamos seus métodos de acesso.'
+    : mfaErro
+      ? 'Tente novamente para consultar o status da autenticação.'
+      : mfaAtiva
+        ? isAdmin
+          ? 'Proteção obrigatória do acesso administrativo validada nesta sessão.'
+          : 'Uma camada extra de proteção para o seu acesso.'
+        : mfaPendente
+          ? 'Proteja sua conta com um aplicativo autenticador.'
+          : 'Valide o segundo fator para proteger o acesso à conta.'
+
   return (
-    <section className="bg-[#181818] border border-[#c5a46d]/20 rounded-lg p-6">
-
-      <div className="mb-6">
-
-        <h2 className="text-white text-xl font-serif mb-2">
-          Segurança da conta
-        </h2>
-
-        <p className="text-gray-400 text-sm">
-          Gerencie a proteção e a autenticação da sua conta.
-        </p>
-
-      </div>
-
-      <div className="border border-gray-700 rounded-md p-5">
-
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-
-          <h3 className="text-white text-sm font-medium">
-            Autenticação de dois fatores
-          </h3>
-
-          {!verificando && !mfaErro && (
-            <span
-              className={`text-xs px-3 py-1 rounded-full ${mfaConfigurado
-                  ? 'bg-green-500/10 text-green-400'
-                  : 'bg-amber-500/10 text-amber-400'
-                }`}
-            >
-              {mfaConfigurado ? 'Ativada' : 'Desativada'}
-            </span>
-          )}
-
+    <div className="cv-seg-essencial" data-cv-entrada="">
+      <section className={`cv-seg-banner ${mfaAtiva ? 'cv-seg-banner--ok' : mfaPendente ? 'cv-seg-banner--aviso' : 'cv-seg-banner--neutro'}`}
+        aria-labelledby="cv-seg-status-titulo" aria-live="polite">
+        <span className="cv-seg-icone">
+          {mfaAtiva ? <ShieldCheck size={23} aria-hidden="true" /> : <AlertCircle size={23} aria-hidden="true" />}
+        </span>
+        <div className="cv-seg-info">
+          <h2 id="cv-seg-status-titulo">{tituloStatus}</h2>
+          <p>{descricaoStatus}</p>
         </div>
+        {mfaAtiva && <span className="cv-seg-selo cv-seg-selo--ok"><Check size={13} aria-hidden="true" /> Ativa</span>}
+        {mfaPendente && <span className="cv-seg-selo cv-seg-selo--aviso">Desativada</span>}
+      </section>
 
-        {verificando ? (
-
-          <p className="text-gray-400 text-sm">
-            Verificando segurança da conta...
-          </p>
-
-        ) : mfaErro ? (
-
-          <div className="space-y-4">
-
-            <p className="text-red-400 text-sm">
-              Não foi possível consultar o status da autenticação.
-            </p>
-
-            <button
-              type="button"
-              onClick={atualizarMfa}
-              className="border border-[#c5a46d]/50 text-[#c5a46d] px-5 py-3 text-sm hover:bg-[#c5a46d]/10 transition"
-            >
-              Tentar novamente
-            </button>
-
-          </div>
-
-        ) : mfaConfigurado ? (
-
-          <div className="space-y-4">
-
-            <p className="text-gray-400 text-sm leading-relaxed">
-              Sua conta possui um autenticador configurado.
-            </p>
-
-            {mfaVerificado ? (
-
-              <p className="text-green-400 text-xs">
-                Segundo fator validado nesta sessão.
-              </p>
-
-            ) : (
-
-              <button
-                type="button"
-                onClick={() => navigate('/verificar-2fa')}
-                className="w-full sm:w-auto bg-[#c5a46d] text-[#111111] px-5 py-3 text-sm font-semibold hover:bg-[#d7ba85] transition"
-              >
-                Verificar autenticação
+      <section aria-labelledby="cv-seg-acesso">
+        <h2 className="cv-seg-rotulo" id="cv-seg-acesso">Acesso à conta</h2>
+        <div className="cv-seg-grupo">
+          <div className="cv-seg-linha">
+            <div className="cv-seg-linha-topo">
+              <span className="cv-seg-icone"><LockKeyhole size={20} aria-hidden="true" /></span>
+              <div className="cv-seg-info">
+                <h3>Senha</h3>
+                <p>Atualize sua senha de acesso por confirmação de e-mail.</p>
+              </div>
+              <button type="button" className="cv-seg-acao" disabled={!permitido || encerrando || enviando}
+                aria-expanded={aberto} aria-controls="cv-seg-senha" onClick={() => setAberto(!aberto)}>
+                {aberto ? 'Fechar' : 'Alterar'}
               </button>
-
-            )}
-
-          </div>
-
-        ) : (
-
-          <div className="space-y-5">
-
-            <p className="text-gray-400 text-sm leading-relaxed">
-              Adicione uma camada extra de segurança à sua
-              conta utilizando um aplicativo autenticador.
-            </p>
-
-            <button
-              type="button"
-              onClick={() => navigate('/configurar-2fa')}
-              className="w-full sm:w-auto bg-[#c5a46d] text-[#111111] px-5 py-3 text-sm font-semibold hover:bg-[#d7ba85] transition"
-            >
-              Configurar autenticação
-            </button>
-
-          </div>
-
-        )}
-
-      </div>
-
-      <p className="text-gray-500 text-xs leading-relaxed mt-5">
-        Nunca compartilhe seus códigos de autenticação
-        ou sua chave secreta com terceiros.
-      </p>
-
-
-      <div className="border border-gray-700 rounded-md p-5 mt-6">
-
-        <div className="flex items-center gap-3 mb-4">
-          <LockKeyhole
-            size={22}
-            strokeWidth={1.7}
-            className="text-[#c5a46d]"
-          />
-
-          <h3 className="text-white text-sm font-medium">
-            Alterar senha
-          </h3>
-        </div>
-
-        <p className="text-gray-400 text-sm leading-relaxed mb-5">
-          Para alterar sua senha com segurança, confirme
-          sua identidade através do seu e-mail cadastrado.
-        </p>
-
-        {!aberto ? (
-          <button type="button" disabled={!permitido || encerrando || enviando}
-            onClick={() => setAberto(true)}
-            className="w-full sm:w-auto border border-[#c5a46d]/50 text-[#c5a46d] px-5 py-3 text-sm hover:bg-[#c5a46d]/10 transition disabled:opacity-50">
-            Alterar minha senha
-          </button>
-        ) : (
-          <div className="space-y-4">
-            <div className="bg-[#222222] rounded-md p-4">
-              <p className="text-gray-400 text-xs mb-1">E-mail cadastrado</p>
-              <p className="text-white text-sm break-all">{email}</p>
             </div>
-            <button type="button" disabled={!permitido || encerrando || enviando || segundos > 0}
-              onClick={() => void enviarConfirmacao()}
-              className="w-full bg-[#c5a46d] text-[#111111] px-5 py-3 text-sm font-semibold hover:bg-[#d7ba85] transition disabled:opacity-50 disabled:cursor-not-allowed">
-              {enviando ? 'Enviando...' : segundos > 0 ? `Aguarde ${segundos}s` : mensagem ? 'Reenviar link' : 'Enviar link de confirmação'}
-            </button>
-            {mensagem && <p role="status" className="text-green-400 text-sm">{mensagem}</p>}
-            {erroEnvio && <p role="alert" className="text-red-400 text-sm">{erroEnvio}</p>}
-            <button type="button" disabled={enviando} onClick={() => setAberto(false)}
-              className="text-gray-400 text-sm hover:text-white disabled:opacity-50">
-              {mensagem ? 'Fechar' : 'Cancelar'}
-            </button>
+            <div className="cv-seg-detalhe" id="cv-seg-senha" hidden={!aberto}>
+              <div className="cv-seg-email">
+                <p>E-mail cadastrado</p>
+                <span>{email || 'Não disponível'}</span>
+              </div>
+              <p>Após a alteração, será necessário entrar novamente na sua conta.</p>
+              <div className="cv-seg-acoes">
+                <button type="button" className="cv-seg-acao cv-seg-acao--principal"
+                  disabled={!permitido || encerrando || enviando || segundos > 0} onClick={() => void enviarConfirmacao()}>
+                  {enviando ? 'Enviando...' : segundos > 0 ? `Aguarde ${segundos}s` : mensagem ? 'Reenviar link' : 'Enviar link de confirmação'}
+                </button>
+                <button type="button" className="cv-seg-acao" disabled={enviando} onClick={() => setAberto(false)}>
+                  {mensagem ? 'Fechar' : 'Cancelar'}
+                </button>
+              </div>
+            </div>
+            {mensagem && <p role="status" className="cv-seg-feedback cv-seg-feedback--ok">{mensagem}</p>}
+            {erroEnvio && <p role="alert" className="cv-seg-feedback cv-seg-feedback--erro">{erroEnvio}</p>}
+            {!email && <p className="cv-seg-feedback">Não há e-mail disponível nesta sessão.</p>}
           </div>
-        )}
-        {!email && <p className="text-gray-400 text-xs mt-3">Não há e-mail disponível nesta sessão.</p>}
 
-        <p className="text-gray-500 text-xs leading-relaxed mt-4">
-          Após a alteração, será necessário entrar novamente
-          na sua conta.
-        </p>
+          <div className="cv-seg-linha">
+            <div className="cv-seg-linha-topo">
+              <span className="cv-seg-icone"><Smartphone size={20} aria-hidden="true" /></span>
+              <div className="cv-seg-info">
+                <h3>Autenticação em duas etapas</h3>
+                <p>{verificando ? 'Consultando o status da autenticação...' : mfaErro ? 'Status indisponível no momento.' : mfaConfigurado ? 'Aplicativo autenticador configurado.' : 'Adicione um aplicativo autenticador à sua conta.'}</p>
+              </div>
+              {!verificando && (mfaErro ? (
+                <button type="button" className="cv-seg-acao" onClick={atualizarMfa}>Tentar novamente</button>
+              ) : mfaConfigurado ? (
+                mfaVerificado ? <span className="cv-seg-selo cv-seg-selo--ok"><Check size={13} aria-hidden="true" /> Validada</span>
+                  : <button type="button" className="cv-seg-acao cv-seg-acao--principal" onClick={() => navigate('/verificar-2fa')}>Verificar</button>
+              ) : (
+                <button type="button" className="cv-seg-acao cv-seg-acao--principal" onClick={() => navigate('/configurar-2fa')}>Configurar</button>
+              ))}
+            </div>
+            <p className="cv-seg-nota">Nunca compartilhe seus códigos de autenticação ou sua chave secreta com terceiros.</p>
+          </div>
 
-      </div>
-
-
-      <div className="border border-gray-700 rounded-md p-5 mt-6 space-y-4">
-        <div className="flex items-center gap-3">
-          <MonitorSmartphone size={22} className="text-[#c5a46d]" aria-hidden="true" />
-          <h3 className="text-white text-sm font-medium">Sessões e dispositivos</h3>
+          <div className="cv-seg-linha">
+            <div className="cv-seg-linha-topo">
+              <span className="cv-seg-icone"><Mail size={20} aria-hidden="true" /></span>
+              <div className="cv-seg-info">
+                <h3>E-mail da conta</h3>
+                <p className="cv-seg-endereco">{email || 'Não disponível'}</p>
+              </div>
+              {email && <span className={`cv-seg-selo ${confirmacaoEmail ? 'cv-seg-selo--ok' : 'cv-seg-selo--aviso'}`}>
+                {confirmacaoEmail && <Check size={13} aria-hidden="true" />}{confirmacaoEmail ? 'Verificado' : 'Não verificado'}
+              </span>}
+            </div>
+          </div>
         </div>
-        <p className="text-gray-400 text-sm">Encerre o acesso dos outros dispositivos sem sair desta sessão.</p>
-        <p className="text-gray-500 text-xs">Os tokens de acesso existentes podem permanecer válidos até expirarem.</p>
-        {confirmarSessoes ? (
-          <div className="space-y-3">
-            <p className="text-white text-sm">Confirma o encerramento das demais sessões?</p>
-            <button type="button" disabled={!podeEncerrar || encerrando || enviando}
-              onClick={() => void encerrarOutrasSessoes()}
-              className="w-full bg-red-700 text-white py-3 px-4 text-sm hover:bg-red-800 disabled:opacity-50">
-              {encerrando ? 'Encerrando...' : 'Confirmar encerramento'}
-            </button>
-            <button type="button" disabled={encerrando} onClick={() => { setConfirmarSessoes(false); setErroSessoes('') }}
-              className="text-gray-400 text-sm hover:text-white disabled:opacity-50">Cancelar</button>
+      </section>
+
+      <section aria-labelledby="cv-seg-sessoes-titulo">
+        <h2 className="cv-seg-rotulo" id="cv-seg-sessoes-titulo">Sessões</h2>
+        <div className="cv-seg-grupo">
+          <div className="cv-seg-linha">
+            <div className="cv-seg-linha-topo">
+              <span className="cv-seg-icone"><MonitorSmartphone size={20} aria-hidden="true" /></span>
+              <div className="cv-seg-info">
+                <h3>Sessões e dispositivos</h3>
+                <p>Encerre outros acessos sem sair deste dispositivo.</p>
+              </div>
+              <button type="button" className="cv-seg-acao" disabled={!podeEncerrar || enviando || encerrando}
+                aria-expanded={confirmarSessoes} aria-controls="cv-seg-sessoes"
+                onClick={() => { setConfirmarSessoes(!confirmarSessoes); setResultadoSessoes(''); setErroSessoes('') }}>
+                {confirmarSessoes ? 'Fechar' : 'Encerrar outras sessões'}
+              </button>
+            </div>
+            <p className="cv-seg-nota">Os tokens de acesso existentes podem permanecer válidos até expirarem.</p>
+            <div className="cv-seg-detalhe" id="cv-seg-sessoes" hidden={!confirmarSessoes}>
+              <p>Confirma o encerramento das demais sessões?</p>
+              <div className="cv-seg-acoes">
+                <button type="button" className="cv-seg-acao cv-seg-acao--perigo"
+                  disabled={!podeEncerrar || encerrando || enviando} onClick={() => void encerrarOutrasSessoes()}>
+                  {encerrando ? 'Encerrando...' : 'Confirmar encerramento'}
+                </button>
+                <button type="button" className="cv-seg-acao" disabled={encerrando}
+                  onClick={() => { setConfirmarSessoes(false); setErroSessoes('') }}>Cancelar</button>
+              </div>
+            </div>
+            {resultadoSessoes && <p role="status" className="cv-seg-feedback cv-seg-feedback--ok">{resultadoSessoes}</p>}
+            {erroSessoes && <p role="alert" className="cv-seg-feedback cv-seg-feedback--erro">{erroSessoes}</p>}
           </div>
-        ) : (
-          <button type="button" disabled={!podeEncerrar || enviando || encerrando}
-            onClick={() => { setConfirmarSessoes(true); setResultadoSessoes(''); setErroSessoes('') }}
-            className="flex items-center justify-center gap-2 w-full sm:w-auto border border-red-400/50 text-red-400 px-5 py-3 text-sm hover:bg-red-400/10 disabled:opacity-50">
-            <LogOut size={17} aria-hidden="true" /> Encerrar outras sessões
-          </button>
-        )}
-        {resultadoSessoes && <p role="status" className="text-green-400 text-sm">{resultadoSessoes}</p>}
-        {erroSessoes && <p role="alert" className="text-red-400 text-sm">{erroSessoes}</p>}
-      </div>
-    </section>
+        </div>
+      </section>
+    </div>
   )
 }
