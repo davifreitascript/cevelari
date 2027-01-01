@@ -1,3 +1,4 @@
+import { useDialogo } from '../context/DialogoContext'
 import '../styles/admin-management.css'
 import { useToast } from '../context/ToastContext'
 import { useEffect, useState } from 'react'
@@ -25,6 +26,7 @@ const porPagina = 20
 const formatoData = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Bahia' })
 
 export default function AdminSolicitacoesCadastro() {
+  const confirmarAcao = useDialogo()
   const notificar = useToast()
   const { signOut } = useAuth()
   const navigate = useNavigate()
@@ -69,7 +71,7 @@ export default function AdminSolicitacoesCadastro() {
     const mensagem = aprovar
       ? `Aprovar o acesso de ${s.nome}? O cadastro ficará oculto no site até ser publicado manualmente.`
       : `Recusar o cadastro de ${s.nome}? O acesso ao painel permanecerá bloqueado.`
-    if (!window.confirm(mensagem)) return
+    if (!(await confirmarAcao({ titulo: aprovar?'Aprovar solicitação?':'Recusar solicitação?', mensagem: mensagem, acao: aprovar?'Aprovar':'Recusar', tom: aprovar ? 'aviso' : 'perigo' }))) return
     setAcao(s.id)
     setErro('')
 

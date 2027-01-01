@@ -1,3 +1,4 @@
+import { useDialogo } from '../context/DialogoContext'
 import { ExternalLink, RefreshCw, Search, ShieldCheck, ShieldMinus, UserRound, UserPlus } from 'lucide-react'
 import '../styles/moderacao.css'
 import '../styles/admin-management.css'
@@ -26,6 +27,7 @@ function FotoModerador({m}:{m:M}){
  </span>
 }
 export default function AdminModeradores(){
+  const confirmarAcao = useDialogo()
  const {signOut,session}=useAuth(),navigate=useNavigate(),toast=useToast()
  const [dados,setDados]=useState<{chave:string;lista:M[]}|null>(null)
  const [email,setEmail]=useState(''),[rev,setRev]=useState(0),[ocupado,setOcupado]=useState(false),[erro,setErro]=useState(false)
@@ -44,7 +46,8 @@ export default function AdminModeradores(){
  function atualizar(){setCarregando(true);setRev(x=>x+1)}
  async function alterar(alvo:string,ativo:boolean){
   if(trava.current||!alvo.trim())return
-  if(!window.confirm((ativo?'Nomear ':'Remover ')+alvo+' como moderador?'))return
+  if(!(await confirmarAcao({ titulo: ativo?'Nomear moderador?':'Remover moderador?', mensagem: (ativo?'Nomear ':'Remover ')+alvo+' como moderador?', acao: ativo?'Nomear':'Remover', tom: ativo ? 'aviso' : 'perigo' })))return
+  if(trava.current)return
   trava.current=true;setOcupado(true)
   try{const {data,error}=await supabase.rpc('moderadores_alterar',{p_email:alvo.trim(),p_ativo:ativo});if(error||data!==true)throw error??new Error('Não confirmado');toast('sucesso',ativo?'Moderador nomeado.':'Acesso de moderador removido.');setEmail('');atualizar()}
   catch{toast('erro','Não foi possível alterar. Verifique se a conta está verificada, aceitou os termos e não é administrativa.')}

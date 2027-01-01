@@ -34,7 +34,7 @@ test('modernização mantém operações e salvaguardas da gestão', () => {
   assert.doesNotMatch(page,/salvarFormando|iniciarEdicao|Editar formando|Pencil|editandoId/)
   assert.match(page,/onClick=\{\(\) => alterarPublicacao\(f\)\}/)
   assert.match(page,/onClick=\{\(\) => arquivarFormando\(f\)\}/)
-  assert.match(page,/window\.confirm\(/)
+  assert.match(page,/await confirmarAcao\(/)
   assert.match(page,/supabase\.rpc\('arquivar_formando'/)
   assert.doesNotMatch(page,/uploadImagemSeguro|fotoArquivo|\.remove\(/)
   assert.match(page,/\.is\('arquivado_em', null\)/)

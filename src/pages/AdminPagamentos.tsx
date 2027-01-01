@@ -1,3 +1,4 @@
+import { useDialogo } from '../context/DialogoContext'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AdminRevisoesPix from '../components/AdminRevisoesPix'
@@ -12,6 +13,7 @@ type Registro = { id:string; arquivo:string; decisao:string; formando_nome:strin
 const moeda = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'})
 const estados:Record<string,string> = {pendente:'Pendente',aprovado:'Aprovado',rejeitado:'Rejeitado'}
 function Central(){
+  const confirmarAcao = useDialogo()
  const [lista,setLista]=useState<Registro[]>([])
  const [filtro,setFiltro]=useState('pendente')
  const [pagina,setPagina]=useState(0)
@@ -44,7 +46,8 @@ function Central(){
  }
  async function decidir(aprovar:boolean){
  if(!selecionado||lock.current||(aprovar&&!conferido))return
- if(!window.confirm(aprovar?'Confirma que verificou o crédito bancário, valor e destinatário?':'Rejeitar este comprovante?'))return
+ if(!(await confirmarAcao({ titulo: aprovar?'Aprovar comprovante?':'Rejeitar comprovante?', mensagem: aprovar?'Confirma que verificou o crédito bancário, valor e destinatário?':'Rejeitar este comprovante?', acao: aprovar?'Aprovar comprovante':'Rejeitar comprovante', tom: aprovar ? 'aviso' : 'perigo' })))return
+ if(lock.current)return
  lock.current=true;setOcupado(true);setErro('')
  try{
  const {error}=await supabase.rpc('decidir_comprovante_pix',{p_comprovante:selecionado.id,p_aprovar:aprovar,p_referencia:referencia.trim()||null,p_motivo:motivo.trim()||null})

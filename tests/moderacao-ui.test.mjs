@@ -7,10 +7,12 @@ test('moderador reutiliza a navegação responsiva sem rotas administrativas', (
  assert.match(ler('src/components/ModeradorSidebar.tsx'), /<PainelSidebar area="moderador"/)
  const itens = sidebar.split(': moderador ? [')[1].split('] : [')[0]
  assert.match(itens, /\/moderador\/perfil/)
- assert.match(itens, /isFormando/)
+ assert.doesNotMatch(itens, /isFormando|\/formando\//)
  assert.doesNotMatch(itens, /\/admin\//)
  assert.match(sidebar, /showModal\(\)/)
- assert.match(sidebar, /area === 'moderador' \? '\/conta'/)
+ assert.match(sidebar, /const rotaSeguranca = `\/\$\{area\}\/seguranca`/)
+ const moderador = ler('src/App.tsx').split('<Route element={<ModeradorRoute/>}>')[1].split('</Route>')[0]
+ assert.match(moderador, /path="\/moderador\/seguranca" element=\{<PainelSeguranca area="moderador"/)
 })
 test('moderação tem estilos próprios, estado ativo e adaptação mobile', () => {
  for (const p of ['AdminModeracao.tsx','AdminModeradores.tsx']) {

@@ -1,3 +1,4 @@
+import { useDialogo } from '../context/DialogoContext'
 import ImagemProtegida from '../components/ImagemProtegida'
 import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
 import { useToast } from '../context/ToastContext'
@@ -45,6 +46,7 @@ function Imagem({foto}:{foto:Foto}) {
 }
 
 function Editorial({admin=false,turma=false}:{admin?:boolean;turma?:boolean}) {
+  const confirmarAcao = useDialogo()
   const notificar = useToast()
   const [info,setInfo]=useState<{titulo:string;historia:string}|null>(null)
   const [fotos,setFotos]=useState<Foto[]>([])
@@ -141,8 +143,8 @@ function Editorial({admin=false,turma=false}:{admin?:boolean;turma?:boolean}) {
                 setFotos(lista=>lista.map(item=>item===f?{...f,publicada:!f.publicada}:item))
                 return f.publicada?'Foto retirada da galeria.':'Foto publicada.'
               })}>{f.publicada?'Ocultar':'Publicar'}</button>
-              <button disabled={ocupado} className={botao} onClick={()=>{
-                if(!confirm('Excluir permanentemente esta foto?'))return
+              <button disabled={ocupado} className={botao} onClick={async()=>{
+                if(!(await confirmarAcao({ titulo: 'Excluir foto?', mensagem: 'Excluir permanentemente esta foto?', acao: 'Excluir foto', tom: 'perigo' })))return
                 executar(async()=>{
                   const {error}=await supabase.from('album_site').update({publicada:false}).eq('arquivo',f.arquivo).select('arquivo').single()
                   if(error)throw error

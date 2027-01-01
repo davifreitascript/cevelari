@@ -1,3 +1,4 @@
+import { useDialogo } from '../context/DialogoContext'
 import { otimizarEnvio } from '../lib/otimizarImagem'
 import ImagemProtegida from '../components/ImagemProtegida'
 import { uploadImagemSeguro } from '../lib/uploadImagemSeguro'
@@ -73,6 +74,7 @@ export default function FormandoPresentes() {
 }
 
 function ListaDoFormando({ formandoId }: { formandoId: string }) {
+  const confirmarAcao = useDialogo()
   const notificar = useToast()
   const { signOut } = useAuth()
   const navigate = useNavigate()
@@ -227,7 +229,7 @@ function ListaDoFormando({ formandoId }: { formandoId: string }) {
   }
 
   async function excluir(presente: Presente) {
-    if (ocupado || !window.confirm(`Excluir “${presente.titulo}”?`)) return
+    if (ocupado || !(await confirmarAcao({ titulo: 'Excluir presente?', mensagem: `Excluir “${presente.titulo}”?`, acao: 'Excluir presente', tom: 'perigo' }))) return
     setOcupado(true)
     setAviso('')
 

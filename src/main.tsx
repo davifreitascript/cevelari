@@ -12,6 +12,7 @@ import TooltipGlobal from './components/TooltipGlobal'
 import { AvatarContaProvider } from './context/AvatarContaProvider'
 import { AuthProvider } from './context/AuthProvider'
 import { ToastProvider } from './context/ToastProvider'
+import { DialogoProvider } from './context/DialogoProvider'
 import { CentralNotificacoesProvider } from './context/CentralNotificacoesProvider'
 
 window.addEventListener('vite:preloadError', recuperarCarregamentoPainel)
@@ -26,7 +27,7 @@ createRoot(document.getElementById('root')!).render(
           <AvatarContaProvider>
           <ToastProvider>
             <CentralNotificacoesProvider>
-              <App />
+              <DialogoProvider><App /></DialogoProvider>
             </CentralNotificacoesProvider>
           </ToastProvider>
           </AvatarContaProvider>
