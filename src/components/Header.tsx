@@ -7,6 +7,8 @@ import { LoaderCircle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { contaVerificada } from '../lib/acessoSite'
 import AvatarContaHeader from './AvatarContaHeader'
+import MenuContaHeader from './MenuContaHeader'
+import { rotaPainelConta } from '../lib/rotaPainelConta'
 
 function Header() {
   const [rolado, setRolado] = useState(() => window.scrollY > 60)
@@ -41,22 +43,7 @@ function Header() {
     loading ||
     (!!session && (adminLoading || moderadorLoading || formandoLoading))
 
-  const conta = session && isAdmin
-    ? {
-      label: 'Painel administrativo',
-      to: '/admin',
-    }
-    : session && isModerador ? {label:'Painel de moderação',to:'/moderador'}
-    : session && isFormando
-      ? {
-        label: 'Minha conta',
-        to: '/formando/painel',
-      }
-      : session ? { label: 'Minha conta', to: '/conta' }
-      : {
-        label: 'Entrar',
-        to: '/login',
-      }
+  const rotaPainel = rotaPainelConta({ isAdmin, isModerador, isFormando })
 
   return (
     <header
@@ -85,8 +72,10 @@ function Header() {
           <span className="cv-header-actions-divider" aria-hidden="true" />
           {verificando ? (
             <div className="cv-header-conta" role="status" aria-label="Verificando conta"><LoaderCircle size={18} className="animate-spin" /></div>
+          ) : session ? (
+            <MenuContaHeader key={JSON.stringify([session.user.id, location.key, rotaPainel])} rotaPainel={rotaPainel} />
           ) : (
-            <Link to={conta.to} className="cv-header-conta" aria-label={conta.label} data-tooltip={conta.label}>
+            <Link to="/login" className="cv-header-conta" aria-label="Entrar" data-tooltip="Entrar">
               <AvatarContaHeader />
             </Link>
           )}
