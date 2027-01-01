@@ -11,7 +11,7 @@ test('interface de formandos mantém os quatro filtros, pesquisa, ordenação e 
   }
   assert.match(page,/aria-pressed=\{filtro === item\.valor\}/)
   assert.match(page,/setFiltro\(item\.valor\); setPagina\(1\)/)
-  assert.match(page,/aria-label="Buscar por nome ou curso"/)
+  assert.match(page,/aria-label="Buscar por nome, curso ou ID"/)
   assert.match(page,/aria-label="Ordenar formandos"/)
   assert.match(page,/setPagina\(paginaAtual [+-] 1\)/)
   assert.match(page,/aria-live="polite"/)
@@ -31,20 +31,27 @@ test('lista responsiva usa uma única representação dos registros e ações ac
 })
 
 test('modernização mantém operações e salvaguardas da gestão', () => {
-  assert.match(page,/onSubmit=\{salvarFormando\}/)
-  assert.match(page,/onClick=\{\(\) => iniciarEdicao\(f\)\}/)
+  assert.doesNotMatch(page,/salvarFormando|iniciarEdicao|Editar formando|Pencil|editandoId/)
   assert.match(page,/onClick=\{\(\) => alterarPublicacao\(f\)\}/)
   assert.match(page,/onClick=\{\(\) => arquivarFormando\(f\)\}/)
   assert.match(page,/window\.confirm\(/)
   assert.match(page,/supabase\.rpc\('arquivar_formando'/)
-  assert.match(page,/uploadImagemSeguro\('formandos', fotoArquivo\)/)
+  assert.doesNotMatch(page,/uploadImagemSeguro|fotoArquivo|\.remove\(/)
   assert.match(page,/\.is\('arquivado_em', null\)/)
 })
 
-test('cadastro manual removido desta página e edição continua vinculada a um registro ativo', () => {
+test('cadastro e edição manual removidos; publicação e arquivo preservados', () => {
   assert.doesNotMatch(page, /Novo formando|Cadastrar formando|\.insert\(dados\)|setShowForm/)
-  assert.match(page, /if \(!editandoId \|\| loading \|\| saving \|\| acaoId !== null \|\| falhaLista\) return/)
-  assert.match(page, /\.update\(dados\)\s*\.eq\('id', editandoId\)\s*\.is\('arquivado_em', null\)/)
+  assert.doesNotMatch(page, /editandoId|\.update\(dados\)/)
+  assert.match(page, /\.update\(\{ publicado: !formando.publicado \}\)\s*\.eq\('id', formando.id\)\s*\.is\('arquivado_em', null\)/)
   assert.match(page, /aria-label="Atualizar formandos"/)
   assert.match(page, /totalPaginas > 1 && <div className="cv-af-pagination"/)
+})
+
+test('UUID original é exibido por completo, pesquisável e copiável inclusive nos arquivados', () => {
+  assert.match(page, /normalizar\(f.nome \+ ' ' \+ f.curso \+ ' ' \+ f.id\).includes\(consulta\)/)
+  assert.match(page, /<code>\{f.id\}<\/code>/)
+  assert.match(page, /onClick=\{\(\) => copiarIdentificador\(f.id\)\}/)
+  assert.match(page, /await navigator.clipboard.writeText\(id\)/)
+  assert.match(css, /\.cv-af-record-id code \{[^}]*overflow-wrap:anywhere; user-select:text/)
 })
