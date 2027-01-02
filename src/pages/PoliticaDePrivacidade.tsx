@@ -1,5 +1,6 @@
 
 import { Link, useSearchParams } from 'react-router-dom'
+import { abrirPreferenciasPrivacidade } from '../lib/privacidadePreferencias'
 import { IDENTIFICACAO_PUBLICA, VERSAO_LEGAL } from '../lib/legal'
 import PaginaInstitucional from '../components/PaginaInstitucional'
 
@@ -216,6 +217,17 @@ export default function PoliticaDePrivacidade() {
           <h2 id="aviso-acesso" className="font-serif text-xl cv-inst-ink">Aviso de acesso vigente · 30/12/2026</h2>
           <p className="mt-3 text-sm leading-relaxed cv-inst-muted">Desde 30/12/2026, o acesso às páginas do site é reservado a contas verificadas. Para o cadastro de visitante, tratamos o e-mail, o identificador da conta, os registros técnicos de autenticação e a versão e data do aceite dos documentos. Esses registros ficam separados dos cadastros de formandos e das contribuições. Os documentos legais e os canais de autenticação continuam acessíveis antes do cadastro.</p>
           <p className="mt-2 text-sm cv-inst-muted">Este aviso operacional não altera as versões anteriores dos documentos nem as condições de pagamento.</p>
+        </section>
+        <section className="mb-10 rounded-xl border cv-inst-border-accent cv-inst-card p-6" aria-labelledby="aviso-cookies">
+          <h2 id="aviso-cookies" className="font-serif text-xl cv-inst-ink">Aviso de cookies e armazenamento local · 02/01/2027</h2>
+          <div className="mt-3 space-y-3 text-sm leading-relaxed cv-inst-muted">
+            <p>A Celevari usa tecnologias essenciais para manter a sessão autenticada (Supabase), preservar operações temporárias, conduzir a verificação humana e prevenir abuso (Cloudflare e Vercel), recuperar operações Pix, lembrar notificações já lidas e registrar sua escolha de privacidade. Os dados de sessão e de segurança têm duração conforme a operação e o serviço usado; os dados de Pix e retorno de login ficam na sessão da aba, e os registros de leitura podem permanecer no navegador até serem substituídos ou removidos.</p>
+            <p>Com sua autorização, o armazenamento local também preserva o tema e a largura ou o estado do menu lateral entre visitas. Essas preferências ficam no navegador, e não são transmitidas ao servidor por esta funcionalidade. Você pode recusá-las sem perder acesso à conta, à IA ou aos presentes; a aparência continua ajustável durante a navegação.</p>
+            <p>Nesta versão, não há integração de rastreadores opcionais de publicidade ou de análise de navegação na aplicação. Serviços de hospedagem, autenticação, prevenção de abuso ou pagamento podem tratar informações técnicas necessárias à operação e, quando usados, aplicar suas próprias políticas de cookies.</p>
+            <p>A escolha é registrada neste navegador por até 180 dias, com a versão do aviso, sua decisão e a data, sem vinculação à conta. Você poderá alterá-la ou revogá-la gratuitamente pelo botão abaixo ou pelo rodapé. A revogação remove os dados de personalização salvos e impede novas gravações opcionais; não elimina sessões, registros essenciais ou dados mantidos legitimamente no servidor. Após o prazo, a persistência opcional depende de nova escolha.</p>
+            <p>Este aviso detalha a operação do armazenamento e não altera as condições de pagamento nem os aceites contratuais anteriores.</p>
+          </div>
+          <button type="button" onClick={abrirPreferenciasPrivacidade} className="mt-4 inline-flex rounded-lg border cv-inst-border-accent px-4 py-3 text-sm font-semibold cv-inst-accent transition cv-inst-hover-surface">Gerenciar preferências de cookies</button>
         </section>
         <div className="divide-y cv-inst-divide">
           {(marketplace ? secoesMarketplace : secoes).map((secao) => (

@@ -1,14 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { CHAVE_PRIVACIDADE } from '../src/lib/privacidadePreferencias.ts'
 import { lerPreferenciaMenu, salvarPreferenciaMenu } from '../src/lib/preferenciaMenu.ts'
 
 test('preferência do menu persiste e suporta armazenamento bloqueado', () => {
   const descritor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
-  const valores = new Map()
+  const valores = new Map([[CHAVE_PRIVACIDADE, JSON.stringify({versao:1, personalizacao:true, atualizadoEm:Date.now()})]])
   try {
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
       getItem: chave => valores.get(chave) ?? null,
       setItem: (chave, valor) => valores.set(chave, valor),
+      removeItem: chave => valores.delete(chave),
     } })
     assert.equal(lerPreferenciaMenu(), false)
     salvarPreferenciaMenu(true)
@@ -45,11 +47,12 @@ test('largura do menu respeita limites, encaixe e controle pelo teclado', async 
 test('largura expandida persiste separadamente do estado recolhido', async () => {
   const { lerPreferenciaLargura, salvarPreferenciaLargura } = await import('../src/lib/preferenciaMenu.ts')
   const descritor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
-  const valores = new Map()
+  const valores = new Map([[CHAVE_PRIVACIDADE, JSON.stringify({versao:1, personalizacao:true, atualizadoEm:Date.now()})]])
   try {
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
       getItem: chave => valores.get(chave) ?? null,
       setItem: (chave, valor) => valores.set(chave, valor),
+      removeItem: chave => valores.delete(chave),
     } })
     assert.equal(lerPreferenciaLargura(), 256)
     salvarPreferenciaLargura(310)

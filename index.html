@@ -9,7 +9,9 @@
     <script>
       let theme = 'light'
       try {
-        if (localStorage.getItem('celevari.tema') === 'dark') theme = 'dark'
+        const p = JSON.parse(localStorage.getItem('celevari.privacidade.v1') || 'null')
+        const now = Date.now()
+        if (p?.versao === 1 && p.personalizacao === true && typeof p.atualizadoEm === 'number' && p.atualizadoEm <= now && now - p.atualizadoEm < 180 * 24 * 60 * 60 * 1000 && localStorage.getItem('celevari.tema') === 'dark') theme = 'dark'
       } catch { /* Sem armazenamento, iniciar no tema claro. */ }
       document.documentElement.dataset.theme = theme
       if (theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#171614'
