@@ -31,14 +31,41 @@ Deno.serve(async(req:Request)=>{
   if(erroUsuario||!usuario.user?.id)return json(401,'Sua sessão expirou. Entre novamente.')
   const {data:status,error:erroStatus}=await cliente.rpc('celevari_ia_status')
   if(erroStatus||!categorias.has(status?.categoria))return json(403,'Não foi possível confirmar seu acesso. Verifique a segurança da conta.')
-  if(status.ativo!==true||!chave)return json(503,'Assistente temporariamente indisponível.')
   let dados:Record<string,unknown>
   try{dados=await lerJsonLimitado(req,8192)}catch(error){return json(error instanceof ErroCorpo?error.status:400,'Pergunta inválida.')}
+  const servidor=createClient(url,servico,{auth:{persistSession:false,autoRefreshToken:false}})
+  if(dados.acao==='testar'){
+    if(status.categoria!=='admin')return json(403,'Apenas a administração pode testar a integração.')
+    const {error:erroAdmin}=await cliente.rpc('celevari_ia_admin_status')
+    if(erroAdmin)return json(403,'Verifique a autenticação em duas etapas.')
+    if(!chave)return json(503,'A chave OPENAI_API_KEY não foi configurada no Supabase.')
+    const id=crypto.randomUUID()
+    const {data:reserva,error:erroReserva}=await servidor.rpc('celevari_ia_reservar_teste',{p_usuario:usuario.user.id,p_id:id})
+    if(erroReserva||!reserva)return json(503,'Não foi possível reservar o orçamento do teste.')
+    if(reserva.erro)return json(429,mensagens[reserva.erro]??'Não foi possível iniciar o teste.')
+    let uso:ReturnType<typeof metrica>=null, sucesso=false, detalhe='Não foi possível validar a integração com a OpenAI.'
+    try{
+      const payload=prepararRequisicao('Teste de conectividade da Celevari. Responda apenas: OK.',[],'admin')
+      const resposta=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+chave,'Content-Type':'application/json'},body:JSON.stringify({...payload,max_output_tokens:32}),signal:AbortSignal.timeout(30000)})
+      if(!resposta.ok||!resposta.body){
+        detalhe=resposta.status===401||resposta.status===403?'A OpenAI recusou a autenticação. Revise a chave e as permissões do projeto.':resposta.status===429?'A OpenAI recusou a chamada por limite de uso ou crédito insuficiente.':resposta.status===404?'O modelo não está disponível para este projeto da OpenAI.':detalhe
+      }else{
+        let texto=''
+        for await(const evento of lerEventosSse(resposta.body)){
+          if(evento.type==='response.output_text.delta'&&typeof evento.delta==='string')texto+=evento.delta
+          if(evento.type==='response.completed'){uso=metrica(evento);sucesso=!!uso&&texto.trim().length>0;break}
+          if(evento.type==='response.failed'||evento.type==='response.incomplete'||evento.type==='error'){uso=metrica(evento);break}
+        }
+      }
+    }catch{/* Erros do provedor e a chave nunca são retornados. */}
+    try{const {error}=await servidor.rpc('celevari_ia_finalizar',{p_id:id,p_resposta:null,p_concluido:sucesso,p_entrada:uso?.entrada??null,p_saida:uso?.saida??null});if(error)sucesso=false}catch{sucesso=false}
+    return sucesso?Response.json({sucesso:true,mensagem:'Integração com a OpenAI validada.',entrada:uso?.entrada,saida:uso?.saida},{headers}):json(503,detalhe)
+  }
+  if(status.ativo!==true||!chave)return json(503,'Assistente temporariamente indisponível.')
   const pergunta=typeof dados.pergunta==='string'?dados.pergunta.trim():''
   const id=typeof dados.id==='string'&&uuid.test(dados.id)?dados.id:null
   const conversa=dados.conversa===null?null:typeof dados.conversa==='string'&&uuid.test(dados.conversa)?dados.conversa:undefined
   if(!id||conversa===undefined||!pergunta||pergunta.length>1200||dados.consentimento!=='1')return json(400,'Informe uma pergunta válida e confirme a ciência sobre a IA.')
-  const servidor=createClient(url,servico,{auth:{persistSession:false,autoRefreshToken:false}})
   const {data:reserva,error}=await servidor.rpc('celevari_ia_reservar',{p_usuario:usuario.user.id,p_conversa:conversa,p_id:id,p_pergunta:pergunta,p_consentimento:'1'})
   if(error||!reserva)return json(503,'Não foi possível iniciar a conversa. Tente novamente.')
   if(reserva.erro)return json(429,mensagens[reserva.erro]??'Não foi possível iniciar a conversa.')

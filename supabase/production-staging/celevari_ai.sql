@@ -2,8 +2,9 @@
 create table celevari_access_private.ia_config (
   id boolean primary key default true check(id),
   ativo boolean not null default false,
+  validado_em timestamptz,
   limite_diario smallint not null default 10 check(limite_diario between 1 and 10),
-  orcamento_microusd integer not null default 3000000 check(orcamento_microusd between 100000 and 3000000)
+  orcamento_microusd integer not null default 1500000 check(orcamento_microusd between 100000 and 1500000)
 );
 insert into celevari_access_private.ia_config(id) values(true);
 
@@ -32,6 +33,7 @@ create table celevari_access_private.ia_consumo (
   dia date not null,
   mes date not null,
   custo_microusd integer not null check(custo_microusd>=0),
+  teste boolean not null default false,
   criado_em timestamptz not null default now(),
   finalizado_em timestamptz
 );
@@ -91,7 +93,7 @@ begin
  if not coalesce(public.is_admin_mfa(),false) or not coalesce(celevari_access_private.ia_acesso(),false) then raise exception 'IA_ACESSO_NEGADO' using errcode='42501';end if;
  select * into c from celevari_access_private.ia_config where id;
  select coalesce(sum(custo_microusd),0),count(*) into v_custo,v_total from celevari_access_private.ia_consumo where mes=v_mes;
- return jsonb_build_object('ativo',c.ativo,'limite_diario',c.limite_diario,'orcamento_microusd',c.orcamento_microusd,'consumo_microusd',v_custo,'perguntas',v_total);
+ return jsonb_build_object('ativo',c.ativo,'validado_em',c.validado_em,'limite_diario',c.limite_diario,'orcamento_microusd',c.orcamento_microusd,'consumo_microusd',v_custo,'perguntas',v_total);
 end
 $$;
 create function public.celevari_ia_admin_status()
@@ -102,7 +104,8 @@ returns jsonb language plpgsql security definer set search_path=''
 as $$
 begin
  if not coalesce(public.is_admin_mfa(),false) or not coalesce(celevari_access_private.ia_acesso(),false) then raise exception 'IA_ACESSO_NEGADO' using errcode='42501';end if;
- if p_ativo is null or p_limite is null or p_limite not between 1 and 10 or p_orcamento is null or p_orcamento not between 100000 and 3000000 then raise exception 'IA_CONFIG_INVALIDA' using errcode='22023';end if;
+ if p_ativo is null or p_limite is null or p_limite not between 1 and 10 or p_orcamento is null or p_orcamento not between 100000 and 1500000 then raise exception 'IA_CONFIG_INVALIDA' using errcode='22023';end if;
+ if p_ativo and not exists(select 1 from celevari_access_private.ia_config where id and validado_em is not null) then raise exception 'IA_TESTE_OBRIGATORIO' using errcode='22023';end if;
  update celevari_access_private.ia_config set ativo=p_ativo,limite_diario=p_limite,orcamento_microusd=p_orcamento where id;
  return celevari_access_private.ia_admin_status();
 end
@@ -146,16 +149,39 @@ create function public.celevari_ia_reservar(p_usuario uuid,p_conversa uuid,p_id 
 returns jsonb language sql security invoker set search_path=''
 as $$ select celevari_access_private.ia_reservar(p_usuario,p_conversa,p_id,p_pergunta,p_consentimento) $$;
 
+-- Diagnóstico fixo, exclusivo de administrador autenticado com MFA na Edge Function.
+-- Conta no mesmo orçamento, sem inserir mensagens ou histórico de usuário.
+create function celevari_access_private.ia_reservar_teste(p_usuario uuid,p_id uuid)
+returns jsonb language plpgsql security definer set search_path=''
+as $$
+declare c celevari_access_private.ia_config%rowtype; v_dia date:=(now() at time zone 'America/Bahia')::date; v_mes date:=date_trunc('month',now() at time zone 'America/Bahia')::date; v_contagem integer; v_reserva constant integer:=2000;
+begin
+ if p_usuario is null or p_id is null or not exists(select 1 from public.administradores a join auth.users u on u.id=a.user_id where a.user_id=p_usuario and u.email_confirmed_at is not null and u.deleted_at is null) then raise exception 'IA_ACESSO_NEGADO' using errcode='42501';end if;
+ select * into c from celevari_access_private.ia_config where id for update;
+ if exists(select 1 from celevari_access_private.ia_consumo where id=p_id) then return jsonb_build_object('erro','duplicada');end if;
+ if exists(select 1 from celevari_access_private.ia_consumo where usuario_id=p_usuario and finalizado_em is null and criado_em>now()-interval '90 seconds') then return jsonb_build_object('erro','ocupada');end if;
+ select count(*)::integer into v_contagem from celevari_access_private.ia_consumo where usuario_id=p_usuario and dia=v_dia;
+ if v_contagem>=c.limite_diario then return jsonb_build_object('erro','limite_diario');end if;
+ if (select coalesce(sum(custo_microusd),0) from celevari_access_private.ia_consumo where mes=v_mes)+v_reserva>c.orcamento_microusd then return jsonb_build_object('erro','orcamento');end if;
+ insert into celevari_access_private.ia_consumo(id,usuario_id,dia,mes,custo_microusd,teste) values(p_id,p_usuario,v_dia,v_mes,v_reserva,true);
+ return jsonb_build_object('restantes',greatest(c.limite_diario-v_contagem-1,0));
+end
+$$;
+create function public.celevari_ia_reservar_teste(p_usuario uuid,p_id uuid)
+returns jsonb language sql security invoker set search_path=''
+as $$ select celevari_access_private.ia_reservar_teste(p_usuario,p_id) $$;
+
 create function celevari_access_private.ia_finalizar(p_id uuid,p_resposta text,p_concluido boolean,p_entrada integer,p_saida integer)
 returns void language plpgsql security definer set search_path=''
 as $$
-declare v_custo integer;
+declare v_custo integer; v_teste boolean;
 begin
  if p_concluido is null then raise exception 'IA_DADOS_INVALIDOS' using errcode='22023';end if;
  -- Conserva a reserva se não houver métricas válidas, inclusive em erros e desconexões.
  if p_entrada between 0 and 100000 and p_saida between 0 and 5000 then v_custo:=ceil((p_entrada+5.0*p_saida)/10.0)::integer;end if;
- update celevari_access_private.ia_consumo set custo_microusd=coalesce(v_custo,custo_microusd),finalizado_em=now() where id=p_id and finalizado_em is null;
+ update celevari_access_private.ia_consumo set custo_microusd=coalesce(v_custo,custo_microusd),finalizado_em=now() where id=p_id and finalizado_em is null returning teste into v_teste;
  if not found then return;end if;
+ if v_teste and p_concluido and v_custo is not null then update celevari_access_private.ia_config set validado_em=now() where id;end if;
  update public.celevari_ia_turnos set resposta=case when p_concluido then left(p_resposta,12000) else null end,estado=case when p_concluido then 'concluido' else 'erro' end where id=p_id;
 end
 $$;
@@ -168,4 +194,6 @@ grant execute on function celevari_access_private.ia_status(),public.celevari_ia
 revoke all on function celevari_access_private.ia_reservar(uuid,uuid,uuid,text,text),public.celevari_ia_reservar(uuid,uuid,uuid,text,text),celevari_access_private.ia_finalizar(uuid,text,boolean,integer,integer),public.celevari_ia_finalizar(uuid,text,boolean,integer,integer) from public,anon,authenticated;
 grant usage on schema celevari_access_private to service_role;
 grant execute on function celevari_access_private.ia_reservar(uuid,uuid,uuid,text,text),public.celevari_ia_reservar(uuid,uuid,uuid,text,text),celevari_access_private.ia_finalizar(uuid,text,boolean,integer,integer),public.celevari_ia_finalizar(uuid,text,boolean,integer,integer) to service_role;
+revoke all on function celevari_access_private.ia_reservar_teste(uuid,uuid),public.celevari_ia_reservar_teste(uuid,uuid) from public,anon,authenticated;
+grant execute on function celevari_access_private.ia_reservar_teste(uuid,uuid),public.celevari_ia_reservar_teste(uuid,uuid) to service_role;
 notify pgrst,'reload schema';
