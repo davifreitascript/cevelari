@@ -1,4 +1,5 @@
 import { mensagemErroAuth } from '../lib/errosAutenticacao'
+import { abrirPreferenciasPrivacidade } from '../lib/privacidadePreferencias'
 import { useGoogleLoginLoading } from '../hooks/useGoogleLoginLoading'
 import MonogramaCelevari from '../components/MonogramaCelevari'
 import ThemeToggle from '../components/ThemeToggle'
@@ -257,7 +258,7 @@ export default function Login() {
               <p className="cv-login-register">
                 Ainda não tem conta? <Link to="/criar-conta" onClick={() => { if (retorno) { try { sessionStorage.setItem(CHAVE_RETORNO, retorno) } catch { /* opcional */ } } }} className="cv-login-link font-semibold">Criar conta</Link>
               </p>
-              <p className="cv-signup-hint text-center"><Link to="/termos-de-uso" className="underline">Termos de Uso</Link> · <Link to="/politica-de-privacidade" className="underline">Política de Privacidade</Link></p>
+              <p className="cv-signup-hint text-center"><Link to="/termos-de-uso" className="underline">Termos de Uso</Link> · <Link to="/politica-de-privacidade" className="underline">Política de Privacidade</Link> · <button type="button" className="underline" onClick={abrirPreferenciasPrivacidade}>Preferências de cookies</button></p>
             </>
           )}
 

@@ -1,3 +1,4 @@
+import { abrirPreferenciasPrivacidade } from '../lib/privacidadePreferencias'
 import CelevariAIIcon from './CelevariAIIcon'
 import MonogramaCelevari from './MonogramaCelevari'
 import ThemeToggle from './ThemeToggle'
@@ -36,6 +37,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Globe,
+  Cookie,
 } from 'lucide-react'
 
 interface PainelSidebarProps {
@@ -294,6 +296,7 @@ export default function PainelSidebar({
               <Icone size={19} strokeWidth={1.75} aria-hidden="true"/><span>{titulo}</span>
             </NavLink>
           ))}
+          <button type="button" onClick={()=>{fecharMenu();abrirPreferenciasPrivacidade()}} className="cv-sidebar-item" aria-label="Preferências de cookies" data-tooltip={compacto?'Preferências de cookies':undefined}><Cookie size={19} strokeWidth={1.75} aria-hidden="true"/><span>Preferências de cookies</span></button>
         </div>
       </nav>
       <div className="cv-sidebar-actions">

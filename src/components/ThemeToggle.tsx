@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Moon, Sun } from 'lucide-react'
+import { CHAVE_PRIVACIDADE, EVENTO_PRIVACIDADE, lerPersonalizacao, salvarPersonalizacao, personalizacaoPermitida } from '../lib/privacidadePreferencias'
 
 const key = 'celevari.tema'
 const root = document.documentElement
 
 function readTheme() {
-  try { return localStorage.getItem(key) !== 'dark' }
+  try { const valor=lerPersonalizacao(key); return valor ? valor !== 'dark' : root.dataset.theme !== 'dark' }
   catch { return true }
 }
 
@@ -47,10 +48,14 @@ export default function ThemeToggle({ sidebar = false }: { sidebar?: boolean } =
       setLight(value)
     }
     const syncLocal = () => setLight(root.dataset.theme === 'light')
-    window.addEventListener('storage', sync)
+    const syncStorage = (event: StorageEvent) => { if(event.key===key || event.key===CHAVE_PRIVACIDADE || event.key===null) sync() }
+    const syncPrivacidade = () => { if(personalizacaoPermitida()) { const valor=lerPersonalizacao(key); if(valor===null) salvarPersonalizacao(key, root.dataset.theme === 'dark' ? 'dark' : 'light'); sync() } }
+    window.addEventListener('storage', syncStorage)
+    window.addEventListener(EVENTO_PRIVACIDADE, syncPrivacidade)
     window.addEventListener('celevari:tema', syncLocal)
     return () => {
-      window.removeEventListener('storage', sync)
+      window.removeEventListener('storage', syncStorage)
+      window.removeEventListener(EVENTO_PRIVACIDADE, syncPrivacidade)
       window.removeEventListener('celevari:tema', syncLocal)
     }
   }, [])
@@ -62,7 +67,7 @@ export default function ThemeToggle({ sidebar = false }: { sidebar?: boolean } =
         apply(!light)
         setLight(!light)
         window.dispatchEvent(new Event('celevari:tema'))
-        try { localStorage.setItem(key, light ? 'dark' : 'light') }
+        try { salvarPersonalizacao(key, light ? 'dark' : 'light') }
         catch { /* Preferência válida apenas nesta página. */ }
       })}>
       {light ? <Moon size={19} aria-hidden /> : <Sun size={19} aria-hidden />}

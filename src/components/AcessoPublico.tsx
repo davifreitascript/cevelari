@@ -1,3 +1,4 @@
+import { abrirPreferenciasPrivacidade } from '../lib/privacidadePreferencias'
 import { Link } from 'react-router-dom'
 import MonogramaCelevari from './MonogramaCelevari'
 import ThemeToggle from './ThemeToggle'
@@ -23,7 +24,7 @@ export default function AcessoPublico({ retorno }: { retorno: string }) {
             <Link to={'/login?retorno=' + encodeURIComponent(retorno)} className="cv-login-submit">Acessar minha conta</Link>
             <Link to="/criar-conta" className="cv-login-secondary">Criar conta</Link>
           </div>
-          <p className="cv-login-register"><Link to="/termos-de-uso" className="cv-login-link">Termos de Uso</Link> · <Link to="/politica-de-privacidade" className="cv-login-link">Política de Privacidade</Link></p>
+          <p className="cv-login-register"><Link to="/termos-de-uso" className="cv-login-link">Termos de Uso</Link> · <Link to="/politica-de-privacidade" className="cv-login-link">Política de Privacidade</Link> · <button type="button" className="cv-login-link" onClick={abrirPreferenciasPrivacidade}>Preferências de cookies</button></p>
         </div>
       </section>
     </div>

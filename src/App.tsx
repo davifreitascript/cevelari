@@ -1,3 +1,4 @@
+import PreferenciasPrivacidade from './components/PreferenciasPrivacidade'
 import MonogramaCelevari from './components/MonogramaCelevari'
 import { lazy, Suspense, useLayoutEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
@@ -169,6 +170,7 @@ function App() {
 
       </Routes>
       <Suspense fallback={null}><CelevariAI /></Suspense>
+      <PreferenciasPrivacidade />
     </Suspense>
   )
 }

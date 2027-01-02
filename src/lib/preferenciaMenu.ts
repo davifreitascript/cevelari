@@ -1,10 +1,12 @@
+import { lerPersonalizacao, salvarPersonalizacao } from './privacidadePreferencias.ts'
+
 // Preferência visual compartilhada pelos dois painéis, sem dependência do login.
 const CHAVE_MENU = 'celevari.painel.menu-recolhido'
 let emMemoria = false
 
 export function lerPreferenciaMenu() {
   try {
-    const valor = localStorage.getItem(CHAVE_MENU)
+    const valor = lerPersonalizacao(CHAVE_MENU)
     if (valor !== null) emMemoria = valor === '1'
   } catch { /* Armazenamento indisponível: preservar a preferência durante a navegação. */ }
   return emMemoria
@@ -12,7 +14,7 @@ export function lerPreferenciaMenu() {
 
 export function salvarPreferenciaMenu(recolhido: boolean) {
   emMemoria = recolhido
-  try { localStorage.setItem(CHAVE_MENU, recolhido ? '1' : '0') }
+  try { salvarPersonalizacao(CHAVE_MENU, recolhido ? '1' : '0') }
   catch { /* O menu funciona mesmo quando o armazenamento é bloqueado. */ }
 }
 
@@ -46,7 +48,7 @@ export function ajustarLarguraTeclado(largura: number, tecla: string) {
 
 export function lerPreferenciaLargura() {
   try {
-    const valor = localStorage.getItem(CHAVE_LARGURA)
+    const valor = lerPersonalizacao(CHAVE_LARGURA)
     if (valor !== null && Number.isFinite(Number(valor)) && Number(valor) >= LARGURA_MINIMA && Number(valor) <= LARGURA_MAXIMA) {
       larguraEmMemoria = Math.round(Number(valor))
     }
@@ -56,6 +58,6 @@ export function lerPreferenciaLargura() {
 
 export function salvarPreferenciaLargura(largura: number) {
   larguraEmMemoria = Math.max(LARGURA_MINIMA, limitarLarguraArraste(largura))
-  try { localStorage.setItem(CHAVE_LARGURA, String(larguraEmMemoria)) }
+  try { salvarPersonalizacao(CHAVE_LARGURA, String(larguraEmMemoria)) }
   catch { /* O redimensionamento continua disponível. */ }
 }

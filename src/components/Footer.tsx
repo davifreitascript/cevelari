@@ -1,3 +1,4 @@
+import { abrirPreferenciasPrivacidade } from '../lib/privacidadePreferencias'
 import MonogramaCelevari from './MonogramaCelevari'
 
 import { Link } from 'react-router-dom'
@@ -87,6 +88,7 @@ function Footer() {
                   </Link>
                 </li>
               ))}
+              <li><button type="button" onClick={abrirPreferenciasPrivacidade} className="text-sm transition-colors hover:text-[#c6a66a] text-left">Preferências de cookies</button></li>
             </ul>
           </nav>
 
