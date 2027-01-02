@@ -1,3 +1,4 @@
+import CelevariAIIcon from './CelevariAIIcon'
 import MonogramaCelevari from './MonogramaCelevari'
 import ThemeToggle from './ThemeToggle'
 import CentralNotificacoes from './CentralNotificacoes'
@@ -35,7 +36,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Globe,
-  Sparkles,
 } from 'lucide-react'
 
 interface PainelSidebarProps {
@@ -199,7 +199,7 @@ export default function PainelSidebar({
         rota: '/admin/notificacoes',
         icone: Mail,
       },
-      { titulo: 'Celevari AI', rota: '/admin/ia', icone: Sparkles },
+      { titulo: 'Celevari AI', rota: '/admin/ia', icone: CelevariAIIcon },
       {
         titulo: 'Atendimentos',
         rota: '/admin/atendimentos',

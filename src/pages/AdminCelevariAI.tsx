@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FunctionsHttpError } from '@supabase/supabase-js'
-import { Sparkles } from 'lucide-react'
+import CelevariAIIcon from '../components/CelevariAIIcon'
 import PainelSidebar from '../components/PainelSidebar'
 import { useAuth } from '../context/AuthContext'
 import { useDialogo } from '../context/DialogoContext'
@@ -67,7 +67,7 @@ export default function AdminCelevariAI(){
   <PainelSidebar area="admin" onLogout={async()=>{await signOut();navigate('/login',{replace:true})}}/>
   <main className="cv-painel cv-ai-admin flex-1 min-w-0 p-5 md:p-10">
    <div className="max-w-3xl mx-auto space-y-5">
-    <header><div className="flex items-center gap-2"><Sparkles size={23}/><h1 className="text-3xl font-semibold">Celevari AI</h1></div><p className="cv-ai-muted mt-2">Disponibilidade, orçamento e consumo do assistente.</p></header>
+    <header className="cv-ai-admin-header"><span className="cv-ai-marca"><CelevariAIIcon size={30}/></span><div><h1 className="text-3xl font-semibold">Celevari AI</h1><p className="cv-ai-muted">Disponibilidade, orçamento e consumo do assistente.</p></div></header>
     {erro&&<p role="alert" className="cv-ai-error">{erro}</p>}
     {!config?<button type="button" className="underline" onClick={()=>setRevisao(r=>r+1)}>Tentar novamente</button>:<>
      <section className="cv-ai-admin-card">
