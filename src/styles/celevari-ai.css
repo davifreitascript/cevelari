@@ -1,4 +1,16 @@
 /* Identidade Celevari AI — superfícies neutras, assinatura dourada e monograma próprio. */
+/* O botão de voltar ao topo só sobe quando o assistente está realmente presente. */
+body:has(.cv-ai-launcher){
+ --cv-ai-float-inset:22px;
+ --cv-ai-float-size:56px;
+ --cv-ai-float-gap:12px;
+ --cv-ai-float-bottom:max(var(--cv-ai-float-inset),env(safe-area-inset-bottom));
+ --cv-ai-float-right:max(var(--cv-ai-float-inset),env(safe-area-inset-right));
+}
+body:has(.cv-ai-launcher) .cv-scroll-to-top{
+ bottom:calc(var(--cv-ai-float-bottom) + var(--cv-ai-float-size) + var(--cv-ai-float-gap));
+ right:var(--cv-ai-float-right);
+}
 .cv-ai-launcher,.cv-ai-dialog,.cv-ai-admin{
  --ai-bg:#171717;--ai-card:#202020;--ai-soft:#252525;--ai-border:#393735;
  --ai-text:#f7f5f1;--ai-muted:#b9b7b2;--ai-accent:#d7ba85;--ai-button:#d7ba85;
@@ -13,8 +25,8 @@ html[data-theme="light"] :is(.cv-ai-launcher,.cv-ai-dialog,.cv-ai-admin){
  --ai-user:#fbf2e3;--ai-user-line:#ead9b9;--ai-hover:#f7f4ef
 }
 .cv-ai-launcher{
- position:fixed;z-index:55;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));
- display:flex;align-items:center;gap:10px;height:56px;padding:7px 19px 7px 8px;
+ position:fixed;z-index:55;right:var(--cv-ai-float-right);bottom:var(--cv-ai-float-bottom);
+ display:flex;align-items:center;gap:10px;height:var(--cv-ai-float-size);padding:7px 19px 7px 8px;
  background:var(--ai-bg);color:var(--ai-text);border:1px solid var(--ai-border);
  border-radius:999px;font-size:14px;font-weight:750;box-shadow:0 8px 30px #0003;cursor:pointer
 }
@@ -97,7 +109,8 @@ html[data-theme="light"] :is(.cv-ai-launcher,.cv-ai-dialog,.cv-ai-admin){
 .cv-ai-admin-meter>span{height:100%;display:block;background:var(--ai-accent)}
 
 @media(max-width:560px){
- .cv-ai-launcher{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));padding:6px;width:56px;height:56px;justify-content:center}
+ body:has(.cv-ai-launcher){--cv-ai-float-inset:14px}
+ .cv-ai-launcher{padding:6px;width:var(--cv-ai-float-size);justify-content:center}
  .cv-ai-launcher-mark{width:42px;height:42px}.cv-ai-launcher-label{display:none}
  .cv-ai-dialog{inset:0;width:100%;height:100dvh;border-radius:0;border:0}
  .cv-ai-header{padding:12px max(10px,env(safe-area-inset-right)) 12px max(10px,env(safe-area-inset-left));padding-top:max(12px,env(safe-area-inset-top));gap:7px}

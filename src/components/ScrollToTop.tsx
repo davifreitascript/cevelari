@@ -50,12 +50,12 @@ export default function ScrollToTop() {
       disabled={!visivel}
       tabIndex={visivel ? 0 : -1}
       className={`
-        fixed bottom-6 right-6 z-40
+        cv-scroll-to-top fixed bottom-6 right-6 z-40
         flex h-12 w-12 items-center justify-center
         rounded-full border border-[#c6a66a]/50
         bg-[#171614] text-[#c6a66a]
         shadow-lg cursor-pointer
-        transition-all duration-300
+        transition-[opacity,transform,background-color,border-color,color] duration-300
         hover:border-[#c6a66a]
         hover:bg-[#c6a66a] hover:text-[#171614]
         focus-visible:outline-2

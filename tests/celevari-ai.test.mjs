@@ -84,3 +84,17 @@ test('identidade visual própria compartilhada pelo chat e administração',()=>
  assert.match(css,/@media\(max-width:560px\)/)
  assert.match(css,/@media\(prefers-reduced-motion:no-preference\)/)
 })
+
+test('botões flutuantes reservam espaço compartilhado apenas na presença da IA',()=>{
+ const scroll=readFileSync('src/components/ScrollToTop.tsx','utf8')
+ const css=readFileSync('src/styles/celevari-ai.css','utf8')
+ assert.match(scroll,/cv-scroll-to-top fixed bottom-6 right-6/)
+ assert.match(scroll,/window\.scrollY > 400/)
+ assert.match(scroll,/aria-hidden=\{!visivel\}/)
+ assert.match(css,/body:has\(\.cv-ai-launcher\) \.cv-scroll-to-top\s*\{\s*bottom:calc\(var\(--cv-ai-float-bottom\) \+ var\(--cv-ai-float-size\) \+ var\(--cv-ai-float-gap\)\)/)
+ assert.match(css,/--cv-ai-float-size:56px/)
+ assert.match(css,/--cv-ai-float-gap:12px/)
+ assert.match(css,/height:var\(--cv-ai-float-size\)/)
+ assert.match(css,/--cv-ai-float-bottom:max\(var\(--cv-ai-float-inset\),env\(safe-area-inset-bottom\)\)/)
+ assert.match(css,/@media\(max-width:560px\)\{\s*body:has\(\.cv-ai-launcher\)\{--cv-ai-float-inset:14px\}/)
+})
