@@ -133,8 +133,8 @@ function Chat({status}:{status:StatusIA}){
    <header className="cv-ai-header">
     {historico?<button type="button" className="cv-ai-icon" aria-label="Voltar à conversa" onClick={()=>setHistorico(false)}><ChevronLeft size={21}/></button>:<span className="cv-ai-marca"><Sparkles size={22}/></span>}
     <div className="cv-ai-heading"><h2 id="cv-ai-titulo">{historico?'Conversas':'Celevari AI'}</h2><p>{historico?'Seu histórico privado':'Assistente da Celevari'}</p></div>
-    {!historico&&<button type="button" className="cv-ai-icon" aria-label="Histórico" title="Histórico" disabled={ocupado} onClick={()=>{setHistorico(true);void atualizarLista().catch(()=>{})}}><History size={19}/></button>}
-    <button type="button" className="cv-ai-icon" aria-label="Nova conversa" title="Nova conversa" disabled={ocupado||carregando} onClick={nova}><Plus size={21}/></button>
+    {!historico&&<button type="button" className="cv-ai-icon" aria-label="Histórico" data-tooltip="Histórico" disabled={ocupado} onClick={()=>{setHistorico(true);void atualizarLista().catch(()=>{})}}><History size={19}/></button>}
+    <button type="button" className="cv-ai-icon" aria-label="Nova conversa" data-tooltip="Nova conversa" disabled={ocupado||carregando} onClick={nova}><Plus size={21}/></button>
     <button type="button" className="cv-ai-icon" aria-label="Fechar assistente" onClick={fechar}><X size={21}/></button>
    </header>
    <div className="cv-ai-body">
