@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowUp, ChevronLeft, History, LoaderCircle, MessageCircle, Plus, Sparkles, Trash2, X } from 'lucide-react'
+import { ArrowUp, ChevronLeft, ChevronRight, History, LoaderCircle, MessageCircle, Plus, Trash2, X } from 'lucide-react'
+import CelevariAIIcon from './CelevariAIIcon'
 import { useAuth } from '../context/AuthContext'
 import { useDialogo } from '../context/DialogoContext'
 import { supabase } from '../lib/supabase'
@@ -128,21 +129,21 @@ function Chat({status}:{status:StatusIA}){
   }
  }
  return <>
-  <button ref={botao} className="cv-ai-launcher" type="button" aria-label="Abrir Celevari AI" aria-haspopup="dialog" onClick={abrir}><Sparkles size={23}/><span>Celevari AI</span></button>
+  <button ref={botao} className="cv-ai-launcher" type="button" aria-label="Abrir Celevari AI" aria-haspopup="dialog" aria-expanded={aberto} onClick={abrir}><span className="cv-ai-launcher-mark"><CelevariAIIcon size={23}/></span><span className="cv-ai-launcher-label">Celevari AI</span></button>
   {createPortal(<dialog ref={dialogo} className="cv-ai-dialog" aria-labelledby="cv-ai-titulo" onCancel={e=>{e.preventDefault();fechar()}}>
    <header className="cv-ai-header">
-    {historico?<button type="button" className="cv-ai-icon" aria-label="Voltar à conversa" onClick={()=>setHistorico(false)}><ChevronLeft size={21}/></button>:<span className="cv-ai-marca"><Sparkles size={22}/></span>}
-    <div className="cv-ai-heading"><h2 id="cv-ai-titulo">{historico?'Conversas':'Celevari AI'}</h2><p>{historico?'Seu histórico privado':'Assistente da Celevari'}</p></div>
+    {historico?<button type="button" className="cv-ai-icon" aria-label="Voltar à conversa" onClick={()=>setHistorico(false)}><ChevronLeft size={21}/></button>:<span className="cv-ai-marca"><CelevariAIIcon size={25}/></span>}
+    <div className="cv-ai-heading"><h2 id="cv-ai-titulo">{historico?'Conversas':'Celevari AI'}</h2><p>{historico?'Seu histórico privado':<><span className={'cv-ai-status-dot'+(status.ativo?' cv-ai-status-active':'')}/>{status.ativo?'Assistente virtual':'Indisponível'}</>}</p></div>
     {!historico&&<button type="button" className="cv-ai-icon" aria-label="Histórico" data-tooltip="Histórico" disabled={ocupado} onClick={()=>{setHistorico(true);void atualizarLista().catch(()=>{})}}><History size={19}/></button>}
     <button type="button" className="cv-ai-icon" aria-label="Nova conversa" data-tooltip="Nova conversa" disabled={ocupado||carregando} onClick={nova}><Plus size={21}/></button>
     <button type="button" className="cv-ai-icon" aria-label="Fechar assistente" onClick={fechar}><X size={21}/></button>
    </header>
-   <div className="cv-ai-body">
+   <div className="cv-ai-body" aria-busy={carregando}>
     {historico?<div className="cv-ai-conversas">
-      {lista.length===0?<p className="cv-ai-muted">Nenhuma conversa por enquanto.</p>:lista.map(c=><div className="cv-ai-conversa" key={c.id}><button type="button" disabled={carregando} onClick={()=>void selecionar(c.id)}><MessageCircle size={16}/><span>{c.titulo}</span></button><button type="button" className="cv-ai-icon" aria-label={'Excluir '+c.titulo} disabled={carregando} onClick={()=>void excluir(c.id)}><Trash2 size={17}/></button></div>)}
+      {lista.length===0?<div className="cv-ai-history-empty"><History size={28}/><p>Nenhuma conversa por enquanto.</p><button type="button" onClick={nova}>Iniciar uma conversa</button></div>:lista.map(c=><div className="cv-ai-conversa" key={c.id}><button type="button" disabled={carregando} onClick={()=>void selecionar(c.id)}><MessageCircle size={16}/><span>{c.titulo}</span></button><button type="button" className="cv-ai-icon" aria-label={'Excluir '+c.titulo} disabled={carregando} onClick={()=>void excluir(c.id)}><Trash2 size={17}/></button></div>)}
     </div>:<>
-      {turnos.length===0&&<div className="cv-ai-welcome"><span className="cv-ai-welcome-icon"><Sparkles size={30}/></span><h3>Como posso ajudar?</h3><p>Encontre respostas sobre a Celevari, o seu perfil e os recursos da plataforma.</p><div className="cv-ai-sugestoes">{sugestoes[status.categoria].map(s=><button type="button" key={s} onClick={()=>{setPergunta(s);campo.current?.focus()}}>{s}</button>)}</div></div>}
-      {turnos.map(t=><div className="cv-ai-turno" key={t.id}><p className="cv-ai-user">{t.pergunta}</p>{t.resposta?<div className="cv-ai-answer"><Sparkles size={16}/><p><TextoComLinks texto={t.resposta} categoria={status.categoria} onNavegar={fechar}/></p></div>:t.estado==='pendente'?<div className="cv-ai-answer cv-ai-muted"><LoaderCircle className="cv-ai-spin" size={17}/> {ocupado?'Preparando resposta…':'Resposta não concluída.'}</div>:<p className="cv-ai-muted">Não foi possível responder.</p>}</div>)}
+      {turnos.length===0&&<div className="cv-ai-welcome"><span className="cv-ai-welcome-icon"><CelevariAIIcon size={43}/></span><h3>Como posso ajudar?</h3><p>Estou aqui para tirar suas dúvidas sobre a Celevari.</p>{status.ativo&&restantes>0&&<div className="cv-ai-sugestoes" aria-label="Sugestões de perguntas">{sugestoes[status.categoria].map(s=><button type="button" key={s} disabled={carregando||ocupado} onClick={()=>{setPergunta(s);campo.current?.focus()}}><span>{s}</span><ChevronRight size={17} aria-hidden="true"/></button>)}</div>}</div>}
+      {turnos.map(t=><div className="cv-ai-turno" key={t.id}><p className="cv-ai-user">{t.pergunta}</p>{t.resposta?<div className="cv-ai-answer"><span className="cv-ai-answer-mark"><CelevariAIIcon size={20}/></span><div className="cv-ai-answer-content"><span className="cv-ai-answer-name">Celevari AI</span><p><TextoComLinks texto={t.resposta} categoria={status.categoria} onNavegar={fechar}/></p></div></div>:t.estado==='pendente'?<div className="cv-ai-answer" role="status"><span className="cv-ai-answer-mark"><CelevariAIIcon size={20}/></span><div className="cv-ai-answer-content"><span className="cv-ai-answer-name">Celevari AI</span><p className="cv-ai-thinking">{ocupado&&<span className="cv-ai-thinking-dots" aria-hidden="true"><i/><i/><i/></span>}{ocupado?'Preparando resposta…':'Resposta não concluída.'}</p></div></div>:<p className="cv-ai-muted">Não foi possível responder.</p>}</div>)}
       <div ref={fim}/>
     </>}
    </div>
@@ -154,7 +155,7 @@ function Chat({status}:{status:StatusIA}){
      <textarea ref={campo} value={pergunta} maxLength={maxPerguntaIA} onChange={e=>setPergunta(e.target.value)} placeholder="Pergunte sobre a Celevari…" aria-label="Sua pergunta" rows={2} disabled={!status.ativo||ocupado||carregando||restantes<=0} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void enviar()}}}/>
      <button type="submit" disabled={!status.ativo||!ciente||!pergunta.trim()||ocupado||carregando||restantes<=0} aria-label="Enviar pergunta">{ocupado?<LoaderCircle size={19} className="cv-ai-spin"/>:<ArrowUp size={20}/>}</button>
     </form>
-    <div className="cv-ai-meta"><span>{restantes} perguntas restantes hoje</span><span>{pergunta.length}/{maxPerguntaIA}</span></div>
+    <div className="cv-ai-meta"><span className="cv-ai-quota">{restantes===1?'1 pergunta restante hoje':restantes+' perguntas restantes hoje'}</span><span>{pergunta.length}/{maxPerguntaIA}</span></div>
     <p className="cv-ai-disclaimer">A IA pode cometer erros. <Link to="/contato" onClick={fechar}>Fale conosco</Link> · <Link to="/politica-de-privacidade" onClick={fechar}>Privacidade</Link></p>
    </footer>}
   </dialog>,document.body)}
