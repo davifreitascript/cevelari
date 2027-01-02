@@ -1,0 +1,72 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Sparkles } from 'lucide-react'
+import PainelSidebar from '../components/PainelSidebar'
+import { useAuth } from '../context/AuthContext'
+import { useDialogo } from '../context/DialogoContext'
+import { supabase } from '../lib/supabase'
+import '../styles/celevari-ai.css'
+
+type Config={ativo:boolean;limite_diario:number;orcamento_microusd:number;consumo_microusd:number;perguntas:number}
+const usd=(v:number)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:4}).format(v/1000000)
+
+export default function AdminCelevariAI(){
+ const {signOut}=useAuth(),navigate=useNavigate(),confirmar=useDialogo()
+ const [config,setConfig]=useState<Config|null>(null)
+ const [ativo,setAtivo]=useState(false)
+ const [limite,setLimite]=useState(10)
+ const [orcamento,setOrcamento]=useState('3')
+ const [ocupado,setOcupado]=useState(false)
+ const [erro,setErro]=useState('')
+ const [salvo,setSalvo]=useState('')
+ const [revisao,setRevisao]=useState(0)
+ useEffect(()=>{
+  let vigente=true
+  void(async()=>{try{
+   const {data,error}=await supabase.rpc('celevari_ia_admin_status')
+   if(error||!data)throw error
+   if(vigente){setConfig(data);setAtivo(data.ativo);setLimite(data.limite_diario);setOrcamento(String(data.orcamento_microusd/1000000));setErro('')}
+  }catch{if(vigente)setErro('Não foi possível carregar as configurações da IA. Verifique sua sessão.')}})()
+  return()=>{vigente=false}
+ },[revisao])
+ async function salvar(e:FormEvent){
+  e.preventDefault()
+  if(ocupado||!config)return
+  const valor=Math.round(Number(orcamento)*1000000)
+  if(!Number.isInteger(limite)||limite<1||limite>10||!Number.isFinite(valor)||valor<100000||valor>3000000){setErro('Informe limites válidos.');return}
+  if(ativo&&!config.ativo&&!(await confirmar({titulo:'Ativar Celevari AI?',mensagem:'A IA passará a consumir créditos da API da OpenAI. Confira se a chave foi configurada e se você autorizou o processamento das mensagens.',acao:'Ativar',tom:'aviso'})))return
+  setOcupado(true);setErro('');setSalvo('')
+  try{
+   const {data,error}=await supabase.rpc('celevari_ia_admin_configurar',{p_ativo:ativo,p_limite:limite,p_orcamento:valor})
+   if(error||!data)throw error
+   setConfig(data);setSalvo('Configurações atualizadas.')
+  }catch{setErro('Não foi possível salvar. Confira os limites e sua sessão.')}
+  finally{setOcupado(false)}
+ }
+ return <div className="min-h-screen bg-[#111111] text-white flex flex-col md:flex-row">
+  <PainelSidebar area="admin" onLogout={async()=>{await signOut();navigate('/login',{replace:true})}}/>
+  <main className="cv-painel cv-ai-admin flex-1 min-w-0 p-5 md:p-10">
+   <div className="max-w-3xl mx-auto space-y-5">
+    <header><div className="flex items-center gap-2"><Sparkles size={23}/><h1 className="text-3xl font-semibold">Celevari AI</h1></div><p className="cv-ai-muted mt-2">Disponibilidade, orçamento e consumo do assistente.</p></header>
+    {erro&&<p role="alert" className="cv-ai-error">{erro}</p>}
+    {!config?<button type="button" className="underline" onClick={()=>setRevisao(r=>r+1)}>Tentar novamente</button>:<>
+     <section className="cv-ai-admin-card">
+      <h2 className="font-semibold">Consumo neste mês</h2>
+      <div className="cv-ai-admin-metrics"><div><p className="cv-ai-muted">Custo contabilizado</p><strong>{usd(config.consumo_microusd)}</strong></div><div><p className="cv-ai-muted">Orçamento</p><strong>{usd(config.orcamento_microusd)}</strong></div><div><p className="cv-ai-muted">Perguntas</p><strong>{config.perguntas}</strong></div></div>
+      <div className="cv-ai-admin-meter" role="progressbar" aria-label="Consumo do orçamento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,Math.round(config.consumo_microusd/config.orcamento_microusd*100))}><span style={{width:Math.min(100,config.consumo_microusd/config.orcamento_microusd*100)+'%'}}/></div>
+      <p className="cv-ai-muted">Inclui reservas para chamadas sem confirmação de custo. O valor não é a fatura oficial da OpenAI; impostos e câmbio não estão inclusos.</p>
+     </section>
+     <form onSubmit={salvar} className="cv-ai-admin-card">
+      <h2 className="font-semibold">Configurações</h2>
+      <label style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}><span>Disponibilizar assistente</span><input type="checkbox" checked={ativo} onChange={e=>setAtivo(e.target.checked)} disabled={ocupado}/></label>
+      <p className="cv-ai-muted">A chave deve estar em um segredo do Supabase, nunca nesta tela.</p>
+      <label>Perguntas por usuário por dia<input type="number" min={1} max={10} step={1} required value={limite} onChange={e=>setLimite(Number(e.target.value))} disabled={ocupado}/></label>
+      <label>Orçamento mensal (US$)<input type="number" min=".10" max="3" step=".10" required value={orcamento} onChange={e=>setOrcamento(e.target.value)} disabled={ocupado}/></label>
+      <button type="submit" disabled={ocupado}>{ocupado?'Salvando…':'Salvar configurações'}</button>
+      {salvo&&<p role="status" className="cv-ai-muted">{salvo}</p>}
+     </form>
+    </>}
+   </div>
+  </main>
+ </div>
+}
