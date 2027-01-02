@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowUp, ChevronLeft, History, LoaderCircle, MessageCircle, Plus, Sparkles, Trash2, X } from 'lucide-react'
@@ -17,9 +17,9 @@ const sugestoes:Record<CategoriaIA,string[]>={
  moderador:['Como funciona a moderação?','Como editar meu perfil?','Como proteger minha conta?'],
 }
 const linksComuns:Record<string,string>={'/conta':'Minha conta','/turma':'Turma','/formandos':'Formandos','/presentes':'Presentes','/galeria':'Galeria','/contato':'Fale conosco','/como-funciona':'Como funciona','/termos-de-uso':'Termos de Uso','/politica-de-privacidade':'Política de Privacidade'}
-function textoComLinks(texto:string,categoria:CategoriaIA,fechar:()=>void):ReactNode[]{
+function TextoComLinks({texto,categoria,onNavegar}:{texto:string;categoria:CategoriaIA;onNavegar:()=>void}){
  const rotas:Record<string,string>={...linksComuns,...(categoria==='formando'?{'/formando/painel':'Meu painel','/formando/presentes':'Meus presentes','/formando/pix':'Minhas chaves Pix'}:categoria==='admin'?{'/admin':'Administração','/admin/moderacao':'Moderação'}:categoria==='moderador'?{'/moderador':'Moderação'}:{})}
- return texto.split(/(\/[a-z0-9-]+(?:\/[a-z0-9-]+)*)/g).map((parte,i)=>rotas[parte]?<Link key={i} to={parte} onClick={fechar}>{rotas[parte]}</Link>:parte)
+ return <>{texto.split(/(\/[a-z0-9-]+(?:\/[a-z0-9-]+)*)/g).map((parte,i)=>rotas[parte]?<Link key={i} to={parte} onClick={onNavegar}>{rotas[parte]}</Link>:parte)}</>
 }
 
 export default function CelevariAI(){
@@ -60,7 +60,7 @@ function Chat({status}:{status:StatusIA}){
  const vivo=useRef(true)
  const trava=useRef(false)
  const confirmar=useDialogo()
- useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;request.current?.abort();operacao.current++}},[])
+ useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;request.current?.abort()}},[])
  useEffect(()=>{if(aberto&&!historico)fim.current?.scrollIntoView({block:'end',behavior:'instant'})},[turnos,aberto,historico])
  function fechar(){dialogo.current?.close();setAberto(false);botao.current?.focus()}
  async function atualizarLista(){
@@ -142,7 +142,7 @@ function Chat({status}:{status:StatusIA}){
       {lista.length===0?<p className="cv-ai-muted">Nenhuma conversa por enquanto.</p>:lista.map(c=><div className="cv-ai-conversa" key={c.id}><button type="button" disabled={carregando} onClick={()=>void selecionar(c.id)}><MessageCircle size={16}/><span>{c.titulo}</span></button><button type="button" className="cv-ai-icon" aria-label={'Excluir '+c.titulo} disabled={carregando} onClick={()=>void excluir(c.id)}><Trash2 size={17}/></button></div>)}
     </div>:<>
       {turnos.length===0&&<div className="cv-ai-welcome"><span className="cv-ai-welcome-icon"><Sparkles size={30}/></span><h3>Como posso ajudar?</h3><p>Encontre respostas sobre a Celevari, o seu perfil e os recursos da plataforma.</p><div className="cv-ai-sugestoes">{sugestoes[status.categoria].map(s=><button type="button" key={s} onClick={()=>{setPergunta(s);campo.current?.focus()}}>{s}</button>)}</div></div>}
-      {turnos.map(t=><div className="cv-ai-turno" key={t.id}><p className="cv-ai-user">{t.pergunta}</p>{t.resposta?<div className="cv-ai-answer"><Sparkles size={16}/><p>{textoComLinks(t.resposta,status.categoria,fechar)}</p></div>:t.estado==='pendente'?<div className="cv-ai-answer cv-ai-muted"><LoaderCircle className="cv-ai-spin" size={17}/> {ocupado?'Preparando resposta…':'Resposta não concluída.'}</div>:<p className="cv-ai-muted">Não foi possível responder.</p>}</div>)}
+      {turnos.map(t=><div className="cv-ai-turno" key={t.id}><p className="cv-ai-user">{t.pergunta}</p>{t.resposta?<div className="cv-ai-answer"><Sparkles size={16}/><p><TextoComLinks texto={t.resposta} categoria={status.categoria} onNavegar={fechar}/></p></div>:t.estado==='pendente'?<div className="cv-ai-answer cv-ai-muted"><LoaderCircle className="cv-ai-spin" size={17}/> {ocupado?'Preparando resposta…':'Resposta não concluída.'}</div>:<p className="cv-ai-muted">Não foi possível responder.</p>}</div>)}
       <div ref={fim}/>
     </>}
    </div>

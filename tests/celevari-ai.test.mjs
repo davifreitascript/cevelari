@@ -52,6 +52,6 @@ test('requisição exige sessão, ciência, limite atômico e chave somente no s
  assert.match(sql,/usuario_id=\(select auth\.uid\(\)\)/)
  assert.match(sql,/public\.is_admin_mfa\(\)/)
  assert.match(widget,/Não compartilhe dados sensíveis/)
- assert.match(widget,/textoComLinks/)
+ assert.match(widget,/TextoComLinks/)
  assert.doesNotMatch(widget,/dangerouslySetInnerHTML/)
 })
