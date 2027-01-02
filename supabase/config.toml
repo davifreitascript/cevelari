@@ -133,3 +133,8 @@ entrypoint = "./functions/enviar-comprovante-pix/index.ts"
 enabled = true
 verify_jwt = true
 entrypoint = "./functions/excluir-conta/index.ts"
+
+[functions.celevari-ai]
+enabled = true
+verify_jwt = false # Validação explícita de sessão via getUser e RPC com JWT do usuário.
+entrypoint = "./functions/celevari-ai/index.ts"

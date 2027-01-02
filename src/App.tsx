@@ -10,6 +10,8 @@ import FormandoRoute from './components/FormandoRoute'
 import { useAuth } from './context/AuthContext'
 import { applySeo } from './lib/seo'
 
+const CelevariAI = lazy(() => import('./components/CelevariAI'))
+const AdminCelevariAI = lazy(() => import('./pages/AdminCelevariAI'))
 const ConfigurarMfa = lazy(() => import('./pages/ConfigurarMfa'))
 const VerificarMfa = lazy(() => import('./pages/VerificarMfa'))
 const PainelSeguranca = lazy(() => import('./pages/PainelSeguranca'))
@@ -129,6 +131,7 @@ function App() {
 
         {/* Área administrativa protegida */}
         <Route element={<ProtectedRoute />}>
+          <Route path="/admin/ia" element={<AdminCelevariAI />} />
           <Route path="/admin/conteudo" element={<Conteudo />} />
           <Route path="/admin/manutencao" element={<AdminManutencao />} />
           <Route path="/admin" element={<AdminDashboard />} />
@@ -165,6 +168,7 @@ function App() {
 
 
       </Routes>
+      <Suspense fallback={null}><CelevariAI /></Suspense>
     </Suspense>
   )
 }

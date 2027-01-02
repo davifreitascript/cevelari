@@ -35,6 +35,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Globe,
+  Sparkles,
 } from 'lucide-react'
 
 interface PainelSidebarProps {
@@ -198,6 +199,7 @@ export default function PainelSidebar({
         rota: '/admin/notificacoes',
         icone: Mail,
       },
+      { titulo: 'Celevari AI', rota: '/admin/ia', icone: Sparkles },
       {
         titulo: 'Atendimentos',
         rota: '/admin/atendimentos',
